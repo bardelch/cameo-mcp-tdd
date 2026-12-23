@@ -8,13 +8,30 @@ implementers** (contract section 2.4). Python 3.10+, standard library only.
 
 ## Run
 
-    python -m unittest discover -s tests -t . -v      # harness tests, no Cameo needed
-    python -m cameo_probe list
-    python -m cameo_probe doctor --url http://127.0.0.1:18750/probe --expect-project yes   # trust no probe before this is clean
-    python -m cameo_probe run --url http://127.0.0.1:18750/probe --family elements --repeat 3 --out evidence
+The commands are for Windows PowerShell (5.1 or 7), which is where Cameo usually runs. Run them
+from the `cameo-probe` folder: Python finds the `cameo_probe` package in the current folder.
 
-Both need the shim's token: `--token <token>` or `CAMEO_PROBE_TOKEN`. The shim is in `shim/`
-(see `shim/README.md`).
+```powershell
+cd C:\path\to\cameo-mcp-tdd\cameo-probe
+py --version                                          # Python 3.10 or newer
+py -m unittest discover -s tests -t . -v              # harness tests, no Cameo needed
+py -m cameo_probe list
+$env:CAMEO_PROBE_TOKEN = "paste-the-token-here"
+py -m cameo_probe doctor --url http://127.0.0.1:18750/probe --expect-project yes   # trust no probe before this is clean
+py -m cameo_probe run --url http://127.0.0.1:18750/probe --family elements --repeat 3 --out evidence
+```
+
+- `py` is the Windows Python launcher. If PowerShell does not find it, use `python` instead.
+  If `python` opens the Microsoft Store, Python is not installed: install it from python.org.
+- `doctor` and `run` need the shim's token, either from `$env:CAMEO_PROBE_TOKEN` or from
+  `--token "..."`. `$env:` lasts only as long as that PowerShell window. Keep the quotes, and do
+  not type angle brackets around the token: PowerShell reserves `<`.
+- To save output to send to someone, use `py -m cameo_probe doctor ... *> doctor.txt`
+  (`*>` also captures errors). Characters the file's encoding cannot hold are written as escapes
+  such as `\U0001f600`. Evidence files are always UTF-8 JSON.
+- On Linux or macOS, use `python3` in place of `py` and `export CAMEO_PROBE_TOKEN=...`.
+
+The shim is in `shim/` (see `shim/README.md`).
 
 ## How a probe works
 

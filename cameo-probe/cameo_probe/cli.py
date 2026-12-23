@@ -52,7 +52,20 @@ def _doctor(args, token) -> int:
     return 1 if failed else 0
 
 
+def _tolerant_streams() -> None:
+    # Windows: output redirected to a file (or an old console) uses the ANSI code page, usually
+    # cp1252, which cannot encode e.g. the doctor's emoji and would crash the run. Escape instead.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(errors="backslashreplace")
+            except (ValueError, OSError):
+                pass
+
+
 def main(argv: Optional[List[str]] = None) -> int:
+    _tolerant_streams()
     args = _parser().parse_args(argv)
     token = getattr(args, "token", None) or os.environ.get("CAMEO_PROBE_TOKEN")
     if args.command == "doctor":
