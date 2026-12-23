@@ -1,0 +1,235 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "91d595c4338fd05f",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "sessions",
+  "hypothesis": "Records how Cameo treats session misuse: opening a session while one is open, closing twice, and cancelling with none open; and whether cancelSession recovers a stuck session so that no session is left open (G-006).",
+  "probe_id": "P-SES-003",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "session-misuse",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "cancelStuck": {
+              "threw": false
+            },
+            "cancelWithNone": {
+              "message": "Session is not created!",
+              "threw": true,
+              "type": "java.lang.IllegalStateException"
+            },
+            "createWhileOpen": {
+              "message": "Session is already created. Close it in order to create another one!",
+              "threw": true,
+              "type": "java.lang.IllegalStateException"
+            },
+            "firstClose": {
+              "threw": false
+            },
+            "ok": true,
+            "openAfterCancel": false,
+            "openAfterSecondCreate": true,
+            "openAtEnd": false,
+            "secondClose": {
+              "message": "Session is not created!",
+              "threw": true,
+              "type": "java.lang.IllegalStateException"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "session-misuse",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "cancelStuck": {
+              "threw": false
+            },
+            "cancelWithNone": {
+              "message": "Session is not created!",
+              "threw": true,
+              "type": "java.lang.IllegalStateException"
+            },
+            "createWhileOpen": {
+              "message": "Session is already created. Close it in order to create another one!",
+              "threw": true,
+              "type": "java.lang.IllegalStateException"
+            },
+            "firstClose": {
+              "threw": false
+            },
+            "ok": true,
+            "openAfterCancel": false,
+            "openAfterSecondCreate": true,
+            "openAtEnd": false,
+            "secondClose": {
+              "message": "Session is not created!",
+              "threw": true,
+              "type": "java.lang.IllegalStateException"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "session-misuse",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "cancelStuck": {
+              "threw": false
+            },
+            "cancelWithNone": {
+              "message": "Session is not created!",
+              "threw": true,
+              "type": "java.lang.IllegalStateException"
+            },
+            "createWhileOpen": {
+              "message": "Session is already created. Close it in order to create another one!",
+              "threw": true,
+              "type": "java.lang.IllegalStateException"
+            },
+            "firstClose": {
+              "threw": false
+            },
+            "ok": true,
+            "openAfterCancel": false,
+            "openAfterSecondCreate": true,
+            "openAtEnd": false,
+            "secondClose": {
+              "message": "Session is not created!",
+              "threw": true,
+              "type": "java.lang.IllegalStateException"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:session-misuse": [
+      70.5,
+      78.7,
+      86.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      56.1,
+      69.7,
+      72.7
+    ]
+  }
+}

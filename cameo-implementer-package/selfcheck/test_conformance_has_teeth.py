@@ -25,6 +25,9 @@ class ConformanceHasTeeth(unittest.TestCase):
     def test_non_envelope_404_is_caught(self):
         self.assert_detected("html_404", "sysml-project", "t_glb_001_01")
 
+    def test_ignoring_parent_compatibility_is_caught(self):
+        self.assert_detected("accept_any_parent", "uml-project", "t_elm_001_12")
+
     def test_rejecting_duplicate_sibling_names_is_caught(self):
         self.assert_detected("reject_duplicate_names", "uml-project", "t_elm_001_11")
 

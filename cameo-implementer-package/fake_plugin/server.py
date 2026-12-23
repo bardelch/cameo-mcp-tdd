@@ -15,9 +15,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
-from contract_constants import (API_VERSION, CANONICAL_TYPE, DELETE_FIELDS, ERROR_STATUS,
+from contract_constants import (API_VERSION, BASE_METACLASS, CANONICAL_TYPE, DELETE_FIELDS, ERROR_STATUS,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, QUERY_FIELDS, QUERY_LIMIT_DEFAULT,
-                                QUERY_LIMIT_MAX, REQUEST_FIELDS, ROOT_TYPE, ROUTES_V1, SCENARIOS,
+                                QUERY_LIMIT_MAX, PARENT_KINDS_PROBED, PARENT_RULES, REQUEST_FIELDS, ROOT_TYPE, ROUTES_V1, SCENARIOS,
                                 SUPPORTED_TYPES, SYSML_TYPES)
 
 # Deliberate defects, used by selfcheck/ to prove the conformance suite catches them.
@@ -30,15 +30,9 @@ FAULTS = (
     "get_omits_stereotypes", "type_filter_follows_subtyping", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     # v0.5
-    "reject_duplicate_names",
+    "reject_duplicate_names", "accept_any_parent",
 )
 
-# Creatable directly under a Model or Package. ASSUMED until probe P-ELM-010 (contract B6 is OPEN).
-CREATABLE_UNDER_PACKAGE = frozenset({
-    "Package", "Profile", "Class", "Block", "Interface", "Activity", "UseCase", "Actor", "StateMachine",
-    "Requirement", "InterfaceBlock", "ConstraintBlock", "ValueType", "DataType", "Signal",
-    "Enumeration", "Component", "Comment", "Constraint",
-})
 # Only used by the type_filter_follows_subtyping fault.
 _CLASS_SUBTYPES = {"Block", "ConstraintBlock", "InterfaceBlock", "Requirement"}
 
@@ -233,8 +227,13 @@ class FakeModel:
                 raise ApiError("REQUIRED_PROFILE_MISSING", f"profile for {kind} is not available",
                                {"stereotype": kind})
             parent = self.elements[parent_id]
-            if parent["type"] not in (ROOT_TYPE, "Package") or kind not in CREATABLE_UNDER_PACKAGE:
-                raise _unmodeled("B6")                    # parent/type compatibility is OPEN
+            child_meta = BASE_METACLASS.get(kind, kind)               # B6: SysML tokens use their base row
+            parent_meta = BASE_METACLASS.get(parent["type"], parent["type"])
+            if child_meta not in PARENT_RULES or parent_meta not in PARENT_KINDS_PROBED:
+                raise _unmodeled("B6")                    # this pair has not been probed
+            if parent_meta not in PARENT_RULES[child_meta] and "accept_any_parent" not in self.faults:
+                raise ApiError("INVALID_PARENT_FOR_TYPE", f"a {kind} cannot be owned by a {parent['type']}",
+                               {"type": kind, "parent_type": parent["type"]})
             if "reject_duplicate_names" in self.faults and any(self.elements[c]["name"] == name for c in parent["children"]):
                 raise ApiError("INVALID_REQUEST", "duplicate name", {"field": "name", "reason": "duplicate"})  # fault only: B5 allows duplicates
             stored = name.strip() if "trim_names" in self.faults else name   # 7.2: stored exactly as given

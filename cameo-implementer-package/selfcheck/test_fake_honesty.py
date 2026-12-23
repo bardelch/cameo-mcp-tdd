@@ -16,10 +16,16 @@ class FakeHonesty(unittest.TestCase):
     def root(self):
         return client.request(self.fake.url, "GET", "/api/v1/project").body["data"]["root_model_id"]
 
-    def test_parent_type_compatibility_is_unmodeled_b6(self):
-        resp = self.create(type="Stereotype", name="s", parent_id=self.root())
-        self.assertEqual(resp.status, 501)
-        self.assertEqual(resp.body["error"]["details"], {"open_item": "B6"})
+    def test_unprobed_parent_pairs_are_unmodeled_b6(self):
+        # B6 is LIVE only for the pairs P-ELM-010 r1 covered: an unprobed child token, or an
+        # unprobed parent kind (here an Enumeration), still answers 501.
+        root = self.root()
+        resp = self.create(type="InitialNode", name="n", parent_id=root)
+        self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "B6"}))
+        enum = self.create(type="Enumeration", name="e", parent_id=root)
+        self.assertEqual(enum.status, 200)
+        resp = self.create(type="Class", name="c", parent_id=enum.body["data"]["id"])
+        self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "B6"}))
 
 
 if __name__ == "__main__":

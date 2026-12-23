@@ -54,6 +54,8 @@ return __json([ok: true, remaining: n])
                     "session's element in place (CL-ELM-001 B3, CL-ELM-003 B5). Also records where Cameo's undo "
                     "API lives."),
         clauses=("CL-ELM-001", "CL-ELM-003"),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("two-sessions-then-undo-once", r"""
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
@@ -116,6 +118,8 @@ return __json(out)
                     "twice, and cancelling with none open; and whether cancelSession recovers a stuck session "
                     "so that no session is left open (G-006)."),
         clauses=("CL-ELM-001",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("session-misuse", r"""
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def out = [ok: true]

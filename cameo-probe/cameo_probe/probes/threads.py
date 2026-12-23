@@ -13,6 +13,8 @@ PROBES = (
                     "and adds elements: no exception, getElementByID agrees with the object, and the reader "
                     "either sees or does not see uncommitted children, which the probe records (G-005)."),
         clauses=("CL-ELM-002",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("read-off-edt-during-a-write", r"""
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
@@ -98,6 +100,8 @@ return __json(out)
                     "open; (b) if the write has started, it times out with its session open and still commits "
                     "afterwards, so a TIMEOUT reply cannot promise that nothing was written."),
         clauses=("CL-MCP-003",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("dispatch-with-timeout", r"""
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()

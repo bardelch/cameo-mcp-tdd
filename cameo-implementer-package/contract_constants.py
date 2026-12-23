@@ -29,6 +29,38 @@ SYSML_TYPES = ("Block", "Requirement", "ConstraintBlock", "InterfaceBlock", "Val
 # CL-ELM-001 B4 and D-012: aliases a create response and every read report under their canonical token.
 CANONICAL_TYPE = {"InitialState": "Pseudostate"}
 ROOT_TYPE = "Model"  # CL-ELM-002 B5: the root model is reported as type "Model" with parent_id null
+# CL-ELM-001 B6 (LIVE, P-ELM-010, Cameo 2024x Refresh 3 HF3): the parent kinds addElement accepts for each
+# 7.2.1 metaclass. Cameo refuses every other probed pair with IllegalArgumentException, which the plugin
+# maps to 422 INVALID_PARENT_FOR_TYPE. Parent kinds outside PARENT_KINDS_PROBED were not probed.
+PARENT_KINDS_PROBED = ("Model", "Package", "Profile", "Class", "Interface", "Component", "Activity", "StateMachine",
+                       "Region", "UseCase")
+# SysML tokens and the InitialState alias take their base metaclass's row and column.
+BASE_METACLASS = {"Block": "Class", "Requirement": "Class", "InterfaceBlock": "Class", "ConstraintBlock": "Class",
+                  "ValueType": "DataType", "FlowProperty": "Property", "InitialState": "Pseudostate"}
+PARENT_RULES = {
+    "Package": frozenset(('Component', 'Model', 'Package', 'Profile')),
+    "Profile": frozenset(('Component', 'Model', 'Package', 'Profile')),
+    "Stereotype": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine')),
+    "Class": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine')),
+    "Property": frozenset(('Activity', 'Class', 'Component', 'Interface', 'StateMachine')),
+    "Port": frozenset(('Activity', 'Class', 'Component', 'Interface', 'StateMachine')),
+    "Interface": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine')),
+    "Activity": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine', 'UseCase')),
+    "UseCase": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine', 'UseCase')),
+    "Actor": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine')),
+    "StateMachine": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine', 'UseCase')),
+    "State": frozenset(('Region',)),
+    "Pseudostate": frozenset(('Region', 'StateMachine')),
+    "DataType": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine')),
+    "Signal": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine')),
+    "Enumeration": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine')),
+    "Component": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'StateMachine')),
+    "Comment": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'Region', 'StateMachine', 'UseCase')),
+    "Constraint": frozenset(('Activity', 'Class', 'Component', 'Interface', 'Model', 'Package', 'Profile', 'Region', 'StateMachine', 'UseCase')),
+    "CallBehaviorAction": frozenset(('Activity',)),
+    "OpaqueAction": frozenset(('Activity',)),
+    "ActivityPartition": frozenset(('Activity',)),
+}
 
 API_VERSION = 1             # CL-HSK-002
 MIN_CLIENT_API_VERSION = 1  # CL-HSK-002
