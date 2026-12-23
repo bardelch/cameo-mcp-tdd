@@ -170,3 +170,15 @@ class WindowsConsoleTests(unittest.TestCase):
         text = raw.getvalue().decode("cp1252")
         self.assertIn("\\U0001f600", text)
         self.assertIn("18 passed", text)
+
+
+class FingerprintPrivacyTests(unittest.TestCase):
+    def test_fingerprint_never_records_secret_looking_properties(self):
+        from cameo_probe.probes.env import ENV_FINGERPRINT
+        self.assertIn("token|passw|secret|key|credential|auth", ENV_FINGERPRINT.code)
+
+    def test_id_shape_cannot_be_mistaken_for_an_id(self):
+        from cameo_probe.normalize import Normalizer
+        shapes = ["########-####-####-####-############", "_##_#_#_xxxxxxx_##########_######_####",
+                  "XXX_##########_#_#"]
+        self.assertEqual(Normalizer().normalize_run(shapes), shapes)

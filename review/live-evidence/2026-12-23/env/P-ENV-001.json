@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    "CL-HSK-001"
+  ],
+  "differing_steps": [],
+  "digest": "daa8a08b10460bda",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "applicationGetters": {},
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project"
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "env",
+  "hypothesis": "The shim binds project, application, primaryModel and ef, and the Java, Groovy and Application details needed to fingerprint a Cameo build can be read.",
+  "probe_id": "P-ENV-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "fingerprint",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "applicationGetters": {},
+            "boundNames": [
+              "application",
+              "ef",
+              "primaryModel",
+              "project"
+            ],
+            "groovy": "5.0.6",
+            "hasPrimaryModel": true,
+            "hasProject": true,
+            "java": "17.0.19",
+            "os": "Windows 11",
+            "projectName": "sysml-project"
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "fingerprint",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "applicationGetters": {},
+            "boundNames": [
+              "application",
+              "ef",
+              "primaryModel",
+              "project"
+            ],
+            "groovy": "5.0.6",
+            "hasPrimaryModel": true,
+            "hasProject": true,
+            "java": "17.0.19",
+            "os": "Windows 11",
+            "projectName": "sysml-project"
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "fingerprint",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "applicationGetters": {},
+            "boundNames": [
+              "application",
+              "ef",
+              "primaryModel",
+              "project"
+            ],
+            "groovy": "5.0.6",
+            "hasPrimaryModel": true,
+            "hasProject": true,
+            "java": "17.0.19",
+            "os": "Windows 11",
+            "projectName": "sysml-project"
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:fingerprint": [
+      106.0,
+      107.4,
+      157.2
+    ]
+  }
+}

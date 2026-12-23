@@ -547,7 +547,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 
 | Probe | Hypothesis | Informs | Phase | State |
 | --- | --- | --- | --- | --- |
-| P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, available Application getters | G-003, CL-HSK-001 | 1 | Ran once through the shim's doctor on a live Cameo (Java 17.0.19, Groovy 5.0.6); a reviewed `run` is still to come |
+| P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, where the Cameo version can be read, root element ID format | G-003, CL-HSK-001 B5 | 1 | First live run (2026-12-23, Java 17.0.19, Groovy 5.0.6) stable and reviewed: the bindings hold, but none of the guessed Application getters exist, so no Cameo version was found. Revised to discover version sources and record the ID format; rerun pending |
 | P-PRJ-001 | Name, file path and root ID can be read; the file path is null or empty for an unsaved project | CL-PRJ-001 B3 | 1 | Draft written |
 | P-SES-001 | A cancelled session leaves no element behind | G-006, CL-ELM-001 B2 | 1 | Draft written |
 | P-ELM-001 | A plain Class created in the root model returns an ID and is owned by the root | CL-ELM-001 | 1 | Draft written |
