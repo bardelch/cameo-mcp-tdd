@@ -7,6 +7,9 @@ DEFAULT_PORT = 18740  # A-002
 SCENARIOS = ("no-project", "uml-project", "sysml-project")
 
 STATUS_FIELDS = ("plugin_version", "api_version", "cameo_version", "project_open", "port")  # CL-HSK-001 T2
+# CL-HSK-001 B5: the file name (not the path) of the jar that holds com.nomagic.magicdraw.core.Application.
+# A full match gives cameo_version = group 1 + "-" + group 2, e.g. core-2024.3.0-36-a3eb0400.jar -> "2024.3.0-36".
+CAMEO_VERSION_JAR_RE = r"core-(\d+(?:\.\d+)*)-(\d+)-[0-9a-f]+\.jar"
 PROJECT_FIELDS = ("name", "file_path", "root_model_id")                                     # CL-PRJ-001 T2
 ELEMENT_FIELDS = ("id", "type", "name", "parent_id", "applied_stereotypes")                 # CL-ELM-001 7.2
 REQUEST_FIELDS = ("type", "name", "parent_id", "metaclasses")                               # CL-ELM-001 7.2

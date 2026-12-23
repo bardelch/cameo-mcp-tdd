@@ -128,5 +128,7 @@ PROBES = (
         action=ENV_FINGERPRINT,
         clauses=("CL-HSK-001",),
         needs_project=False,
+        # Reviewed 2026-12-23 against three live runs (review/live-evidence/2026-12-23/env, r3).
+        status="reviewed",
     ),
 )
