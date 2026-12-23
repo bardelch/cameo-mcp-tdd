@@ -1,0 +1,249 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "d98958cd347c1fd2",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "With the SysML profile present, the Block stereotype resolves and applying it to a new Class makes a Block: getStereotypes lists Block and the element stays a UML Class (eClass Class). Also records which other SysML stereotypes in 7.2.1 resolve (CL-ELM-001 B1).",
+  "probe_id": "P-ELM-004",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-block",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "applied": [
+              "Block"
+            ],
+            "eClass": "Class",
+            "humanType": "Block",
+            "javaClass": "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.impl.ClassImpl",
+            "lookupWithoutProfileName": "found",
+            "lookups": {
+              "Block": "found in Blocks",
+              "ConstraintBlock": "found in ConstraintBlocks",
+              "FlowProperty": "found in Ports&Flows",
+              "InterfaceBlock": "found in Ports&Flows",
+              "Requirement": "found in Requirements",
+              "ValueType": "found in Blocks"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-block",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "applied": [
+              "Block"
+            ],
+            "eClass": "Class",
+            "humanType": "Block",
+            "javaClass": "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.impl.ClassImpl",
+            "lookupWithoutProfileName": "found",
+            "lookups": {
+              "Block": "found in Blocks",
+              "ConstraintBlock": "found in ConstraintBlocks",
+              "FlowProperty": "found in Ports&Flows",
+              "InterfaceBlock": "found in Ports&Flows",
+              "Requirement": "found in Requirements",
+              "ValueType": "found in Blocks"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-block",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "applied": [
+              "Block"
+            ],
+            "eClass": "Class",
+            "humanType": "Block",
+            "javaClass": "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.impl.ClassImpl",
+            "lookupWithoutProfileName": "found",
+            "lookups": {
+              "Block": "found in Blocks",
+              "ConstraintBlock": "found in ConstraintBlocks",
+              "FlowProperty": "found in Ports&Flows",
+              "InterfaceBlock": "found in Ports&Flows",
+              "Requirement": "found in Requirements",
+              "ValueType": "found in Blocks"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm004__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:create-block": [
+      57.3,
+      61.6,
+      112.2
+    ],
+    "precondition:sysml-present": [
+      39.9,
+      44.8,
+      67.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      56.1,
+      73.6,
+      74.7
+    ]
+  }
+}

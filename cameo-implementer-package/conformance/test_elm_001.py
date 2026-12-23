@@ -49,6 +49,19 @@ class CreateElementTests(ConformanceCase):
         self.assertEqual(found, sorted([first["id"], second["id"]]))
 
     @needs("uml-project", "sysml-project", mutates=True)
+    def test_t_elm_001_12_parent_compatibility_follows_cameo(self):
+        """B6 (LIVE, P-ELM-010): an incompatible pair is refused and creates nothing; a compatible one works."""
+        pkg = self.fresh_package()
+        cls = self.create_ok("Class", "owner", pkg)
+        resp = self.create(type="Package", name="not-here", parent_id=cls["id"])
+        self.assert_error(resp, "INVALID_PARENT_FOR_TYPE", details={"type": "Package", "parent_type": "Class"})
+        self.assertEqual(self.query_all(parent_id=cls["id"]), [], "a refused create must leave nothing")
+        prop = self.create_ok("Property", "p", cls["id"])
+        self.assertEqual(prop["parent_id"], cls["id"])
+        self.assert_error(self.create(type="Property", name="loose", parent_id=pkg), "INVALID_PARENT_FOR_TYPE",
+                          details={"type": "Property", "parent_type": "Package"})
+
+    @needs("uml-project", "sysml-project", mutates=True)
     def test_t_elm_001_02a_no_supported_token_is_rejected_as_unsupported(self):
         root = self.root_id()
         for token in SUPPORTED_TYPES:

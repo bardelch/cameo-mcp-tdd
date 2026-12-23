@@ -1,0 +1,317 @@
+{
+  "clauses": [
+    "CL-ELM-001",
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "1f193b85ae21e60a",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "sessions",
+  "hypothesis": "Closing a session records exactly one undo step: after two committed sessions, one undo reverts the whole second session (a package and the class inside it) and leaves the first session's element in place (CL-ELM-001 B3, CL-ELM-003 B5). Also records where Cameo's undo API lives.",
+  "probe_id": "P-SES-002",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "two-sessions-then-undo-once",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterOneUndo": {
+              "first": true,
+              "innerOwner": "none",
+              "second": false
+            },
+            "beforeUndo": {
+              "first": true,
+              "innerInSecond": true,
+              "second": true
+            },
+            "canUndo": {
+              "message": "No signature of method: canUndo for class: com.nomagic.magicdraw.commands.CommandHistory is applicable for argument types: () values: []\nPossible solutions: undo(), cancel(), redo(), any(), find()",
+              "threw": true,
+              "type": "groovy.lang.MissingMethodException"
+            },
+            "historyClass": "com.nomagic.magicdraw.commands.CommandHistory",
+            "historyMethods": [
+              "addCommand/1",
+              "canAppendCommandForResizing/0",
+              "cancel/0",
+              "clearHistory/0",
+              "getCommandForAppend/1",
+              "getCommandForAppending/0",
+              "getCommandForRedo/0",
+              "getCommandForUndo/0",
+              "getCommands/0",
+              "getCurrentCommand/0",
+              "getDiagramFrameSizeUpdater/0",
+              "getHistorySize/0",
+              "isCanAppendCommand/0",
+              "isCanceling/0",
+              "isRedoing/0",
+              "isUndoing/0",
+              "isUndoingOrRedoing/0",
+              "redo/0",
+              "setCanAppendCommand/1",
+              "setMaxHistorySize/1",
+              "startCommand/0",
+              "startCommand/1",
+              "undo/0"
+            ],
+            "ok": true,
+            "projectMethods": [
+              "getCommandHistory/0"
+            ],
+            "sessionManagerMethods": [],
+            "sessionOpenAfter": false,
+            "undo": {
+              "threw": false
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_ses002_a__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "two-sessions-then-undo-once",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterOneUndo": {
+              "first": true,
+              "innerOwner": "none",
+              "second": false
+            },
+            "beforeUndo": {
+              "first": true,
+              "innerInSecond": true,
+              "second": true
+            },
+            "canUndo": {
+              "message": "No signature of method: canUndo for class: com.nomagic.magicdraw.commands.CommandHistory is applicable for argument types: () values: []\nPossible solutions: undo(), cancel(), redo(), any(), find()",
+              "threw": true,
+              "type": "groovy.lang.MissingMethodException"
+            },
+            "historyClass": "com.nomagic.magicdraw.commands.CommandHistory",
+            "historyMethods": [
+              "addCommand/1",
+              "canAppendCommandForResizing/0",
+              "cancel/0",
+              "clearHistory/0",
+              "getCommandForAppend/1",
+              "getCommandForAppending/0",
+              "getCommandForRedo/0",
+              "getCommandForUndo/0",
+              "getCommands/0",
+              "getCurrentCommand/0",
+              "getDiagramFrameSizeUpdater/0",
+              "getHistorySize/0",
+              "isCanAppendCommand/0",
+              "isCanceling/0",
+              "isRedoing/0",
+              "isUndoing/0",
+              "isUndoingOrRedoing/0",
+              "redo/0",
+              "setCanAppendCommand/1",
+              "setMaxHistorySize/1",
+              "startCommand/0",
+              "startCommand/1",
+              "undo/0"
+            ],
+            "ok": true,
+            "projectMethods": [
+              "getCommandHistory/0"
+            ],
+            "sessionManagerMethods": [],
+            "sessionOpenAfter": false,
+            "undo": {
+              "threw": false
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_ses002_a__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "two-sessions-then-undo-once",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterOneUndo": {
+              "first": true,
+              "innerOwner": "none",
+              "second": false
+            },
+            "beforeUndo": {
+              "first": true,
+              "innerInSecond": true,
+              "second": true
+            },
+            "canUndo": {
+              "message": "No signature of method: canUndo for class: com.nomagic.magicdraw.commands.CommandHistory is applicable for argument types: () values: []\nPossible solutions: undo(), cancel(), redo(), any(), find()",
+              "threw": true,
+              "type": "groovy.lang.MissingMethodException"
+            },
+            "historyClass": "com.nomagic.magicdraw.commands.CommandHistory",
+            "historyMethods": [
+              "addCommand/1",
+              "canAppendCommandForResizing/0",
+              "cancel/0",
+              "clearHistory/0",
+              "getCommandForAppend/1",
+              "getCommandForAppending/0",
+              "getCommandForRedo/0",
+              "getCommandForUndo/0",
+              "getCommands/0",
+              "getCurrentCommand/0",
+              "getDiagramFrameSizeUpdater/0",
+              "getHistorySize/0",
+              "isCanAppendCommand/0",
+              "isCanceling/0",
+              "isRedoing/0",
+              "isUndoing/0",
+              "isUndoingOrRedoing/0",
+              "redo/0",
+              "setCanAppendCommand/1",
+              "setMaxHistorySize/1",
+              "startCommand/0",
+              "startCommand/1",
+              "undo/0"
+            ],
+            "ok": true,
+            "projectMethods": [
+              "getCommandHistory/0"
+            ],
+            "sessionManagerMethods": [],
+            "sessionOpenAfter": false,
+            "undo": {
+              "threw": false
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_ses002_a__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:two-sessions-then-undo-once": [
+      116.8,
+      125.3,
+      132.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      64.3,
+      68.3,
+      99.5
+    ]
+  }
+}

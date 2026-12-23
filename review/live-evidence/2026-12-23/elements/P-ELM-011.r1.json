@@ -1,0 +1,1422 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "33f34cacea1ecf87",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "Records, for every 7.2.1 type with its own UML metaclass, what Cameo stores as the name when none is set, when null, empty or only spaces is set, and whether the element can still be added; every attempt is cancelled (CL-ELM-001 B8).",
+  "probe_id": "P-ELM-011",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-parents",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "built": {
+              "Activity": "ok",
+              "Class": "ok",
+              "Component": "ok",
+              "Interface": "ok",
+              "Package": "ok",
+              "Profile": "ok",
+              "Region": "ok",
+              "StateMachine": "ok",
+              "UseCase": "ok"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "names",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "names": {
+              "Activity": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "ActivityPartition": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Actor": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "CallBehaviorAction": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Class": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Comment": {
+                "blank": {
+                  "named": false
+                },
+                "empty": {
+                  "named": false
+                },
+                "null": {
+                  "named": false
+                },
+                "unset": {
+                  "named": false
+                }
+              },
+              "Component": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Constraint": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "DataType": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Enumeration": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Interface": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "OpaqueAction": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Package": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Port": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Profile": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Property": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Pseudostate": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Signal": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "State": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "StateMachine": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Stereotype": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "UseCase": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm011__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-parents",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "built": {
+              "Activity": "ok",
+              "Class": "ok",
+              "Component": "ok",
+              "Interface": "ok",
+              "Package": "ok",
+              "Profile": "ok",
+              "Region": "ok",
+              "StateMachine": "ok",
+              "UseCase": "ok"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "names",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "names": {
+              "Activity": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "ActivityPartition": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Actor": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "CallBehaviorAction": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Class": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Comment": {
+                "blank": {
+                  "named": false
+                },
+                "empty": {
+                  "named": false
+                },
+                "null": {
+                  "named": false
+                },
+                "unset": {
+                  "named": false
+                }
+              },
+              "Component": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Constraint": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "DataType": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Enumeration": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Interface": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "OpaqueAction": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Package": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Port": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Profile": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Property": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Pseudostate": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Signal": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "State": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "StateMachine": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Stereotype": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "UseCase": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm011__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-parents",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "built": {
+              "Activity": "ok",
+              "Class": "ok",
+              "Component": "ok",
+              "Interface": "ok",
+              "Package": "ok",
+              "Profile": "ok",
+              "Region": "ok",
+              "StateMachine": "ok",
+              "UseCase": "ok"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "names",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "names": {
+              "Activity": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "ActivityPartition": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Actor": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "CallBehaviorAction": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Class": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Comment": {
+                "blank": {
+                  "named": false
+                },
+                "empty": {
+                  "named": false
+                },
+                "null": {
+                  "named": false
+                },
+                "unset": {
+                  "named": false
+                }
+              },
+              "Component": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Constraint": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "DataType": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Enumeration": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Interface": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "OpaqueAction": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Package": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Port": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Profile": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Property": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Pseudostate": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Signal": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "State": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "StateMachine": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "Stereotype": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              },
+              "UseCase": {
+                "blank": {
+                  "added": true,
+                  "stored": "   "
+                },
+                "empty": {
+                  "added": true,
+                  "stored": ""
+                },
+                "null": {
+                  "added": true,
+                  "stored": ""
+                },
+                "unset": {
+                  "added": true,
+                  "stored": ""
+                }
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm011__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:names": [
+      315.0,
+      318.1,
+      375.5
+    ],
+    "setup:build-parents": [
+      58.6,
+      76.5,
+      82.2
+    ],
+    "teardown:cleanup-probe-elements": [
+      67.0,
+      67.7,
+      68.3
+    ]
+  }
+}

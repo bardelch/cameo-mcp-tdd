@@ -2,7 +2,7 @@ from ..model import Probe, Step
 from .common import CLEANUP
 
 
-# 7.2.1 tokens with a UML metaclass of their own, and the ElementsFactory method that creates each.
+# The 7.2.1 tokens with a UML metaclass of their own (32 of 39), and the ElementsFactory method for each.
 # SysML tokens (Block, Requirement, InterfaceBlock, ConstraintBlock, ValueType, FlowProperty) are a base
 # metaclass plus a stereotype, so they share their base's row; InitialState is Pseudostate (D-012).
 FACTORY_TABLE = r"""
@@ -14,12 +14,18 @@ def factories = new LinkedHashMap()
  Pseudostate: "createPseudostateInstance", DataType: "createDataTypeInstance", Signal: "createSignalInstance",
  Enumeration: "createEnumerationInstance", Component: "createComponentInstance", Comment: "createCommentInstance",
  Constraint: "createConstraintInstance", CallBehaviorAction: "createCallBehaviorActionInstance",
- OpaqueAction: "createOpaqueActionInstance", ActivityPartition: "createActivityPartitionInstance"].each { k, v -> factories[k] = v }
+ OpaqueAction: "createOpaqueActionInstance", ActivityPartition: "createActivityPartitionInstance",
+ InitialNode: "createInitialNodeInstance", ActivityFinalNode: "createActivityFinalNodeInstance",
+ FlowFinalNode: "createFlowFinalNodeInstance", DecisionNode: "createDecisionNodeInstance", MergeNode: "createMergeNodeInstance",
+ ForkNode: "createForkNodeInstance", JoinNode: "createJoinNodeInstance", InputPin: "createInputPinInstance",
+ OutputPin: "createOutputPinInstance", Operation: "createOperationInstance"].each { k, v -> factories[k] = v }
 """
 
 UML_TOKENS = ("Package", "Profile", "Stereotype", "Class", "Property", "Port", "Interface", "Activity", "UseCase",
               "Actor", "StateMachine", "State", "Pseudostate", "DataType", "Signal", "Enumeration", "Component",
-              "Comment", "Constraint", "CallBehaviorAction", "OpaqueAction", "ActivityPartition")
+              "Comment", "Constraint", "CallBehaviorAction", "OpaqueAction", "ActivityPartition", "InitialNode",
+              "ActivityFinalNode", "FlowFinalNode", "DecisionNode", "MergeNode", "ForkNode", "JoinNode", "InputPin",
+              "OutputPin", "Operation")
 
 
 def _build_parents(probe_id, package):
@@ -52,6 +58,13 @@ try {
     mem.addElement(region, machine)
     out.built["Region"] = "ok"
   } catch (Throwable t) { out.built["Region"] = "threw " + t.getClass().getName() }
+  try {
+    def activity = pkg.getOwnedElement().find { named.isInstance(it) && it.getName() == "A" }
+    def action = ef.createOpaqueActionInstance()
+    action.setName("OA")
+    mem.addElement(action, activity)
+    out.built["OpaqueAction"] = "ok"
+  } catch (Throwable t) { out.built["OpaqueAction"] = "threw " + t.getClass().getName() }
   sm.closeSession(project)
 } catch (Throwable t) {
   out.ok = false
@@ -76,6 +89,8 @@ parents["Model"] = primaryModel
 }
 def region = child(child(pkg, "SM"), "R")
 if (region != null) { parents["Region"] = region }
+def action = child(child(pkg, "A"), "OA")
+if (action != null) { parents["OpaqueAction"] = action }
 """.replace("PACKAGE", package)
 
 
@@ -120,7 +135,9 @@ return __json(out)
 # Where P-ELM-011 adds each type: a parent that is likely to accept it (P-ELM-010 settles which really do).
 NAME_PARENT = {"Stereotype": "Profile", "Property": "Class", "Port": "Class", "State": "Region",
                "Pseudostate": "Region", "CallBehaviorAction": "Activity", "OpaqueAction": "Activity",
-               "ActivityPartition": "Activity"}
+               "ActivityPartition": "Activity", "InitialNode": "Activity", "ActivityFinalNode": "Activity",
+               "FlowFinalNode": "Activity", "DecisionNode": "Activity", "MergeNode": "Activity", "ForkNode": "Activity",
+               "JoinNode": "Activity", "InputPin": "OpaqueAction", "OutputPin": "OpaqueAction", "Operation": "Class"}
 
 
 PROBES = (
@@ -424,6 +441,8 @@ return __json(out)
                     "makes a Block: getStereotypes lists Block and the element stays a UML Class (eClass Class). "
                     "Also records which other SysML stereotypes in 7.2.1 resolve (CL-ELM-001 B1)."),
         clauses=("CL-ELM-001",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         precondition=Step("sysml-present", r"""
 def st = null
 try {
@@ -474,12 +493,13 @@ return __json(out)
         family="elements",
         hypothesis=("Records, for every 7.2.1 type with its own UML metaclass, which parent kinds "
                     "ModelElementsManager.addElement accepts (Model, Package, Profile, Class, Interface, Component, "
-                    "Activity, StateMachine, Region, UseCase) and how it refuses the rest; every attempt is "
+                    "Activity, StateMachine, Region, UseCase, OpaqueAction) and how it refuses the rest; every attempt is "
                     "cancelled (CL-ELM-001 B6)."),
         clauses=("CL-ELM-001",),
         setup=(_build_parents("P-ELM-010", "__probe_elm010__"),),
         action=_matrix_step("matrix-1", UML_TOKENS[:8]),
-        observe=(_matrix_step("matrix-2", UML_TOKENS[8:15]), _matrix_step("matrix-3", UML_TOKENS[15:])),
+        observe=(_matrix_step("matrix-2", UML_TOKENS[8:15]), _matrix_step("matrix-3", UML_TOKENS[15:22]),
+                 _matrix_step("matrix-4", UML_TOKENS[22:])),
         teardown=(CLEANUP,),
     ),
     Probe(
