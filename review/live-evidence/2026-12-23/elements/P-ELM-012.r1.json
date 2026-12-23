@@ -1,0 +1,214 @@
+{
+  "clauses": [
+    "CL-ELM-002"
+  ],
+  "differing_steps": [],
+  "digest": "66262be818c49692",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "A package's owned elements are returned in creation order, and the order is the same on every read (CL-ELM-002 B3).",
+  "probe_id": "P-ELM-012",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-three-then-read-twice",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "firstRead": [
+              "c2",
+              "c0",
+              "c1"
+            ],
+            "ok": true,
+            "packagedRead": [
+              "c2",
+              "c0",
+              "c1"
+            ],
+            "secondRead": [
+              "c2",
+              "c0",
+              "c1"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm012__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-three-then-read-twice",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "firstRead": [
+              "c2",
+              "c0",
+              "c1"
+            ],
+            "ok": true,
+            "packagedRead": [
+              "c2",
+              "c0",
+              "c1"
+            ],
+            "secondRead": [
+              "c2",
+              "c0",
+              "c1"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm012__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-three-then-read-twice",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "firstRead": [
+              "c2",
+              "c0",
+              "c1"
+            ],
+            "ok": true,
+            "packagedRead": [
+              "c2",
+              "c0",
+              "c1"
+            ],
+            "secondRead": [
+              "c2",
+              "c0",
+              "c1"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm012__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:create-three-then-read-twice": [
+      176.5,
+      180.4,
+      194.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      110.0,
+      193.2,
+      234.2
+    ]
+  }
+}

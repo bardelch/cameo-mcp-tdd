@@ -17,6 +17,8 @@ try {
   c.setName("__probe_elm001__")
   com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance().addElement(c, primaryModel)
   out.id = c.getID()
+  // The shape survives normalization ('#' digits, 'x'/'X' letters), so evidence shows the real format.
+  out.idShape = out.id.replaceAll("[0-9]", "#").replaceAll("[a-z]", "x").replaceAll("[A-Z]", "X")
   out.name = c.getName()
   out.javaType = c.getClass().getName()
   out.rootId = primaryModel.getID()
@@ -89,6 +91,8 @@ return __json(out)
         family="elements",
         hypothesis="Two sibling elements may share the same name under one parent.",
         clauses=("CL-ELM-001",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("create-two-same-name", r'''
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def out = [ok: true, created: []]
@@ -121,6 +125,8 @@ return __json([ok: true, count: n])
         hypothesis=("A package's owned elements are returned in creation order, and the order is the same "
                     "on every read (CL-ELM-002 B3)."),
         clauses=("CL-ELM-002",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("create-three-then-read-twice", r"""
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
@@ -155,6 +161,8 @@ return __json(out)
                     "its type (\"Model\", \"Class\"); records the candidates: EMF eClass name, human type and "
                     "Java class (CL-ELM-002 B5)."),
         clauses=("CL-ELM-002",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("read-type-names", r"""
 def describe = { e ->
   def d = [javaClass: e.getClass().getName()]
@@ -188,6 +196,8 @@ return __json(out)
         hypothesis=("Deleting a class removes a Generalization owned by another class that points at it, "
                     "so a delete preview must list relationships owned elsewhere (CL-ELM-003 B3)."),
         clauses=("CL-ELM-003",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         setup=(Step("build-a-b-generalization", r"""
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()

@@ -9,6 +9,8 @@ PROBES = (
                     "after the cancel it is absent from its owner and no session is open, so a cancelled "
                     "write leaves no partial state (G-006)."),
         clauses=("CL-ELM-001",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("add-then-cancel", r'''
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def out = [ok: true, opened: false, cancelled: false]

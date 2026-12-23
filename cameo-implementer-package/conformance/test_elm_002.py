@@ -62,7 +62,7 @@ class GetElementTests(ConformanceCase):
 class QueryTests(ConformanceCase):
     @needs("uml-project", "sysml-project", mutates=True)
     def test_t_elm_002_03_filters_narrow_exactly(self):
-        # Sibling names stay distinct: duplicate names are OPEN (CL-ELM-001 B5).
+        # Distinct names so each name filter picks one element (duplicates: T-ELM-001-11).
         pkg = self.fresh_package()
         a = self.create_ok("Class", "alpha", pkg)
         g = self.create_ok("Interface", "gamma", pkg)

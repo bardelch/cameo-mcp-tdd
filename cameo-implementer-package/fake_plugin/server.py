@@ -29,6 +29,8 @@ FAULTS = (
     "capabilities_missing_route", "decode_before_split", "template_shadows_literal",
     "get_omits_stereotypes", "type_filter_follows_subtyping", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
+    # v0.5
+    "reject_duplicate_names",
 )
 
 # Creatable directly under a Model or Package. ASSUMED until probe P-ELM-010 (contract B6 is OPEN).
@@ -233,8 +235,8 @@ class FakeModel:
             parent = self.elements[parent_id]
             if parent["type"] not in (ROOT_TYPE, "Package") or kind not in CREATABLE_UNDER_PACKAGE:
                 raise _unmodeled("B6")                    # parent/type compatibility is OPEN
-            if any(self.elements[c]["name"] == name for c in parent["children"]):
-                raise _unmodeled("B5")                    # duplicate sibling names are OPEN
+            if "reject_duplicate_names" in self.faults and any(self.elements[c]["name"] == name for c in parent["children"]):
+                raise ApiError("INVALID_REQUEST", "duplicate name", {"field": "name", "reason": "duplicate"})  # fault only: B5 allows duplicates
             stored = name.strip() if "trim_names" in self.faults else name   # 7.2: stored exactly as given
             new_id = _new_id()
             self.elements[new_id] = {

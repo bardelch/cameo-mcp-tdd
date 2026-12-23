@@ -13,7 +13,7 @@ you must not look for them.
 | `server_conformance/` | Layer-C tests of your Python MCP server (contract Section 5.3: CL-MCP-001 to -003, plus T-HSK-001-04 and T-HSK-002-05). They launch your server over stdio and point it at the fake plugin or a scripted stub plugin. |
 | `fake_plugin/` | A contract-derived fake of the plugin, for building the Python MCP server without Cameo. |
 | `fixtures/` | Request/response pairs per clause (illustrative until replaced by live captures). |
-| `selfcheck/` | Tests of this package itself: the fake passes the suite in every scenario, every test runs in at least one scenario, the suite catches 16 injected faults, fixtures match the fake. |
+| `selfcheck/` | Tests of this package itself: the fake passes the suite in every scenario, every test runs in at least one scenario, the suite catches 17 injected faults, fixtures match the fake. |
 
 Python 3.10+, standard library only.
 

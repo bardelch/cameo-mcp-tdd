@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and P-ENV-001 is the first reviewed probe. Its observation of where Cameo's build number lives (CL-HSK-001 B5) is the contract's first LIVE statement. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and six probes are reviewed (P-ENV-001, P-SES-001, P-ELM-003, -012, -013 and -020, all on Cameo 2024x Refresh 3 HF3). Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
 
 ## 2. How to read this contract
 
@@ -63,7 +63,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 - **G-003 (DECISION) Identity.** Element IDs are opaque strings. Clients must not parse or construct them. Their observed format is recorded by probe P-ENV-001 for fixture normalization only.
 - **G-004 (REF) Write sessions.** Every mutating request runs in exactly one Cameo session on the Swing EDT, and write sessions are serialized.
 - **G-005 (REF) Reads.** Read requests run on the HTTP thread pool, not the EDT. The reference states that model reads are thread-safe; this needs a probe (P-THR-001).
-- **G-006 (DECISION) Atomicity.** A failed write leaves the model unchanged and no session open. Depends on P-SES-001.
+- **G-006 (DECISION) Atomicity.** A failed write leaves the model unchanged and no session open. The mechanism is LIVE (P-SES-001, LIVE 2026-12-23, Cameo 2024x Refresh 3 HF3): `SessionManager.cancelSession` removes an element added in the session, leaves it with no owner, and no session stays open.
 - **G-007 (REF) Guarded writes.** Families marked guarded default to preview and refuse to write unless the request carries `allow_write=true`. The reference applies this to report generation and requirements import.
 - **G-008 (DECISION) Timeouts.** Python-side request timeout is 30 s for writes and 10 s for reads. The plugin must return TIMEOUT rather than hold a session open (needs P-THR-002).
 - **G-009 (REF) Fail closed.** Optional capabilities (for example Teamwork, DataHub, simulation) report as unavailable with a structured refusal when the product or licence is missing. The refusal payload is part of the contract.
@@ -190,9 +190,9 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND (get), PARENT
 
 - **B1 Unknown ID.** (DECISION) 404 ELEMENT\_NOT\_FOUND with `details` `{"id": ...}`, the ID after percent-decoding.
 - **B2 Round trip.** (DECISION) For any element a create returned, a get returns an identical object, field for field.
-- **B3 Order.** (ASSUMED; P-ELM-012) Children come back in Cameo's containment order, and repeated reads give the same order.
+- **B3 Order.** (LIVE, P-ELM-012, LIVE 2026-12-23, Cameo 2024x Refresh 3 HF3) Children come back in Cameo's containment order, which is the order they were added (`c2`, `c0`, `c1` in, the same out), and repeated reads give the same order. `getOwnedElement` and `getPackagedElement` agree.
 - **B4 Unknown parent.** (DECISION) 404 PARENT\_NOT\_FOUND with `details` `{"parent_id": ...}`.
-- **B5 Reported type.** (DECISION) An element created from a 7.2.1 token reports that token in canonical form (D-012); a SysML element reports its SysML token, so a Block is "Block" and never "Class"; the root model reports "Model" with `parent_id` null. Any other element reports its UML metaclass name (ASSUMED until P-ELM-013 shows which name Cameo exposes).
+- **B5 Reported type.** (DECISION) An element created from a 7.2.1 token reports that token in canonical form (D-012); a SysML element reports its SysML token, so a Block is "Block" and never "Class"; the root model reports "Model" with `parent_id` null. Any other element reports its UML metaclass name, which Cameo exposes as the element's EMF eClass name (LIVE, P-ELM-013, LIVE 2026-12-23, Cameo 2024x Refresh 3 HF3: `Class` for a class and `Model` for the root; the human type agrees, the Java class is an `...Impl`).
 - **B6 Threading.** (REF) Reads run off the EDT (G-005).
 - **B7 Stereotype order.** (DECISION) `applied_stereotypes` is sorted by name, in create, get and query alike.
 - **B8 Cursors.** (DECISION) Opaque strings. A cursor is bound to `parent_id` and the three filters, not to `limit`, so the limit may change between pages. A cursor the plugin did not issue, or one reused with a different parent or filter, returns INVALID\_REQUEST with `details` `{"field": "cursor", "reason": "invalid"}`.
@@ -242,7 +242,7 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, PROTECTED\_E
 
 - **B1 Preview by default.** (DECISION) Without `allow_write` true nothing changes, and a preview opens no write session.
 - **B2 Ownership.** (REF) Owned elements are deleted with their owner.
-- **B3 References owned elsewhere.** (ASSUMED; P-ELM-020) Whether Cameo also removes relationships and diagram shapes owned elsewhere that point at a deleted element. Whatever it removes, the preview must list.
+- **B3 References owned elsewhere.** (LIVE for Generalizations, P-ELM-020, LIVE 2026-12-23, Cameo 2024x Refresh 3 HF3) Deleting a class also removes a Generalization owned by another class that points at it, leaving nothing dangling. (ASSUMED) Other relationship kinds and diagram shapes owned elsewhere. (DECISION) Whatever Cameo removes, the preview must list.
 - **B4 Protected root.** (DECISION) The root model returns 422 PROTECTED\_ELEMENT with `details` `{"id": ...}`, for a preview as well as a commit, so a preview never promises what a commit would refuse.
 - **B5 Atomic.** (DECISION; G-006) A commit deletes everything or nothing, in one session (one undo step pending P-SES-002).
 - **B6 Unknown ID.** (DECISION) 404 ELEMENT\_NOT\_FOUND with `details` `{"id": ...}`; deleting the same element again gives the same error.
@@ -444,7 +444,7 @@ Server-side TIMEOUT reuses the plugin's code with `details` `{"timeout_s": x}` (
 
 **T2 Interface.** MCP tool `cameo_get_project` (REF; the reference returns the project name, file path and root model ID). HTTP `GET /api/v1/project` (DECISION). Success data (DECISION): `name` (string), `file_path` (string, or null for a project never saved), `root_model_id` (string).
 
-**T3 Behavior.** B1 (DECISION): with no project open the reply is 409 NO\_ACTIVE\_PROJECT with empty `details`. B2 (DECISION): read only, served off the EDT (G-005). B3 (ASSUMED): `file_path` is null for an unsaved project; needs a probe (P-PRJ-001, backlog).
+**T3 Behavior.** B1 (DECISION): with no project open the reply is 409 NO\_ACTIVE\_PROJECT with empty `details`. B2 (DECISION): read only, served off the EDT (G-005). B3 (ASSUMED): `file_path` is null for an unsaved project; needs P-PRJ-001 on an unsaved project. Seen so far (LIVE 2026-12-23, Cameo 2024x Refresh 3 HF3): for a saved project `Project.getFileName()` returns the absolute `.mdzip` path; `getFilePath` and `getLocationURI` do not exist.
 
 **T4 Examples and T5 Non-functional.** F-PRJ-001-a and -b (illustrative). Local response under 1 s (DECISION).
 
@@ -488,10 +488,10 @@ Error codes (all DECISION; mapping from Cameo exceptions is OPEN): INVALID\_REQU
 ### 7.3 T3 Behavior
 
 - **B1 SysML types need their stereotype.** (REF; LIVE pending P-ELM-002 and P-ELM-004) For each SysML type the element is created with the matching SysML stereotype applied. If the stereotype cannot be resolved the request fails with REQUIRED\_PROFILE\_MISSING and creates nothing. It must never fall back to a plain UML element. Cameo supplies the lookup; the error is a bridge rule layered on top of it.
-- **B2 Atomic on failure.** (DECISION; depends on P-SES-001) Any failure after the session opens cancels it and leaves the model unchanged.
+- **B2 Atomic on failure.** (DECISION; mechanism LIVE through P-SES-001, see G-006) Any failure after the session opens cancels it and leaves the model unchanged.
 - **B3 One session, one undo step.** (REF; needs P-SES-002) Each request opens and closes exactly one session, so Cameo's undo reverts the whole creation.
 - **B4 Pseudostate.** (REF plus DECISION D-004) Creates an initial pseudostate and echoes type Pseudostate. InitialState creates the same thing and is an alias: the create response and every later read report it as Pseudostate (D-012). Other pseudostate kinds are out of scope and are rejected with UNSUPPORTED\_TYPE.
-- **B5 Duplicate names.** (ASSUMED; P-ELM-003) Whether two siblings may share a name. The contract adopts whatever Cameo allows.
+- **B5 Duplicate names.** (LIVE, P-ELM-003, LIVE 2026-12-23, Cameo 2024x Refresh 3 HF3) Cameo lets two siblings share a name; each gets its own ID. (DECISION) The bridge adopts this: a create never fails because a sibling has the same name. Test T-ELM-001-11.
 - **B6 Parent compatibility.** (ASSUMED; P-ELM-010) The table of (type, parent type) pairs Cameo accepts. Incompatible pairs fail with INVALID\_PARENT\_FOR\_TYPE.
 - **B7 Not idempotent.** (DECISION) Repeating a request creates another element, subject to B5.
 - **B8 Names.** (ASSUMED; P-ELM-011) Which types may be created without a name, and what Cameo does with empty or whitespace names. Until probed, name is required and non-blank.
@@ -532,13 +532,14 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | T-ELM-001-01b | P | The name is returned exactly as given, including spaces and accents | 7.2 name rule |
 | T-ELM-001-09 | P | Each invalid body listed in B10 returns INVALID\_REQUEST with the stated details | B10 |
 | T-ELM-001-10a to -10d | P | Error precedence: validation, then project, then type, then parent, then profile | B11, G-010 |
+| T-ELM-001-11 | P | Two creates with the same name under one parent both succeed, with different IDs, and a name query finds both | B5 |
 
 ### 7.7 Open items blocking READY
 
 - B1 needs P-ELM-002 (written, draft) and P-ELM-004 (mirror case with SysML present, backlog).
-- B2 needs P-SES-001 (written, draft).
+- B2: P-SES-001 reviewed; the cancel mechanism is LIVE (G-006).
 - B3 needs P-SES-002 (backlog).
-- B5 needs P-ELM-003 (written, draft).
+- B5: closed. P-ELM-003 reviewed (LIVE); T-ELM-001-11 tests it.
 - B6 and B8 need P-ELM-010 and P-ELM-011 (backlog).
 - The mapping from Cameo exceptions to error codes needs the failing cases from the probes above.
 
@@ -549,15 +550,15 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | Probe | Hypothesis | Informs | Phase | State |
 | --- | --- | --- | --- | --- |
 | P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, where the Cameo version can be read, root element ID format | G-003, CL-HSK-001 B5 | 1 | **Reviewed** (2026-12-23; three live runs, r1 to r3, each stable; Cameo 2024x Refresh 3 HF3, core 2024.3.0-36, Java 17.0.19, Groovy 5.0.6). The bindings hold. The root model ID is `eee_1045467100313_135436_1`, and the normalizer recognises it. No public API gives the product version; the build is in the core jar's file name (CL-HSK-001 B5 LIVE, B6 D-025) |
-| P-PRJ-001 | Name, file path and root ID can be read; the file path is null or empty for an unsaved project | CL-PRJ-001 B3 | 1 | Draft written |
-| P-SES-001 | A cancelled session leaves no element behind and no session open | G-006, CL-ELM-001 B2 | 1 | First live run (2026-12-23) stable, nothing left behind, but it did not prove the element was present before the cancel or that no session stayed open. Revised (r2) to check both; rerun pending |
-| P-ELM-001 | A plain Class created in the root model returns an ID and is owned by the root | CL-ELM-001 | 1 | Draft written |
-| P-ELM-002 | Without the SysML profile the Block stereotype does not resolve and applying it fails | CL-ELM-001 B1 | 1 | Draft written |
-| P-ELM-003 | Two siblings can share a name | CL-ELM-001 B5 | 1 | Draft written |
-| P-ELM-012 | Children come back in creation order, the same on every read | CL-ELM-002 B3 | 1 | Draft written |
-| P-ELM-013 | Type names Cameo exposes for the root Model and plain UML elements (eClass, human type, Java class) | CL-ELM-002 B5 | 1 | Draft written |
-| P-ELM-020 | Deleting a class removes a Generalization owned by another class that points at it | CL-ELM-003 B3 | 1 | Draft written |
-| P-ELM-021 | Elements of a used profile are not editable, and how Cameo signals an attempt to remove one | CL-ELM-003 B8 | 1 | Draft written |
+| P-PRJ-001 | Name, file path and root ID can be read; the file path is null or empty for an unsaved project | CL-PRJ-001 B3 | 1 | Live r1 on a saved project: `getFileName()` gives the absolute `.mdzip` path; the unsaved case is not yet run. Revised to mask paths and report the value's kind |
+| P-SES-001 | A cancelled session leaves no element behind and no session open | G-006, CL-ELM-001 B2 | 1 | **Reviewed** (r2, LIVE 2026-12-23): present in the root during the session, gone with no owner after the cancel, no session open; stable over 3 runs |
+| P-ELM-001 | A plain Class created in the root model returns an ID and is owned by the root | CL-ELM-001 | 1 | Live r1 stable: a Class gets an ID, keeps its name and is owned by the root. New IDs begin `_2024x`, which the normalizer only partly recognised (fixed). r2 records the ID shape; rerun pending |
+| P-ELM-002 | Without the SysML profile the Block stereotype does not resolve and applying it fails | CL-ELM-001 B1 | 1 | Skipped live: the project has SysML. Needs a project without the SysML profile |
+| P-ELM-003 | Two siblings can share a name | CL-ELM-001 B5 | 1 | **Reviewed** (LIVE 2026-12-23): two same-name siblings both created, distinct IDs |
+| P-ELM-012 | Children come back in creation order, the same on every read | CL-ELM-002 B3 | 1 | **Reviewed** (LIVE 2026-12-23): containment order is the order added, the same on every read |
+| P-ELM-013 | Type names Cameo exposes for the root Model and plain UML elements (eClass, human type, Java class) | CL-ELM-002 B5 | 1 | **Reviewed** (LIVE 2026-12-23): eClass and human type both `Class` and `Model` |
+| P-ELM-020 | Deleting a class removes a Generalization owned by another class that points at it | CL-ELM-003 B3 | 1 | **Reviewed** (LIVE 2026-12-23): the Generalization owned by B is removed with A |
+| P-ELM-021 | Elements of a used profile are not editable, and how Cameo signals an attempt to remove one | CL-ELM-003 B8 | 1 | Draft written; now cleared to run, because P-SES-001 shows a cancel undoes changes |
 | P-SES-002 | Closing a session commits one undo step | CL-ELM-001 B3, CL-ELM-003 B5 | 1 | Backlog |
 | P-SES-003 | Stuck-session and reset behavior, including the double-commit exception | G-006 | 1 | Backlog |
 | P-THR-001 | Reads off the EDT are safe while a write is in flight | G-005 | 1 | Backlog |
@@ -572,7 +573,7 @@ The draft probes use Cameo API names written from general knowledge. They are un
 
 | Requirement | Clause | Tests | Probes and fixtures |
 | --- | --- | --- | --- |
-| Create a typed element atomically | CL-ELM-001 | T-ELM-001-01 to -08 | P-ELM-001, P-SES-001; F-ELM-001-a |
+| Create a typed element atomically | CL-ELM-001 | T-ELM-001-01 to -08, -11 | P-ELM-001, P-SES-001; F-ELM-001-a |
 | Reject SysML elements without a profile | CL-ELM-001 B1 | T-ELM-001-03 | P-ELM-002; F-ELM-001-b |
 | Health check without model access | CL-HSK-001 | T-HSK-001-01 to -07 | P-ENV-001; F-HSK-001-a to -d |
 | Every reply uses one envelope and a stable status mapping | CL-GLB-001 | T-GLB-001-01 to -03 | None needed |
@@ -648,13 +649,13 @@ Two packages, built tests first and each verified from a fresh unzip. Only the a
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
-| Conformance suite | Implementer | 49 black-box test methods: CL-GLB-001 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (11), CL-ELM-002 (15), CL-ELM-003 (9) and T-PH1-001 (1) | Every test runs in at least one of the three scenarios |
-| Fake plugin | Implementer | All seven Phase 1 routes per the contract; 501 UNMODELED where CL-ELM-001 B5 and B6 are OPEN | Passes the suite in all three scenarios |
+| Conformance suite | Implementer | 50 black-box test methods: CL-GLB-001 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (12), CL-ELM-002 (15), CL-ELM-003 (9) and T-PH1-001 (1) | Every test runs in at least one of the three scenarios |
+| Fake plugin | Implementer | All seven Phase 1 routes per the contract; 501 UNMODELED where CL-ELM-001 B6 is OPEN | Passes the suite in all three scenarios |
 | Fixtures | Implementer | 18 request and response pairs for six clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
-| Fault injection | Implementer | 16 deliberate defects in the fake, each breaking one rule | All 16 caught by the intended test |
+| Fault injection | Implementer | 17 deliberate defects in the fake, each breaking one rule | All 17 caught by the intended test |
 | Server conformance suite | Implementer | 29 layer-C test methods over MCP stdio: CL-MCP-001 (9), CL-MCP-002 (10), CL-MCP-003 (8, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server; none is skipped |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 16 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 10 draft probes: P-ENV-001, P-PRJ-001, P-SES-001, P-ELM-001 to -003, -012, -013, -020 and -021 | 90 harness tests pass; no probe evidence from a live run has been reviewed yet |
+| Probe harness | Authors | 10 draft probes: P-ENV-001, P-PRJ-001, P-SES-001, P-ELM-001 to -003, -012, -013, -020 and -021 | 94 harness tests pass; 6 probes reviewed against live evidence |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07, T-HSK-001-03 and T-HSK-001-07, and the clauses still marked Outline.
