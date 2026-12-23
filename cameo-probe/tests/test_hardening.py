@@ -187,8 +187,8 @@ class FingerprintPrivacyTests(unittest.TestCase):
 class CameoIdFormatTests(unittest.TestCase):
     def test_new_element_ids_with_a_release_prefix_normalize_whole(self):
         from cameo_probe.normalize import Normalizer
-        # Inferred from live evidence "_2024x<ID:1>": the prefix must not be left behind.
-        got = Normalizer().normalize_run(["_2024x_2_8e9027a_1735000000000_123456_7",
+        # Same shape as the live P-ELM-001 r2 idShape "_####x_#_x#x##xx_#############_######_####".
+        got = Normalizer().normalize_run(["_2024x_2_a1b23cd_1735000000000_123456_1234",
                                           "_19_0_3_8e9027a_1634567890123_123456_7",
                                           "eee_1045467100313_135436_1"])
         self.assertEqual(got, ["<ID:1>", "<ID:2>", "<ID:3>"])

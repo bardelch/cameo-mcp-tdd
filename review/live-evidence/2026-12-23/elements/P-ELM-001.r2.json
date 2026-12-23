@@ -1,0 +1,237 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "cdbe3793217354f6",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "uml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "A plain UML Class added to the root model inside a committed session gets a non-empty ID, keeps the requested name and is owned by the root model.",
+  "probe_id": "P-ELM-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-class",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "id": "<ID:1>",
+            "idShape": "_####x_#_x#x##xx_#############_######_####",
+            "javaType": "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.impl.ClassImpl",
+            "name": "__probe_elm001__",
+            "ok": true,
+            "ownerId": "<ID:2>",
+            "ownerIsRoot": true,
+            "rootId": "<ID:2>"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "find-by-name",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "count": 1,
+            "ids": [
+              "<ID:1>"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-class",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "id": "<ID:1>",
+            "idShape": "_####x_#_x#x##xx_#############_######_####",
+            "javaType": "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.impl.ClassImpl",
+            "name": "__probe_elm001__",
+            "ok": true,
+            "ownerId": "<ID:2>",
+            "ownerIsRoot": true,
+            "rootId": "<ID:2>"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "find-by-name",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "count": 1,
+            "ids": [
+              "<ID:1>"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-class",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "id": "<ID:1>",
+            "idShape": "_####x_#_x#x##xx_#############_######_####",
+            "javaType": "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.impl.ClassImpl",
+            "name": "__probe_elm001__",
+            "ok": true,
+            "ownerId": "<ID:2>",
+            "ownerIsRoot": true,
+            "rootId": "<ID:2>"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "find-by-name",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "count": 1,
+            "ids": [
+              "<ID:1>"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm001__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:create-class": [
+      99.3,
+      117.8,
+      132.8
+    ],
+    "observe:find-by-name": [
+      83.5,
+      84.1,
+      121.5
+    ],
+    "teardown:cleanup-probe-elements": [
+      103.6,
+      105.1,
+      166.0
+    ]
+  }
+}
