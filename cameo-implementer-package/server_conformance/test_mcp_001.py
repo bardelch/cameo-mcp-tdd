@@ -93,3 +93,25 @@ class TransportTests(ServerCase):
         client = self.server(stub.port)
         self.assert_tool_ok(client.call_tool("cameo_get_project"))
         self.assertTrue(stub.seen, "the plugin on CAMEO_BRIDGE_PORT received nothing")
+
+    def test_t_mcp_001_09_interpreter_startup_noise_never_reaches_stdout(self):
+        # The target workstation's Python prints a notice to stdout from a site-wide
+        # sitecustomize.py at every start (A-005). Put an equally noisy one first on PYTHONPATH:
+        # the documented command (run with -S) must keep stdout clean all the same.
+        import os
+        import tempfile
+        noisy = tempfile.mkdtemp(prefix="noisy-site-")
+        self.addCleanup(__import__("shutil").rmtree, noisy, True)
+        with open(os.path.join(noisy, "sitecustomize.py"), "w", encoding="utf-8") as f:
+            f.write('print("[SECURITY] Pip installation is disabled in this Python environment.")\n')
+        path = os.pathsep.join(p for p in (noisy, os.environ.get("PYTHONPATH", "")) if p)
+        stub = self.stub()
+        client = self.launch(stub.port, PYTHONPATH=path)
+        self.assertIn("result", client.initialize())
+        client.request("tools/list")
+        client.close()
+        self.assertTrue(client.lines)
+        for line in client.lines:
+            with self.subTest(line=line[:80]):
+                message = json.loads(line.decode("utf-8"))
+                self.assertEqual(message.get("jsonrpc"), "2.0")

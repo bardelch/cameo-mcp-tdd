@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes, and nothing has run on a live Cameo yet, so no statement is tagged LIVE. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, but no probe evidence has been reviewed yet, so no statement is tagged LIVE. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
 
 ## 2. How to read this contract
 
@@ -54,6 +54,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 - **A-002 (REF).** Default port 18740, set in the plugin by system property `cameo.mcp.port` and in the Python server by environment variable `CAMEO_BRIDGE_PORT`; both sides must agree.
 - **A-003 (REF).** The plugin binds to 127.0.0.1 only and has no authentication; it is for local development.
 - **A-004 (DECISION).** Binding to any non-loopback address is a contract violation, enforced by a test (T-HSK-001-05).
+- **A-005 (DECISION).** The Python MCP server uses only the Python standard library (Python 3.10 or newer) and works when the interpreter is started with `-S`, which skips the `site` module. The documented launch command uses `-S`, for example `py -S -m cameo_mcp_server` on Windows. Reason, from the target workstation (observed 2026-12-23; Windows, PowerShell, Python 3.15 in `C:\Program Files\Python315`): package installation with pip is disabled, and a site-wide `sitecustomize.py` prints a notice to stdout at every interpreter start, before any server code runs. That line would break the stdio transport (CL-MCP-001); `-S` suppresses it, and with `-S` third-party packages are unavailable anyway. Enforced by T-MCP-001-09.
 
 ## 4. Global conventions
 
@@ -279,7 +280,7 @@ Sections 5.2, 6 and 7 specify the HTTP boundary, which the plugin serves. This s
 **T2 Interface.**
 
 - **Transport (DECISION).** MCP over stdio, protocol revision `2025-06-18`. Each JSON-RPC 2.0 message is one line of UTF-8 JSON, terminated by `\n`, with no embedded newline. The server writes nothing to stdout except such messages; logs and diagnostics go to stderr.
-- **Launch (DECISION).** The implementer documents one command that starts the server (for example `python -m cameo_mcp_server`). The conformance suite reads it from `CAMEO_SERVER_CMD`.
+- **Launch (DECISION).** The implementer documents one command that starts the server, with `-S` (A-005; for example `py -S -m cameo_mcp_server`). The conformance suite reads it from `CAMEO_SERVER_CMD`.
 - **Configuration (DECISION).** Environment variables only:
 
 | Variable | Default | Rule |
@@ -297,6 +298,7 @@ The server always connects to `127.0.0.1` (A-003, A-004). It has no host setting
 - B3 JSON-RPC hygiene. (DECISION) `ping` returns an empty result object. An unknown method returns JSON-RPC error -32601. A notification never gets a reply. Every reply carries the request's `id`.
 - B4 Shutdown. (DECISION) When stdin reaches end of file, the server exits with status 0 within 5 s.
 - B5 Bad configuration. (DECISION) An invalid value for any T2 variable, an empty one included, makes the server exit with a non-zero status before it reads stdin. An unset variable takes its default. It writes nothing to stdout and says why on stderr.
+- B6 Start-up noise. (DECISION) Interpreter start-up code outside the server, such as a site-wide `sitecustomize` module that prints, never reaches stdout when the server is started with its documented command (A-005).
 
 **T4 Examples.** None beyond the MCP specification's own.
 
@@ -312,6 +314,7 @@ The server always connects to `127.0.0.1` (A-003, A-004). It has no host setting
 | T-MCP-001-06 | C | Exits 0 within 5 s of stdin closing | B4 |
 | T-MCP-001-07 | C | Invalid port and timeout values exit non-zero with empty stdout | B5 |
 | T-MCP-001-08 | C | Requests go to `127.0.0.1` on CAMEO\_BRIDGE\_PORT | T2 configuration |
+| T-MCP-001-09 | C | With a `sitecustomize.py` that prints to stdout placed first on PYTHONPATH, every stdout line is still a JSON-RPC message | B6, A-005 |
 
 #### CL-MCP-002 Tool surface and result mapping
 
@@ -544,7 +547,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 
 | Probe | Hypothesis | Informs | Phase | State |
 | --- | --- | --- | --- | --- |
-| P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, available Application getters | G-003, CL-HSK-001 | 1 | Draft written |
+| P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, available Application getters | G-003, CL-HSK-001 | 1 | Ran once through the shim's doctor on a live Cameo (Java 17.0.19, Groovy 5.0.6); a reviewed `run` is still to come |
 | P-PRJ-001 | Name, file path and root ID can be read; the file path is null or empty for an unsaved project | CL-PRJ-001 B3 | 1 | Draft written |
 | P-SES-001 | A cancelled session leaves no element behind | G-006, CL-ELM-001 B2 | 1 | Draft written |
 | P-ELM-001 | A plain Class created in the root model returns an ID and is owned by the root | CL-ELM-001 | 1 | Draft written |
@@ -577,7 +580,7 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | Read back an element and list a parent's children | CL-ELM-002 | T-ELM-002-01 to -09b | P-ELM-012, P-ELM-013; F-ELM-002-a to -d |
 | Delete safely: preview first, root protected | CL-ELM-003 | T-ELM-003-01 to -08 | P-ELM-020, P-ELM-021; F-ELM-003-a to -d |
 | Phase 1 works end to end | 5.1 exit criteria | T-PH1-001, T-MCP-002-09 | All Phase 1 probes |
-| An MCP client can launch and talk to the server | CL-MCP-001 | T-MCP-001-01 to -08 | None needed |
+| An MCP client can launch and talk to the server | CL-MCP-001, A-005 | T-MCP-001-01 to -09 | None needed |
 | Every route has one tool; results and errors are machine-readable | CL-MCP-002 | T-MCP-002-01 to -10 | None needed; F-MCP-002-a |
 | A mismatched, missing or slow plugin fails fast with a stable code | CL-MCP-003 | T-MCP-003-01 to -08, T-HSK-001-04, T-HSK-002-05 | None needed; F-MCP-003-a |
 
@@ -608,6 +611,7 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-021 | New server code PLUGIN\_PROTOCOL\_ERROR for replies that are not envelopes; a non-envelope 404 is PLUGIN\_OUT\_OF\_SYNC (CL-MCP-002) | Proposed |
 | D-022 | The compatibility result is held until a status call or an unreachable plugin; status always rechecks and is the recovery path after a redeploy (CL-MCP-003 B1, B5) | Proposed |
 | D-023 | Timeouts are configurable (CAMEO\_BRIDGE\_READ\_TIMEOUT\_S, CAMEO\_BRIDGE\_WRITE\_TIMEOUT\_S); create and delete are writes, everything else reads; no retries (CL-MCP-003 B6) | Proposed |
+| D-024 | The Python server is standard-library only and launched with `python -S`, because the target workstation blocks pip and prints to stdout from a site-wide `sitecustomize.py` (A-005, CL-MCP-001 B6) | Proposed |
 
 ## 11. Contract defect log (blind builds)
 
@@ -638,7 +642,7 @@ One row per question, assumption or deviation raised by an implementer.
 
 ## 13. Executable artifacts (status at v0.5)
 
-Two packages, built tests first and each verified from a fresh unzip. Nothing has run against a live Cameo yet.
+Two packages, built tests first and each verified from a fresh unzip. Only the authors' probe shim and doctor have run against a live Cameo so far.
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
@@ -646,10 +650,10 @@ Two packages, built tests first and each verified from a fresh unzip. Nothing ha
 | Fake plugin | Implementer | All seven Phase 1 routes per the contract; 501 UNMODELED where CL-ELM-001 B5 and B6 are OPEN | Passes the suite in all three scenarios |
 | Fixtures | Implementer | 18 request and response pairs for six clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
 | Fault injection | Implementer | 16 deliberate defects in the fake, each breaking one rule | All 16 caught by the intended test |
-| Server conformance suite | Implementer | 28 layer-C test methods over MCP stdio: CL-MCP-001 (8), CL-MCP-002 (10), CL-MCP-003 (8, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server; none is skipped |
-| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite; 16 injected faults, each caught by the intended test |
-| Probe harness | Authors | 10 draft probes: P-ENV-001, P-PRJ-001, P-SES-001, P-ELM-001 to -003, -012, -013, -020 and -021 | 74 harness tests pass; no probe has run live |
-| Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor and its tests pass against a Python stand-in that catches 11 injected shim faults. The Groovy itself has not been run |
+| Server conformance suite | Implementer | 29 layer-C test methods over MCP stdio: CL-MCP-001 (9), CL-MCP-002 (10), CL-MCP-003 (8, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server; none is skipped |
+| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 16 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
+| Probe harness | Authors | 10 draft probes: P-ENV-001, P-PRJ-001, P-SES-001, P-ELM-001 to -003, -012, -013, -020 and -021 | 90 harness tests pass; no probe evidence from a live run has been reviewed yet |
+| Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07 and T-HSK-001-03, and the clauses still marked Outline.
 

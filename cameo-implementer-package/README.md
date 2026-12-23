@@ -33,13 +33,17 @@ Scenarios: `no-project`, `uml-project` (no SysML profile), `sysml-project`.
 ## Check your Python MCP server against the contract
 
 ```powershell
-$env:CAMEO_SERVER_CMD = "py -m cameo_mcp_server"
+$env:CAMEO_SERVER_CMD = "py -S -m cameo_mcp_server"
 py -m unittest discover -s server_conformance -t . -v
 Remove-Item Env:CAMEO_SERVER_CMD
 ```
 
+Start Python with `-S` and use only the standard library (contract A-005). On the target
+workstation pip is disabled, and a site-wide `sitecustomize.py` prints a line to stdout at every
+Python start, which would corrupt the MCP stream; `-S` skips it. T-MCP-001-09 checks this.
+
 On Windows the command line is passed to Windows unsplit, so a full path such as
-`C:\venv\Scripts\python.exe -m cameo_mcp_server` works; quote a path that contains spaces.
+`C:\venv\Scripts\python.exe -S -m cameo_mcp_server` works; quote a path that contains spaces.
 
 `CAMEO_SERVER_CMD` is the command that starts your server (contract CL-MCP-001). Each test starts
 its own server process with `CAMEO_BRIDGE_PORT` and the timeout variables set, and its own plugin on

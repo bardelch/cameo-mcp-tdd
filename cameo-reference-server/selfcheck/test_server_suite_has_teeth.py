@@ -3,7 +3,7 @@ import unittest
 
 from reference_server.server import FAULTS
 
-from .helpers import run_suite
+from .helpers import run_suite, server_command
 
 EXPECTED = {
     "no_compat_check": "t_hsk_002_05",
@@ -36,6 +36,12 @@ class ServerSuiteHasTeeth(unittest.TestCase):
                 failing = [t.id() for t, _ in result.failures + result.errors]
                 self.assertTrue(any(test in f for f in failing),
                                 f"fault {fault!r} was not caught by {test}")
+
+    def test_a_launch_command_without_dash_s_is_caught(self):
+        # A-005: without -S, a site-wide sitecustomize.py can print to stdout before the server runs.
+        result = run_suite(only="t_mcp_001_09", command=server_command(site=True))
+        failing = [t.id() for t, _ in result.failures + result.errors]
+        self.assertTrue(any("t_mcp_001_09" in f for f in failing), "T-MCP-001-09 missed a command without -S")
 
 
 if __name__ == "__main__":
