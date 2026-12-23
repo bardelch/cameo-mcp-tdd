@@ -1,0 +1,210 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "18280ebe527b52a3",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "sessions",
+  "hypothesis": "An element added inside a session that is then cancelled is absent from its owner afterwards, so a cancelled write leaves no partial state.",
+  "probe_id": "P-SES-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "add-then-cancel",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addedInSession": true,
+            "cancelled": true,
+            "ok": true,
+            "opened": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "count-leftovers",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "remaining": 0
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "add-then-cancel",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addedInSession": true,
+            "cancelled": true,
+            "ok": true,
+            "opened": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "count-leftovers",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "remaining": 0
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "add-then-cancel",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addedInSession": true,
+            "cancelled": true,
+            "ok": true,
+            "opened": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "count-leftovers",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "remaining": 0
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:add-then-cancel": [
+      56.8,
+      65.7,
+      86.7
+    ],
+    "observe:count-leftovers": [
+      49.0,
+      51.4,
+      56.3
+    ],
+    "teardown:cleanup-probe-elements": [
+      60.8,
+      65.7,
+      75.8
+    ]
+  }
+}

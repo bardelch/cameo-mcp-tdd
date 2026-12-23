@@ -550,7 +550,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | --- | --- | --- | --- | --- |
 | P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, where the Cameo version can be read, root element ID format | G-003, CL-HSK-001 B5 | 1 | **Reviewed** (2026-12-23; three live runs, r1 to r3, each stable; Cameo 2024x Refresh 3 HF3, core 2024.3.0-36, Java 17.0.19, Groovy 5.0.6). The bindings hold. The root model ID is `eee_1045467100313_135436_1`, and the normalizer recognises it. No public API gives the product version; the build is in the core jar's file name (CL-HSK-001 B5 LIVE, B6 D-025) |
 | P-PRJ-001 | Name, file path and root ID can be read; the file path is null or empty for an unsaved project | CL-PRJ-001 B3 | 1 | Draft written |
-| P-SES-001 | A cancelled session leaves no element behind | G-006, CL-ELM-001 B2 | 1 | Draft written |
+| P-SES-001 | A cancelled session leaves no element behind and no session open | G-006, CL-ELM-001 B2 | 1 | First live run (2026-12-23) stable, nothing left behind, but it did not prove the element was present before the cancel or that no session stayed open. Revised (r2) to check both; rerun pending |
 | P-ELM-001 | A plain Class created in the root model returns an ID and is owned by the root | CL-ELM-001 | 1 | Draft written |
 | P-ELM-002 | Without the SysML profile the Block stereotype does not resolve and applying it fails | CL-ELM-001 B1 | 1 | Draft written |
 | P-ELM-003 | Two siblings can share a name | CL-ELM-001 B5 | 1 | Draft written |
