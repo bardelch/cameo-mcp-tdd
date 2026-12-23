@@ -1,6 +1,6 @@
 # Cameo MCP Bridge: TDD Contract
 
-*v0.4 draft · Phase 1 (basic functions) written at full depth · prepared with Claude*
+*v0.5 draft · Phase 1 (basic functions) written at full depth, both sides of the HTTP boundary · prepared with Claude*
 
 ## 1. Purpose and status
 
@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.4).** Phase 1, the basic functions, is written at full depth: seven clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes, and nothing has run on a live Cameo yet, so no statement is tagged LIVE. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes, and nothing has run on a live Cameo yet, so no statement is tagged LIVE. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
 
 ## 2. How to read this contract
 
@@ -41,7 +41,7 @@ Every clause has five tiers. A clause is not done until each tier exists and eac
 
 - **Authors** read the reference, run the probes against a live Cameo and write the contract.
 - **Implementers** (the AI) receive only this contract, the fixtures, the fake Cameo executor and the conformance tests.
-- **Never given to implementers:** the reference source, the probe harness and its shim.
+- **Never given to implementers:** the reference source, the probe harness and its shim, and the author-side reference MCP server (it is the implementer's own deliverable).
 - Cameo's own vendor API documentation is permitted to both roles.
 
 ## 3. Architecture contract
@@ -70,7 +70,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 * **G-010 (DECISION) Error precedence.** When several errors apply, INVALID\_REQUEST comes first, then NO\_ACTIVE\_PROJECT, then the clause's own checks in the order the clause gives (CL-ELM-001 B11, CL-ELM-002 B11, CL-ELM-003 B11). Tests: T-ELM-001-10a to -10d and each clause's no-project tests.
 * **G-011 (DECISION) Routing.** An unknown route returns 404 ROUTE\_NOT\_FOUND, and a known route called with the wrong method returns 405 METHOD\_NOT\_ALLOWED, both in the G-001 envelope with empty `details`. Paths match exactly and case-sensitively, with no trailing-slash normalisation. The raw path is split on "/" before each segment is percent-decoded, so an ID may contain an encoded "/". Where a literal segment and a `{id}` template both match, the literal wins, so `/api/v1/elements/query` is never an element ID (D-013). Tests: T-GLB-001-01 to -04, T-ELM-002-02b and -02c.
 
-- **G-012 (DECISION) Phase 1 error codes.** Added to the G-002 mapping: 404 ELEMENT\_NOT\_FOUND; 422 PROTECTED\_ELEMENT and ELEMENT\_READ\_ONLY. PLUGIN\_INCOMPATIBLE is raised by the Python server, never by the plugin.
+- **G-012 (DECISION) Phase 1 error codes.** Added to the G-002 mapping: 404 ELEMENT\_NOT\_FOUND; 422 PROTECTED\_ELEMENT and ELEMENT\_READ\_ONLY. PLUGIN\_UNREACHABLE, PLUGIN\_OUT\_OF\_SYNC, PLUGIN\_INCOMPATIBLE and PLUGIN\_PROTOCOL\_ERROR are raised by the Python server, never by the plugin, and travel in tool results rather than HTTP replies (CL-MCP-002).
 - **G-013 (DECISION) No browser access.** Unlike the reference, which sends a wildcard CORS header, the plugin sends no CORS headers and accepts request bodies only as `application/json`, so a web page in a local browser cannot drive it (D-011).
 
 * **G-014 (DECISION) Validation does not depend on key order.** JSON key order carries no meaning, because not every JSON library preserves it. When several fields are unknown, the alphabetically first is reported; otherwise the order each clause gives decides. JSON null counts as `wrong_type` for every field except a query `cursor` (D-014). Tests: T-ELM-001-09 and T-ELM-002-09.
@@ -86,6 +86,9 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 | CL-ELM-001 | Create element | 1 Basics | Session-wrapped write | DRAFT (tests written, 7) |
 | CL-ELM-002 | Get and query elements | 1 Basics | Read with paging | DRAFT (tests written, 5.2) |
 | CL-ELM-003 | Delete element, guarded | 1 Basics | Guarded write (absorbs CL-GRD-001) | DRAFT (tests written, 5.2) |
+| CL-MCP-001 | Server transport, lifecycle and configuration | 1 Basics | MCP stdio server | DRAFT (tests written, 5.3) |
+| CL-MCP-002 | Tool surface and result mapping | 1 Basics | Tool-to-route adapter | DRAFT (tests written, 5.3) |
+| CL-MCP-003 | Plugin guard: compatibility, reachability, timeouts | 1 Basics | Fail-fast client of the plugin | DRAFT (tests written, 5.3) |
 | CL-REL-001 | Create relationship (Generalization and Composition first) | 2 Diagrams | Write with ownership rules | Not started |
 | CL-DGM-001 | Create diagram (BDD first) | 2 Diagrams | Diagram as a model element | Not started |
 | CL-DGM-002 | Add element to diagram | 2 Diagrams | Presentation objects and geometry | Not started |
@@ -142,7 +145,7 @@ These three clauses are written at full depth. Every test ID below is a test met
 
 **T3 Behavior.**
 
-- B1 (DECISION): before its first non-status tool call, the Python server reads capabilities. If its own API version is below `min_client_api_version`, or a route it needs is missing, it refuses every non-status tool with PLUGIN\_INCOMPATIBLE, with `details` `{"plugin_api_version": n, "missing_routes": [...]}`.
+- B1 (DECISION): before its first non-status tool call, the Python server reads capabilities. If its own API version is below `min_client_api_version`, or a route it needs is missing, it refuses every non-status tool with PLUGIN\_INCOMPATIBLE, with `details` `{"plugin_api_version": n, "missing_routes": [...]}`. CL-MCP-003 B1 and B2 give the exact rules, including when the check reruns and how `missing_routes` is ordered.
 - B2 (REF): `compatibility.clientCompatible` in the status tool (CL-HSK-001 B3) is the result of this check.
 - B3 (DECISION): works with no project open and never opens a session.
 - B4 (DECISION): `routes` lists exactly the routes the plugin serves. A listed route never answers ROUTE\_NOT\_FOUND or METHOD\_NOT\_ALLOWED for its listed method.
@@ -158,7 +161,7 @@ These three clauses are written at full depth. Every test ID below is a test met
 | T-HSK-002-02 | P | Every listed route is served (probed with a dummy ID and `{}` bodies, which never mutate) |
 | T-HSK-002-03 | P | Routes equal the 5.2.1 catalogue exactly, with no duplicates |
 | T-HSK-002-04 | P | element\_types equal the 7.2.1 tokens exactly |
-| T-HSK-002-05 | C | The Python server refuses non-status tools when a route is missing (not built yet) |
+| T-HSK-002-05 | C | The Python server refuses non-status tools when a route is missing (server\_conformance, CL-MCP-003) |
 
 Needs no probes: it describes the bridge, not Cameo.
 
@@ -265,6 +268,147 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, PROTECTED\_E
 | T-ELM-003-08 | P | No project open | B11 |
 | T-PH1-001 | P | The Phase 1 exit scenario in 5.1, end to end through every Phase 1 route | 5.1 |
 
+### 5.3 Phase 1 clauses: the Python MCP server
+
+Sections 5.2, 6 and 7 specify the HTTP boundary, which the plugin serves. This section specifies the other side: the Python MCP server that an MCP client launches, which turns each tool call into one plugin request. Every statement here is a DECISION. None depends on Cameo, so none needs a probe. The tests are layer C (Section 7.6): they launch the implementer's server as a subprocess, speak MCP to it over stdio, and point it at either the fake plugin or a scripted stub plugin. They live in the implementer package's `server_conformance/` suite.
+
+#### CL-MCP-001 Transport, lifecycle and configuration
+
+**T1 Intent.** Any MCP client must be able to launch the server, complete the handshake and list its tools, with or without a plugin running. Configuration must be small and fail loudly.
+
+**T2 Interface.**
+
+- **Transport (DECISION).** MCP over stdio, protocol revision `2025-06-18`. Each JSON-RPC 2.0 message is one line of UTF-8 JSON, terminated by `\n`, with no embedded newline. The server writes nothing to stdout except such messages; logs and diagnostics go to stderr.
+- **Launch (DECISION).** The implementer documents one command that starts the server (for example `python -m cameo_mcp_server`). The conformance suite reads it from `CAMEO_SERVER_CMD`.
+- **Configuration (DECISION).** Environment variables only:
+
+| Variable | Default | Rule |
+| --- | --- | --- |
+| CAMEO\_BRIDGE\_PORT | 18740 | Decimal integer 1 to 65535: the plugin's port (A-002) |
+| CAMEO\_BRIDGE\_READ\_TIMEOUT\_S | 10 | Positive decimal number of seconds, for read tools (G-008) |
+| CAMEO\_BRIDGE\_WRITE\_TIMEOUT\_S | 30 | Positive decimal number of seconds, for write tools (G-008) |
+
+The server always connects to `127.0.0.1` (A-003, A-004). It has no host setting.
+
+**T3 Behavior.**
+
+- B1 Initialize. (DECISION) The server answers `initialize` with `protocolVersion` `"2025-06-18"` whatever version the client requests; a client that cannot use it disconnects, as MCP version negotiation provides. `capabilities` contains `tools` (an object). `serverInfo` has string `name` and `version`.
+- B2 No plugin needed to start. (DECISION) `initialize`, `notifications/initialized`, `ping` and `tools/list` never contact the plugin, so they succeed with no plugin running.
+- B3 JSON-RPC hygiene. (DECISION) `ping` returns an empty result object. An unknown method returns JSON-RPC error -32601. A notification never gets a reply. Every reply carries the request's `id`.
+- B4 Shutdown. (DECISION) When stdin reaches end of file, the server exits with status 0 within 5 s.
+- B5 Bad configuration. (DECISION) An invalid value for any T2 variable, an empty one included, makes the server exit with a non-zero status before it reads stdin. An unset variable takes its default. It writes nothing to stdout and says why on stderr.
+
+**T4 Examples.** None beyond the MCP specification's own.
+
+**T5 Non-functional.** The server may handle requests one at a time. A client that needs concurrency must not expect it (CL-ELM-001 B9 serializes writes on the plugin side anyway).
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-MCP-001-01 | C | Initialize reply: protocol version, tools capability, serverInfo | B1 |
+| T-MCP-001-02 | C | An unknown requested version still gets `2025-06-18` | B1 |
+| T-MCP-001-03 | C | Initialize, ping and tools/list make no plugin request, and work with no plugin | B2 |
+| T-MCP-001-04 | C | Ping, unknown method -32601, no reply to a notification, ids echoed | B3 |
+| T-MCP-001-05 | C | Every stdout line of a whole session is one JSON-RPC 2.0 message | T2 transport |
+| T-MCP-001-06 | C | Exits 0 within 5 s of stdin closing | B4 |
+| T-MCP-001-07 | C | Invalid port and timeout values exit non-zero with empty stdout | B5 |
+| T-MCP-001-08 | C | Requests go to `127.0.0.1` on CAMEO\_BRIDGE\_PORT | T2 configuration |
+
+#### CL-MCP-002 Tool surface and result mapping
+
+**T1 Intent.** Give every Phase 1 route exactly one tool, and make tool results machine-readable and identical in content to the plugin's replies, so that one contract covers both layers and the server adds no rules of its own.
+
+**T2 Interface.**
+
+**5.3.1 Tool catalogue for api\_version 1 (DECISION; tool names REF).** Every input schema is a JSON Schema object with `"type": "object"`, exactly the listed `properties`, exactly the listed `required` set, and `"additionalProperties": false`. Property types are as in the clause the route belongs to.
+
+| Tool | Properties (required in bold) | Route | Kind |
+| --- | --- | --- | --- |
+| cameo\_status | none | GET /api/v1/status, then GET /api/v1/capabilities | read |
+| cameo\_get\_capabilities | none | GET /api/v1/capabilities | read |
+| cameo\_get\_project | none | GET /api/v1/project | read |
+| cameo\_create\_element | **type**, **name**, **parent\_id**, metaclasses | POST /api/v1/elements | write |
+| cameo\_get\_element | **id** | GET /api/v1/elements/{id} | read |
+| cameo\_query\_elements | **parent\_id**, type, name, stereotype, limit, cursor | POST /api/v1/elements/query | read |
+| cameo\_delete\_element | **id**, allow\_write | POST /api/v1/elements/{id}/delete | write |
+
+**Tool results (DECISION).** Every `tools/call` that names a catalogue tool returns a result, never a JSON-RPC error, even when the call fails:
+
+- Success: `isError` false, `structuredContent` the plugin's `data` object, and `content` exactly one item `{"type": "text", "text": <JSON of structuredContent>}`.
+- Failure: `isError` true, `structuredContent` an error object `{"code", "message", "details"}` exactly as in G-001, and `content` exactly one text item holding its JSON.
+
+Tests compare `structuredContent` and the parsed text, and never the text's formatting.
+
+**Server error codes (DECISION).** These are added to G-012's list of codes the server raises and the plugin never does:
+
+| Code | When | details |
+| --- | --- | --- |
+| PLUGIN\_UNREACHABLE | Nothing accepts a connection on the port, or the connection drops before a full reply | `{"port": n}` |
+| PLUGIN\_OUT\_OF\_SYNC | The plugin answers a catalogue route with ROUTE\_NOT\_FOUND, METHOD\_NOT\_ALLOWED, or a 404 that is not a G-001 envelope | `{"method": "...", "path": "<template from 5.2.1>"}` |
+| PLUGIN\_INCOMPATIBLE | CL-MCP-003 B2 | `{"plugin_api_version": n or null, "missing_routes": [...]}` |
+| PLUGIN\_PROTOCOL\_ERROR | Any other reply that is not a G-001 envelope | `{"http_status": n}` |
+
+Server-side TIMEOUT reuses the plugin's code with `details` `{"timeout_s": x}` (CL-MCP-003 B6).
+
+**T3 Behavior.**
+
+- B1 One tool, one request. (DECISION) A catalogue tool sends exactly one plugin request for its route (cameo\_status sends two, CL-MCP-003 B5) and never retries, because writes are not idempotent (CL-ELM-001 B7).
+- B2 Bodies pass through. (DECISION) For cameo\_create\_element and cameo\_query\_elements the server sends the call's `arguments` object, unchanged, as the request body. It does not validate them. The plugin's B10 checks and their `details` reach the client unchanged, so INVALID\_REQUEST means the same thing in both layers.
+- B3 Path IDs. (DECISION) For cameo\_get\_element and cameo\_delete\_element the server removes `id` from the arguments and percent-encodes it as one path segment: every byte of its UTF-8 form outside RFC 3986's unreserved set (`A-Z a-z 0-9 - . _ ~`) becomes `%XX`, so "/" is sent as `%2F`. cameo\_delete\_element sends what is left of the arguments as its body: `{}` when only `id` was given.
+- B4 Server-side validation. (DECISION) Only arguments that never reach a body are checked by the server, before any plugin request. Each failure is INVALID\_REQUEST with the plugin's `details` conventions (G-014): (1) an argument outside the tool's properties, the alphabetically first one reported (`unknown`), for cameo\_status, cameo\_get\_capabilities, cameo\_get\_project, cameo\_get\_element and cameo\_delete\_element; (2) `id` absent (`missing`), not a string, null included (`wrong_type`), or blank after trimming (`blank`). An absent `arguments` counts as `{}`.
+- B5 Plugin errors pass through. (DECISION) A G-001 failure envelope becomes a failed tool result with the plugin's error object unchanged, except ROUTE\_NOT\_FOUND and METHOD\_NOT\_ALLOWED, which become PLUGIN\_OUT\_OF\_SYNC (CL-HSK-001 B4).
+- B6 Unknown tool. (DECISION) A `tools/call` naming a tool outside the catalogue, or whose `arguments` is present but not an object, returns JSON-RPC error -32602 and makes no plugin request.
+- B7 Listing. (DECISION) `tools/list` returns the catalogue in one page, with no `nextCursor`.
+
+**T4 Examples.** F-MCP-002-a: `cameo_get_element` with `{"id": "a/b"}` against a plugin with no such element sends `GET /api/v1/elements/a%2Fb` and returns `isError` true with `structuredContent` `{"code": "ELEMENT_NOT_FOUND", "message": "...", "details": {"id": "a/b"}}`.
+
+**T5 Non-functional.** No limits beyond the plugin's.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-MCP-002-01 | C | tools/list is exactly 5.3.1: names, properties, required, additionalProperties false, one page | 5.3.1, B7 |
+| T-MCP-002-02 | C | A success result carries the plugin's data as structuredContent and as JSON text | Tool results |
+| T-MCP-002-03 | C | Plugin errors (invalid create, unknown element, no project) reach the client unchanged | B5, B2 |
+| T-MCP-002-04 | C | IDs are percent-encoded as one segment, including "/", space, "%" and non-ASCII | B3, F-MCP-002-a |
+| T-MCP-002-05 | C | Create and query arguments are sent verbatim, invalid ones included | B2 |
+| T-MCP-002-06 | C | Delete sends its remaining arguments as the body, `{}` when only `id` is given | B3 |
+| T-MCP-002-07 | C | Server-side validation: unknown arguments and bad IDs, with no plugin request | B4 |
+| T-MCP-002-08 | C | Unknown tool and non-object arguments are -32602; absent arguments mean `{}` | B6, B4 |
+| T-MCP-002-09 | C | The Phase 1 exit scenario (5.1) end to end through the MCP tools, against the fake plugin | 5.1, B1 |
+| T-MCP-002-10 | C | Each tool sends exactly one request (status two) and never retries | B1 |
+
+#### CL-MCP-003 Plugin guard: compatibility, reachability and timeouts
+
+**T1 Intent.** Detect a mismatched or missing plugin before any model call, turn every way the plugin can fail into a stable error code, and never leave a client waiting longer than G-008 allows. This clause makes CL-HSK-001 B3 and B4 and CL-HSK-002 B1 and B2 precise.
+
+**T2 Interface.** No tools of its own. The server's own API version is 1, and it needs all seven routes in 5.2.1.
+
+**T3 Behavior.**
+
+- B1 When the check runs. (DECISION) Before the first call of any tool other than cameo\_status, and whenever no check result is held, the server reads GET /api/v1/capabilities. It holds the result, compatible or not, until cameo\_status runs again (which always checks afresh) or any plugin request fails as PLUGIN\_UNREACHABLE (which drops it). A failed capabilities request is not held as a result.
+- B2 Compatibility. (DECISION) The plugin is compatible when the capabilities reply is a success envelope whose `api_version` and `min_client_api_version` are integers, whose `min_client_api_version` is at most 1, and whose `routes` contain every 5.2.1 route. Otherwise every tool except cameo\_status returns PLUGIN\_INCOMPATIBLE without calling its route. `plugin_api_version` is the reply's `api_version` when that is an integer, and null otherwise. `missing_routes` lists the needed routes that are not offered, as `{"method", "path"}` objects sorted by path and then method (all seven when `routes` is absent or not a list). This is the `details` CL-HSK-002 B1 names.
+- B3 Check failures. (DECISION) If the capabilities request fails, the tool returns that failure (PLUGIN\_UNREACHABLE, PLUGIN\_OUT\_OF\_SYNC, PLUGIN\_PROTOCOL\_ERROR or TIMEOUT) and the check runs again on the next call.
+- B4 Precedence. (DECISION) For any tool call: (1) JSON-RPC errors (CL-MCP-002 B6), (2) server-side INVALID\_REQUEST (CL-MCP-002 B4), (3) the compatibility check (B1 to B3), (4) the route request and its result (CL-MCP-002 B5). This mirrors G-010: checks that need no I/O come first.
+- B5 Status. (DECISION) cameo\_status is never refused for incompatibility. It sends GET /api/v1/status and, if that succeeds, runs a fresh check (B1). Its result is the status `data` plus `compatibility`: `{"clientCompatible": bool, "client_api_version": 1, "plugin_api_version": n or null, "missing_routes": [...]}`, with the B2 rules. If the check fails as in B3, clientCompatible is false, plugin\_api\_version is null and all seven routes are missing. A failed status request makes the tool fail with that error. Once a status call finds the plugin compatible, the other tools work again: this is how a client recovers after redeploying (CL-HSK-001 B3).
+- B6 Timeouts. (DECISION) The server waits at most CAMEO\_BRIDGE\_WRITE\_TIMEOUT\_S for a write tool's request and CAMEO\_BRIDGE\_READ\_TIMEOUT\_S for every other request, the capabilities check included (5.3.1 Kind). When that time passes, the tool returns TIMEOUT with `details` `{"timeout_s": x}`, where x is the limit as configured. A write that timed out may still have been committed by the plugin, so the client must read back before repeating it.
+- B7 Unreachable. (DECISION) A refused connection, or one that drops before a complete reply, is PLUGIN\_UNREACHABLE. It is never cached (B1): the next call tries again.
+
+**T4 Examples.** F-MCP-003-a: a plugin whose capabilities omit `POST /api/v1/elements/{id}/delete` makes cameo\_get\_project return PLUGIN\_INCOMPATIBLE with `details` `{"plugin_api_version": 1, "missing_routes": [{"method": "POST", "path": "/api/v1/elements/{id}/delete"}]}`, and GET /api/v1/project is never sent.
+
+**T5 Non-functional.** Timeouts as B6. The check adds one read before the first tool call and after each reconnect.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-MCP-003-01 | C | One capabilities read before the first tool call, then none until status runs | B1 |
+| T-HSK-002-05 | C | A missing route refuses every non-status tool with PLUGIN\_INCOMPATIBLE and exact details, and sends no route request | B2, F-MCP-003-a |
+| T-MCP-003-02 | C | `min_client_api_version` above 1, and malformed capabilities, are incompatible | B2 |
+| T-HSK-001-04 | C | Status reports clientCompatible false and other tools are refused; after a fix, a status call restores them | B5, CL-HSK-001 B3 |
+| T-MCP-003-03 | C | No plugin: PLUGIN\_UNREACHABLE with the port, for status and other tools; a plugin started later is used at once | B3, B7 |
+| T-MCP-003-04 | C | ROUTE\_NOT\_FOUND, METHOD\_NOT\_ALLOWED and an HTML 404 are PLUGIN\_OUT\_OF\_SYNC with the route template | CL-MCP-002 B5, CL-HSK-001 B4 |
+| T-MCP-003-05 | C | An HTML 500 and a 200 that is not JSON are PLUGIN\_PROTOCOL\_ERROR | Server error codes |
+| T-MCP-003-06 | C | Read timeout gives TIMEOUT; a write slower than the read limit but within the write limit succeeds, and nothing is retried | B6, CL-MCP-002 B1 |
+| T-MCP-003-07 | C | Server-side INVALID\_REQUEST comes before the compatibility check | B4 |
+| T-MCP-003-08 | C | The status result: status data plus the compatibility object, in compatible and failed-check cases | B5 |
+
 ## 6. Worked clause: CL-HSK-001 Status
 
 **T1 Intent.** Let a client learn, cheaply and without touching the model, whether the plugin is alive and whether it matches the client.
@@ -288,7 +432,7 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, PROTECTED\_E
 
 **T5 Non-functional.** Loopback bind only; local response under 1 s (DECISION).
 
-**Tests.** T-HSK-001-01 schema validates (contract layer). T-HSK-001-02 no-project case (Java handler against the fake executor). T-HSK-001-03 answers while the fake EDT is blocked. T-HSK-001-04 mismatch refuses other tools. T-HSK-001-05 non-loopback bind is rejected. T-HSK-001-06 live conformance of -01 and -02.
+**Tests.** T-HSK-001-01 schema validates (contract layer). T-HSK-001-02 no-project case (Java handler against the fake executor). T-HSK-001-03 answers while the fake EDT is blocked. T-HSK-001-04 mismatch refuses other tools (layer C, CL-MCP-003 B5). T-HSK-001-05 non-loopback bind is rejected. T-HSK-001-06 live conformance of -01 and -02.
 
 ### 6.1 CL-PRJ-001 Get project
 
@@ -369,7 +513,7 @@ Illustrative payloads in the DECISION schema. They are replaced by captured payl
 
 ### 7.6 Test obligations
 
-Layers: C is the Python server against the fake plugin, J is the Java handler against the fake Cameo executor, L is live conformance, and P is the black-box conformance suite against a plugin's HTTP boundary (it runs against the fake plugin, the implementer's plugin and a live Cameo).
+Layers: C is the Python server against the fake plugin or a scripted stub plugin, driven over MCP stdio (Section 5.3), J is the Java handler against the fake Cameo executor, L is live conformance, and P is the black-box conformance suite against a plugin's HTTP boundary (it runs against the fake plugin, the implementer's plugin and a live Cameo).
 
 | Test | Layer | Asserts | Backed by |
 | --- | --- | --- | --- |
@@ -432,7 +576,10 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | Discover the plugin's routes and refuse a mismatch | CL-HSK-002 | T-HSK-002-01 to -05 | None needed; F-HSK-002-a |
 | Read back an element and list a parent's children | CL-ELM-002 | T-ELM-002-01 to -09b | P-ELM-012, P-ELM-013; F-ELM-002-a to -d |
 | Delete safely: preview first, root protected | CL-ELM-003 | T-ELM-003-01 to -08 | P-ELM-020, P-ELM-021; F-ELM-003-a to -d |
-| Phase 1 works end to end | 5.1 exit criteria | T-PH1-001 | All Phase 1 probes |
+| Phase 1 works end to end | 5.1 exit criteria | T-PH1-001, T-MCP-002-09 | All Phase 1 probes |
+| An MCP client can launch and talk to the server | CL-MCP-001 | T-MCP-001-01 to -08 | None needed |
+| Every route has one tool; results and errors are machine-readable | CL-MCP-002 | T-MCP-002-01 to -10 | None needed; F-MCP-002-a |
+| A mismatched, missing or slow plugin fails fast with a stable code | CL-MCP-003 | T-MCP-003-01 to -08, T-HSK-001-04, T-HSK-002-05 | None needed; F-MCP-003-a |
 
 ## 10. Decisions log
 
@@ -455,6 +602,12 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-015 | Query semantics: exact filters with no subtyping, cursors bound to parent and filters but not limit, no empty last page, paging consistent only while children are unchanged (CL-ELM-002 B8, B9, B12) | Proposed |
 | D-016 | Delete: a body is required, only a JSON boolean true commits, and the root is protected in preview too (CL-ELM-003 B4, B10) | Proposed |
 | D-017 | The Phase 1 exit scenario is itself a conformance test (T-PH1-001), run against the fake and later against a live Cameo | Decided |
+| D-018 | MCP over stdio at protocol revision 2025-06-18; configuration by environment only; the server always connects to 127.0.0.1 (CL-MCP-001) | Proposed |
+| D-019 | Every tool failure is a tool result with isError and the G-001 error object, never a JSON-RPC error; only an unknown tool or non-object arguments are JSON-RPC errors (CL-MCP-002) | Proposed |
+| D-020 | The server validates only what never reaches a body (unknown arguments of body-less tools, path IDs) and passes create and query arguments through unchanged, so INVALID\_REQUEST details have one source (CL-MCP-002 B2, B4) | Proposed |
+| D-021 | New server code PLUGIN\_PROTOCOL\_ERROR for replies that are not envelopes; a non-envelope 404 is PLUGIN\_OUT\_OF\_SYNC (CL-MCP-002) | Proposed |
+| D-022 | The compatibility result is held until a status call or an unreachable plugin; status always rechecks and is the recovery path after a redeploy (CL-MCP-003 B1, B5) | Proposed |
+| D-023 | Timeouts are configurable (CAMEO\_BRIDGE\_READ\_TIMEOUT\_S, CAMEO\_BRIDGE\_WRITE\_TIMEOUT\_S); create and delete are writes, everything else reads; no retries (CL-MCP-003 B6) | Proposed |
 
 ## 11. Contract defect log (blind builds)
 
@@ -483,7 +636,7 @@ One row per question, assumption or deviation raised by an implementer.
 - Probe-discovered behaviors that no reference documentation mentions.
 - Implementer edits to approved tests (target: zero).
 
-## 13. Executable artifacts (status at v0.4)
+## 13. Executable artifacts (status at v0.5)
 
 Two packages, built tests first and each verified from a fresh unzip. Nothing has run against a live Cameo yet.
 
@@ -493,9 +646,11 @@ Two packages, built tests first and each verified from a fresh unzip. Nothing ha
 | Fake plugin | Implementer | All seven Phase 1 routes per the contract; 501 UNMODELED where CL-ELM-001 B5 and B6 are OPEN | Passes the suite in all three scenarios |
 | Fixtures | Implementer | 18 request and response pairs for six clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
 | Fault injection | Implementer | 16 deliberate defects in the fake, each breaking one rule | All 16 caught by the intended test |
+| Server conformance suite | Implementer | 28 layer-C test methods over MCP stdio: CL-MCP-001 (8), CL-MCP-002 (10), CL-MCP-003 (8, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server; none is skipped |
+| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite; 16 injected faults, each caught by the intended test |
 | Probe harness | Authors | 10 draft probes: P-ENV-001, P-PRJ-001, P-SES-001, P-ELM-001 to -003, -012, -013, -020 and -021 | 74 harness tests pass; no probe has run live |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor and its tests pass against a Python stand-in that catches 11 injected shim faults. The Groovy itself has not been run |
 
-Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07 and T-HSK-001-03 and -04, and the clauses still marked Outline.
+Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07 and T-HSK-001-03, and the clauses still marked Outline.
 
 

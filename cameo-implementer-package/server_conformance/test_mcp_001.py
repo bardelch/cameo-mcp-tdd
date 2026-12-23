@@ -1,0 +1,95 @@
+"""CL-MCP-001 Transport, lifecycle and configuration."""
+import json
+import subprocess
+import time
+
+from contract_constants import MCP_PROTOCOL_VERSION
+
+from .base import ServerCase, free_port, server_command
+from .mcp_client import McpClient
+
+
+class TransportTests(ServerCase):
+    def test_t_mcp_001_01_initialize_reply(self):
+        stub = self.stub()
+        result = self.launch(stub.port).initialize()["result"]
+        self.assertEqual(result["protocolVersion"], MCP_PROTOCOL_VERSION)
+        self.assertIsInstance(result["capabilities"].get("tools"), dict)
+        self.assertIsInstance(result["serverInfo"]["name"], str)
+        self.assertIsInstance(result["serverInfo"]["version"], str)
+
+    def test_t_mcp_001_02_unknown_requested_version_gets_the_contract_version(self):
+        stub = self.stub()
+        result = self.launch(stub.port).initialize(version="1999-01-01")["result"]
+        self.assertEqual(result["protocolVersion"], MCP_PROTOCOL_VERSION)
+
+    def test_t_mcp_001_03_handshake_and_listing_need_no_plugin(self):
+        stub = self.stub()
+        client = self.server(stub.port)
+        self.assertEqual(client.request("ping")["result"], {})
+        self.assertIn("result", client.request("tools/list"))
+        self.assertEqual(stub.seen, [], "initialize, ping and tools/list must not contact the plugin")
+        nobody = self.server(free_port())
+        self.assertIn("result", nobody.request("tools/list"))
+
+    def test_t_mcp_001_04_jsonrpc_hygiene(self):
+        client = self.server(free_port())
+        self.assertEqual(client.request("ping")["result"], {})
+        self.assert_jsonrpc_error(client.request("no/such/method"), -32601)
+        client.notify("notifications/cancelled", {"requestId": 999, "reason": "test"})
+        client.notify("no/such/notification")
+        self.assertEqual(client.drain(1.0), [], "a notification must never get a reply")
+        for rid in ("str-id", 7, 0):
+            client.send({"jsonrpc": "2.0", "id": rid, "method": "ping"})
+            (reply,) = client.drain(2.0)
+            self.assertEqual(reply.get("id"), rid)
+            self.assertEqual(reply.get("result"), {})
+
+    def test_t_mcp_001_05_stdout_carries_only_jsonrpc(self):
+        stub = self.stub()
+        client = self.server(stub.port)
+        client.request("tools/list")
+        client.call_tool("cameo_status")
+        client.call_tool("cameo_get_element", {"id": "x"})
+        client.call_tool("cameo_get_element", {})
+        client.call_tool("no_such_tool")
+        client.request("no/such/method")
+        client.close()
+        self.assertTrue(client.lines)
+        for line in client.lines:
+            with self.subTest(line=line[:80]):
+                self.assertTrue(line.endswith(b"\n"))
+                message = json.loads(line.decode("utf-8"))
+                self.assertIsInstance(message, dict)
+                self.assertEqual(message.get("jsonrpc"), "2.0")
+
+    def test_t_mcp_001_06_exits_cleanly_when_stdin_closes(self):
+        client = self.server(free_port())
+        started = time.monotonic()
+        code = client.close(timeout=5.0)
+        self.assertEqual(code, 0, f"exit status {code}")
+        self.assertLess(time.monotonic() - started, 5.0)
+
+    def test_t_mcp_001_07_bad_configuration_exits_non_zero(self):
+        cases = [
+            {"CAMEO_BRIDGE_PORT": "abc"}, {"CAMEO_BRIDGE_PORT": "0"}, {"CAMEO_BRIDGE_PORT": "70000"},
+            {"CAMEO_BRIDGE_PORT": ""}, {"CAMEO_BRIDGE_READ_TIMEOUT_S": "0"},
+            {"CAMEO_BRIDGE_READ_TIMEOUT_S": "fast"}, {"CAMEO_BRIDGE_WRITE_TIMEOUT_S": "-1"},
+        ]
+        for env in cases:
+            with self.subTest(env=env):
+                client = McpClient(server_command(), {"CAMEO_BRIDGE_PORT": "18740", **env})
+                self.addCleanup(client.close)
+                try:
+                    code = client.proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    self.fail(f"server kept running with {env}")
+                client.close()
+                self.assertNotEqual(code, 0)
+                self.assertEqual(client.lines, [], "nothing may be written to stdout")
+
+    def test_t_mcp_001_08_uses_loopback_on_the_configured_port(self):
+        stub = self.stub()
+        client = self.server(stub.port)
+        self.assert_tool_ok(client.call_tool("cameo_get_project"))
+        self.assertTrue(stub.seen, "the plugin on CAMEO_BRIDGE_PORT received nothing")

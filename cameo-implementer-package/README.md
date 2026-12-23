@@ -1,4 +1,4 @@
-# Cameo MCP Bridge: implementer package v0.4
+# Cameo MCP Bridge: implementer package v0.5
 
 Everything you may use, besides the contract document, to build the bridge. Build from the
 contract alone: there is no reference repository and no probe harness in this package, and
@@ -10,6 +10,7 @@ you must not look for them.
 | --- | --- |
 | `contract_constants.py` | Machine-readable extract of the contract: routes' field sets, type tokens, error-to-status map. The document wins if they differ. |
 | `conformance/` | Black-box tests for the plugin's HTTP boundary: every Phase 1 clause (CL-GLB-001, CL-HSK-001, CL-HSK-002, CL-PRJ-001, CL-ELM-001, CL-ELM-002, CL-ELM-003) plus the Phase 1 end-to-end scenario T-PH1-001. Test names carry the contract test IDs. |
+| `server_conformance/` | Layer-C tests of your Python MCP server (contract Section 5.3: CL-MCP-001 to -003, plus T-HSK-001-04 and T-HSK-002-05). They launch your server over stdio and point it at the fake plugin or a scripted stub plugin. |
 | `fake_plugin/` | A contract-derived fake of the plugin, for building the Python MCP server without Cameo. |
 | `fixtures/` | Request/response pairs per clause (illustrative until replaced by live captures). |
 | `selfcheck/` | Tests of this package itself: the fake passes the suite in every scenario, every test runs in at least one scenario, the suite catches 16 injected faults, fixtures match the fake. |
@@ -22,6 +23,15 @@ Python 3.10+, standard library only.
 
 Scenarios: `no-project`, `uml-project` (no SysML profile), `sysml-project`.
 
+## Check your Python MCP server against the contract
+
+    CAMEO_SERVER_CMD="python -m cameo_mcp_server" \
+    python -m unittest discover -s server_conformance -t . -v
+
+`CAMEO_SERVER_CMD` is the command that starts your server (contract CL-MCP-001). Each test starts
+its own server process with `CAMEO_BRIDGE_PORT` and the timeout variables set, and its own plugin on
+a free port, so nothing needs to be running first. The whole suite takes about a minute.
+
 ## Check a plugin against the contract
 
     CAMEO_CONFORMANCE_URL=http://127.0.0.1:18740 \
@@ -30,8 +40,8 @@ Scenarios: `no-project`, `uml-project` (no SysML profile), `sysml-project`.
     python -m unittest discover -s conformance -t . -v
 
 Run it once per scenario: tests that need another scenario are skipped, never faked.
-`CAMEO_CONFORMANCE_DISPOSABLE=yes` is required by the tests that create elements, because the
-slice has no delete clause; use a disposable project.
+`CAMEO_CONFORMANCE_DISPOSABLE=yes` is required by the tests that create elements; use a disposable
+project.
 
 ## Check this package
 
@@ -53,5 +63,4 @@ slice has no delete clause; use a disposable project.
   probe has run yet.
 - Tests that need control of Cameo internals: T-ELM-001-05 (atomic failure), -06 (one session
   per request), -07 (serialization), T-HSK-001-03 (answers while the EDT is busy).
-- Python-server tests (layer C): T-HSK-001-04 and T-HSK-002-05.
 - Phase 2 clauses (relationships and diagrams), which are not written yet.

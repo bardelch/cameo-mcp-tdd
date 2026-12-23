@@ -9,8 +9,8 @@ Cameo API name the probes use.
 The harness is well built and the shim works on its first real run: `doctor` passed 18/18 in both
 project and no-project modes, restart keeps the token, and the stop script works. Two defects could
 produce **false evidence** or **unannounced model writes**, though, and both should be fixed before
-the first live run. The fixes for everything below are applied to `cameo-probe/` in the commit
-"Apply author-package review fixes". Tests went from 74 to 87, all green.
+the first live run. The fixes for everything below are applied to `cameo-probe/` in this
+repository. Tests went from 74 to 87, all green.
 
 ## Findings, most severe first
 1. **In-snippet failures were recorded as evidence** (`runner.py`). Only transport errors failed a run.

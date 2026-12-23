@@ -1,0 +1,42 @@
+"""Fault injection: each deliberately broken reference server is caught by the intended test."""
+import unittest
+
+from reference_server.server import FAULTS
+
+from .helpers import run_suite
+
+EXPECTED = {
+    "no_compat_check": "t_hsk_002_05",
+    "check_every_call": "t_mcp_003_01",
+    "status_refused_when_incompatible": "t_hsk_001_04",
+    "keep_result_after_unreachable": "t_mcp_003_03",
+    "encode_keep_slash": "t_mcp_002_04",
+    "validate_create": "t_mcp_002_05",
+    "jsonrpc_errors_for_tool_failures": "t_mcp_002_03",
+    "single_timeout": "t_mcp_003_06",
+    "retry_writes": "t_mcp_002_10",
+    "log_to_stdout": "t_mcp_001_05",
+    "html_404_protocol_error": "t_mcp_003_04",
+    "missing_routes_unsorted": "t_hsk_002_05",
+    "ignore_port_env": "t_mcp_001_08",
+    "contact_plugin_on_initialize": "t_mcp_001_03",
+    "default_on_bad_config": "t_mcp_001_07",
+    "pass_route_not_found": "t_mcp_003_04",
+}
+
+
+class ServerSuiteHasTeeth(unittest.TestCase):
+    def test_every_fault_has_an_expected_catcher(self):
+        self.assertEqual(set(EXPECTED), set(FAULTS))
+
+    def test_each_fault_is_caught_by_its_test(self):
+        for fault, test in EXPECTED.items():
+            with self.subTest(fault=fault):
+                result = run_suite(faults=(fault,), only=test)
+                failing = [t.id() for t, _ in result.failures + result.errors]
+                self.assertTrue(any(test in f for f in failing),
+                                f"fault {fault!r} was not caught by {test}")
+
+
+if __name__ == "__main__":
+    unittest.main()
