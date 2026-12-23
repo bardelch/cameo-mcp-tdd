@@ -15,9 +15,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
-from contract_constants import (API_VERSION, BASE_METACLASS, CANONICAL_TYPE, DELETE_FIELDS, ERROR_STATUS,
+from contract_constants import (API_VERSION, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, ERROR_STATUS,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, QUERY_FIELDS, QUERY_LIMIT_DEFAULT,
-                                QUERY_LIMIT_MAX, PARENT_KINDS_PROBED, PARENT_RULES, REQUEST_FIELDS, ROOT_TYPE, ROUTES_V1, SCENARIOS,
+                                QUERY_LIMIT_MAX, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, ROOT_TYPE, ROUTES_V1, SCENARIOS,
                                 SUPPORTED_TYPES, SYSML_TYPES)
 
 # Deliberate defects, used by selfcheck/ to prove the conformance suite catches them.
@@ -30,7 +30,7 @@ FAULTS = (
     "get_omits_stereotypes", "type_filter_follows_subtyping", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     # v0.5
-    "reject_duplicate_names", "accept_any_parent",
+    "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
 )
 
 # Only used by the type_filter_follows_subtyping fault.
@@ -231,7 +231,10 @@ class FakeModel:
             parent_meta = BASE_METACLASS.get(parent["type"], parent["type"])
             if child_meta not in PARENT_RULES or parent_meta not in PARENT_KINDS_PROBED:
                 raise _unmodeled("B6")                    # this pair has not been probed
-            if parent_meta not in PARENT_RULES[child_meta] and "accept_any_parent" not in self.faults:
+            if child_meta in PARENT_RULES_PARTIAL and parent_meta not in PARENT_RULES[child_meta]:
+                raise _unmodeled("B6")                    # row only partly probed (P-ELM-014)
+            refused = (child_meta, parent_meta) in BRIDGE_REFUSED_PAIRS and "initial_state_in_machine" not in self.faults
+            if (parent_meta not in PARENT_RULES[child_meta] or refused) and "accept_any_parent" not in self.faults:
                 raise ApiError("INVALID_PARENT_FOR_TYPE", f"a {kind} cannot be owned by a {parent['type']}",
                                {"type": kind, "parent_type": parent["type"]})
             if "reject_duplicate_names" in self.faults and any(self.elements[c]["name"] == name for c in parent["children"]):
@@ -245,6 +248,18 @@ class FakeModel:
                 "children": [],
             }
             parent["children"].append(new_id)
+            if kind == "StateMachine" and "no_default_region" not in self.faults:
+                # B12 (D-030): a new StateMachine comes with one Region, created in the same session.
+                region_id = _new_id()
+                if "unnamed_default_region" in self.faults:
+                    region_name = ""
+                elif "fixed_region_name" in self.faults:
+                    region_name = "Region"
+                else:
+                    region_name = DEFAULT_REGION_NAME.format(machine=stored)
+                self.elements[region_id] = {"type": "Region", "name": region_name, "parent_id": new_id,
+                                            "stereotypes": [], "children": []}
+                self.elements[new_id]["children"].append(region_id)
             return _ok(self._public(new_id))
 
     # -- CL-ELM-002

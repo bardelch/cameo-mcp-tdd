@@ -89,7 +89,7 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
         # Backlog probes (contract section 8), written 2026-12-23.
         "P-SES-002": "CL-ELM-001", "P-SES-003": "CL-ELM-001", "P-THR-001": "CL-ELM-002",
         "P-THR-002": "CL-MCP-003", "P-ELM-004": "CL-ELM-001", "P-ELM-010": "CL-ELM-001",
-        "P-ELM-011": "CL-ELM-001",
+        "P-ELM-011": "CL-ELM-001", "P-ELM-014": "CL-ELM-001",
     }
 
     def test_phase_one_probes_exist_and_name_their_clause(self):

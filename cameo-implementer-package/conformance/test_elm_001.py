@@ -62,6 +62,24 @@ class CreateElementTests(ConformanceCase):
                           details={"type": "Property", "parent_type": "Package"})
 
     @needs("uml-project", "sysml-project", mutates=True)
+    def test_t_elm_001_16_state_machines_come_with_a_region(self):
+        """B12 (D-030): a StateMachine is created with one Region; states and initial pseudostates go in a Region."""
+        machine = self.create_ok("StateMachine", "M", self.fresh_package())
+        (region,) = self.query_all(parent_id=machine["id"])
+        self.assertEqual((region["type"], region["name"]), ("Region", "M region"))
+        state = self.create_ok("State", "S", region["id"])
+        self.assertEqual(state["parent_id"], region["id"])
+        initial = self.create_ok("InitialState", "start", region["id"])
+        self.assertEqual(initial["type"], "Pseudostate")
+        for token in ("State", "InitialState", "Pseudostate"):
+            with self.subTest(token=token):
+                self.assert_error(self.create(type=token, name="loose", parent_id=machine["id"]),
+                                  "INVALID_PARENT_FOR_TYPE", details={"type": token, "parent_type": "StateMachine"})
+        second = self.create_ok("Region", "second", machine["id"])
+        self.assertEqual(sorted(r["id"] for r in self.query_all(parent_id=machine["id"], type="Region")),
+                         sorted([region["id"], second["id"]]))
+
+    @needs("uml-project", "sysml-project", mutates=True)
     def test_t_elm_001_02a_no_supported_token_is_rejected_as_unsupported(self):
         root = self.root_id()
         for token in SUPPORTED_TYPES:

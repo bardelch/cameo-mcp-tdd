@@ -8,8 +8,9 @@ class ModelElementsManager {
     if (!owner.isEditable()) throw new ReadOnlyElementException("owner is read-only")
     // A few containment rules, so P-ELM-010 sees both outcomes: states live in regions, regions in
     // state machines, stereotypes in profiles.
-    def required = [State: "Region", Pseudostate: "Region", Region: "StateMachine", Stereotype: "Profile"][e.metaName()]
-    if (required != null && owner.metaName() != required) throw new IllegalArgumentException(e.metaName() + " cannot be owned by " + owner.metaName())
+    def required = [State: ["Region"], Pseudostate: ["Region", "StateMachine"], Region: ["StateMachine", "State"],
+                    Stereotype: ["Profile"]][e.metaName()]
+    if (required != null && !(owner.metaName() in required)) throw new IllegalArgumentException(e.metaName() + " cannot be owned by " + owner.metaName())
     owner.rawOwned() << e
     e.owner = owner
     sm.record { owner.rawOwned().remove(e); e.owner = null }

@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 17 Phase 1 probes are reviewed, all on Cameo 2024x Refresh 3 HF3. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and 17 of the 18 Phase 1 probes are reviewed, all on Cameo 2024x Refresh 3 HF3; P-ELM-014 (state machine structure, for B12) awaits its live run. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
 
 ## 2. How to read this contract
 
@@ -483,14 +483,14 @@ Response `data` (DECISION): `id`, `type` (canonical token), `name`, `parent_id`,
 
 Error codes (all DECISION; Cameo exceptions observed live: `IllegalArgumentException` from `addElement` for an incompatible parent (B6), `IllegalStateException` from `createSession` when a session is open (G-004), `ReadOnlyElementException` for a read-only element (CL-ELM-003 B8)): INVALID\_REQUEST, UNSUPPORTED\_TYPE, PARENT\_NOT\_FOUND, NO\_ACTIVE\_PROJECT, REQUIRED\_PROFILE\_MISSING, INVALID\_PARENT\_FOR\_TYPE, SESSION\_CONFLICT, TIMEOUT, INTERNAL\_ERROR.
 
-**7.2.1 Supported type tokens (REF, from the reference README):** Package, Profile, Stereotype, Class, Block, Property, FlowProperty, Port, Interface, Activity, UseCase, Actor, StateMachine, State, Pseudostate, InitialState, Requirement, InterfaceBlock, ConstraintBlock, ValueType, DataType, Signal, Enumeration, Component, Comment, Constraint, CallBehaviorAction, OpaqueAction, ActivityPartition, InitialNode, ActivityFinalNode, FlowFinalNode, DecisionNode, MergeNode, ForkNode, JoinNode, InputPin, OutputPin, Operation. The SysML aliases the reference names are Block, Requirement, ConstraintBlock, InterfaceBlock, ValueType and FlowProperty; the complete SysML set is OPEN.
+**7.2.1 Supported type tokens (REF, from the reference README):** Package, Profile, Stereotype, Class, Block, Property, FlowProperty, Port, Interface, Activity, UseCase, Actor, StateMachine, Region, State, Pseudostate, InitialState, Requirement, InterfaceBlock, ConstraintBlock, ValueType, DataType, Signal, Enumeration, Component, Comment, Constraint, CallBehaviorAction, OpaqueAction, ActivityPartition, InitialNode, ActivityFinalNode, FlowFinalNode, DecisionNode, MergeNode, ForkNode, JoinNode, InputPin, OutputPin, Operation. The SysML aliases the reference names are Block, Requirement, ConstraintBlock, InterfaceBlock, ValueType and FlowProperty; the complete SysML set is OPEN. Region is not in the reference's list; the contract adds it (DECISION, D-030), so that States have a parent (B12).
 
 ### 7.3 T3 Behavior
 
 - **B1 SysML types need their stereotype.** (LIVE, P-ELM-002 and P-ELM-004, 2026-12-23, Cameo 2024x Refresh 3 HF3) Without SysML, `StereotypesHelper.getStereotype(project, "Block", "SysML")` returns null, and applying a null stereotype throws `IllegalArgumentException` and applies nothing. With SysML, all six SysML stereotypes in 7.2.1 resolve under profile name "SysML", although they are owned by its sub-packages (Block and ValueType in Blocks, ConstraintBlock in ConstraintBlocks, InterfaceBlock and FlowProperty in Ports&Flows, Requirement in Requirements); `addStereotype` on a new Class makes a Block whose eClass stays `Class` while its human type becomes `Block`. (DECISION) For each SysML type the element is created with the matching SysML stereotype applied. If the stereotype cannot be resolved the request fails with REQUIRED\_PROFILE\_MISSING and creates nothing. It must never fall back to a plain UML element. Cameo supplies the lookup; the error is a bridge rule layered on top of it, because Cameo would only throw.
 - **B2 Atomic on failure.** (DECISION; mechanism LIVE through P-SES-001, see G-006) Any failure after the session opens cancels it and leaves the model unchanged.
 - **B3 One session, one undo step.** (LIVE, P-SES-002, 2026-12-23, Cameo 2024x Refresh 3 HF3) Each request opens and closes exactly one session, so Cameo's undo reverts the whole creation: after two committed sessions, one `project.getCommandHistory().undo()` (class `com.nomagic.magicdraw.commands.CommandHistory`) removed the whole second session, a package and the class inside it, and kept the first.
-- **B4 Pseudostate.** (REF plus DECISION D-004) Creates an initial pseudostate and echoes type Pseudostate. InitialState creates the same thing and is an alias: the create response and every later read report it as Pseudostate (D-012). Other pseudostate kinds are out of scope and are rejected with UNSUPPORTED\_TYPE.
+- **B4 Pseudostate.** (REF plus DECISION D-004) Creates an initial pseudostate and echoes type Pseudostate. InitialState creates the same thing and is an alias: the create response and every later read report it as Pseudostate (D-012). Other pseudostate kinds are out of scope and are rejected with UNSUPPORTED\_TYPE. Its parent must be a Region (B12).
 - **B5 Duplicate names.** (LIVE, P-ELM-003, 2026-12-23, Cameo 2024x Refresh 3 HF3) Cameo lets two siblings share a name; each gets its own ID. (DECISION) The bridge adopts this: a create never fails because a sibling has the same name. Test T-ELM-001-11.
 - **B6 Parent compatibility.** (DECISION, D-029) Cameo decides: the plugin adds the element with `ModelElementsManager.addElement` and, if that throws `IllegalArgumentException`, cancels the session and returns 422 INVALID\_PARENT\_FOR\_TYPE with `details` `{"type": <token>, "parent_type": <the parent's reported type>}`. SysML tokens and InitialState take their base metaclass's row and column (`BASE_METACLASS` in `contract_constants.py`). (LIVE, P-ELM-010 r1 and r2, 2026-12-23, Cameo 2024x Refresh 3 HF3) What Cameo accepts for all 32 metaclass tokens under 11 parent kinds; every other pair threw `IllegalArgumentException` (also `PARENT_RULES` in `contract_constants.py`):
 
@@ -506,13 +506,14 @@ Error codes (all DECISION; Cameo exceptions observed live: `IllegalArgumentExcep
 | ActivityFinalNode, ActivityPartition, CallBehaviorAction, DecisionNode, FlowFinalNode, ForkNode, InitialNode, JoinNode, MergeNode, OpaqueAction | Activity |
 | State | Region |
 
-  Not yet probed: parent kinds outside these eleven (for example an Enumeration, a Signal or a CallBehaviorAction as the parent); the plugin still lets Cameo decide, and the fake answers 501. Open: a State needs a Region, and no 7.2.1 token creates one.
+  Not yet probed: parent kinds outside these eleven (for example an Enumeration, a Signal or a CallBehaviorAction as the parent); the plugin still lets Cameo decide, and the fake answers 501. Region as a child is known only under a StateMachine (B12); the fake answers 501 for its other parents until P-ELM-014.
 - **B7 Not idempotent.** (DECISION) Repeating a request creates another element, subject to B5.
 - **B8 Names.** (LIVE, P-ELM-011 r1 and r2, 2026-12-23, Cameo 2024x Refresh 3 HF3) Cameo accepts every one of the 31 named metaclass tokens with no name, a null, an empty or an all-spaces name. It stores "" for no name and for null, and keeps "" and "   " as given; a read never returns a null name for a named element. Comment is not a named element. (DECISION) The bridge stays stricter than Cameo: `name` is required and non-blank (B10).
 - **B9 Serialization.** (REF) Concurrent create requests are serialized; the second waits, and neither interleaves with the other's session.
 
 * **B10 Request validation.** (DECISION) The first failing check returns INVALID\_REQUEST with `details` `{"reason": ...}`, plus `"field"` where a field applies. In order: (1) the body is not a JSON object (`not_a_json_object`, no field); (2) a field other than type, name, parent\_id or metaclasses is present, the alphabetically first one reported (G-014) (`unknown`); (3) for type, name and parent\_id in that order, the field is absent (`missing`), is not a string (`wrong_type`) or is blank after trimming (`blank`); (4) metaclasses is present on a type other than Stereotype (`not_allowed`) or is not an array of strings (`wrong_type`). Tests: T-ELM-001-09.
 * **B11 Error precedence.** (DECISION) First match wins, in this order: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, UNSUPPORTED\_TYPE, PARENT\_NOT\_FOUND, REQUIRED\_PROFILE\_MISSING, INVALID\_PARENT\_FOR\_TYPE. Tests: T-ELM-001-10a to -10d.
+* **B12 State machines.** (DECISION, D-030) UML puts states in Regions, not directly in a StateMachine, and Cameo accepts a State only in a Region (B6, LIVE). So: (1) creating a StateMachine also creates one Region inside it, named after the machine: its name plus " region", so machine "M" gets "M region" (`DEFAULT_REGION_NAME`; non-blank because the machine's name is, B8), in the same session. If Cameo's factory already supplies a Region, the plugin names that one rather than adding a second; the reply is the StateMachine, and a client finds the Region by listing its children. (2) Region is a token: a further Region can be created in a StateMachine (and, once P-ELM-014 confirms it, in a State, making it composite). (3) State and the initial pseudostate (Pseudostate or InitialState) need a Region parent. Cameo accepts an initial pseudostate directly under a StateMachine, where it would become a connection point, which UML reserves for entry and exit points; the bridge refuses that pair with INVALID\_PARENT\_FOR\_TYPE (`BRIDGE_REFUSED_PAIRS` in `contract_constants.py`). (ASSUMED until P-ELM-014) Whether `createStateMachineInstance()` already comes with a Region, whether a State accepts a Region, and whether `setKind(PseudostateKindEnum.INITIAL)` works as written. Test: T-ELM-001-16.
 
 ### 7.4 T4 Examples
 
@@ -551,6 +552,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | T-ELM-001-13 | J | A write that cannot start within 25 s returns TIMEOUT `{"started": false}` and never runs | G-008 |
 | T-ELM-001-14 | J | A write that overruns 25 s returns TIMEOUT `{"started": true}` | G-008 |
 | T-ELM-001-15 | J | With a session already open, a create returns 409 SESSION\_CONFLICT and the open session is untouched | G-004 |
+| T-ELM-001-16 | P | A StateMachine "M" comes with one Region named "M region"; State and InitialState go in it; State, InitialState and Pseudostate directly under the StateMachine are refused; a second Region can be added | B12 |
 
 ### 7.7 Open items blocking READY
 
@@ -558,7 +560,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 - B2: P-SES-001 reviewed; the cancel mechanism is LIVE (G-006).
 - B3: closed. P-SES-002 reviewed (LIVE).
 - B5: closed. P-ELM-003 reviewed (LIVE); T-ELM-001-11 tests it.
-- B6 and B8: closed for all 32 metaclass tokens (P-ELM-010 and P-ELM-011 r1 and r2, LIVE). The fake answers 501 only for parent kinds not probed. Still open: a State needs a Region, which no token creates.
+- B6 and B8: closed for all 32 metaclass tokens (P-ELM-010 and P-ELM-011 r1 and r2, LIVE). The fake answers 501 only for parent kinds not probed. The State and Region gap is closed by B12 (D-030); P-ELM-014 confirms its assumptions.
 - The mapping from Cameo exceptions to error codes needs the failing cases from the probes above.
 
 * Closed in v0.4: whether a failed create left nothing behind is now checked through CL-ELM-002 (T-ELM-002-06), which closes CD-005.
@@ -584,6 +586,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-ELM-004 | With SysML present, Block creation applies the stereotype | CL-ELM-001 B1 | 1 | **Reviewed** (LIVE 2026-12-23): Block applied, eClass Class, human type Block; all six SysML stereotypes resolve |
 | P-ELM-010 | (type, parent type) compatibility matrix | CL-ELM-001 B6 | 1 | **Reviewed** (r1 and r2, LIVE 2026-12-23): 32 tokens × 11 parent kinds; refusals are `IllegalArgumentException` (D-029) |
 | P-ELM-011 | Unnamed and blank-name creation by type | CL-ELM-001 B8 | 1 | **Reviewed** (r1 and r2, LIVE 2026-12-23): all 31 named types accept any name; unset and null stored as "" |
+| P-ELM-014 | How Cameo builds state machines: Regions from the factory, a Region in a StateMachine and in a State, nested States, the initial pseudostate kind, an initial pseudostate under a StateMachine | CL-ELM-001 B12 | 1 | Written (2026-12-23); testbed passes; live run pending |
 
 The draft probes use Cameo API names written from general knowledge. They are unverified until a human reviews them against a live run.
 
@@ -591,7 +594,7 @@ The draft probes use Cameo API names written from general knowledge. They are un
 
 | Requirement | Clause | Tests | Probes and fixtures |
 | --- | --- | --- | --- |
-| Create a typed element atomically | CL-ELM-001 | T-ELM-001-01 to -08, -11 to -15 | P-ELM-001, P-SES-001; F-ELM-001-a |
+| Create a typed element atomically | CL-ELM-001 | T-ELM-001-01 to -08, -11 to -16 | P-ELM-001, P-SES-001; F-ELM-001-a |
 | Reject SysML elements without a profile | CL-ELM-001 B1 | T-ELM-001-03 | P-ELM-002; F-ELM-001-b |
 | Health check without model access | CL-HSK-001 | T-HSK-001-01 to -07 | P-ENV-001; F-HSK-001-a to -d |
 | Every reply uses one envelope and a stable status mapping | CL-GLB-001 | T-GLB-001-01 to -03 | None needed |
@@ -637,6 +640,7 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-027 | The plugin waits at most 25 s for a write and returns TIMEOUT with `{"started": false}` (cancelled before it ran) or `{"started": true}` (may still commit) (G-008, P-THR-002) | Decided |
 | D-028 | A write that finds a session already open returns 409 SESSION\_CONFLICT and never touches that session (G-004, P-SES-003) | Decided |
 | D-029 | Parent compatibility is whatever Cameo's `addElement` accepts; its `IllegalArgumentException` becomes 422 INVALID\_PARENT\_FOR\_TYPE `{"type", "parent_type"}`; the observed table is evidence and the fake's model (CL-ELM-001 B6, P-ELM-010) | Decided |
+| D-030 | State machines: a new StateMachine comes with one Region; Region is a token; State and the initial pseudostate need a Region parent, and the bridge refuses an initial pseudostate directly under a StateMachine even though Cameo accepts it (CL-ELM-001 B12) | Decided |
 
 ## 11. Contract defect log (blind builds)
 
@@ -671,13 +675,13 @@ Two packages, built tests first and each verified from a fresh unzip. Only the a
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
-| Conformance suite | Implementer | 51 black-box test methods: CL-GLB-001 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (13), CL-ELM-002 (15), CL-ELM-003 (9) and T-PH1-001 (1) | Every test runs in at least one of the three scenarios |
+| Conformance suite | Implementer | 52 black-box test methods: CL-GLB-001 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (14), CL-ELM-002 (15), CL-ELM-003 (9) and T-PH1-001 (1) | Every test runs in at least one of the three scenarios |
 | Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed | Passes the suite in all three scenarios |
 | Fixtures | Implementer | 18 request and response pairs for six clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
-| Fault injection | Implementer | 18 deliberate defects in the fake, each breaking one rule | All 18 caught by the intended test |
+| Fault injection | Implementer | 22 deliberate defects in the fake, each breaking one rule | All 22 caught by the intended test |
 | Server conformance suite | Implementer | 29 layer-C test methods over MCP stdio: CL-MCP-001 (9), CL-MCP-002 (10), CL-MCP-003 (8, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server; none is skipped |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 16 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 17 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -013, -020 and -021 | All 17 probes reviewed against live evidence; 94 harness tests pass |
+| Probe harness | Authors | 18 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021 | 17 probes reviewed against live evidence; P-ELM-014 awaits its live run; 94 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07, T-ELM-001-13 to -15, T-HSK-001-03 and T-HSK-001-07, and the clauses still marked Outline.
