@@ -5,5 +5,15 @@ class Application {
   Project project = System.getProperty("stub.project", "yes") == "yes" ? new Project() : null
   Project getProject() { project }
   GUILog getGUILog() { new GUILog() }
-  String getProductVersion() { "2024x-stub" }
+  String getOpenAPIVersion() { "1.2" }
+  // Like Cameo 2024x: an obfuscated, non-public class behind a public interface.
+  VersionInfo getVersionManager() { new StubVersionManagerImpl() }
+}
+
+interface VersionInfo { String getVersion(); String getBuildNumber() }
+
+@groovy.transform.PackageScope
+class StubVersionManagerImpl implements VersionInfo {
+  String getVersion() { "2024.3.0-stub" }
+  String getBuildNumber() { "36" }
 }

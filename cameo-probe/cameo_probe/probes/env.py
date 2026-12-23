@@ -22,20 +22,48 @@ def scrub = { Object v ->
   String text = String.valueOf(v)
   if (home.length() > 3) { text = text.replace(home, "~") }
   if (user.length() > 1) { text = text.replace(user, "<user>") }
+  text = text.replaceAll("@[0-9a-f]{4,}\\b", "@<hash>")
   return text.length() > 200 ? text.substring(0, 200) + "..." : text
 }
 def wanted = java.util.regex.Pattern.compile("(?i).*(version|build|product|edition|release).*")
-def getters = { Object target, Class type ->
+def plain = { Object v -> v == null || v instanceof CharSequence || v instanceof Number || v instanceof Boolean || v instanceof Enum }
+def interfacesOf = { Class c ->
+  def seen = new TreeSet()
+  def todo = []
+  for (Class k = c; k != null; k = k.getSuperclass()) { todo.addAll(k.getInterfaces() as List) }
+  while (!todo.isEmpty()) {
+    Class i = todo.remove(0)
+    if (seen.add(i.getName())) { todo.addAll(i.getInterfaces() as List) }
+  }
+  return seen as List
+}
+// Values that are not plain become {class, interfaces, getters} (getters one level deep), so an
+// object such as the version manager shows what public API reaches it. Object.toString hash codes
+// (@54d41e7c) change every Cameo session, so they are masked.
+def getters
+getters = { Object target, Class type, int depth ->
   def out = new TreeMap()
   type.getMethods().each { java.lang.reflect.Method m ->
     String n = m.getName()
     boolean isStatic = java.lang.reflect.Modifier.isStatic(m.getModifiers())
     if (m.getParameterTypes().length == 0 && (n.startsWith("get") || n.startsWith("is")) && wanted.matcher(n).matches()
         && (target != null || isStatic) && m.getDeclaringClass() != Object.class) {
-      try { out[(isStatic ? "static " : "") + n] = scrub(m.invoke(isStatic ? null : target)) }
-      catch (Throwable t) {
+      String key = (isStatic ? "static " : "") + n
+      try {
+        def v
+        try { v = m.invoke(isStatic ? null : target) }
+        catch (IllegalAccessException denied) { m.setAccessible(true); v = m.invoke(isStatic ? null : target) }
+        if (plain(v)) { out[key] = scrub(v) }
+        else {
+          def d = new TreeMap()
+          d["class"] = v.getClass().getName()
+          d["interfaces"] = interfacesOf(v.getClass())
+          if (depth < 1) { d["getters"] = getters(v, v.getClass(), depth + 1) }
+          out[key] = d
+        }
+      } catch (Throwable t) {
         Throwable c = (t instanceof java.lang.reflect.InvocationTargetException && t.getCause() != null) ? t.getCause() : t
-        out[n] = "ERROR " + c.getClass().getName()
+        out[key] = "ERROR " + c.getClass().getName()
       }
     }
   }
@@ -45,7 +73,7 @@ def sources = new TreeMap()
 try {
   Class appClass = Class.forName("com.nomagic.magicdraw.core.Application")
   def app = appClass.getMethod("getInstance").invoke(null)
-  sources["Application"] = getters(app, appClass)
+  sources["Application"] = getters(app, appClass, 0)
   Package pkg = appClass.getPackage()
   sources["manifest"] = pkg == null ? null : [title: scrub(pkg.getImplementationTitle()), version: scrub(pkg.getImplementationVersion()),
                                               vendor: scrub(pkg.getImplementationVendor()), spec: scrub(pkg.getSpecificationVersion())]
@@ -56,7 +84,12 @@ try {
   }
   ['com.nomagic.magicdraw.core.ApplicationEnvironment', 'com.nomagic.magicdraw.core.Application$Version',
    'com.nomagic.runtime.ApplicationInfo', 'com.nomagic.magicdraw.utils.MDUtils'].each { String name ->
-    try { sources[name] = getters(null, Class.forName(name, false, appClass.getClassLoader())) }
+    try {
+      Class c = Class.forName(name, false, appClass.getClassLoader())
+      def single = c.getMethods().find { it.getName() == "getInstance" && it.getParameterTypes().length == 0 &&
+                                         java.lang.reflect.Modifier.isStatic(it.getModifiers()) }
+      sources[name] = getters(single == null ? null : single.invoke(null), c, 0)
+    }
     catch (ClassNotFoundException e) { sources[name] = "absent" }
     catch (Throwable t) { sources[name] = "ERROR " + t.getClass().getName() }
   }
