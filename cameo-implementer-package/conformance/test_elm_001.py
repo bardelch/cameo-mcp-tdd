@@ -39,6 +39,16 @@ class CreateElementTests(ConformanceCase):
         self.assertEqual(data["name"], name)
 
     @needs("uml-project", "sysml-project", mutates=True)
+    def test_t_elm_001_11_siblings_may_share_a_name(self):
+        """B5 (LIVE, P-ELM-003): Cameo accepts two siblings with one name, and so does the bridge."""
+        pkg = self.fresh_package()
+        first = self.create_ok("Class", "twin", pkg)
+        second = self.create_ok("Class", "twin", pkg)
+        self.assertNotEqual(first["id"], second["id"])
+        found = sorted(i["id"] for i in self.query_all(parent_id=pkg, name="twin"))
+        self.assertEqual(found, sorted([first["id"], second["id"]]))
+
+    @needs("uml-project", "sysml-project", mutates=True)
     def test_t_elm_001_02a_no_supported_token_is_rejected_as_unsupported(self):
         root = self.root_id()
         for token in SUPPORTED_TYPES:

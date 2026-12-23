@@ -1,0 +1,205 @@
+{
+  "clauses": [
+    "CL-ELM-002"
+  ],
+  "differing_steps": [],
+  "digest": "c3c5b0fa5373ec04",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "The root model and plain UML elements expose a metaclass name the bridge can report as its type (\"Model\", \"Class\"); records the candidates: EMF eClass name, human type and Java class (CL-ELM-002 B5).",
+  "probe_id": "P-ELM-013",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-type-names",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ok": true,
+            "plainClass": {
+              "eClass": "Class",
+              "humanName": "Class __probe_elm013__",
+              "humanType": "Class",
+              "javaClass": "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.impl.ClassImpl",
+              "owner": "<ID:1>"
+            },
+            "root": {
+              "eClass": "Model",
+              "humanName": "Model Model",
+              "humanType": "Model",
+              "javaClass": "com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.impl.ModelImpl",
+              "owner": null
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-type-names",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ok": true,
+            "plainClass": {
+              "eClass": "Class",
+              "humanName": "Class __probe_elm013__",
+              "humanType": "Class",
+              "javaClass": "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.impl.ClassImpl",
+              "owner": "<ID:1>"
+            },
+            "root": {
+              "eClass": "Model",
+              "humanName": "Model Model",
+              "humanType": "Model",
+              "javaClass": "com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.impl.ModelImpl",
+              "owner": null
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-type-names",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ok": true,
+            "plainClass": {
+              "eClass": "Class",
+              "humanName": "Class __probe_elm013__",
+              "humanType": "Class",
+              "javaClass": "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.impl.ClassImpl",
+              "owner": "<ID:1>"
+            },
+            "root": {
+              "eClass": "Model",
+              "humanName": "Model Model",
+              "humanType": "Model",
+              "javaClass": "com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.impl.ModelImpl",
+              "owner": null
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:read-type-names": [
+      107.2,
+      146.3,
+      151.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      97.7,
+      126.7,
+      177.8
+    ]
+  }
+}

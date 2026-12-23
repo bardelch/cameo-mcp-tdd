@@ -4,8 +4,13 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, List, Sequence
 
-# Starting assumptions about Cameo's ID formats. Confirm against live output (P-ELM-001).
+# Cameo's ID formats. Order matters: the first pattern to match a span wins.
+# Live 2026-12-23 (Cameo 2024x Refresh 3 HF3): the root model is eee_1045467100313_135436_1 (third
+# pattern), and new elements are "_2024x" followed by text the `_19_0_...` pattern matches (P-ELM-001 r1
+# evidence showed "_2024x<ID:1>"). The first pattern takes the whole ID; P-ELM-001 r2 records its
+# shape to confirm the exact form.
 DEFAULT_ID_PATTERNS = (
+    r"_\d{4}x_\d+(?:_\d+)*_[0-9a-f]+_\d{10,}_\d+_\d+",
     r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
     r"_\d+(?:_\d+)*_[0-9a-f]+_\d{10,}_\d+_\d+",
     r"[A-Za-z]{3}_\d{10,}_\d+_\d+",

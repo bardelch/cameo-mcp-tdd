@@ -1,0 +1,257 @@
+{
+  "clauses": [
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "b1801da395eb7397",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "Deleting a class removes a Generalization owned by another class that points at it, so a delete preview must list relationships owned elsewhere (CL-ELM-003 B3).",
+  "probe_id": "P-ELM-020",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-a-b-generalization",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "generalizationsOnB": 1,
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "delete-a",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "what-is-left-on-b",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "danglingGeneral": [],
+            "generalizationsOnB": 0,
+            "ok": true,
+            "packageChildren": [
+              "B"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm020__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-a-b-generalization",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "generalizationsOnB": 1,
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "delete-a",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "what-is-left-on-b",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "danglingGeneral": [],
+            "generalizationsOnB": 0,
+            "ok": true,
+            "packageChildren": [
+              "B"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm020__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-a-b-generalization",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "generalizationsOnB": 1,
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "delete-a",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "what-is-left-on-b",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "danglingGeneral": [],
+            "generalizationsOnB": 0,
+            "ok": true,
+            "packageChildren": [
+              "B"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm020__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:delete-a": [
+      103.9,
+      113.3,
+      144.6
+    ],
+    "observe:what-is-left-on-b": [
+      76.3,
+      100.9,
+      119.7
+    ],
+    "setup:build-a-b-generalization": [
+      112.7,
+      143.3,
+      148.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      101.1,
+      117.9,
+      121.7
+    ]
+  }
+}

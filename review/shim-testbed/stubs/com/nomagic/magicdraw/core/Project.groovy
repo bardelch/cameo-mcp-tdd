@@ -8,6 +8,6 @@ class Project {
   String getName() { "StubProject" }
   Model getPrimaryModel() { primaryModel }
   ElementsFactory getElementsFactory() { elementsFactory }
-  String getFileName() { null }
+  String getFileName() { System.getProperty("stub.fileName") }   // null, like an unsaved project, unless set
   boolean isRemote() { false }
 }

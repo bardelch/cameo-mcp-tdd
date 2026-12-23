@@ -80,7 +80,7 @@ if __name__ == "__main__":
 
 
 class PhaseOneProbeCoverageTests(unittest.TestCase):
-    """Contract v0.4 section 8: every Phase 1 open item has a draft probe."""
+    """Contract section 8: every Phase 1 open item has a probe that names its clause."""
 
     EXPECTED = {
         "P-ELM-012": "CL-ELM-002", "P-ELM-013": "CL-ELM-002",
@@ -94,4 +94,11 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
             with self.subTest(probe=probe_id):
                 self.assertIn(probe_id, probes)
                 self.assertIn(clause, probes[probe_id].clauses)
-                self.assertEqual(probes[probe_id].status, "draft")
+
+    # Probes whose live evidence has been reviewed (review/live-evidence/README.md). Changing a status
+    # must change this list too, so no probe becomes "reviewed" by accident.
+    REVIEWED = {"P-ENV-001", "P-SES-001", "P-ELM-003", "P-ELM-012", "P-ELM-013", "P-ELM-020"}
+
+    def test_reviewed_status_matches_the_review_record(self):
+        reviewed = {p.id for p in builtin().all() if p.status == "reviewed"}
+        self.assertEqual(reviewed, self.REVIEWED)
