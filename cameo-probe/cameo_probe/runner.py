@@ -15,7 +15,36 @@ from .normalize import Normalizer
 from .probes.env import ENV_FINGERPRINT
 
 # Prepended to every snippet. Snippets must use fully qualified names (no imports).
-PRELUDE = "def __json = { Object o -> groovy.json.JsonOutput.toJson(o) }\n"
+# __json is self-contained because Cameo's macro engine ships core Groovy only: groovy.json does
+# not resolve there. Same encoder as toJson in shim/probe_shim.groovy; keep the two in step.
+PRELUDE = r'''def __json
+__json = { Object o ->
+    if (o == null) { return "null" }
+    if (o instanceof Boolean) { return o.toString() }
+    if (o instanceof Number) {
+        if ((o instanceof Double || o instanceof Float) && (o.isNaN() || o.isInfinite())) {
+            throw new IllegalArgumentException("cannot encode " + o + " as JSON")
+        }
+        return o.toString()
+    }
+    if (o instanceof Map) { return "{" + o.collect { k, v -> __json(String.valueOf(k)) + ":" + __json(v) }.join(",") + "}" }
+    if (o instanceof Iterable || o.getClass().isArray()) { return "[" + o.collect { __json(it) }.join(",") + "]" }
+    if (o instanceof Enum) { return __json(o.name()) }
+    String s = String.valueOf(o)
+    StringBuilder b = new StringBuilder(s.length() + 2).append('"')
+    for (int i = 0; i < s.length(); i++) {
+        int c = (int) s.charAt(i)
+        if (c == 34) { b.append('\\"') }
+        else if (c == 92) { b.append('\\\\') }
+        else if (c == 10) { b.append('\\n') }
+        else if (c == 13) { b.append('\\r') }
+        else if (c == 9) { b.append('\\t') }
+        else if (c < 32 || c > 126) { b.append('\\').append('u').append(String.format('%04x', c)) }
+        else { b.append((char) c) }
+    }
+    return b.append('"').toString()
+}
+'''
 
 
 def _parse_value(result: ExecResult) -> Any:

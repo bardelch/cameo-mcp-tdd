@@ -67,8 +67,133 @@ def failure = { String type, String message ->
     return [ok: false, error_type: type, error_message: (message ?: "")]
 }
 
+// JSON without groovy.json: Cameo's macro engine ships core Groovy only, so groovy.json.JsonSlurper
+// and JsonOutput do not resolve there. toJson escapes everything outside printable ASCII, so the
+// output is plain ASCII whatever the platform charset. Keep it in step with PRELUDE in runner.py.
+def toJson
+toJson = { Object o ->
+    if (o == null) { return "null" }
+    if (o instanceof Boolean) { return o.toString() }
+    if (o instanceof Number) {
+        if ((o instanceof Double || o instanceof Float) && (o.isNaN() || o.isInfinite())) {
+            throw new IllegalArgumentException("cannot encode " + o + " as JSON")
+        }
+        return o.toString()
+    }
+    if (o instanceof Map) { return "{" + o.collect { k, v -> toJson(String.valueOf(k)) + ":" + toJson(v) }.join(",") + "}" }
+    if (o instanceof Iterable || o.getClass().isArray()) { return "[" + o.collect { toJson(it) }.join(",") + "]" }
+    if (o instanceof Enum) { return toJson(o.name()) }
+    String s = String.valueOf(o)
+    StringBuilder b = new StringBuilder(s.length() + 2).append('"')
+    for (int i = 0; i < s.length(); i++) {
+        int c = (int) s.charAt(i)
+        if (c == 34) { b.append('\\"') }
+        else if (c == 92) { b.append('\\\\') }
+        else if (c == 10) { b.append('\\n') }
+        else if (c == 13) { b.append('\\r') }
+        else if (c == 9) { b.append('\\t') }
+        else if (c < 32 || c > 126) { b.append('\\').append('u').append(String.format('%04x', c)) }
+        else { b.append((char) c) }
+    }
+    return b.append('"').toString()
+}
+
+// A strict JSON parser (RFC 8259): objects become LinkedHashMap, arrays ArrayList, integers Long
+// or BigInteger, other numbers BigDecimal. Anything malformed throws IllegalArgumentException.
+def parseJson = { String text ->
+    int[] at = [0] as int[]
+    def fail = { String why -> throw new IllegalArgumentException("bad JSON at offset " + at[0] + ": " + why) }
+    def skip = { while (at[0] < text.length() && " \t\r\n".indexOf((int) text.charAt(at[0])) >= 0) { at[0]++ } }
+    def expect = { int c, String what ->
+        skip()
+        if (at[0] >= text.length() || (int) text.charAt(at[0]) != c) { fail("expected " + what) }
+        at[0]++
+    }
+    def number = java.util.regex.Pattern.compile('-?(?:0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?')
+    def value
+    def string = {
+        at[0]++
+        StringBuilder b = new StringBuilder()
+        while (true) {
+            if (at[0] >= text.length()) { fail("unterminated string") }
+            int c = (int) text.charAt(at[0]++)
+            if (c == 34) { return b.toString() }
+            if (c < 32) { fail("control character in string") }
+            if (c != 92) { b.append((char) c); continue }
+            if (at[0] >= text.length()) { fail("unterminated escape") }
+            int e = (int) text.charAt(at[0]++)
+            if (e == 34 || e == 92 || e == 47) { b.append((char) e) }
+            else if (e == 98) { b.append((char) 8) }
+            else if (e == 102) { b.append((char) 12) }
+            else if (e == 110) { b.append((char) 10) }
+            else if (e == 114) { b.append((char) 13) }
+            else if (e == 116) { b.append((char) 9) }
+            else if (e == 117) {
+                String hex = at[0] + 4 <= text.length() ? text.substring(at[0], at[0] + 4) : ""
+                if (!(hex ==~ /[0-9a-fA-F]{4}/)) { fail("bad unicode escape") }
+                b.append((char) Integer.parseInt(hex, 16))
+                at[0] += 4
+            }
+            else { fail("bad escape") }
+        }
+    }
+    value = {
+        skip()
+        if (at[0] >= text.length()) { fail("unexpected end") }
+        int c = (int) text.charAt(at[0])
+        if (c == 34) { return string() }
+        if (c == 123) {
+            Map out = new LinkedHashMap()
+            at[0]++
+            skip()
+            if (at[0] < text.length() && (int) text.charAt(at[0]) == 125) { at[0]++; return out }
+            while (true) {
+                skip()
+                if (at[0] >= text.length() || (int) text.charAt(at[0]) != 34) { fail("expected a string key") }
+                String key = string()
+                expect(58, "':'")
+                out.put(key, value())
+                skip()
+                if (at[0] < text.length() && (int) text.charAt(at[0]) == 44) { at[0]++; continue }
+                expect(125, "',' or '}'")
+                return out
+            }
+        }
+        if (c == 91) {
+            List out = new ArrayList()
+            at[0]++
+            skip()
+            if (at[0] < text.length() && (int) text.charAt(at[0]) == 93) { at[0]++; return out }
+            while (true) {
+                out.add(value())
+                skip()
+                if (at[0] < text.length() && (int) text.charAt(at[0]) == 44) { at[0]++; continue }
+                expect(93, "',' or ']'")
+                return out
+            }
+        }
+        if (text.startsWith("true", at[0])) { at[0] += 4; return Boolean.TRUE }
+        if (text.startsWith("false", at[0])) { at[0] += 5; return Boolean.FALSE }
+        if (text.startsWith("null", at[0])) { at[0] += 4; return null }
+        def m = number.matcher(text)
+        m.region(at[0], text.length())
+        if (!m.lookingAt()) { fail("unexpected character") }
+        String digits = m.group()
+        at[0] = m.end()
+        if (m.group(1) == null && m.group(2) == null) {
+            BigInteger n = new BigInteger(digits)
+            return n.bitLength() < 64 ? (Object) n.longValue() : (Object) n
+        }
+        return new BigDecimal(digits)
+    }
+    def result = value()
+    skip()
+    if (at[0] != text.length()) { fail("trailing data") }
+    return result
+}
+
 def respond = { HttpExchange ex, int status, Map payload ->
-    byte[] bytes = groovy.json.JsonOutput.toJson(payload).getBytes("UTF-8")
+    byte[] bytes = toJson(payload).getBytes("UTF-8")
     ex.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8")
     ex.sendResponseHeaders(status, bytes.length)
     ex.getResponseBody().write(bytes)
@@ -170,7 +295,7 @@ def handler = { HttpExchange ex ->
                 def request = null
                 if (raw != null) {
                     try {
-                        request = new groovy.json.JsonSlurper().parseText(new String(raw, "UTF-8"))
+                        request = parseJson(new String(raw, "UTF-8"))
                     } catch (Throwable ignored) { }
                 }
                 if (raw == null) {

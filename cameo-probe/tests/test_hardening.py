@@ -116,3 +116,35 @@ class CleanupConventionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CoreGroovyOnlyTests(unittest.TestCase):
+    """Cameo's macro engine ships core Groovy only: groovy.json does not resolve there (first live
+    run: "unable to resolve class groovy.json.JsonSlurper"). Nothing sent to Cameo may use it."""
+
+    PATTERN = re.compile(r"groovy\.json|JsonSlurper|JsonOutput|JsonBuilder")
+
+    def _code_lines(self, text):
+        return [line for line in text.splitlines() if not line.lstrip().startswith(("//", "*", "/*"))]
+
+    def test_shim_scripts_use_core_groovy_only(self):
+        from pathlib import Path
+        for script in sorted((Path(__file__).resolve().parent.parent / "shim").glob("*.groovy")):
+            hits = [line for line in self._code_lines(script.read_text()) if self.PATTERN.search(line)]
+            self.assertEqual(hits, [], script.name)
+
+    def test_prelude_and_snippets_use_core_groovy_only(self):
+        from cameo_probe.doctor import SNIPPETS
+        from cameo_probe.probes.env import ENV_FINGERPRINT
+        from cameo_probe.runner import PRELUDE
+        codes = {"PRELUDE": PRELUDE, "ENV_FINGERPRINT": ENV_FINGERPRINT.code, "STATE_SNAPSHOT": STATE_SNAPSHOT.code}
+        codes.update({f"doctor:{k}": v for k, v in SNIPPETS.items()})
+        for probe in builtin().all():
+            steps = [("precondition", probe.precondition), ("action", probe.action)]
+            for phase in ("setup", "observe", "teardown"):
+                steps += [(f"{phase}:{i}", step) for i, step in enumerate(getattr(probe, phase))]
+            for where, step in steps:
+                if step is not None:
+                    codes[f"{probe.id}:{where}"] = step.code
+        for name, code in codes.items():
+            self.assertIsNone(self.PATTERN.search(code), name)
