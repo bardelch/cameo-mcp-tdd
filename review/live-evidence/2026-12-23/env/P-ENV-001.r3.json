@@ -1,0 +1,245 @@
+{
+  "clauses": [
+    "CL-HSK-001"
+  ],
+  "differing_steps": [],
+  "digest": "ccfe7bb48a5275a6",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "env",
+  "hypothesis": "The shim binds project, application, primaryModel and ef; the Java, Groovy and Cameo versions can be read (versionSources says where the Cameo version lives); and the root model ID shows the element ID format.",
+  "probe_id": "P-ENV-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "fingerprint",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "boundNames": [
+              "application",
+              "ef",
+              "primaryModel",
+              "project"
+            ],
+            "groovy": "5.0.6",
+            "hasPrimaryModel": true,
+            "hasProject": true,
+            "java": "17.0.19",
+            "os": "Windows 11",
+            "projectName": "sysml-project",
+            "rootId": "<ID:1>",
+            "rootIdShape": "xxx_#############_######_#",
+            "versionSources": {
+              "Application": {
+                "getOpenAPIVersion": "1.2",
+                "getVersionManager": {
+                  "class": "com.nomagic.magicdraw.g.e",
+                  "getters": {},
+                  "interfaces": []
+                }
+              },
+              "com.nomagic.magicdraw.core.Application$Version": "absent",
+              "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+              "com.nomagic.magicdraw.utils.MDUtils": "absent",
+              "com.nomagic.runtime.ApplicationInfo": "absent",
+              "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+              "manifest": {
+                "spec": null,
+                "title": null,
+                "vendor": null,
+                "version": null
+              },
+              "systemProperties": {
+                "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+                "esi.nosgi.platform": "true",
+                "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+                "esi.system.config": "data/application.conf"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "fingerprint",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "boundNames": [
+              "application",
+              "ef",
+              "primaryModel",
+              "project"
+            ],
+            "groovy": "5.0.6",
+            "hasPrimaryModel": true,
+            "hasProject": true,
+            "java": "17.0.19",
+            "os": "Windows 11",
+            "projectName": "sysml-project",
+            "rootId": "<ID:1>",
+            "rootIdShape": "xxx_#############_######_#",
+            "versionSources": {
+              "Application": {
+                "getOpenAPIVersion": "1.2",
+                "getVersionManager": {
+                  "class": "com.nomagic.magicdraw.g.e",
+                  "getters": {},
+                  "interfaces": []
+                }
+              },
+              "com.nomagic.magicdraw.core.Application$Version": "absent",
+              "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+              "com.nomagic.magicdraw.utils.MDUtils": "absent",
+              "com.nomagic.runtime.ApplicationInfo": "absent",
+              "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+              "manifest": {
+                "spec": null,
+                "title": null,
+                "vendor": null,
+                "version": null
+              },
+              "systemProperties": {
+                "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+                "esi.nosgi.platform": "true",
+                "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+                "esi.system.config": "data/application.conf"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "fingerprint",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "boundNames": [
+              "application",
+              "ef",
+              "primaryModel",
+              "project"
+            ],
+            "groovy": "5.0.6",
+            "hasPrimaryModel": true,
+            "hasProject": true,
+            "java": "17.0.19",
+            "os": "Windows 11",
+            "projectName": "sysml-project",
+            "rootId": "<ID:1>",
+            "rootIdShape": "xxx_#############_######_#",
+            "versionSources": {
+              "Application": {
+                "getOpenAPIVersion": "1.2",
+                "getVersionManager": {
+                  "class": "com.nomagic.magicdraw.g.e",
+                  "getters": {},
+                  "interfaces": []
+                }
+              },
+              "com.nomagic.magicdraw.core.Application$Version": "absent",
+              "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+              "com.nomagic.magicdraw.utils.MDUtils": "absent",
+              "com.nomagic.runtime.ApplicationInfo": "absent",
+              "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+              "manifest": {
+                "spec": null,
+                "title": null,
+                "vendor": null,
+                "version": null
+              },
+              "systemProperties": {
+                "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+                "esi.nosgi.platform": "true",
+                "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+                "esi.system.config": "data/application.conf"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:fingerprint": [
+      148.9,
+      151.1,
+      151.4
+    ]
+  }
+}

@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, but no probe evidence has been reviewed yet, so no statement is tagged LIVE. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and P-ENV-001 is the first reviewed probe. Its observation of where Cameo's build number lives (CL-HSK-001 B5) is the contract's first LIVE statement. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) is scoped in 5.1 but not yet written.
 
 ## 2. How to read this contract
 
@@ -429,13 +429,14 @@ Server-side TIMEOUT reuses the plugin's code with `details` `{"timeout_s": x}` (
 - B2 (DECISION): status never touches the EDT or a session, so it answers while the EDT is busy. The reference notes that Relation Map refresh can block the EDT.
 - B3 (DECISION): when `clientCompatible` is false, the Python server refuses every non-status tool until the plugin is redeployed. The reference tells the operator to stop and redeploy in that case.
 - B4 (DECISION): an unreachable plugin yields PLUGIN\_UNREACHABLE. HTTP 404 on a route the client knows yields PLUGIN\_OUT\_OF\_SYNC; the reference diagnoses a 404 after an update as a client and plugin mismatch.
-- B5 (ASSUMED): how the plugin obtains the Cameo version string. Probe P-ENV-001 explores the candidates. Observed so far (2026-12-23, Cameo 2024x Refresh 3 HF3): `Application.getOpenAPIVersion()` returns the API version `1.2`, not the product version, and `Application.getVersionManager()` returns an obfuscated class. The build `2024.3.0-36` appears in the file name of the jar that holds `Application` (`core-2024.3.0-36-a3eb0400.jar`).
+- B5 (LIVE, P-ENV-001, Cameo 2024x Refresh 3 HF3): the public API does not expose the product version. `Application.getOpenAPIVersion()` returns the API version (`1.2`), and `Application.getVersionManager()` returns an obfuscated class with no public interface. The build appears only in the file name of the jar that holds `com.nomagic.magicdraw.core.Application`: `core-2024.3.0-36-a3eb0400.jar`.
+- B6 (DECISION, D-025): `cameo_version` comes from that jar's file name, not its path. If the whole name matches `core-(\d+(?:\.\d+)*)-(\d+)-[0-9a-f]+\.jar`, `cameo_version` is the first group, a hyphen and the second group (`"2024.3.0-36"` above). In every other case, `cameo_version` is null: another name, a class with no code source, or any error while reading it. Reading it never fails the status call. The pattern is `CAMEO_VERSION_JAR_RE` in `contract_constants.py`.
 
 **T4 Examples.** F-HSK-001-a healthy with a project; F-HSK-001-b healthy with no project; F-HSK-001-c incompatible client; F-HSK-001-d plugin down. Payloads are captured after the first reviewed live run.
 
 **T5 Non-functional.** Loopback bind only; local response under 1 s (DECISION).
 
-**Tests.** T-HSK-001-01 schema validates (contract layer). T-HSK-001-02 no-project case (Java handler against the fake executor). T-HSK-001-03 answers while the fake EDT is blocked. T-HSK-001-04 mismatch refuses other tools (layer C, CL-MCP-003 B5). T-HSK-001-05 non-loopback bind is rejected. T-HSK-001-06 live conformance of -01 and -02.
+**Tests.** T-HSK-001-01 schema validates (contract layer). T-HSK-001-02 no-project case (Java handler against the fake executor). T-HSK-001-03 answers while the fake EDT is blocked. T-HSK-001-04 mismatch refuses other tools (layer C, CL-MCP-003 B5). T-HSK-001-05 non-loopback bind is rejected. T-HSK-001-06 live conformance of -01 and -02. T-HSK-001-07 (Java handler against the fake executor) checks B6: `core-2024.3.0-36-a3eb0400.jar` gives `"2024.3.0-36"`; `core-2024.3.0-36.jar`, `other-2024.3.0-36-a3eb0400.jar`, a missing code source and a throwing lookup each give null. On a live Cameo, T-HSK-001-06 also checks that `cameo_version` matches what P-ENV-001 derives from `installTail`.
 
 ### 6.1 CL-PRJ-001 Get project
 
@@ -547,7 +548,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 
 | Probe | Hypothesis | Informs | Phase | State |
 | --- | --- | --- | --- | --- |
-| P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, where the Cameo version can be read, root element ID format | G-003, CL-HSK-001 B5 | 1 | Two live runs on 2026-12-23, both stable and reviewed (Cameo 2024x Refresh 3 HF3, core 2024.3.0-36, Java 17.0.19, Groovy 5.0.6). The bindings hold. The root model ID is `eee_1045467100313_135436_1`, and the normalizer recognises it. The build so far shows only in the core jar's file name (`core-2024.3.0-36-a3eb0400.jar`); the public API gives `getOpenAPIVersion` = 1.2 and an obfuscated version manager. Revised (r3) to look inside it; rerun pending |
+| P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, where the Cameo version can be read, root element ID format | G-003, CL-HSK-001 B5 | 1 | **Reviewed** (2026-12-23; three live runs, r1 to r3, each stable; Cameo 2024x Refresh 3 HF3, core 2024.3.0-36, Java 17.0.19, Groovy 5.0.6). The bindings hold. The root model ID is `eee_1045467100313_135436_1`, and the normalizer recognises it. No public API gives the product version; the build is in the core jar's file name (CL-HSK-001 B5 LIVE, B6 D-025) |
 | P-PRJ-001 | Name, file path and root ID can be read; the file path is null or empty for an unsaved project | CL-PRJ-001 B3 | 1 | Draft written |
 | P-SES-001 | A cancelled session leaves no element behind | G-006, CL-ELM-001 B2 | 1 | Draft written |
 | P-ELM-001 | A plain Class created in the root model returns an ID and is owned by the root | CL-ELM-001 | 1 | Draft written |
@@ -573,7 +574,7 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | --- | --- | --- | --- |
 | Create a typed element atomically | CL-ELM-001 | T-ELM-001-01 to -08 | P-ELM-001, P-SES-001; F-ELM-001-a |
 | Reject SysML elements without a profile | CL-ELM-001 B1 | T-ELM-001-03 | P-ELM-002; F-ELM-001-b |
-| Health check without model access | CL-HSK-001 | T-HSK-001-01 to -06 | P-ENV-001; F-HSK-001-a to -d |
+| Health check without model access | CL-HSK-001 | T-HSK-001-01 to -07 | P-ENV-001; F-HSK-001-a to -d |
 | Every reply uses one envelope and a stable status mapping | CL-GLB-001 | T-GLB-001-01 to -03 | None needed |
 | A client can learn the root model ID | CL-PRJ-001 | T-PRJ-001-01, -02 | F-PRJ-001-a, -b |
 | Discover the plugin's routes and refuse a mismatch | CL-HSK-002 | T-HSK-002-01 to -05 | None needed; F-HSK-002-a |
@@ -612,6 +613,7 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-022 | The compatibility result is held until a status call or an unreachable plugin; status always rechecks and is the recovery path after a redeploy (CL-MCP-003 B1, B5) | Proposed |
 | D-023 | Timeouts are configurable (CAMEO\_BRIDGE\_READ\_TIMEOUT\_S, CAMEO\_BRIDGE\_WRITE\_TIMEOUT\_S); create and delete are writes, everything else reads; no retries (CL-MCP-003 B6) | Proposed |
 | D-024 | The Python server is standard-library only and launched with `python -S`, because the target workstation blocks pip and prints to stdout from a site-wide `sitecustomize.py` (A-005, CL-MCP-001 B6) | Proposed |
+| D-025 | `cameo_version` is derived from the file name of the jar that holds Application (`core-<version>-<build>-<hash>.jar` gives `<version>-<build>`), and is null otherwise, because no public API exposes the product version (CL-HSK-001 B5, B6) | Decided |
 
 ## 11. Contract defect log (blind builds)
 
@@ -655,6 +657,6 @@ Two packages, built tests first and each verified from a fresh unzip. Only the a
 | Probe harness | Authors | 10 draft probes: P-ENV-001, P-PRJ-001, P-SES-001, P-ELM-001 to -003, -012, -013, -020 and -021 | 90 harness tests pass; no probe evidence from a live run has been reviewed yet |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
-Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07 and T-HSK-001-03, and the clauses still marked Outline.
+Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07, T-HSK-001-03 and T-HSK-001-07, and the clauses still marked Outline.
 
 
