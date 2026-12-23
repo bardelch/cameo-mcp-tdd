@@ -1,0 +1,219 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "32deb6040e5f799f",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "uml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "In a project without the SysML profile the Block stereotype does not resolve, so the bridge, not Cameo, must raise REQUIRED_PROFILE_MISSING; the probe also records what applying a null stereotype does.",
+  "probe_id": "P-ELM-002",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-absent",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "lookup-and-apply-null",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "applyNull": {
+              "message": "null",
+              "threw": true,
+              "type": "java.lang.IllegalArgumentException"
+            },
+            "lookup": "null",
+            "ok": true,
+            "stereotypesAfter": []
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-absent",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "lookup-and-apply-null",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "applyNull": {
+              "message": "null",
+              "threw": true,
+              "type": "java.lang.IllegalArgumentException"
+            },
+            "lookup": "null",
+            "ok": true,
+            "stereotypesAfter": []
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-absent",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "lookup-and-apply-null",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "applyNull": {
+              "message": "null",
+              "threw": true,
+              "type": "java.lang.IllegalArgumentException"
+            },
+            "lookup": "null",
+            "ok": true,
+            "stereotypesAfter": []
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:lookup-and-apply-null": [
+      119.3,
+      130.6,
+      167.7
+    ],
+    "precondition:sysml-absent": [
+      78.2,
+      82.6,
+      94.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      96.3,
+      97.7,
+      100.9
+    ]
+  }
+}

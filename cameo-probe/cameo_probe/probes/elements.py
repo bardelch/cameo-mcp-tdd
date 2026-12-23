@@ -8,6 +8,8 @@ PROBES = (
         hypothesis=("A plain UML Class added to the root model inside a committed session gets a non-empty "
                     "ID, keeps the requested name and is owned by the root model."),
         clauses=("CL-ELM-001",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("create-class", r'''
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def out = [ok: true]
@@ -46,6 +48,8 @@ return __json([ok: true, count: found.size(), ids: found.collect { it.getID() }]
                     "bridge, not Cameo, must raise REQUIRED_PROFILE_MISSING; the probe also records what "
                     "applying a null stereotype does."),
         clauses=("CL-ELM-001",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         precondition=Step("sysml-absent", r'''
 def st = null
 def err = null
@@ -257,6 +261,8 @@ return __json([ok: true, packageChildren: pkg.getOwnedElement().collect { named.
         hypothesis=("Elements of a used profile are not editable, and Cameo signals an attempt to remove one; "
                     "records isEditable and what removeElement does inside a cancelled session (CL-ELM-003 B8)."),
         clauses=("CL-ELM-003",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("try-remove-profile-element", r"""
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def helper = com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper

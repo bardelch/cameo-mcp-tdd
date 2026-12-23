@@ -1,0 +1,190 @@
+{
+  "clauses": [
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "cd9b6c783a622163",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "Elements of a used profile are not editable, and Cameo signals an attempt to remove one; records isEditable and what removeElement does inside a cancelled session (CL-ELM-003 B8).",
+  "probe_id": "P-ELM-021",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try-remove-profile-element",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "inAttachedProject": true,
+            "isEditable": false,
+            "ok": true,
+            "profile": "StandardProfile",
+            "remove": {
+              "message": "null",
+              "threw": true,
+              "type": "com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException"
+            },
+            "stillPresent": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try-remove-profile-element",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "inAttachedProject": true,
+            "isEditable": false,
+            "ok": true,
+            "profile": "StandardProfile",
+            "remove": {
+              "message": "null",
+              "threw": true,
+              "type": "com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException"
+            },
+            "stillPresent": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try-remove-profile-element",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "inAttachedProject": true,
+            "isEditable": false,
+            "ok": true,
+            "profile": "StandardProfile",
+            "remove": {
+              "message": "null",
+              "threw": true,
+              "type": "com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException"
+            },
+            "stillPresent": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try-remove-profile-element": [
+      47.3,
+      54.3,
+      70.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      49.2,
+      70.4,
+      82.3
+    ]
+  }
+}

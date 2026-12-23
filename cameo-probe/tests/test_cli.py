@@ -37,15 +37,17 @@ class CliTests(unittest.TestCase):
         shim = StubShim().start()
         self.addCleanup(shim.stop)
         shim.handler = lambda body: (200, {"ok": True, "result": '{"ok": true}'})
-        with tempfile.TemporaryDirectory() as tmp:
-            code, out, _ = run_cli("run", "--url", shim.url, "--probe", "P-ELM-001",
-                                   "--repeat", "2", "--out", tmp)
-            self.assertEqual(code, 0)
-            data = json.loads((Path(tmp) / "elements" / "P-ELM-001.json").read_text())
-            self.assertEqual(data["evidence_level"], "LIVE_DRAFT")
-            self.assertEqual(data["stability"], "stable")
-            self.assertEqual(data["environment"]["executor"]["kind"], "http")
-            self.assertIn("P-ELM-001", out)
+        # A reviewed probe gives LIVE evidence (the draft case is covered in test_runner).
+        for probe_id, level in (("P-ELM-001", "LIVE"),):
+            with self.subTest(probe=probe_id), tempfile.TemporaryDirectory() as tmp:
+                code, out, _ = run_cli("run", "--url", shim.url, "--probe", probe_id,
+                                       "--repeat", "2", "--out", tmp)
+                self.assertEqual(code, 0)
+                data = json.loads((Path(tmp) / "elements" / f"{probe_id}.json").read_text())
+                self.assertEqual(data["evidence_level"], level)
+                self.assertEqual(data["stability"], "stable")
+                self.assertEqual(data["environment"]["executor"]["kind"], "http")
+                self.assertIn(probe_id, out)
 
     def test_run_exits_nonzero_when_the_shim_is_unreachable(self):
         with tempfile.TemporaryDirectory() as tmp:

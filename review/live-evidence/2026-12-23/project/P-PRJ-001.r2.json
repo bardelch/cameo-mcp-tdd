@@ -1,0 +1,140 @@
+{
+  "clauses": [
+    "CL-PRJ-001"
+  ],
+  "differing_steps": [],
+  "digest": "dc8887a40fa75f4f",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "uml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "project",
+  "hypothesis": "A project's name, file path and root model ID can be read, and the file path is null or empty for a project that has never been saved (CL-PRJ-001 B3).",
+  "probe_id": "P-PRJ-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-project",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "getFileName": "~\\Documents\\sysml-project\\uml-project.mdzip",
+            "getFileNameKind": "absolute .mdzip",
+            "isRemote": false,
+            "name": "uml-project",
+            "ok": true,
+            "rootId": "<ID:1>"
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-project",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "getFileName": "~\\Documents\\sysml-project\\uml-project.mdzip",
+            "getFileNameKind": "absolute .mdzip",
+            "isRemote": false,
+            "name": "uml-project",
+            "ok": true,
+            "rootId": "<ID:1>"
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-project",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "getFileName": "~\\Documents\\sysml-project\\uml-project.mdzip",
+            "getFileNameKind": "absolute .mdzip",
+            "isRemote": false,
+            "name": "uml-project",
+            "ok": true,
+            "rootId": "<ID:1>"
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:read-project": [
+      95.4,
+      100.1,
+      113.7
+    ]
+  }
+}

@@ -7,6 +7,8 @@ PROBES = (
         hypothesis=("A project's name, file path and root model ID can be read, and the file path is null or "
                     "empty for a project that has never been saved (CL-PRJ-001 B3)."),
         clauses=("CL-PRJ-001",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         action=Step("read-project", r'''
 def out = [ok: true, name: String.valueOf(project.getName()), rootId: primaryModel.getID()]
 // Paths are masked (home folder -> "~", user name -> "<user>") so evidence can be shared; the

@@ -7,8 +7,8 @@ from typing import Any, Dict, List, Sequence
 # Cameo's ID formats. Order matters: the first pattern to match a span wins.
 # Live 2026-12-23 (Cameo 2024x Refresh 3 HF3): the root model is eee_1045467100313_135436_1 (third
 # pattern), and new elements are "_2024x" followed by text the `_19_0_...` pattern matches (P-ELM-001 r1
-# evidence showed "_2024x<ID:1>"). The first pattern takes the whole ID; P-ELM-001 r2 records its
-# shape to confirm the exact form.
+# evidence showed "_2024x<ID:1>"). The first pattern takes the whole ID; confirmed by P-ELM-001 r2:
+# shape "_####x_#_x#x##xx_#############_######_####", normalized to <ID:1>.
 DEFAULT_ID_PATTERNS = (
     r"_\d{4}x_\d+(?:_\d+)*_[0-9a-f]+_\d{10,}_\d+_\d+",
     r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
