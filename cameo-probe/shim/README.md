@@ -16,19 +16,24 @@ tooling**: never give it, the harness or the reference repository to implementer
    language Groovy, file `probe_shim.groovy`), then Tools > Macros > your macro. I have not
    confirmed those labels on your install: any way of running a Groovy script inside Cameo works.
 3. Copy the token from Cameo's message window or log (`Cameo probe shim listening on ... token=...`).
-4. Open a **disposable** project in Cameo, then on the harness machine:
+4. Open a **disposable** project in Cameo, then in PowerShell, in the `cameo-probe` folder
+   (see `../README.md` for `py` versus `python`):
 
-       export CAMEO_PROBE_TOKEN=<token>
-       python -m cameo_probe doctor --url http://127.0.0.1:18750/probe --expect-project yes
+   ```powershell
+   $env:CAMEO_PROBE_TOKEN = "paste-the-token-here"
+   py -m cameo_probe doctor --url http://127.0.0.1:18750/probe --expect-project yes *> doctor.txt
+   Get-Content doctor.txt
+   ```
 
    `doctor` runs 18 checks with known answers: transport and escaping, errors and nulls, the
    four bindings, EDT versus HTTP thread, the harness prelude, probe P-ENV-001, and the
    security gates. **Do not trust probe results until it shows no FAIL.**
-5. Run probes: `python -m cameo_probe run --url ... --probe P-ENV-001 --repeat 3`, then the
+5. Run probes: `py -m cameo_probe run --url ... --probe P-ENV-001 --repeat 3`, then the
    rest. Stop the shim with `probe_shim_stop.groovy` (it also stops itself after 120 minutes).
 
-Cameo and the harness on different machines: use an SSH tunnel to the loopback port. Do not
-change `cfg.host` away from `127.0.0.1`.
+Cameo and the harness on different machines: use an SSH tunnel to the loopback port (Windows
+includes OpenSSH: `ssh -N -L 18750:127.0.0.1:18750 user@cameo-host`). Do not change `cfg.host`
+away from `127.0.0.1`.
 
 ## What it does
 
@@ -40,7 +45,8 @@ change `cfg.host` away from `127.0.0.1`.
   client has given up. A snippet already running cannot be stopped; the reply then says so
   ("still running"), and the model may still change after the client has given up.
 - The result is stringified; `null` stays `null`.
-- Compile-error line numbers are one higher than in the probe, because the harness prepends a line.
+- Compile-error line numbers are 27 higher than in the probe, because the harness prepends the
+  27-line `__json` prelude.
 
 ## Security
 
@@ -58,6 +64,8 @@ it can run code as you in Cameo, so use a developer machine and disposable proje
 | `Address already in use` | Another process holds 18750. Run the stop script, or change `cfg.port` and the harness `--url`. |
 | `doctor` fails at `ping` with HTTP 401 | Wrong or missing token. |
 | `doctor` fails at `ping` with a connection error | The shim is not running; check Cameo's message window. |
+| `No module named cameo_probe` | PowerShell is not in the `cameo-probe` folder. `cd` there first. |
+| `doctor` fails at `ping` with HTTP 401 although the token looks right | The token was typed with `<` `>` around it, or `$env:CAMEO_PROBE_TOKEN` was set in a different PowerShell window. |
 | `unable to resolve class groovy.json.JsonSlurper` when starting the shim | You are running a shim from before the fix. Cameo's macro engine ships core Groovy only, without the `groovy-json` module, so the shim and the harness prelude now carry their own JSON code. Copy the current `probe_shim.groovy` over the old one. |
 | `prelude_json_is_exact` fails | The prelude's `__json` encoder gave output that did not decode to the expected value, or output that was not ASCII. No evidence is trustworthy until this passes. |
 | `project_binding_is_consistent` fails with `--expect-project yes` | No project is open or active in Cameo. |

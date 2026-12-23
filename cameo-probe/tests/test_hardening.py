@@ -148,3 +148,25 @@ class CoreGroovyOnlyTests(unittest.TestCase):
                     codes[f"{probe.id}:{where}"] = step.code
         for name, code in codes.items():
             self.assertIsNone(self.PATTERN.search(code), name)
+
+
+class WindowsConsoleTests(unittest.TestCase):
+    """PowerShell redirecting to a file encodes stdout as cp1252: printing must not crash."""
+
+    def test_doctor_output_survives_a_cp1252_stdout(self):
+        import io
+        import sys
+        from unittest import mock
+        from cameo_probe import cli
+        from tests.fake_shim import FakeShim
+        shim = FakeShim().start()
+        self.addCleanup(shim.stop)
+        raw = io.BytesIO()
+        out = io.TextIOWrapper(raw, encoding="cp1252", errors="strict")
+        with mock.patch.object(sys, "stdout", out):
+            rc = cli.main(["doctor", "--url", shim.url, "--token", "secret"])
+            out.flush()
+        self.assertEqual(rc, 0)
+        text = raw.getvalue().decode("cp1252")
+        self.assertIn("\\U0001f600", text)
+        self.assertIn("18 passed", text)

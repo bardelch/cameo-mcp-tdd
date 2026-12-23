@@ -15,10 +15,17 @@ class McpError(Exception):
     pass
 
 
+def command_argv(command: str) -> Any:
+    """CAMEO_SERVER_CMD as Popen wants it. POSIX: split with shell rules. Windows: pass the
+    command line unsplit, because Windows parses it itself and shlex would strip the backslashes
+    out of paths such as C:\\venv\\Scripts\\python.exe."""
+    return command if os.name == "nt" else shlex.split(command)
+
+
 class McpClient:
     def __init__(self, command: str, env: Dict[str, str]) -> None:
         self.proc = subprocess.Popen(
-            shlex.split(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            command_argv(command), stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             env={**os.environ, **env})
         self.lines: List[bytes] = []          # every raw stdout line, for T-MCP-001-05
         self.stderr = bytearray()

@@ -231,6 +231,10 @@ def main() -> int:
             return 2
         port, read_s, write_s = 18740, 10.0, 30.0
     bridge = Bridge(port, read_s, write_s, faults)
+    # MCP stdio is UTF-8 with bare \n line ends. Python's defaults on Windows are the ANSI code
+    # page and \r\n, so set both explicitly.
+    for stream in (sys.stdin, sys.stdout):
+        stream.reconfigure(encoding="utf-8", newline="\n" if stream is sys.stdout else None)
     out = sys.stdout
 
     def send(message: Dict[str, Any]) -> None:

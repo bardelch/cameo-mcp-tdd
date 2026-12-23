@@ -1,5 +1,7 @@
 import io
 import os
+import shlex
+import subprocess
 import sys
 import unittest
 from unittest import mock
@@ -34,9 +36,16 @@ def flatten(suite):
             yield item
 
 
+def server_command():
+    """The reference server's command line, quoted for this platform (Python may live under
+    C:\\Program Files)."""
+    argv = [sys.executable, "-B", "-m", "reference_server"]
+    return subprocess.list2cmdline(argv) if os.name == "nt" else " ".join(shlex.quote(a) for a in argv)
+
+
 def run_suite(faults=(), only=None):
     """Run the server suite (or the tests whose id contains `only`) against the reference server."""
-    env = {"CAMEO_SERVER_CMD": f"{sys.executable} -B -m reference_server",
+    env = {"CAMEO_SERVER_CMD": server_command(),
            "PYTHONPATH": HERE + os.pathsep + os.environ.get("PYTHONPATH", ""),
            "CAMEO_REFSERVER_FAULTS": ",".join(faults)}
     suite = unittest.TestSuite(t for t in flatten(discover()) if only is None or only in t.id())

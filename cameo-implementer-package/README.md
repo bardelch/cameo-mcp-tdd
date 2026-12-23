@@ -17,16 +17,29 @@ you must not look for them.
 
 Python 3.10+, standard library only.
 
+Commands are shown for Windows PowerShell, run from this folder. `py` is the Windows Python
+launcher; use `python` if PowerShell does not find it. An `$env:` variable lasts for that
+PowerShell window, so remove it when you are done (shown below). On Linux or macOS, use
+`python3` and put `NAME=value` in front of the command instead.
+
 ## Build the Python server against the fake
 
-    python -m fake_plugin --scenario sysml-project --port 18740
+```powershell
+py -m fake_plugin --scenario sysml-project --port 18740
+```
 
 Scenarios: `no-project`, `uml-project` (no SysML profile), `sysml-project`.
 
 ## Check your Python MCP server against the contract
 
-    CAMEO_SERVER_CMD="python -m cameo_mcp_server" \
-    python -m unittest discover -s server_conformance -t . -v
+```powershell
+$env:CAMEO_SERVER_CMD = "py -m cameo_mcp_server"
+py -m unittest discover -s server_conformance -t . -v
+Remove-Item Env:CAMEO_SERVER_CMD
+```
+
+On Windows the command line is passed to Windows unsplit, so a full path such as
+`C:\venv\Scripts\python.exe -m cameo_mcp_server` works; quote a path that contains spaces.
 
 `CAMEO_SERVER_CMD` is the command that starts your server (contract CL-MCP-001). Each test starts
 its own server process with `CAMEO_BRIDGE_PORT` and the timeout variables set, and its own plugin on
@@ -34,18 +47,24 @@ a free port, so nothing needs to be running first. The whole suite takes about a
 
 ## Check a plugin against the contract
 
-    CAMEO_CONFORMANCE_URL=http://127.0.0.1:18740 \
-    CAMEO_CONFORMANCE_SCENARIO=sysml-project \
-    CAMEO_CONFORMANCE_DISPOSABLE=yes \
-    python -m unittest discover -s conformance -t . -v
+```powershell
+$env:CAMEO_CONFORMANCE_URL = "http://127.0.0.1:18740"
+$env:CAMEO_CONFORMANCE_SCENARIO = "sysml-project"
+$env:CAMEO_CONFORMANCE_DISPOSABLE = "yes"
+py -m unittest discover -s conformance -t . -v
+Remove-Item Env:CAMEO_CONFORMANCE_URL, Env:CAMEO_CONFORMANCE_SCENARIO, Env:CAMEO_CONFORMANCE_DISPOSABLE
+```
 
 Run it once per scenario: tests that need another scenario are skipped, never faked.
 `CAMEO_CONFORMANCE_DISPOSABLE=yes` is required by the tests that create elements; use a disposable
-project.
+project, and remove the variable afterwards so a later run in the same window cannot write to a
+real one.
 
 ## Check this package
 
-    python -m unittest discover -s selfcheck -t .
+```powershell
+py -m unittest discover -s selfcheck -t .
+```
 
 ## Rules
 

@@ -7,11 +7,14 @@ the authors for one purpose: to prove that the implementer package's layer-C sui
 **Never give this to implementers.** The MCP server is their deliverable; handing them this would
 end the blind build (contract section 2.4).
 
-Python 3.10+, standard library only.
+Python 3.10+, standard library only. Commands are for Windows PowerShell, run from this folder
+(`py` or `python`; on Linux or macOS, `python3` and `NAME=value` prefixes).
 
 ## Run the selfcheck
 
-    python -m unittest discover -s selfcheck -t . -v
+```powershell
+py -m unittest discover -s selfcheck -t . -v
+```
 
 - `test_reference_passes`: every server conformance test passes, none skipped (about 50 s).
 - `test_server_suite_has_teeth`: 16 injected faults (`CAMEO_REFSERVER_FAULTS`, listed in
@@ -21,6 +24,10 @@ The selfcheck finds the implementer package next to this folder, or at `CAMEO_IM
 
 ## Run the server suite by hand
 
-    cd ../cameo-implementer-package
-    CAMEO_SERVER_CMD="python -m reference_server" PYTHONPATH=../cameo-reference-server \
-      python -m unittest discover -s server_conformance -t . -v
+```powershell
+cd ..\cameo-implementer-package
+$env:CAMEO_SERVER_CMD = "py -m reference_server"
+$env:PYTHONPATH = (Resolve-Path ..\cameo-reference-server).Path
+py -m unittest discover -s server_conformance -t . -v
+Remove-Item Env:CAMEO_SERVER_CMD, Env:PYTHONPATH
+```
