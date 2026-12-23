@@ -10,6 +10,7 @@ class SessionManager {
   boolean isSessionCreated(Object project) { journal != null }
   void closeSession(Object project) {
     if (journal == null) throw new IllegalStateException("No session")
+    if (project != null && project.hasProperty("commandHistory")) { project.commandHistory.record(journal) }
     journal = null
   }
   void cancelSession(Object project) {

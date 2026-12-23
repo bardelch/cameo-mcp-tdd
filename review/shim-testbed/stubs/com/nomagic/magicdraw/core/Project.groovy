@@ -10,4 +10,13 @@ class Project {
   ElementsFactory getElementsFactory() { elementsFactory }
   String getFileName() { System.getProperty("stub.fileName") }   // null, like an unsaved project, unless set
   boolean isRemote() { false }
+  StubCommandHistory commandHistory = new StubCommandHistory()
+  StubCommandHistory getCommandHistory() { commandHistory }
+  Element getElementByID(String id) {
+    def found = null
+    def walk
+    walk = { Element e -> if (found == null) { if (e.getID() == id) { found = e } else { new ArrayList(e.rawOwned()).each { walk(it) } } } }
+    walk(primaryModel)
+    return found
+  }
 }

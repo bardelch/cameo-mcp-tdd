@@ -559,13 +559,13 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-ELM-013 | Type names Cameo exposes for the root Model and plain UML elements (eClass, human type, Java class) | CL-ELM-002 B5 | 1 | **Reviewed** (LIVE 2026-12-23): eClass and human type both `Class` and `Model` |
 | P-ELM-020 | Deleting a class removes a Generalization owned by another class that points at it | CL-ELM-003 B3 | 1 | **Reviewed** (LIVE 2026-12-23): the Generalization owned by B is removed with A |
 | P-ELM-021 | Elements of a used profile are not editable, and how Cameo signals an attempt to remove one | CL-ELM-003 B8 | 1 | **Reviewed** (LIVE 2026-12-23): StandardProfile is not editable; `removeElement` throws `ReadOnlyElementException` and removes nothing |
-| P-SES-002 | Closing a session commits one undo step | CL-ELM-001 B3, CL-ELM-003 B5 | 1 | Backlog |
-| P-SES-003 | Stuck-session and reset behavior, including the double-commit exception | G-006 | 1 | Backlog |
-| P-THR-001 | Reads off the EDT are safe while a write is in flight | G-005 | 1 | Backlog |
-| P-THR-002 | An EDT dispatch that overruns the timeout can be abandoned cleanly | G-008 | 1 | Backlog |
-| P-ELM-004 | With SysML present, Block creation applies the stereotype | CL-ELM-001 B1 | 1 | Backlog |
-| P-ELM-010 | (type, parent type) compatibility matrix | CL-ELM-001 B6 | 1 | Backlog |
-| P-ELM-011 | Unnamed and blank-name creation by type | CL-ELM-001 B8 | 1 | Backlog |
+| P-SES-002 | Closing a session commits one undo step | CL-ELM-001 B3, CL-ELM-003 B5 | 1 | Written (2026-12-23): two sessions, one undo, and a record of where the undo API lives; passes in the testbed; live run pending |
+| P-SES-003 | Stuck-session and reset behavior, including the double-commit exception | G-006 | 1 | Written (2026-12-23): opening a session while one is open, closing twice, cancelling with none open, and recovering a stuck session; testbed passes; live run pending |
+| P-THR-001 | Reads off the EDT are safe while a write is in flight | G-005 | 1 | Written (2026-12-23): a background reader runs while the EDT holds a write session; testbed passes; live run pending |
+| P-THR-002 | An EDT dispatch that overruns the timeout can be abandoned cleanly | G-008 | 1 | Written (2026-12-23): two cases, a queued write cancelled before it runs and a running write that overruns, then commits late; testbed passes; live run pending |
+| P-ELM-004 | With SysML present, Block creation applies the stereotype | CL-ELM-001 B1 | 1 | Written (2026-12-23): applies Block to a Class and looks up the other SysML stereotypes; needs a SysML project; testbed passes; live run pending |
+| P-ELM-010 | (type, parent type) compatibility matrix | CL-ELM-001 B6 | 1 | Written (2026-12-23): 22 types × 10 parent kinds, each attempt in a cancelled session; testbed passes; live run pending |
+| P-ELM-011 | Unnamed and blank-name creation by type | CL-ELM-001 B8 | 1 | Written (2026-12-23): no name, null, empty and blank names for 22 types, each in a cancelled session; testbed passes; live run pending |
 
 The draft probes use Cameo API names written from general knowledge. They are unverified until a human reviews them against a live run.
 
@@ -655,7 +655,7 @@ Two packages, built tests first and each verified from a fresh unzip. Only the a
 | Fault injection | Implementer | 17 deliberate defects in the fake, each breaking one rule | All 17 caught by the intended test |
 | Server conformance suite | Implementer | 29 layer-C test methods over MCP stdio: CL-MCP-001 (9), CL-MCP-002 (10), CL-MCP-003 (8, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server; none is skipped |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 16 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 10 draft probes: P-ENV-001, P-PRJ-001, P-SES-001, P-ELM-001 to -003, -012, -013, -020 and -021 | 94 harness tests pass; all 10 probes reviewed against live evidence |
+| Probe harness | Authors | 17 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -013, -020 and -021 | 17 probes: the 10 Phase 1 probes reviewed against live evidence, the 7 backlog probes written and passing in the testbed; 94 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07, T-HSK-001-03 and T-HSK-001-07, and the clauses still marked Outline.
