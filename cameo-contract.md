@@ -429,7 +429,7 @@ Server-side TIMEOUT reuses the plugin's code with `details` `{"timeout_s": x}` (
 - B2 (DECISION): status never touches the EDT or a session, so it answers while the EDT is busy. The reference notes that Relation Map refresh can block the EDT.
 - B3 (DECISION): when `clientCompatible` is false, the Python server refuses every non-status tool until the plugin is redeployed. The reference tells the operator to stop and redeploy in that case.
 - B4 (DECISION): an unreachable plugin yields PLUGIN\_UNREACHABLE. HTTP 404 on a route the client knows yields PLUGIN\_OUT\_OF\_SYNC; the reference diagnoses a 404 after an update as a client and plugin mismatch.
-- B5 (ASSUMED): how the plugin obtains the Cameo version string. Probe P-ENV-001 explores the candidates.
+- B5 (ASSUMED): how the plugin obtains the Cameo version string. Probe P-ENV-001 explores the candidates. Observed so far (2026-12-23, Cameo 2024x Refresh 3 HF3): `Application.getOpenAPIVersion()` returns the API version `1.2`, not the product version, and `Application.getVersionManager()` returns an obfuscated class. The build `2024.3.0-36` appears in the file name of the jar that holds `Application` (`core-2024.3.0-36-a3eb0400.jar`).
 
 **T4 Examples.** F-HSK-001-a healthy with a project; F-HSK-001-b healthy with no project; F-HSK-001-c incompatible client; F-HSK-001-d plugin down. Payloads are captured after the first reviewed live run.
 
@@ -547,7 +547,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 
 | Probe | Hypothesis | Informs | Phase | State |
 | --- | --- | --- | --- | --- |
-| P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, where the Cameo version can be read, root element ID format | G-003, CL-HSK-001 B5 | 1 | First live run (2026-12-23, Java 17.0.19, Groovy 5.0.6) stable and reviewed: the bindings hold, but none of the guessed Application getters exist, so no Cameo version was found. Revised to discover version sources and record the ID format; rerun pending |
+| P-ENV-001 | Environment fingerprint: Java, Groovy, bound variables, where the Cameo version can be read, root element ID format | G-003, CL-HSK-001 B5 | 1 | Two live runs on 2026-12-23, both stable and reviewed (Cameo 2024x Refresh 3 HF3, core 2024.3.0-36, Java 17.0.19, Groovy 5.0.6). The bindings hold. The root model ID is `eee_1045467100313_135436_1`, and the normalizer recognises it. The build so far shows only in the core jar's file name (`core-2024.3.0-36-a3eb0400.jar`); the public API gives `getOpenAPIVersion` = 1.2 and an obfuscated version manager. Revised (r3) to look inside it; rerun pending |
 | P-PRJ-001 | Name, file path and root ID can be read; the file path is null or empty for an unsaved project | CL-PRJ-001 B3 | 1 | Draft written |
 | P-SES-001 | A cancelled session leaves no element behind | G-006, CL-ELM-001 B2 | 1 | Draft written |
 | P-ELM-001 | A plain Class created in the root model returns an ID and is owned by the root | CL-ELM-001 | 1 | Draft written |
