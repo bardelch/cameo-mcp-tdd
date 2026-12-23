@@ -52,18 +52,35 @@ missed this because the stock Groovy images include it. Fix:
   18/18, every probe stable over `--repeat 2`, and `parser_checks.py` 20/20, including 15
   malformed bodies that get HTTP 400.
 
+## Second live run: doctor 18/18, Groovy 5, and the target's Python
+- With the fix, `doctor` passed 18 of 18 inside Cameo: **Java 17.0.19, Groovy 5.0.6**. That is newer
+  than anything the testbed covered, so Groovy 5.0 (`groovy:5.0-jdk17`, which happens to be the same
+  5.0.6 on Java 17.0.19) was added. All four versions pass with `run_all.sh`.
+- The Cameo calls the shim and P-ENV-001 make work (`Application.getInstance`, `getProject`,
+  `getPrimaryModel`, `getElementsFactory`, the GUI log). All other API names in the probes are still unverified.
+- **The target's Python** (3.15 in `C:\Program Files\Python315`, PowerShell) prints `[SECURITY] Pip
+  installation is disabled in this Python environment.` **to stdout** at every start, from
+  `Lib\site-packages\sitecustomize.py`. `python -S` suppresses it. The harness is unaffected, but an
+  MCP server's stdout would be corrupted. With pip blocked, packages such as the `mcp` SDK cannot be
+  installed either. Recorded in the contract as A-005 and D-024: the server is standard-library only,
+  launched with `-S`, and checked by the new T-MCP-001-09. The reference server's selfcheck shows that
+  the test catches a launch without `-S`.
+- Windows: the doctor's output viewed with `Get-Content` shows mojibake (`├⌐`) because the file is
+  UTF-8. Use `Get-Content -Encoding utf8`. The check compares inside Python and passed.
+
 ## Still needs a live Cameo
 Every Cameo API name in the probes and the shim (SessionManager, ModelElementsManager,
-ElementsFactory, StereotypesHelper, ProjectUtilities, getHumanType, eClass, ...). Also the macro menu
-path, Cameo's bundled Groovy version and its script classloader. The 7 backlog probes (P-SES-002/003,
+StereotypesHelper, ProjectUtilities, getHumanType, eClass, ...; `ElementsFactory` is only known to be
+obtainable). Cameo's Groovy (5.0.6) and the macro route are now known to work. The 7 backlog probes (P-SES-002/003,
 P-THR-001/002, P-ELM-004/010/011) are not written.
 
 Optional: a `doctor` check for finding 2 would need to block Cameo's EDT for about 25 s, so it is
 left as a manual check (`late_write.py` in the testbed).
 
 ## Reproduce
-    cd cameo-probe && python3 -m unittest discover -s tests -t .     # 89 tests
-    # shim testbed (Docker), from the repo root:
+    cd cameo-probe && python3 -m unittest discover -s tests -t .     # 90 tests
+    review/shim-testbed/run_all.sh    # from the repo root: Groovy 2.5/3.0/4.0/5.0, no groovy-json; doctor, probes, parser
+    # or one version by hand, from the repo root:
     W=$PWD/review/shim-testbed
     docker run --rm -u $(id -u) -v $W:/w -w /w/stubs groovy:4.0-jdk17 bash -c 'groovyc -d /w/classes $(find . -name "*.groovy")'
     docker run -d --name shim --network host -v $W:/w -v $PWD/cameo-probe/shim:/shim \

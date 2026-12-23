@@ -18,7 +18,12 @@ py -m unittest discover -s selfcheck -t . -v
 
 - `test_reference_passes`: every server conformance test passes, none skipped (about 50 s).
 - `test_server_suite_has_teeth`: 16 injected faults (`CAMEO_REFSERVER_FAULTS`, listed in
-  `reference_server/server.py`), each caught by the test it targets (about 100 s).
+  `reference_server/server.py`), each caught by the test it targets (about 100 s), and a launch
+  command without `-S` (contract A-005), caught by T-MCP-001-09.
+- `test_windows_stdio`: the server command keeps Windows paths intact, and stdio is UTF-8 with
+  bare `\n` whatever the locale.
+
+The selfcheck launches the server as `python -B -S -m reference_server`.
 
 The selfcheck finds the implementer package next to this folder, or at `CAMEO_IMPLEMENTER_PACKAGE`.
 
@@ -26,7 +31,7 @@ The selfcheck finds the implementer package next to this folder, or at `CAMEO_IM
 
 ```powershell
 cd ..\cameo-implementer-package
-$env:CAMEO_SERVER_CMD = "py -m reference_server"
+$env:CAMEO_SERVER_CMD = "py -S -m reference_server"
 $env:PYTHONPATH = (Resolve-Path ..\cameo-reference-server).Path
 py -m unittest discover -s server_conformance -t . -v
 Remove-Item Env:CAMEO_SERVER_CMD, Env:PYTHONPATH

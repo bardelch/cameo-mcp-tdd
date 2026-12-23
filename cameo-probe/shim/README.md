@@ -74,14 +74,17 @@ it can run code as you in Cameo, so use a developer machine and disposable proje
 ## What is and is not verified
 
 Verified: the Python side (the harness, `doctor` and their tests, including 11 injected shim faults
-run against a Python stand-in), and the shim's Groovy itself, run unmodified on Groovy 2.5.9, 3.0
-and 4.0.33, with the `groovy-json` jar removed as in Cameo, against a stub `com.nomagic` API: `doctor` 18/18, every probe completes, an EDT timeout
+run against a Python stand-in), and the shim's Groovy itself, run unmodified on Groovy 2.5.9, 3.0,
+4.0.33 and 5.0.6, with the `groovy-json` jar removed as in Cameo, against a stub `com.nomagic` API: `doctor` 18/18, every probe completes, an EDT timeout
 reports truthfully whether the snippet ran, and chunked bodies over 1 MB are refused.
 
-**Seen in a real Cameo so far:** the macro engine has no `groovy.json` (first live run, shim start-up
-failed with `unable to resolve class groovy.json.JsonSlurper`). Fixed: nothing sent to Cameo uses it.
+**Seen in a real Cameo (2026-12-23):**
+- The macro engine has no `groovy.json`. The first start failed with `unable to resolve class
+  groovy.json.JsonSlurper`. Fixed: nothing sent to Cameo uses it.
+- After the fix, `doctor` passed 18 of 18. Cameo runs Java 17.0.19 and Groovy 5.0.6. The calls the
+  shim and P-ENV-001 make work: `Application.getInstance`, `getProject`, `getPrimaryModel`,
+  `getElementsFactory` and the GUI log.
 
-**Not verified: anything else inside a real Cameo.** The macro menu, the classloader Cameo gives the
-script, its bundled Groovy version, and every Cameo API name the probes use. Your first `doctor` run
+**Not verified yet inside a real Cameo:** every other Cameo API name the probes use. Your first `doctor` run
 on Cameo is the real test, and each failure names the behavior at fault. Probes stay `draft` until
 a live run has been reviewed.

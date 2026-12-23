@@ -36,16 +36,16 @@ def flatten(suite):
             yield item
 
 
-def server_command():
+def server_command(site=False):
     """The reference server's command line, quoted for this platform (Python may live under
-    C:\\Program Files)."""
-    argv = [sys.executable, "-B", "-m", "reference_server"]
+    C:\\Program Files). It runs with -S, the documented launch (A-005); site=True drops -S."""
+    argv = [sys.executable, "-B"] + ([] if site else ["-S"]) + ["-m", "reference_server"]
     return subprocess.list2cmdline(argv) if os.name == "nt" else " ".join(shlex.quote(a) for a in argv)
 
 
-def run_suite(faults=(), only=None):
+def run_suite(faults=(), only=None, command=None):
     """Run the server suite (or the tests whose id contains `only`) against the reference server."""
-    env = {"CAMEO_SERVER_CMD": server_command(),
+    env = {"CAMEO_SERVER_CMD": command or server_command(),
            "PYTHONPATH": HERE + os.pathsep + os.environ.get("PYTHONPATH", ""),
            "CAMEO_REFSERVER_FAULTS": ",".join(faults)}
     suite = unittest.TestSuite(t for t in flatten(discover()) if only is None or only in t.id())
