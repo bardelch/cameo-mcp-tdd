@@ -496,6 +496,8 @@ return __json(out)
                     "Activity, StateMachine, Region, UseCase, OpaqueAction) and how it refuses the rest; every attempt is "
                     "cancelled (CL-ELM-001 B6)."),
         clauses=("CL-ELM-001",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         setup=(_build_parents("P-ELM-010", "__probe_elm010__"),),
         action=_matrix_step("matrix-1", UML_TOKENS[:8]),
         observe=(_matrix_step("matrix-2", UML_TOKENS[8:15]), _matrix_step("matrix-3", UML_TOKENS[15:22]),
@@ -509,6 +511,8 @@ return __json(out)
                     "none is set, when null, empty or only spaces is set, and whether the element can still be "
                     "added; every attempt is cancelled (CL-ELM-001 B8)."),
         clauses=("CL-ELM-001",),
+        # Reviewed 2026-12-23 against live runs (review/live-evidence/2026-12-23).
+        status="reviewed",
         setup=(_build_parents("P-ELM-011", "__probe_elm011__"),),
         action=Step("names", FACTORY_TABLE + _find_parents("__probe_elm011__") + r"""
 def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()

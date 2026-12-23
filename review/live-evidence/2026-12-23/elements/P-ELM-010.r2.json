@@ -1,0 +1,1629 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "ab28d49d9d694975",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "Records, for every 7.2.1 type with its own UML metaclass, which parent kinds ModelElementsManager.addElement accepts (Model, Package, Profile, Class, Interface, Component, Activity, StateMachine, Region, UseCase, OpaqueAction) and how it refuses the rest; every attempt is cancelled (CL-ELM-001 B6).",
+  "probe_id": "P-ELM-010",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-parents",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "built": {
+              "Activity": "ok",
+              "Class": "ok",
+              "Component": "ok",
+              "Interface": "ok",
+              "OpaqueAction": "ok",
+              "Package": "ok",
+              "Profile": "ok",
+              "Region": "ok",
+              "StateMachine": "ok",
+              "UseCase": "ok"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-1",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "matrix": {
+              "Activity": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "Class": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Interface": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Package": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "ok",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Port": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Profile": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "ok",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Property": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Stereotype": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-2",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "matrix": {
+              "Actor": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "DataType": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Pseudostate": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "ok",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Signal": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "State": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "ok",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "StateMachine": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "UseCase": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-3",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "matrix": {
+              "ActivityPartition": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "CallBehaviorAction": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Comment": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "ok",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "ok",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "Component": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Constraint": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "ok",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "ok",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "Enumeration": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "OpaqueAction": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-4",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "matrix": {
+              "ActivityFinalNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "DecisionNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "FlowFinalNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "ForkNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "InitialNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "InputPin": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "ok",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "JoinNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "MergeNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Operation": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "OutputPin": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "ok",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm010__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-parents",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "built": {
+              "Activity": "ok",
+              "Class": "ok",
+              "Component": "ok",
+              "Interface": "ok",
+              "OpaqueAction": "ok",
+              "Package": "ok",
+              "Profile": "ok",
+              "Region": "ok",
+              "StateMachine": "ok",
+              "UseCase": "ok"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-1",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "matrix": {
+              "Activity": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "Class": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Interface": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Package": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "ok",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Port": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Profile": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "ok",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Property": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Stereotype": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-2",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "matrix": {
+              "Actor": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "DataType": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Pseudostate": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "ok",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Signal": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "State": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "ok",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "StateMachine": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "UseCase": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-3",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "matrix": {
+              "ActivityPartition": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "CallBehaviorAction": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Comment": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "ok",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "ok",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "Component": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Constraint": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "ok",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "ok",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "Enumeration": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "OpaqueAction": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-4",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "matrix": {
+              "ActivityFinalNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "DecisionNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "FlowFinalNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "ForkNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "InitialNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "InputPin": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "ok",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "JoinNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "MergeNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Operation": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "OutputPin": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "ok",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm010__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-parents",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "built": {
+              "Activity": "ok",
+              "Class": "ok",
+              "Component": "ok",
+              "Interface": "ok",
+              "OpaqueAction": "ok",
+              "Package": "ok",
+              "Profile": "ok",
+              "Region": "ok",
+              "StateMachine": "ok",
+              "UseCase": "ok"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-1",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "matrix": {
+              "Activity": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "Class": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Interface": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Package": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "ok",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Port": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Profile": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "ok",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Property": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Stereotype": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-2",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "matrix": {
+              "Actor": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "DataType": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Pseudostate": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "ok",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Signal": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "State": {
+                "Activity": "threw java.lang.IllegalArgumentException",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "ok",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "StateMachine": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "UseCase": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-3",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "matrix": {
+              "ActivityPartition": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "CallBehaviorAction": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Comment": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "ok",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "ok",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "Component": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Constraint": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "ok",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "ok",
+                "StateMachine": "ok",
+                "UseCase": "ok"
+              },
+              "Enumeration": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "ok",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "ok",
+                "Profile": "ok",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "OpaqueAction": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "matrix-4",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "matrix": {
+              "ActivityFinalNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "DecisionNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "FlowFinalNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "ForkNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "InitialNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "InputPin": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "ok",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "JoinNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "MergeNode": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "Operation": {
+                "Activity": "ok",
+                "Class": "ok",
+                "Component": "ok",
+                "Interface": "ok",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "threw java.lang.IllegalArgumentException",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "ok",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              },
+              "OutputPin": {
+                "Activity": "ok",
+                "Class": "threw java.lang.IllegalArgumentException",
+                "Component": "threw java.lang.IllegalArgumentException",
+                "Interface": "threw java.lang.IllegalArgumentException",
+                "Model": "threw java.lang.IllegalArgumentException",
+                "OpaqueAction": "ok",
+                "Package": "threw java.lang.IllegalArgumentException",
+                "Profile": "threw java.lang.IllegalArgumentException",
+                "Region": "threw java.lang.IllegalArgumentException",
+                "StateMachine": "threw java.lang.IllegalArgumentException",
+                "UseCase": "threw java.lang.IllegalArgumentException"
+              }
+            },
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm010__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:matrix-1": [
+      394.5,
+      477.0,
+      579.8
+    ],
+    "observe:matrix-2": [
+      422.3,
+      515.4,
+      646.6
+    ],
+    "observe:matrix-3": [
+      401.5,
+      431.9,
+      527.6
+    ],
+    "observe:matrix-4": [
+      430.4,
+      442.8,
+      856.8
+    ],
+    "setup:build-parents": [
+      108.8,
+      128.1,
+      142.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      94.8,
+      104.4,
+      112.1
+    ]
+  }
+}
