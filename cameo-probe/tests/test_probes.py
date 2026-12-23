@@ -103,7 +103,7 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
     # must change this list too, so no probe becomes "reviewed" by accident.
     REVIEWED = {"P-ENV-001", "P-PRJ-001", "P-SES-001", "P-ELM-001", "P-ELM-002", "P-ELM-003", "P-ELM-012",
                 "P-ELM-013", "P-ELM-020", "P-ELM-021", "P-SES-002", "P-SES-003", "P-THR-001", "P-THR-002",
-                "P-ELM-004"}
+                "P-ELM-004", "P-ELM-010", "P-ELM-011"}
 
     def test_reviewed_status_matches_the_review_record(self):
         reviewed = {p.id for p in builtin().all() if p.status == "reviewed"}
