@@ -33,8 +33,14 @@ SNIPPETS: Dict[str, str] = {
                             'binding.getVariable("primaryModel") != null, '
                             'binding.getVariable("ef") != null].join(",")'),
     "on_edt": "return javax.swing.SwingUtilities.isEventDispatchThread().toString()",
-    "groovy_json": "return groovy.json.JsonOutput.toJson([a: 1])",
+    # Encoded by the harness prelude's own __json (Cameo ships no groovy.json).
+    "prelude_json": ('return __json([s: "\u00e9\\n\\t\\"q\\" \\\\ \U0001F600", n: 42, big: 12345678901234, '
+                     'f: 1.5, b: false, z: null, l: [1, "x"], m: [k: [true]]])'),
 }
+
+# What the prelude_json snippet must decode to, exactly.
+PRELUDE_JSON_EXPECTED = {"s": "\u00e9\n\t\"q\" \\ \U0001F600", "n": 42, "big": 12345678901234, "f": 1.5,
+                         "b": False, "z": None, "l": [1, "x"], "m": {"k": [True]}}
 
 CHECK_NAMES = (
     "ping",
@@ -47,7 +53,7 @@ CHECK_NAMES = (
     "project_binding_is_consistent",
     "default_thread_is_edt",
     "http_thread_is_not_edt",
-    "groovy_json_available",
+    "prelude_json_is_exact",
     "harness_prelude_works",
     "probe_p_env_001_runs",
     "rejects_missing_token",
@@ -159,8 +165,12 @@ def run_doctor(url: str, *, token: Optional[str] = None, timeout_s: float = 30.0
     res = off_edt.execute(SNIPPETS["on_edt"])
     record("http_thread_is_not_edt", res.ok and res.value == "false", _describe(res))
 
-    res = on_edt.execute(SNIPPETS["groovy_json"])
-    record("groovy_json_available", res.ok and res.value == '{"a":1}', _describe(res))
+    res = on_edt.execute(PRELUDE + SNIPPETS["prelude_json"])
+    try:
+        exact = res.ok and res.value.isascii() and json.loads(res.value) == PRELUDE_JSON_EXPECTED
+    except (AttributeError, TypeError, ValueError):
+        exact = False
+    record("prelude_json_is_exact", exact, _describe(res))
 
     res = on_edt.execute(PRELUDE + "return __json([ok: true])")
     record("harness_prelude_works", res.ok and res.value == '{"ok":true}', _describe(res))

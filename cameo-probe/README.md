@@ -24,7 +24,9 @@ observation steps, and teardown (always run). Each snippet `return`s a JSON stri
 anything that escapes is a probe failure, not an observation. A snippet that returns a top-level
 `"ok": false` is also a probe failure (it could not do its job); put the behaviour under test in other
 fields, as P-ELM-002's `applyNull` does. Snippets use fully qualified
-names and no `import` lines, because the harness prepends a one-line prelude defining `__json`.
+names and no `import` lines, because the harness prepends a prelude defining `__json`.
+Do not use `groovy.json` (`JsonOutput`, `JsonSlurper`): Cameo's macro engine does not ship it.
+`tests/test_hardening.py` checks every built-in snippet for it.
 
 The runner repeats each probe, replaces IDs with `<ID:n>` and timestamps with `<TS>`
 (`normalize.py`), compares runs, and writes `evidence/<family>/<probe>.json`. Reports carry no

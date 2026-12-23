@@ -58,7 +58,8 @@ it can run code as you in Cameo, so use a developer machine and disposable proje
 | `Address already in use` | Another process holds 18750. Run the stop script, or change `cfg.port` and the harness `--url`. |
 | `doctor` fails at `ping` with HTTP 401 | Wrong or missing token. |
 | `doctor` fails at `ping` with a connection error | The shim is not running; check Cameo's message window. |
-| `groovy_json_available` fails | `groovy-json` is not on Cameo's classpath. The harness prelude needs it, so no probe can run until that is solved. |
+| `unable to resolve class groovy.json.JsonSlurper` when starting the shim | You are running a shim from before the fix. Cameo's macro engine ships core Groovy only, without the `groovy-json` module, so the shim and the harness prelude now carry their own JSON code. Copy the current `probe_shim.groovy` over the old one. |
+| `prelude_json_is_exact` fails | The prelude's `__json` encoder gave output that did not decode to the expected value, or output that was not ASCII. No evidence is trustworthy until this passes. |
 | `project_binding_is_consistent` fails with `--expect-project yes` | No project is open or active in Cameo. |
 | `default_thread_is_edt` or `http_thread_is_not_edt` fails | The shim is ignoring the `thread` field; tell me which one and I will fix it. |
 
@@ -66,10 +67,13 @@ it can run code as you in Cameo, so use a developer machine and disposable proje
 
 Verified: the Python side (the harness, `doctor` and their tests, including 11 injected shim faults
 run against a Python stand-in), and the shim's Groovy itself, run unmodified on Groovy 2.5.9, 3.0
-and 4.0.33 against a stub `com.nomagic` API: `doctor` 18/18, every probe completes, an EDT timeout
+and 4.0.33, with the `groovy-json` jar removed as in Cameo, against a stub `com.nomagic` API: `doctor` 18/18, every probe completes, an EDT timeout
 reports truthfully whether the snippet ran, and chunked bodies over 1 MB are refused.
 
-**Not verified: anything inside a real Cameo.** The macro menu, the classloader Cameo gives the
+**Seen in a real Cameo so far:** the macro engine has no `groovy.json` (first live run, shim start-up
+failed with `unable to resolve class groovy.json.JsonSlurper`). Fixed: nothing sent to Cameo uses it.
+
+**Not verified: anything else inside a real Cameo.** The macro menu, the classloader Cameo gives the
 script, its bundled Groovy version, and every Cameo API name the probes use. Your first `doctor` run
 on Cameo is the real test, and each failure names the behavior at fault. Probes stay `draft` until
 a live run has been reviewed.

@@ -39,6 +39,19 @@ repository. Tests went from 74 to 87, all green.
    `if __name__ == "__main__"` (harmless). The implementer README still says "the slice has no
    delete clause" although CL-ELM-003 exists (implementer package, not patched).
 
+## First live run: no groovy.json in Cameo
+Starting the shim in Cameo failed at compile time: `unable to resolve class groovy.json.JsonSlurper`.
+Cameo's macro engine ships core Groovy without the `groovy-json` module. The Docker testbed had
+missed this because the stock Groovy images include it. Fix:
+- The shim has its own strict JSON parser and an ASCII-only encoder.
+- The harness prelude's `__json` is self-contained.
+- The doctor check `groovy_json_available` is replaced by `prelude_json_is_exact`, which round-trips
+  escapes, non-ASCII, an emoji, numbers, null and nesting.
+- `tests/test_hardening.py` (`CoreGroovyOnlyTests`) fails if the shim or any snippet uses `groovy.json`.
+- The testbed now deletes the `groovy-json` jar. Verified on Groovy 2.5.9, 3.0.25 and 4.0.33: doctor
+  18/18, every probe stable over `--repeat 2`, and `parser_checks.py` 20/20, including 15
+  malformed bodies that get HTTP 400.
+
 ## Still needs a live Cameo
 Every Cameo API name in the probes and the shim (SessionManager, ModelElementsManager,
 ElementsFactory, StereotypesHelper, ProjectUtilities, getHumanType, eClass, ...). Also the macro menu
@@ -49,12 +62,14 @@ Optional: a `doctor` check for finding 2 would need to block Cameo's EDT for abo
 left as a manual check (`late_write.py` in the testbed).
 
 ## Reproduce
-    cd cameo-probe && python3 -m unittest discover -s tests -t .     # 87 tests
+    cd cameo-probe && python3 -m unittest discover -s tests -t .     # 89 tests
     # shim testbed (Docker), from the repo root:
     W=$PWD/review/shim-testbed
     docker run --rm -u $(id -u) -v $W:/w -w /w/stubs groovy:4.0-jdk17 bash -c 'groovyc -d /w/classes $(find . -name "*.groovy")'
     docker run -d --name shim --network host -v $W:/w -v $PWD/cameo-probe/shim:/shim \
       -e JAVA_OPTS="-Djava.awt.headless=true -Dcameo.probe.shim.token=t" \
-      groovy:4.0-jdk17 groovy -cp /w/classes /w/run_shim.groovy /shim/probe_shim.groovy
+      -u 0 groovy:4.0-jdk17 bash -c 'rm -f $GROOVY_HOME/lib/groovy-json*.jar   # as in Cameo
+        groovy -cp /w/classes /w/run_shim.groovy /shim/probe_shim.groovy'
     cd cameo-probe && CAMEO_PROBE_TOKEN=t python3 -m cameo_probe doctor --url http://127.0.0.1:18750/probe --expect-project yes
     python3 ../review/shim-testbed/late_write.py      # EDT timeout honesty (takes ~35 s)
+    python3 ../review/shim-testbed/parser_checks.py   # the shim's own JSON parser and encoder

@@ -7,7 +7,7 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from cameo_probe.doctor import SNIPPETS
+from cameo_probe.doctor import PRELUDE_JSON_EXPECTED, SNIPPETS
 from cameo_probe.probes.env import ENV_FINGERPRINT
 from cameo_probe.runner import PRELUDE
 
@@ -128,8 +128,8 @@ class FakeShim:
             else:
                 on = thread == "edt"
             return "true" if on else "false"
-        if body == s["groovy_json"]:
-            return '{"a":1}'
+        if body == s["prelude_json"]:
+            return json.dumps(PRELUDE_JSON_EXPECTED)
         if body == "return __json([ok: true])":
             return '{"ok":true}'
         if body == ENV_FINGERPRINT.code:
