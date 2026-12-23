@@ -25,6 +25,14 @@ class ConformanceHasTeeth(unittest.TestCase):
     def test_non_envelope_404_is_caught(self):
         self.assert_detected("html_404", "sysml-project", "t_glb_001_01")
 
+    def test_a_state_machine_without_its_region_is_caught(self):
+        self.assert_detected("no_default_region", "uml-project", "t_elm_001_16")
+        self.assert_detected("unnamed_default_region", "uml-project", "t_elm_001_16")
+        self.assert_detected("fixed_region_name", "uml-project", "t_elm_001_16")
+
+    def test_an_initial_state_directly_in_a_state_machine_is_caught(self):
+        self.assert_detected("initial_state_in_machine", "uml-project", "t_elm_001_16")
+
     def test_ignoring_parent_compatibility_is_caught(self):
         self.assert_detected("accept_any_parent", "uml-project", "t_elm_001_12")
 

@@ -65,6 +65,7 @@
               "UseCase",
               "Actor",
               "StateMachine",
+              "Region",
               "State",
               "Pseudostate",
               "InitialState",

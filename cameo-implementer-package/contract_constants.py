@@ -17,7 +17,7 @@ REQUEST_FIELDS = ("type", "name", "parent_id", "metaclasses")                   
 # CL-ELM-001 7.2.1 (39 tokens, case-sensitive)
 SUPPORTED_TYPES = (
     "Package", "Profile", "Stereotype", "Class", "Block", "Property", "FlowProperty", "Port",
-    "Interface", "Activity", "UseCase", "Actor", "StateMachine", "State", "Pseudostate",
+    "Interface", "Activity", "UseCase", "Actor", "StateMachine", "Region", "State", "Pseudostate",
     "InitialState", "Requirement", "InterfaceBlock", "ConstraintBlock", "ValueType", "DataType",
     "Signal", "Enumeration", "Component", "Comment", "Constraint", "CallBehaviorAction",
     "OpaqueAction", "ActivityPartition", "InitialNode", "ActivityFinalNode", "FlowFinalNode",
@@ -71,7 +71,19 @@ PARENT_RULES = {
     "InputPin": frozenset({"Activity", "OpaqueAction"}),
     "OutputPin": frozenset({"Activity", "OpaqueAction"}),
     "Operation": frozenset({"Activity", "Class", "Component", "Interface", "StateMachine"}),
+    # Region (token added by D-030): a StateMachine accepts it (P-ELM-010's setup, every live run). Its other
+    # parents are only partly probed (P-ELM-014): pairs outside this set answer 501, not 422.
+    "Region": frozenset({"StateMachine"}),
 }
+PARENT_RULES_PARTIAL = frozenset({"Region"})
+# CL-ELM-001 B12 (DECISION, D-030): pairs Cameo accepts but the bridge refuses. An initial pseudostate
+# directly under a StateMachine would become a connection point, which UML allows only for entry and exit
+# points; it belongs in a Region.
+BRIDGE_REFUSED_PAIRS = frozenset({("Pseudostate", "StateMachine")})
+# CL-ELM-001 B12: creating a StateMachine also creates this one Region inside it, in the same session.
+# Its name is the machine's name plus " region" (machine "M" gives "M region"); non-blank because the
+# machine's name is (B8, B10). Use DEFAULT_REGION_NAME.format(machine=name).
+DEFAULT_REGION_NAME = "{machine} region"
 
 API_VERSION = 1             # CL-HSK-002
 MIN_CLIENT_API_VERSION = 1  # CL-HSK-002

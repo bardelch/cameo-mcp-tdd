@@ -4,8 +4,11 @@ set -o pipefail
 # (as in Cameo), then doctor, every probe (--repeat 2) and parser_checks.py against it.
 #   review/shim-testbed/run_all.sh                     # all versions
 #   VERSIONS=5.0-jdk17 review/shim-testbed/run_all.sh  # one version
+#   EVIDENCE_DIR=/some/dir review/shim-testbed/run_all.sh  # keep the evidence
 # Needs Docker with host networking (port 18750 on loopback). Exit status: number of failed versions.
-S=$(cd "$(dirname "$0")" && pwd); R=$(cd "$S/../.." && pwd); EV=$(mktemp -d)
+S=$(cd "$(dirname "$0")" && pwd); R=$(cd "$S/../.." && pwd)
+# EVIDENCE_DIR=<dir> keeps the evidence there (one folder per version); otherwise a temp dir is removed.
+EV=${EVIDENCE_DIR:-$(mktemp -d)}
 failed=0
 for v in ${VERSIONS:-5.0-jdk17 4.0-jdk17 3.0-jdk11 2.5-jdk11}; do
   echo "=================== groovy:$v (groovy-json removed)"
@@ -25,5 +28,5 @@ for v in ${VERSIONS:-5.0-jdk17 4.0-jdk17 3.0-jdk11 2.5-jdk11}; do
   docker rm -f shim >/dev/null
   [ $ok = 1 ] && echo "groovy:$v OK" || { echo "groovy:$v FAILED"; failed=$((failed+1)); }
 done
-rm -rf "$EV"
+[ -z "$EVIDENCE_DIR" ] && rm -rf "$EV"
 exit $failed

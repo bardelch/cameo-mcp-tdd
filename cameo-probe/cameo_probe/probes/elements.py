@@ -561,4 +561,78 @@ return __json(out)
 """.replace("[NAME_PARENT]", "[" + ", ".join(f'{k}: "{v}"' for k, v in NAME_PARENT.items()) + "]")),
         teardown=(CLEANUP,),
     ),
+    Probe(
+        id="P-ELM-014",
+        family="elements",
+        hypothesis=("Records how Cameo builds state machines (CL-ELM-001 B12): how many Regions a StateMachine "
+                    "has straight from the factory, whether a Region can be owned by a StateMachine and by a "
+                    "State, whether a State goes into a nested Region, the default kind of a new Pseudostate, "
+                    "and whether an initial pseudostate is accepted directly under a StateMachine. Everything "
+                    "runs in one cancelled session."),
+        clauses=("CL-ELM-001",),
+        action=Step("state-machine-structure", r"""
+def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
+def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
+def out = [ok: true]
+def failure = { Throwable t -> "threw " + t.getClass().getName() }
+def attempt = { Closure work -> try { work.call(); return "ok" } catch (Throwable t) { return failure(t) } }
+def regionsOf = { Object e ->
+  try { return e.getRegion().size() } catch (Throwable t) { return failure(t) }
+}
+def describe = { Object e ->
+  def d = [:]
+  try { d.eClass = e.eClass().getName() } catch (Throwable t) { d.eClass = failure(t) }
+  try { d.humanType = e.getHumanType() } catch (Throwable t) { d.humanType = failure(t) }
+  try { d.name = e.getName() } catch (Throwable t) { d.name = failure(t) }
+  return d
+}
+try {
+  sm.createSession(project, "probe P-ELM-014")
+  def pkg = ef.createPackageInstance()
+  pkg.setName("__probe_elm014__")
+  mem.addElement(pkg, primaryModel)
+  def machine = ef.createStateMachineInstance()
+  out.regionsFromFactory = regionsOf(machine)
+  machine.setName("M")
+  mem.addElement(machine, pkg)
+  out.regionsAfterAdd = regionsOf(machine)
+  def region = ef.createRegionInstance()
+  out.regionInMachine = attempt { mem.addElement(region, machine) }
+  out.regionsAfterRegionAdded = regionsOf(machine)
+  out.region = describe(region)
+  def state = ef.createStateInstance()
+  state.setName("S")
+  out.stateInRegion = attempt { mem.addElement(state, region) }
+  out.state = describe(state)
+  out.regionsOfNewState = regionsOf(state)
+  def inner = ef.createRegionInstance()
+  out.regionInState = attempt { mem.addElement(inner, state) }
+  def nested = ef.createStateInstance()
+  nested.setName("N")
+  out.stateInNestedRegion = out.regionInState == "ok" ? attempt { mem.addElement(nested, inner) } : "skipped"
+  out.regionUnderPackage = attempt { mem.addElement(ef.createRegionInstance(), pkg) }
+  def initialKind = null
+  try { initialKind = com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum.INITIAL }
+  catch (Throwable t) { out.initialKind = failure(t) }
+  def pseudoInRegion = ef.createPseudostateInstance()
+  try { out.pseudostateDefaultKind = String.valueOf(pseudoInRegion.getKind()) } catch (Throwable t) { out.pseudostateDefaultKind = failure(t) }
+  if (initialKind != null) {
+    out.setInitialKind = attempt { pseudoInRegion.setKind(initialKind) }
+    out.initialInRegion = attempt { mem.addElement(pseudoInRegion, region) }
+    def pseudoInMachine = ef.createPseudostateInstance()
+    pseudoInMachine.setKind(initialKind)
+    out.initialInMachine = attempt { mem.addElement(pseudoInMachine, machine) }
+    try { out.initialInMachineIsConnectionPoint = machine.getConnectionPoint().contains(pseudoInMachine) } catch (Throwable t) { out.initialInMachineIsConnectionPoint = failure(t) }
+  }
+  sm.cancelSession(project)
+  out.sessionOpenAfter = sm.isSessionCreated(project)
+} catch (Throwable t) {
+  out.ok = false
+  out.error = [type: t.getClass().getName(), message: String.valueOf(t.getMessage())]
+  try { if (sm.isSessionCreated(project)) { sm.cancelSession(project) } } catch (Throwable ignored) { }
+}
+return __json(out)
+"""),
+        teardown=(CLEANUP,),
+    ),
 )
