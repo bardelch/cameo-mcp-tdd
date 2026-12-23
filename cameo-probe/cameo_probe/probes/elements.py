@@ -1,6 +1,128 @@
 from ..model import Probe, Step
 from .common import CLEANUP
 
+
+# 7.2.1 tokens with a UML metaclass of their own, and the ElementsFactory method that creates each.
+# SysML tokens (Block, Requirement, InterfaceBlock, ConstraintBlock, ValueType, FlowProperty) are a base
+# metaclass plus a stereotype, so they share their base's row; InitialState is Pseudostate (D-012).
+FACTORY_TABLE = r"""
+def factories = new LinkedHashMap()
+[Package: "createPackageInstance", Profile: "createProfileInstance", Stereotype: "createStereotypeInstance",
+ Class: "createClassInstance", Property: "createPropertyInstance", Port: "createPortInstance",
+ Interface: "createInterfaceInstance", Activity: "createActivityInstance", UseCase: "createUseCaseInstance",
+ Actor: "createActorInstance", StateMachine: "createStateMachineInstance", State: "createStateInstance",
+ Pseudostate: "createPseudostateInstance", DataType: "createDataTypeInstance", Signal: "createSignalInstance",
+ Enumeration: "createEnumerationInstance", Component: "createComponentInstance", Comment: "createCommentInstance",
+ Constraint: "createConstraintInstance", CallBehaviorAction: "createCallBehaviorActionInstance",
+ OpaqueAction: "createOpaqueActionInstance", ActivityPartition: "createActivityPartitionInstance"].each { k, v -> factories[k] = v }
+"""
+
+UML_TOKENS = ("Package", "Profile", "Stereotype", "Class", "Property", "Port", "Interface", "Activity", "UseCase",
+              "Actor", "StateMachine", "State", "Pseudostate", "DataType", "Signal", "Enumeration", "Component",
+              "Comment", "Constraint", "CallBehaviorAction", "OpaqueAction", "ActivityPartition")
+
+
+def _build_parents(probe_id, package):
+    """Setup: a committed package holding one element of each parent kind (and a Region in the StateMachine)."""
+    return Step("build-parents", r"""
+def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
+def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
+def named = com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
+def out = [ok: true, built: new LinkedHashMap()]
+try {
+  sm.createSession(project, "probe PROBE_ID parents")
+  def pkg = ef.createPackageInstance()
+  pkg.setName("PACKAGE")
+  mem.addElement(pkg, primaryModel)
+  [["Package", "P", "createPackageInstance"], ["Profile", "Pr", "createProfileInstance"], ["Class", "C", "createClassInstance"],
+   ["Interface", "I", "createInterfaceInstance"], ["Component", "Co", "createComponentInstance"],
+   ["Activity", "A", "createActivityInstance"], ["StateMachine", "SM", "createStateMachineInstance"],
+   ["UseCase", "U", "createUseCaseInstance"]].each { spec ->
+    try {
+      def e = ef."${spec[2]}"()
+      e.setName(spec[1])
+      mem.addElement(e, pkg)
+      out.built[spec[0]] = "ok"
+    } catch (Throwable t) { out.built[spec[0]] = "threw " + t.getClass().getName() }
+  }
+  try {
+    def machine = pkg.getOwnedElement().find { named.isInstance(it) && it.getName() == "SM" }
+    def region = ef.createRegionInstance()
+    region.setName("R")
+    mem.addElement(region, machine)
+    out.built["Region"] = "ok"
+  } catch (Throwable t) { out.built["Region"] = "threw " + t.getClass().getName() }
+  sm.closeSession(project)
+} catch (Throwable t) {
+  out.ok = false
+  out.error = [type: t.getClass().getName(), message: String.valueOf(t.getMessage())]
+  try { sm.cancelSession(project) } catch (Throwable ignored) { }
+}
+return __json(out)
+""".replace("PACKAGE", package).replace("PROBE_ID", probe_id))
+
+
+def _find_parents(package):
+    return r"""
+def named = com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
+def pkg = primaryModel.getOwnedElement().find { named.isInstance(it) && it.getName() == "PACKAGE" }
+if (pkg == null) { return __json([ok: false, reason: "setup package missing"]) }
+def child = { Object owner, String n -> owner == null ? null : owner.getOwnedElement().find { named.isInstance(it) && it.getName() == n } }
+def parents = new LinkedHashMap()
+parents["Model"] = primaryModel
+[Package: "P", Profile: "Pr", Class: "C", Interface: "I", Component: "Co", Activity: "A", StateMachine: "SM", UseCase: "U"].each { k, n ->
+  def e = child(pkg, n)
+  if (e != null) { parents[k] = e }
+}
+def region = child(child(pkg, "SM"), "R")
+if (region != null) { parents["Region"] = region }
+""".replace("PACKAGE", package)
+
+
+def _matrix_step(name, tokens):
+    listed = ", ".join(f'"{t}"' for t in tokens)
+    return Step(name, FACTORY_TABLE + _find_parents("__probe_elm010__") + r"""
+def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
+def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
+def out = [ok: true, matrix: new LinkedHashMap()]
+// Each attempt runs in its own session, which is then cancelled, so nothing persists (P-SES-001).
+[TOKENS].each { String token ->
+  def row = new LinkedHashMap()
+  parents.each { String kind, parent ->
+    String r
+    try {
+      sm.createSession(project, "probe P-ELM-010")
+      try {
+        def element = ef."${factories[token]}"()
+        if (named.isInstance(element)) { element.setName("__probe_elm010__") }
+        mem.addElement(element, parent)
+        def owner = element.getOwner()
+        r = owner == parent ? "ok" : ("owner " + (owner == null ? "none" : owner.getClass().getSimpleName()))
+      } catch (MissingMethodException e) {
+        r = e.getMethod() == factories[token] ? "no factory" : ("threw " + e.getClass().getName())
+      } catch (Throwable t) {
+        r = "threw " + t.getClass().getName()
+      } finally {
+        if (sm.isSessionCreated(project)) { sm.cancelSession(project) }
+      }
+    } catch (Throwable t) {
+      r = "session " + t.getClass().getName()
+    }
+    row[kind] = r
+  }
+  out.matrix[token] = row
+}
+out.sessionOpenAfter = sm.isSessionCreated(project)
+return __json(out)
+""".replace("TOKENS", listed))
+
+
+# Where P-ELM-011 adds each type: a parent that is likely to accept it (P-ELM-010 settles which really do).
+NAME_PARENT = {"Stereotype": "Profile", "Property": "Class", "Port": "Class", "State": "Region",
+               "Pseudostate": "Region", "CallBehaviorAction": "Activity", "OpaqueAction": "Activity",
+               "ActivityPartition": "Activity"}
+
+
 PROBES = (
     Probe(
         id="P-ELM-001",
@@ -293,6 +415,126 @@ try {
 }
 return __json(out)
 """),
+        teardown=(CLEANUP,),
+    ),
+    Probe(
+        id="P-ELM-004",
+        family="elements",
+        hypothesis=("With the SysML profile present, the Block stereotype resolves and applying it to a new Class "
+                    "makes a Block: getStereotypes lists Block and the element stays a UML Class (eClass Class). "
+                    "Also records which other SysML stereotypes in 7.2.1 resolve (CL-ELM-001 B1)."),
+        clauses=("CL-ELM-001",),
+        precondition=Step("sysml-present", r"""
+def st = null
+try {
+  st = com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper.getStereotype(project, "Block", "SysML")
+} catch (Throwable t) {
+  return __json([ok: false, reason: "stereotype lookup failed: " + t.getClass().getName()])
+}
+if (st == null) { return __json([ok: false, reason: "SysML Block stereotype does not resolve; run against a SysML project"]) }
+return __json([ok: true])
+"""),
+        action=Step("create-block", r"""
+def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
+def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
+def helper = com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper
+def out = [ok: true, lookups: new LinkedHashMap()]
+["Block", "Requirement", "InterfaceBlock", "ConstraintBlock", "ValueType", "FlowProperty"].each { String n ->
+  try {
+    def st = helper.getStereotype(project, n, "SysML")
+    out.lookups[n] = st == null ? "null" : ("found in " + (st.getOwner() == null ? "?" : st.getOwner().getName()))
+  } catch (Throwable t) { out.lookups[n] = "threw " + t.getClass().getName() }
+}
+try {
+  def two = helper.getStereotype(project, "Block")
+  out.lookupWithoutProfileName = two == null ? "null" : "found"
+} catch (Throwable t) { out.lookupWithoutProfileName = "threw " + t.getClass().getName() }
+try {
+  sm.createSession(project, "probe P-ELM-004")
+  def c = ef.createClassInstance()
+  c.setName("__probe_elm004__")
+  mem.addElement(c, primaryModel)
+  helper.addStereotype(c, helper.getStereotype(project, "Block", "SysML"))
+  sm.closeSession(project)
+  out.applied = helper.getStereotypes(c).collect { it.getName() }
+  try { out.eClass = c.eClass().getName() } catch (Throwable t) { out.eClass = "ERROR " + t.getClass().getName() }
+  try { out.humanType = c.getHumanType() } catch (Throwable t) { out.humanType = "ERROR " + t.getClass().getName() }
+  out.javaClass = c.getClass().getName()
+} catch (Throwable t) {
+  out.ok = false
+  out.error = [type: t.getClass().getName(), message: String.valueOf(t.getMessage())]
+  try { sm.cancelSession(project) } catch (Throwable ignored) { }
+}
+return __json(out)
+"""),
+        teardown=(CLEANUP,),
+    ),
+    Probe(
+        id="P-ELM-010",
+        family="elements",
+        hypothesis=("Records, for every 7.2.1 type with its own UML metaclass, which parent kinds "
+                    "ModelElementsManager.addElement accepts (Model, Package, Profile, Class, Interface, Component, "
+                    "Activity, StateMachine, Region, UseCase) and how it refuses the rest; every attempt is "
+                    "cancelled (CL-ELM-001 B6)."),
+        clauses=("CL-ELM-001",),
+        setup=(_build_parents("P-ELM-010", "__probe_elm010__"),),
+        action=_matrix_step("matrix-1", UML_TOKENS[:8]),
+        observe=(_matrix_step("matrix-2", UML_TOKENS[8:15]), _matrix_step("matrix-3", UML_TOKENS[15:])),
+        teardown=(CLEANUP,),
+    ),
+    Probe(
+        id="P-ELM-011",
+        family="elements",
+        hypothesis=("Records, for every 7.2.1 type with its own UML metaclass, what Cameo stores as the name when "
+                    "none is set, when null, empty or only spaces is set, and whether the element can still be "
+                    "added; every attempt is cancelled (CL-ELM-001 B8)."),
+        clauses=("CL-ELM-001",),
+        setup=(_build_parents("P-ELM-011", "__probe_elm011__"),),
+        action=Step("names", FACTORY_TABLE + _find_parents("__probe_elm011__") + r"""
+def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
+def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
+def out = [ok: true, names: new LinkedHashMap()]
+parents["Package"] = pkg
+def where = [NAME_PARENT]
+def variants = new LinkedHashMap()
+variants["unset"] = { e -> }
+variants["null"] = { e -> e.setName(null) }
+variants["empty"] = { e -> e.setName("") }
+variants["blank"] = { e -> e.setName("   ") }
+factories.each { String token, String factory ->
+  def row = new LinkedHashMap()
+  def parent = parents[where[token] ?: "Package"]
+  variants.each { String variant, Closure apply ->
+    def r = new LinkedHashMap()
+    try {
+      sm.createSession(project, "probe P-ELM-011")
+      try {
+        def element = ef."${factory}"()
+        if (!named.isInstance(element)) {
+          r.named = false
+        } else {
+          apply(element)
+          mem.addElement(element, parent)
+          r.added = element.getOwner() == parent
+          r.stored = element.getName()
+        }
+      } catch (MissingMethodException e) {
+        r.failed = e.getMethod() == factory ? "no factory" : ("threw " + e.getClass().getName())
+      } catch (Throwable t) {
+        r.failed = "threw " + t.getClass().getName()
+      } finally {
+        if (sm.isSessionCreated(project)) { sm.cancelSession(project) }
+      }
+    } catch (Throwable t) {
+      r.failed = "session " + t.getClass().getName()
+    }
+    row[variant] = r
+  }
+  out.names[token] = row
+}
+out.sessionOpenAfter = sm.isSessionCreated(project)
+return __json(out)
+""".replace("[NAME_PARENT]", "[" + ", ".join(f'{k}: "{v}"' for k, v in NAME_PARENT.items()) + "]")),
         teardown=(CLEANUP,),
     ),
 )

@@ -64,6 +64,15 @@ rest. P-ELM-021 calls `removeElement` on a standard profile and relies on `cance
 which is exactly what P-SES-001 establishes. `run` refuses probes that need a project when none is
 open (only P-ENV-001 runs without one).
 
+The backlog probes (P-SES-002, P-SES-003, P-THR-001, P-THR-002, P-ELM-004, P-ELM-010, P-ELM-011) need
+a disposable project, and P-ELM-004 needs one with SysML (it skips otherwise). Two of them act on more
+than the probe's own elements:
+- P-SES-002 calls Cameo's undo once, after two sessions of its own. If it finds no undo API, it
+  only records where it looked.
+- P-THR-002 keeps the EDT busy for about 2.5 s, so Cameo pauses briefly.
+
+P-THR-001 and P-THR-002 must run on the EDT, the default `--thread`. They start their own threads.
+
 Cleanup convention: a probe creates its elements directly under the root model, or inside a package
 there, named `__probe_<id>__`; `CLEANUP` removes only those (checked by `tests/test_hardening.py`).
 
@@ -81,9 +90,11 @@ The shim is a Groovy macro, `shim/probe_shim.groovy` (contract D-005).
 
 ## Known gaps
 
-- No Groovy snippet has been run: they use Cameo API names written from general knowledge
-  and are all `draft`. The Python harness itself is tested (including with mutation checks).
-- The shim's Groovy has run outside Cameo (Groovy 2.5.9, 3.0 and 4.0.33 in Docker, against a stub
-  `com.nomagic` API): `doctor` passes 18/18 and every probe completes. Nothing has run against a live
-  Cameo, so the Cameo API names are still unverified. `doctor` is the acceptance test for the shim.
-- The default ID patterns in `normalize.py` are assumptions to confirm with P-ELM-001.
+- The ten Phase 1 probes are reviewed against live runs on Cameo 2024x Refresh 3 HF3
+  (`../review/live-evidence/`). The seven backlog probes are `draft`: their Cameo API names
+  (`getCommandHistory`, the `create<Type>Instance` factory methods, `getElementByID`, the
+  two-argument `getStereotype`) come from general knowledge, and P-SES-002 records what it finds
+  instead of assuming.
+- Every probe runs in the Docker testbed on Groovy 2.5 to 5.0 against a stub `com.nomagic` API
+  (`../review/shim-testbed/run_all.sh`). The stub's answers say nothing about Cameo.
+- The ID patterns in `normalize.py` match the formats seen live: the root model and new elements.
