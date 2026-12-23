@@ -1,4 +1,4 @@
-"""Machine-readable extract of the contract document (v0.4).
+"""Machine-readable extract of the contract document (v0.5).
 
 The document is the source of truth. If this file and the document disagree,
 the document wins: fix this file and log a contract defect.
@@ -47,8 +47,8 @@ QUERY_LIMIT_MAX = 500
 DELETE_FIELDS = ("allow_write",)  # CL-ELM-003
 PREVIEW_LIMIT = 500               # CL-ELM-003 B7
 
-# Raised by the Python MCP server, never by the plugin (G-012).
-SERVER_ERRORS = ("PLUGIN_INCOMPATIBLE", "PLUGIN_UNREACHABLE", "PLUGIN_OUT_OF_SYNC")
+# Raised by the Python MCP server, never by the plugin (G-012, CL-MCP-002).
+SERVER_ERRORS = ("PLUGIN_INCOMPATIBLE", "PLUGIN_UNREACHABLE", "PLUGIN_OUT_OF_SYNC", "PLUGIN_PROTOCOL_ERROR")
 
 # G-002, G-012
 ERROR_STATUS = {
@@ -67,3 +67,23 @@ ERROR_STATUS = {
     "INTERNAL_ERROR": 500,
     "TIMEOUT": 504,
 }
+
+
+# ---------------------------------------------------------------- Python MCP server (Section 5.3)
+MCP_PROTOCOL_VERSION = "2025-06-18"      # CL-MCP-001 T2
+SERVER_API_VERSION = 1                   # CL-MCP-003 T2
+READ_TIMEOUT_S_DEFAULT = 10              # CL-MCP-001 T2, G-008
+WRITE_TIMEOUT_S_DEFAULT = 30
+SERVER_ENV = ("CAMEO_BRIDGE_PORT", "CAMEO_BRIDGE_READ_TIMEOUT_S", "CAMEO_BRIDGE_WRITE_TIMEOUT_S")
+
+# CL-MCP-002 5.3.1: tool -> (properties, required, routes in call order, kind)
+TOOLS = {
+    "cameo_status": ((), (), (("GET", "/api/v1/status"), ("GET", "/api/v1/capabilities")), "read"),
+    "cameo_get_capabilities": ((), (), (("GET", "/api/v1/capabilities"),), "read"),
+    "cameo_get_project": ((), (), (("GET", "/api/v1/project"),), "read"),
+    "cameo_create_element": (REQUEST_FIELDS, ("type", "name", "parent_id"), (("POST", "/api/v1/elements"),), "write"),
+    "cameo_get_element": (("id",), ("id",), (("GET", "/api/v1/elements/{id}"),), "read"),
+    "cameo_query_elements": (QUERY_FIELDS, ("parent_id",), (("POST", "/api/v1/elements/query"),), "read"),
+    "cameo_delete_element": (("id", "allow_write"), ("id",), (("POST", "/api/v1/elements/{id}/delete"),), "write"),
+}
+STATUS_COMPATIBILITY_FIELDS = ("clientCompatible", "client_api_version", "plugin_api_version", "missing_routes")

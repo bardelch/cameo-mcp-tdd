@@ -1,0 +1,45 @@
+import io
+import os
+import sys
+import unittest
+from unittest import mock
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IMPLEMENTER = os.environ.get("CAMEO_IMPLEMENTER_PACKAGE",
+                             os.path.join(os.path.dirname(HERE), "cameo-implementer-package"))
+if IMPLEMENTER not in sys.path:
+    sys.path.insert(0, IMPLEMENTER)
+
+
+class Recorder(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.passed = []
+
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.passed.append(test.id())
+
+
+def discover(pattern="test_*.py"):
+    return unittest.defaultTestLoader.discover(
+        os.path.join(IMPLEMENTER, "server_conformance"), pattern=pattern, top_level_dir=IMPLEMENTER)
+
+
+def flatten(suite):
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from flatten(item)
+        else:
+            yield item
+
+
+def run_suite(faults=(), only=None):
+    """Run the server suite (or the tests whose id contains `only`) against the reference server."""
+    env = {"CAMEO_SERVER_CMD": f"{sys.executable} -B -m reference_server",
+           "PYTHONPATH": HERE + os.pathsep + os.environ.get("PYTHONPATH", ""),
+           "CAMEO_REFSERVER_FAULTS": ",".join(faults)}
+    suite = unittest.TestSuite(t for t in flatten(discover()) if only is None or only in t.id())
+    with mock.patch.dict(os.environ, env):
+        runner = unittest.TextTestRunner(stream=io.StringIO(), resultclass=Recorder, verbosity=0)
+        return runner.run(suite)
