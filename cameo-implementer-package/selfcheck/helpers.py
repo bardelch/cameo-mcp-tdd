@@ -32,11 +32,11 @@ def flatten(suite):
             yield item
 
 
-def run_suite(scenario, faults=()):
+def run_suite(scenario, faults=(), api=1, file_path=None):
     """Run the whole conformance suite against a fresh fake plugin."""
-    fake = FakePlugin(scenario, faults=faults).start()
+    fake = FakePlugin(scenario, faults=faults, api_version=api, file_path=file_path).start()
     env = {"CAMEO_CONFORMANCE_URL": fake.url, "CAMEO_CONFORMANCE_SCENARIO": scenario,
-           "CAMEO_CONFORMANCE_DISPOSABLE": "yes"}
+           "CAMEO_CONFORMANCE_DISPOSABLE": "yes", "CAMEO_CONFORMANCE_API": str(api)}
     try:
         with mock.patch.dict(os.environ, env):
             runner = unittest.TextTestRunner(stream=io.StringIO(), resultclass=Recorder, verbosity=0)

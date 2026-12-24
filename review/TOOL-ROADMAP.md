@@ -66,7 +66,7 @@ Folded in:
 Tidy a diagram and look at it.
 
 - **Done when:** Take the Phase 2 BDD, move, resize and lay it out, hide a compartment, export a PNG and read the new bounds back.
-- **State:** Not in the contract yet.
+- **State:** Contract written (5.6) as eight tools; probes wait for Cameo.
 
 | Group | Tools |
 | --- | --- |
@@ -101,7 +101,7 @@ Convenience operations over 4a. Build each one only when real diagrams show the 
 Verify a model with the bridge's own rules and with Cameo's native validation.
 
 - **Done when:** A model with one seeded defect per rule: each check reports its defect and nothing else.
-- **State:** CL-VER-001 is an outline.
+- **State:** Contract written (5.7) as eight tools; the rule checks are fully tested, four probes wait for Cameo.
 
 | Group | Tools |
 | --- | --- |
@@ -187,3 +187,10 @@ Schedule one only when you have the product and a use for it.
 ## In the contract
 
 Contract 5.1 now lists these phases (D-031). Phase 2 has two reads beyond its original outline: `get_relationships` and `list_diagrams`.
+
+As written in the contract, Phases 2 and 3 have fewer tools than the tables above, because some were folded:
+
+- Phase 2: `list_diagram_shapes` became `get_diagram`, and `add_diagram_paths` adds one path at a time as `add_diagram_path`.
+- Phase 3 (10 tools): `modify_element`, `set_usecase_subject` and `set_stereotype_metaclasses` are part of `set_specification`; `set_tagged_values` is part of `apply_stereotype`; `get_transition_triggers` and `set_transition_trigger` became `get_transition` and `set_transition`, which also cover guard and effect.
+- Phase 4a (8 tools): `get_shape_properties`, `set_shape_properties` and `set_shape_compartments` became `get_display_settings` and `set_display_settings`; `delete_shapes` became `remove_from_diagram`; `auto_layout` became `layout_diagram`. `reparent_shapes` waits for the first diagram type whose shapes contain others (D-044).
+- Phase 5 (8 tools): `verify_requirement_quality`, `verify_activity_flow_semantics`, `verify_port_boundary_consistency` and `verify_diagram_visual` became `check_requirements`, `check_activity`, `check_interfaces` and `check_diagram`; `verify_cross_diagram_traceability` became `check_traceability`, over Satisfy and Verify relationships instead of similar names (D-047); `get_validation_result` is part of `run_validation` (D-046). This phase also had to add trace relationships and activity flows, which the roadmap had missed.

@@ -1,0 +1,328 @@
+"""Phase 2 of the fake: relationships and BDDs (contract Section 5.4, api_version 2).
+
+What Cameo itself does here is still ASSUMED (P-REL-001 to -002, P-DGM-001 to -004). The fake follows the
+contract's DECISIONs and answers 501 UNMODELED where only Cameo can say, such as deleting one end of a
+Composition. Its shape sizes are invented; no test may rely on them.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from typing import Any, Dict, List, Optional, Tuple
+
+from contract_constants import (ASSOCIATION_NAME, COORDINATE_MAX, DIAGRAM_ELEMENT_TYPES, DIAGRAM_PARENT_KINDS,
+                                DIAGRAM_QUERY_FIELDS, DIAGRAM_REQUEST_FIELDS, DIAGRAM_TYPES, DIRECTIONS,
+                                ENDPOINT_TYPES, PATH_REQUEST_FIELDS, QUERY_LIMIT_DEFAULT,
+                                RELATIONSHIP_QUERY_FIELDS, RELATIONSHIP_REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API,
+                                RELATED_ENDS, SHAPE_REQUEST_FIELDS, SIZE_MAX)
+
+from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
+                     _optional_string, _required_string, _unmodeled)
+
+PHASE2_FAULTS = (
+    "any_endpoints", "allow_generalization_cycle", "composition_without_part", "blank_association_name",
+    "reversed_directions", "hide_generalization_elsewhere", "bdd_without_profile", "ignore_position",
+    "shape_twice", "any_element_on_bdd", "path_without_shapes", "path_reversed", "contents_omit_paths",
+)
+DEFAULT_SIZE = (120, 60)   # invented
+
+Reply = Tuple[int, Dict[str, Any]]
+
+
+def validate_relationship(raw: bytes) -> Dict[str, Any]:
+    """CL-REL-001 B7."""
+    body = _json_object(raw, RELATIONSHIP_REQUEST_FIELDS)
+    for field in ("type", "source_id", "target_id"):
+        _required_string(body, field)
+    if body["type"] == "Composition":
+        _required_string(body, "part_name")
+    elif "part_name" in body:
+        raise _invalid("not_allowed", "part_name")
+    return body
+
+
+def validate_relationship_query(raw: bytes) -> Dict[str, Any]:
+    """CL-REL-002 B4."""
+    body = _json_object(raw, RELATIONSHIP_QUERY_FIELDS)
+    _required_string(body, "element_id")
+    if "direction" in body:
+        if not isinstance(body["direction"], str):
+            raise _invalid("wrong_type", "direction")
+        if body["direction"] not in DIRECTIONS:
+            raise _invalid("not_allowed", "direction")
+    _optional_string(body, "type")
+    _check_paging(body)
+    return body
+
+
+def validate_diagram(raw: bytes) -> Dict[str, Any]:
+    body = _json_object(raw, DIAGRAM_REQUEST_FIELDS)
+    for field in DIAGRAM_REQUEST_FIELDS:
+        _required_string(body, field)
+    return body
+
+
+def validate_diagram_query(raw: bytes) -> Dict[str, Any]:
+    body = _json_object(raw, DIAGRAM_QUERY_FIELDS)
+    _optional_string(body, "type")
+    _check_paging(body)
+    return body
+
+
+def validate_shape(raw: bytes) -> Dict[str, Any]:
+    """CL-DGM-002 B6: element_id, x, y, then width and height, which come together or not at all."""
+    body = _json_object(raw, SHAPE_REQUEST_FIELDS)
+    _required_string(body, "element_id")
+    sized = "width" in body or "height" in body
+    for field, low, high in (("x", 0, COORDINATE_MAX), ("y", 0, COORDINATE_MAX),
+                             ("width", 1, SIZE_MAX), ("height", 1, SIZE_MAX)):
+        if field in ("width", "height") and not sized:
+            continue
+        if field not in body:
+            raise _invalid("missing", field)
+        value = body[field]
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise _invalid("wrong_type", field)
+        if not low <= value <= high:
+            raise _invalid("out_of_range", field)
+    return body
+
+
+def validate_path(raw: bytes) -> Dict[str, Any]:
+    body = _json_object(raw, PATH_REQUEST_FIELDS)
+    _required_string(body, "relationship_id")
+    return body
+
+
+class Phase2Mixin:
+    """Mixed into FakeModel, which owns elements, relationships, diagrams, faults and the lock."""
+
+    # -- helpers
+    def _add(self, type_: str, name: Optional[str], parent_id: str) -> str:
+        new_id = _new_id()
+        self.elements[new_id] = {"type": type_, "name": name, "parent_id": parent_id, "stereotypes": [],
+                                 "children": []}
+        self.elements[parent_id]["children"].append(new_id)
+        return new_id
+
+    def _paged(self, items: List[Dict[str, Any]], body: Dict[str, Any], *bound_to: Any) -> Reply:
+        """Paging as in CL-ELM-002 B8 and B9; items come sorted by ID."""
+        key = hashlib.sha256(json.dumps(bound_to).encode("utf-8")).hexdigest()[:16]
+        offset = 0 if body.get("cursor") is None else _decode_cursor(body["cursor"], key)
+        end = offset + body.get("limit", QUERY_LIMIT_DEFAULT)
+        items = sorted(items, key=lambda i: i["id"])
+        return _ok({"items": items[offset:end], "next_cursor": _encode_cursor(end, key) if end < len(items) else None})
+
+    # -- CL-REL-001
+    def _relationship(self, rel_id: str) -> Dict[str, Any]:
+        r, e = self.relationships[rel_id], self.elements[rel_id]
+        return {"id": rel_id, "type": r["type"], "name": e["name"], "parent_id": e["parent_id"],
+                "source_id": r["source_id"], "target_id": r["target_id"], "part_property_id": r["part_property_id"]}
+
+    def _specializes(self, element_id: str, ancestor_id: str) -> bool:
+        """element_id is ancestor_id, or inherits from it."""
+        seen, todo = set(), [element_id]
+        while todo:
+            current = todo.pop()
+            if current == ancestor_id:
+                return True
+            if current not in seen:
+                seen.add(current)
+                todo += [r["target_id"] for r in self.relationships.values()
+                         if r["type"] == "Generalization" and r["source_id"] == current]
+        return False
+
+    def _nearest_package(self, element_id: str) -> str:
+        while self.elements[element_id]["type"] not in ("Package", "Profile", "Model"):
+            element_id = self.elements[element_id]["parent_id"]
+        return element_id
+
+    def create_relationship(self, raw: bytes) -> Reply:
+        body = validate_relationship(raw)
+        with self.lock:
+            self._require_project()
+            kind, source_id, target_id = body["type"], body["source_id"], body["target_id"]
+            if kind not in RELATIONSHIP_TYPES_BY_API[self.api_version]:
+                raise ApiError("UNSUPPORTED_TYPE", f"unsupported relationship type {kind!r}", {"type": kind})
+            source, target = self._find(source_id), self._find(target_id)
+            details = {"type": kind, "source_type": source["type"], "target_type": target["type"]}
+            if kind == "Transition":                                                       # Phase 3, CL-STM-001 B1
+                return _ok(self._relationship(self._create_transition(source_id, target_id, details)))
+            if kind in RELATED_ENDS:                                                       # Phase 5, CL-REL-003, -004
+                return _ok(self._relationship(self._create_related(kind, source_id, target_id, details)))
+            if "any_endpoints" not in self.faults and (
+                    source["type"] != target["type"] or source["type"] not in ENDPOINT_TYPES[kind]):
+                raise ApiError("INVALID_ENDPOINTS", "these ends cannot be related", {**details, "reason": "type"})
+            if kind == "Generalization":
+                if self._specializes(target_id, source_id) and "allow_generalization_cycle" not in self.faults:
+                    raise ApiError("INVALID_ENDPOINTS", "would create a cycle", {**details, "reason": "cycle"})
+                rel_id, part_id = self._add("Generalization", None, source_id), None       # B2
+            else:                                                                          # B3
+                whole_end = source["name"][:1].lower() + source["name"][1:]
+                name = ASSOCIATION_NAME.format(whole_end=whole_end, part=body["part_name"])
+                rel_id = self._add("Association", "" if "blank_association_name" in self.faults else name,
+                                   self._nearest_package(source_id))
+                self._add("Property", whole_end, rel_id)
+                part_owner = rel_id if "composition_without_part" in self.faults else source_id
+                part_id = self._add("Property", body["part_name"], part_owner)
+                self.properties[part_id] = {"type_id": target_id, "aggregation": "composite"}
+            self.relationships[rel_id] = {"type": kind, "source_id": source_id, "target_id": target_id,
+                                          "part_property_id": part_id}
+            return _ok(self._relationship(rel_id))
+
+    # -- CL-REL-002
+    def query_relationships(self, raw: bytes) -> Reply:
+        body = validate_relationship_query(raw)
+        with self.lock:
+            self._require_project()
+            element_id, direction = body["element_id"], body.get("direction", "both")
+            self._find(element_id)
+            if "reversed_directions" in self.faults:
+                direction = {"in": "out", "out": "in"}.get(direction, direction)
+            hits = [self._relationship(i) for i, r in self.relationships.items()
+                    if (direction != "in" and r["source_id"] == element_id
+                        or direction != "out" and r["target_id"] == element_id)
+                    and body.get("type", r["type"]) == r["type"]]
+            return self._paged(hits, body, "relationships", element_id, body.get("direction", "both"), body.get("type"))
+
+    # -- CL-ELM-003 B3 and B9: what a delete takes besides the target's own tree
+    def _doomed_elsewhere(self, tree: List[str]) -> List[str]:
+        doomed, extra = set(tree), []
+        for rel_id, r in sorted(self.relationships.items()):
+            touched = {r["source_id"], r["target_id"], r["part_property_id"], rel_id} & doomed
+            if not touched:
+                continue
+            if r["type"] == "Composition":
+                if not {rel_id, r["part_property_id"]} <= doomed:
+                    raise _unmodeled("CL-ELM-003 B3")          # what else Cameo removes: P-REL-002
+            elif r["type"] == "Transition" or r["type"] in RELATED_ENDS:
+                if rel_id not in doomed:
+                    raise _unmodeled("CL-ELM-003 B3")          # P-STM-001 (transitions), P-REL-003 (traces, flows)
+            elif rel_id not in doomed and "hide_generalization_elsewhere" not in self.faults:
+                extra.append(rel_id)
+        doomed |= set(extra)
+        if self._referenced(doomed):
+            raise _unmodeled("CL-ELM-003 B3")                  # properties and triggers pointing at a deleted element
+        for diagram_id, d in self.diagrams.items():
+            shown = {s["element_id"] for s in d["shapes"]} | {p["relationship_id"] for p in d["paths"]}
+            if diagram_id not in doomed and shown & doomed:
+                raise _unmodeled("CL-DGM-004 B4")              # shapes of a deleted element: P-DGM-004
+        return extra
+
+    # -- CL-DGM-001
+    def _diagram(self, diagram_id: str) -> Dict[str, Any]:
+        e = self.elements[diagram_id]
+        return {"id": diagram_id, "type": self.diagrams[diagram_id]["type"], "name": e["name"],
+                "parent_id": e["parent_id"]}
+
+    def _find_diagram(self, diagram_id: str) -> Dict[str, Any]:
+        if diagram_id not in self.diagrams:
+            raise ApiError("DIAGRAM_NOT_FOUND", "diagram not found", {"id": diagram_id})
+        return self.diagrams[diagram_id]
+
+    def create_diagram(self, raw: bytes) -> Reply:
+        body = validate_diagram(raw)
+        with self.lock:
+            self._require_project()
+            kind, parent_id = body["type"], body["parent_id"]
+            if kind not in DIAGRAM_TYPES:
+                raise ApiError("UNSUPPORTED_TYPE", f"unsupported diagram type {kind!r}", {"type": kind})
+            if parent_id not in self.elements:
+                raise ApiError("PARENT_NOT_FOUND", "parent not found", {"parent_id": parent_id})
+            if not self.sysml and "bdd_without_profile" not in self.faults:
+                raise ApiError("REQUIRED_PROFILE_MISSING", "a BDD needs the SysML profile", {"diagram_type": kind})
+            if self.elements[parent_id]["type"] not in DIAGRAM_PARENT_KINDS:
+                raise _unmodeled("CL-DGM-001 B3")
+            diagram_id = self._add("Diagram", body["name"], parent_id)
+            self.diagrams[diagram_id] = {"type": kind, "shapes": [], "paths": []}
+            return _ok(self._diagram(diagram_id))
+
+    def query_diagrams(self, raw: bytes) -> Reply:
+        body = validate_diagram_query(raw)
+        with self.lock:
+            self._require_project()
+            hits = [self._diagram(i) for i, d in self.diagrams.items() if body.get("type", d["type"]) == d["type"]]
+            return self._paged(hits, body, "diagrams", body.get("type"))
+
+    # -- CL-DGM-002
+    @staticmethod
+    def _shape_of(diagram: Dict[str, Any], element_id: str) -> Optional[Dict[str, Any]]:
+        return next((s for s in diagram["shapes"] if s["element_id"] == element_id), None)
+
+    def _already(self, element_id: str, presentation_id: str) -> ApiError:
+        return ApiError("ALREADY_ON_DIAGRAM", "already on this diagram",
+                        {"element_id": element_id, "presentation_id": presentation_id})
+
+    def add_shape(self, diagram_id: str, raw: bytes) -> Reply:
+        body = validate_shape(raw)
+        with self.lock:
+            self._require_project()
+            diagram, element_id = self._find_diagram(diagram_id), body["element_id"]
+            element = self._find(element_id)
+            if element["type"] not in DIAGRAM_ELEMENT_TYPES[diagram["type"]] and "any_element_on_bdd" not in self.faults:
+                raise self._not_allowed(element, diagram)
+            existing = self._shape_of(diagram, element_id)
+            if existing and "shape_twice" not in self.faults:
+                raise self._already(element_id, existing["id"])
+            x, y = (100, 100) if "ignore_position" in self.faults else (body["x"], body["y"])
+            shape = {"id": _new_id(), "element_id": element_id, "x": x, "y": y,
+                     "width": body.get("width", DEFAULT_SIZE[0]), "height": body.get("height", DEFAULT_SIZE[1])}
+            diagram["shapes"].append(shape)
+            return _ok(dict(shape))
+
+    @staticmethod
+    def _not_allowed(element: Dict[str, Any], diagram: Dict[str, Any]) -> ApiError:
+        return ApiError("ELEMENT_NOT_ALLOWED_ON_DIAGRAM", "this element cannot be shown there",
+                        {"element_type": element["type"], "diagram_type": diagram["type"]})
+
+    # -- CL-DGM-003
+    def add_path(self, diagram_id: str, raw: bytes) -> Reply:
+        body = validate_path(raw)
+        with self.lock:
+            self._require_project()
+            diagram, rel_id = self._find_diagram(diagram_id), body["relationship_id"]
+            element = self._find(rel_id)
+            if rel_id not in self.relationships:
+                raise self._not_allowed(element, diagram)
+            existing = next((p for p in diagram["paths"] if p["relationship_id"] == rel_id), None)
+            if existing:
+                raise self._already(rel_id, existing["id"])
+            ends = []
+            for field in ("source_id", "target_id"):
+                end_id = self.relationships[rel_id][field]
+                shape = self._shape_of(diagram, end_id)
+                if shape is None and "path_without_shapes" not in self.faults:
+                    raise ApiError("ENDPOINT_NOT_ON_DIAGRAM", "an end has no shape", {"element_id": end_id})
+                ends.append(shape["id"] if shape else None)
+            if "path_reversed" in self.faults:
+                ends.reverse()
+            path = {"id": _new_id(), "relationship_id": rel_id, "source_shape_id": ends[0], "target_shape_id": ends[1]}
+            if self.api_version >= 4:
+                path["points"] = []                            # 5.6; where Cameo bends a new path is its own choice
+            diagram["paths"].append(path)
+            return _ok(dict(path))
+
+    # -- CL-DGM-004
+    def _contents(self, diagram_id: str) -> Dict[str, Any]:
+        diagram = self.diagrams[diagram_id]
+        paths = [] if "contents_omit_paths" in self.faults else diagram["paths"]
+        return {**self._diagram(diagram_id),
+                "shapes": sorted((dict(s) for s in diagram["shapes"]), key=lambda s: s["id"]),
+                "paths": sorted((dict(p) for p in paths), key=lambda p: p["id"])}
+
+    def get_diagram(self, diagram_id: str) -> Reply:
+        self._require_project()
+        with self.lock:
+            self._find_diagram(diagram_id)
+            return _ok(self._contents(diagram_id))
+
+
+PHASE2_ROUTES = [
+    ("/api/v1/relationships", {"POST": lambda m, p, raw: m.create_relationship(raw)}),
+    ("/api/v1/relationships/query", {"POST": lambda m, p, raw: m.query_relationships(raw)}),
+    ("/api/v1/diagrams", {"POST": lambda m, p, raw: m.create_diagram(raw)}),
+    ("/api/v1/diagrams/query", {"POST": lambda m, p, raw: m.query_diagrams(raw)}),
+    ("/api/v1/diagrams/{id}", {"GET": lambda m, p, raw: m.get_diagram(p["id"])}),
+    ("/api/v1/diagrams/{id}/shapes", {"POST": lambda m, p, raw: m.add_shape(p["id"], raw)}),
+    ("/api/v1/diagrams/{id}/paths", {"POST": lambda m, p, raw: m.add_path(p["id"], raw)}),
+]

@@ -3,6 +3,7 @@
 Server:  CAMEO_SERVER_CMD   the command that starts the implementer's server, e.g.
                             "python -m cameo_mcp_server". Each test starts its own server
                             process with CAMEO_BRIDGE_* set, and its own plugin on a free port.
+API:     CAMEO_SERVER_API   the server's own API version: 1 (default, Phase 1) | 2 (adds Phase 2) | 3 (adds Phase 3) | 4 (adds Phase 4a) | 5 (adds Phase 5).
 """
 import json
 import os
@@ -10,6 +11,7 @@ import socket
 import unittest
 from typing import Any, Dict, Optional
 
+from contract_constants import RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V1, TOOL_RELATIONSHIP_TYPES, TOOLS_BY_API
 from fake_plugin.server import FakePlugin
 
 from .mcp_client import McpClient
@@ -18,6 +20,27 @@ from .stub_plugin import StubPlugin
 
 def server_command() -> str:
     return os.environ.get("CAMEO_SERVER_CMD", "")
+
+
+def server_api() -> int:
+    return int(os.environ.get("CAMEO_SERVER_API", "") or 1)
+
+
+def as_routes(pairs) -> list:
+    """The missing_routes form: objects sorted by path, then method (CL-MCP-003 B2)."""
+    return [{"method": m, "path": p} for m, p in sorted(pairs, key=lambda r: (r[1], r[0]))]
+
+
+def missing_types(tool: str, plugin_api: Optional[int]) -> list:
+    known = RELATIONSHIP_TYPES_BY_API.get(plugin_api, ())
+    return [t for t in TOOL_RELATIONSHIP_TYPES.get(tool, ()) if t not in known]
+
+
+def needs_api(version: int):
+    def decorate(fn):
+        fn.needs_server_api = version
+        return fn
+    return decorate
 
 
 def fake_port(fake: FakePlugin) -> int:
@@ -34,15 +57,19 @@ class ServerCase(unittest.TestCase):
     def setUp(self) -> None:
         if not server_command():
             self.skipTest("set CAMEO_SERVER_CMD (see README)")
+        needed = getattr(getattr(self, self._testMethodName), "needs_server_api", 1)
+        if server_api() < needed:
+            self.skipTest(f"needs a version {needed} server: set CAMEO_SERVER_API={needed}")
 
     # ---- plugins ----
-    def stub(self, port: int = 0) -> StubPlugin:
-        stub = StubPlugin(port).start()
+    def stub(self, port: int = 0, api: Optional[int] = None) -> StubPlugin:
+        """A stub plugin of the server's own API version, unless `api` says otherwise."""
+        stub = StubPlugin(port, api or server_api()).start()
         self.addCleanup(stub.stop)
         return stub
 
     def fake(self, scenario: str = "sysml-project") -> FakePlugin:
-        fake = FakePlugin(scenario).start()
+        fake = FakePlugin(scenario, api_version=server_api()).start()
         self.addCleanup(fake.stop)
         return fake
 
@@ -58,6 +85,26 @@ class ServerCase(unittest.TestCase):
         self.assertIn("result", reply, reply)
         return client
 
+    def compatibility(self, ok: bool, plugin_api: Optional[int], missing=()) -> Dict[str, Any]:
+        """The status tool's `compatibility` when the plugin lacks the `missing` (method, path) routes (B5, B10)."""
+        expected = {"clientCompatible": ok, "client_api_version": server_api(), "plugin_api_version": plugin_api,
+                    "missing_routes": as_routes(missing)}
+        if server_api() >= 2:
+            expected["unavailable_tools"] = sorted(
+                n for n, t in TOOLS_BY_API[server_api()].items()
+                if n != "cameo_status" and (not ok or set(t[2]) & set(missing) or missing_types(n, plugin_api)))
+        return expected
+
+    def refusal(self, tool: str, plugin_api: int, missing=()) -> Dict[str, Any]:
+        """The details of a tool that this plugin cannot serve (CL-MCP-003 B9, 5.7.6)."""
+        types = missing_types(tool, plugin_api)
+        relevant = [r for r in missing if r in ROUTES_V1 or r in TOOLS_BY_API[server_api()][tool][2]]
+        return {"plugin_api_version": plugin_api, "missing_routes": as_routes(relevant),
+                **({"missing_relationship_types": types} if types else {})}
+
+    ALL_ROUTES = property(lambda self: ROUTES_BY_API[server_api()])
+    BASE_ROUTES = ROUTES_V1
+
     # ---- tool results (CL-MCP-002 "Tool results") ----
     def tool_result(self, reply: Dict[str, Any]) -> Dict[str, Any]:
         self.assertNotIn("error", reply, f"tool call became a JSON-RPC error: {reply}")
@@ -66,8 +113,9 @@ class ServerCase(unittest.TestCase):
         self.assertIsInstance(result.get("structuredContent"), dict, result)
         content = result.get("content")
         self.assertIsInstance(content, list, result)
-        self.assertEqual(len(content), 1, result)
-        self.assertEqual(content[0].get("type"), "text", result)
+        # One text item, plus one image item exactly when the tool returns a picture (CL-MCP-002 B10).
+        picture = result["structuredContent"].get("format") == "png"
+        self.assertEqual([c.get("type") for c in content], ["text", "image"] if picture else ["text"], result)
         self.assertEqual(json.loads(content[0]["text"]), result["structuredContent"],
                          "the text item must hold the JSON of structuredContent")
         return result

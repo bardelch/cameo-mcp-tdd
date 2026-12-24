@@ -24,6 +24,42 @@ TREE = [  # <PKG> under the root, <A> (Class) and <B> (Class) inside it
     ("<B>", "POST", E, {"type": "Class", "name": "B", "parent_id": "<PKG>"}),
 ]
 
+R, D = "/api/v1/relationships", "/api/v1/diagrams"
+GEN = ("<GEN>", "POST", R, {"type": "Generalization", "source_id": "<B>", "target_id": "<A>"})
+BDD = TREE[:1] + [
+    ("<A>", "POST", E, {"type": "Block", "name": "A", "parent_id": "<PKG>"}),
+    ("<B>", "POST", E, {"type": "Block", "name": "B", "parent_id": "<PKG>"}), GEN,
+    ("<DGM>", "POST", D, {"type": "BDD", "name": "Structure", "parent_id": "<PKG>"}),
+    ("<SHAPE-A>", "POST", D + "/<DGM>/shapes", {"element_id": "<A>", "x": 100, "y": 50}),
+    ("<SHAPE-B>", "POST", D + "/<DGM>/shapes", {"element_id": "<B>", "x": 100, "y": 300}),
+]
+DRAWN = BDD + [("<PATH>", "POST", D + "/<DGM>/paths", {"relationship_id": "<GEN>"})]
+MACHINE = TREE[:1] + [("<A>", "POST", E, {"type": "StateMachine", "name": "M", "parent_id": "<PKG>"}),
+                      ("<REGION>", "POST", E, {"type": "Region", "name": "R", "parent_id": "<A>"}),
+                      ("<OFF>", "POST", E, {"type": "State", "name": "Off", "parent_id": "<REGION>"}),
+                      ("<ON>", "POST", E, {"type": "State", "name": "On", "parent_id": "<REGION>"}),
+                      ("<GO>", "POST", R, {"type": "Transition", "source_id": "<OFF>", "target_id": "<ON>"})]
+REQ = TREE[:1] + [("<A>", "POST", E, {"type": "Requirement", "name": "Start", "parent_id": "<PKG>"})]
+# api_version -> the clauses it brings and their extra placeholders; the longest matching prefix wins.
+CLAUSES_BY_API = {
+    2: (("CL-REL-", "CL-DGM-"), ", <GEN>, <DGM>, <SHAPE-A>, <SHAPE-B>"),
+    3: (("CL-SPC-", "CL-STR-", "CL-STM-", "CL-TRE-", "CL-PRJ-002"), ", <PART>, <REGION>, <OFF>, <ON>, <GO>"),
+    4: (("CL-DGM-005", "CL-DGM-006", "CL-DGM-007", "CL-DGM-008", "CL-DGM-009", "CL-DSP-", "CL-GUI-"),
+        ", <GEN>, <DGM>, <SHAPE-A>, <SHAPE-B>, <PATH>"),
+    5: (("CL-REL-003", "CL-REL-004", "CL-VAL-"), ", <REQ>, <START>, <STEP>"),
+}
+
+
+def api_of(clause: str) -> int:
+    found = [(len(p), api) for api, (prefixes, _) in CLAUSES_BY_API.items() for p in prefixes if clause.startswith(p)]
+    return max(found)[1] if found else 1
+
+TRACED = TREE[:1] + [("<A>", "POST", E, {"type": "Block", "name": "Pump", "parent_id": "<PKG>"}),
+                     ("<REQ>", "POST", E, {"type": "Requirement", "name": "Start", "parent_id": "<PKG>"})]
+FLOWING = TREE[:1] + [("<A>", "POST", E, {"type": "Activity", "name": "Drive", "parent_id": "<PKG>"}),
+                      ("<START>", "POST", E, {"type": "InitialNode", "name": "start", "parent_id": "<A>"}),
+                      ("<STEP>", "POST", E, {"type": "OpaqueAction", "name": "step", "parent_id": "<A>"})]
+
 # id, clause, scenario, setup, (method, path, body)
 FIXTURES = [
     ("F-HSK-001-a", "CL-HSK-001", "sysml-project", [], ("GET", "/api/v1/status", None)),
@@ -54,6 +90,57 @@ FIXTURES = [
      ("POST", E + "/<ROOT>/delete", {"allow_write": True})),
     ("F-ELM-003-d", "CL-ELM-003", "sysml-project", [],
      ("POST", E + "/missing-id/delete", {"allow_write": "true"})),
+    ("F-REL-001-a", "CL-REL-001", "sysml-project", TREE, ("POST", R, GEN[3])),
+    ("F-REL-001-b", "CL-REL-001", "sysml-project", TREE,
+     ("POST", R, {"type": "Composition", "source_id": "<A>", "target_id": "<B>", "part_name": "b"})),
+    ("F-REL-001-c", "CL-REL-001", "sysml-project", TREE + [GEN],
+     ("POST", R, {"type": "Generalization", "source_id": "<A>", "target_id": "<B>"})),
+    ("F-REL-002-a", "CL-REL-002", "sysml-project", TREE + [GEN],
+     ("POST", R + "/query", {"element_id": "<A>", "direction": "in"})),
+    ("F-DGM-001-a", "CL-DGM-001", "sysml-project", TREE[:1], ("POST", D, BDD[4][3])),
+    ("F-DGM-001-b", "CL-DGM-001", "uml-project", TREE[:1], ("POST", D, BDD[4][3])),
+    ("F-DGM-002-a", "CL-DGM-002", "sysml-project", BDD[:5],
+     ("POST", D + "/<DGM>/shapes", {"element_id": "<A>", "x": 100, "y": 50, "width": 200, "height": 100})),
+    ("F-DGM-002-b", "CL-DGM-002", "sysml-project", BDD, ("POST", D + "/<DGM>/shapes", BDD[5][3])),
+    ("F-DGM-003-a", "CL-DGM-003", "sysml-project", BDD, ("POST", D + "/<DGM>/paths", {"relationship_id": "<GEN>"})),
+    ("F-DGM-003-b", "CL-DGM-003", "sysml-project", BDD[:6],
+     ("POST", D + "/<DGM>/paths", {"relationship_id": "<GEN>"})),
+    ("F-SPC-001-a", "CL-SPC-001", "sysml-project", REQ, ("GET", E + "/<A>/specification", None)),
+    ("F-SPC-002-a", "CL-SPC-002", "sysml-project", TREE + [
+        ("<PART>", "POST", E, {"type": "Property", "name": "p", "parent_id": "<A>"})],
+     ("POST", E + "/<PART>/specification", {"name": "engine", "documentation": "One or two.",
+                                            "properties": {"type_id": "<B>", "aggregation": "composite", "upper": 2}})),
+    ("F-SPC-002-b", "CL-SPC-002", "sysml-project", TREE, ("POST", E + "/<A>/specification", {"properties": {"lower": 0}})),
+    ("F-STR-001-a", "CL-STR-001", "sysml-project", REQ,
+     ("POST", E + "/<A>/stereotypes", {"stereotype": "Requirement", "values": {"Id": "R-1", "Text": "It shall start."}})),
+    ("F-STR-001-b", "CL-STR-001", "uml-project", TREE, ("POST", E + "/<A>/stereotypes", {"stereotype": "Block"})),
+    ("F-STM-001-a", "CL-STM-001", "sysml-project", MACHINE,
+     ("POST", "/api/v1/transitions/<GO>", {"guard": "fuel > 0", "triggers": [{"kind": "time", "expression": "after 5 s"}]})),
+    ("F-STM-002-a", "CL-STM-002", "sysml-project", MACHINE,
+     ("POST", "/api/v1/states/<ON>/behaviors", {"entry": {"language": "English", "body": "pump on"}})),
+    ("F-TRE-001-a", "CL-TRE-001", "sysml-project", TREE, ("POST", E + "/tree", {"root_id": "<PKG>"})),
+    ("F-DGM-005-a", "CL-DGM-005", "sysml-project", DRAWN, ("POST", D + "/<DGM>/image", {"scale": 200})),
+    ("F-DGM-006-a", "CL-DGM-006", "sysml-project", DRAWN,
+     ("POST", D + "/<DGM>/shapes/move", {"shapes": [{"id": "<SHAPE-B>", "x": 400, "y": 50, "width": 200, "height": 100}]})),
+    ("F-DGM-006-b", "CL-DGM-006", "sysml-project", DRAWN,
+     ("POST", D + "/<DGM>/shapes/move", {"shapes": [{"id": "<SHAPE-B>", "x": 400, "y": 50}, {"id": "<PATH>", "x": 0, "y": 0}]})),
+    ("F-DGM-007-a", "CL-DGM-007", "sysml-project", DRAWN,
+     ("POST", D + "/<DGM>/paths/route", {"paths": [{"id": "<PATH>", "points": [{"x": 400, "y": 320}, {"x": 400, "y": 80}]}]})),
+    ("F-DGM-008-a", "CL-DGM-008", "sysml-project", DRAWN, ("POST", D + "/<DGM>/remove", {"ids": ["<SHAPE-B>"]})),
+    ("F-DGM-009-a", "CL-DGM-009", "sysml-project", DRAWN, ("POST", D + "/<DGM>/layout", {})),
+    ("F-DSP-001-a", "CL-DSP-001", "sysml-project", DRAWN, ("POST", D + "/<DGM>/display/query", {"presentation_id": "<SHAPE-A>"})),
+    ("F-DSP-002-a", "CL-DSP-002", "sysml-project", DRAWN,
+     ("POST", D + "/<DGM>/display", {"presentation_id": "<SHAPE-A>", "values": {"SUPPRESS_ATTRIBUTES": True}})),
+    ("F-DSP-002-b", "CL-DSP-002", "sysml-project", DRAWN,
+     ("POST", D + "/<DGM>/display", {"presentation_id": "<SHAPE-A>", "values": {"FILL_COLOR": "red"}})),
+    ("F-GUI-001-a", "CL-GUI-001", "sysml-project", [], ("GET", "/api/v1/ui", None)),
+    ("F-REL-003-a", "CL-REL-003", "sysml-project", TRACED, ("POST", R, {"type": "Satisfy", "source_id": "<A>", "target_id": "<REQ>"})),
+    ("F-REL-003-b", "CL-REL-003", "sysml-project", TRACED, ("POST", R, {"type": "Satisfy", "source_id": "<REQ>", "target_id": "<A>"})),
+    ("F-REL-004-a", "CL-REL-004", "uml-project", FLOWING, ("POST", R, {"type": "ControlFlow", "source_id": "<START>", "target_id": "<STEP>"})),
+    ("F-VAL-001-a", "CL-VAL-001", "sysml-project", [], ("POST", "/api/v1/validation/suites/query", {})),
+    ("F-VAL-002-a", "CL-VAL-002", "sysml-project", TREE[:2],
+     ("POST", "/api/v1/validation/run", {"suite_id": "fake-suite-1", "scope_id": "<A>"})),
+    ("F-PRJ-002-a", "CL-PRJ-002", "sysml-project", [], ("POST", "/api/v1/project/save", {})),
 ]
 
 
@@ -79,13 +166,20 @@ def _scrub(body: Any) -> Any:
             data["port"] = DEFAULT_PORT
         if data.get("next_cursor") is not None:
             data["next_cursor"] = "<CURSOR>"
+        for field in ("shapes", "paths"):        # sorted by ID, and the fake's IDs are random: use the placeholders
+            if isinstance(data.get(field), list):
+                data[field].sort(key=lambda item: item["id"])
+        if "removed_ids" in data:
+            data["removed_ids"].sort()
+        if data.get("format") == "png":
+            data["data"] = "<BASE64>"            # compressed bytes differ between zlib versions
     if isinstance(body.get("error"), dict):
         body["error"].pop("message", None)
     return body
 
 
-def _build_one(scenario: str, setup: List[tuple], request: tuple) -> Dict[str, Any]:
-    fake = FakePlugin(scenario).start()
+def _build_one(scenario: str, setup: List[tuple], request: tuple, api_version: int = 1) -> Dict[str, Any]:
+    fake = FakePlugin(scenario, api_version=api_version).start()
     try:
         tokens: Dict[str, str] = {}          # token -> real id
         if fake.model.root_id:
@@ -109,6 +203,10 @@ def _build_one(scenario: str, setup: List[tuple], request: tuple) -> Dict[str, A
                 if isinstance(v.get("id"), str) and v["id"] not in reverse and v["id"].startswith("el-"):
                     fresh += 1
                     reverse[v["id"]] = f"<NEW:{fresh}>"
+                part = v.get("part_property_id")
+                if part and part not in reverse:
+                    fresh += 1
+                    reverse[part] = f"<NEW:{fresh}>"
                 for x in v.values():
                     collect(x)
             elif isinstance(v, list):
@@ -131,12 +229,13 @@ def build_all() -> Dict[str, Dict[str, Any]]:
             "clause": clause,
             "provenance": ("Produced by fake_plugin from the DECISION-level contract; illustrative until "
                            "replaced by live captures (contract section 2.1)."),
-            "placeholders": ("<ROOT>, <PKG>, <A>, <B> are IDs created by the 'given' steps; <NEW:n> is an ID "
+            "placeholders": ("<ROOT>, <PKG>, <A>, <B>" + (CLAUSES_BY_API[api_of(clause)][1] if api_of(clause) > 1 else "") + " are IDs created by the 'given' steps; <NEW:n> is an ID "
                              "first seen in the response; <CURSOR> is an opaque cursor."),
             "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
             "fixtures": [],
         })
-        doc["fixtures"].append({"id": fixture_id, **_build_one(scenario, setup, request)})
+        doc["fixtures"].append({"id": fixture_id, **_build_one(
+            scenario, setup, request, api_of(clause))})
     return grouped
 
 

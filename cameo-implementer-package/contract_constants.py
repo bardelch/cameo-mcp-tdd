@@ -14,7 +14,7 @@ PROJECT_FIELDS = ("name", "file_path", "root_model_id")                         
 ELEMENT_FIELDS = ("id", "type", "name", "parent_id", "applied_stereotypes")                 # CL-ELM-001 7.2
 REQUEST_FIELDS = ("type", "name", "parent_id", "metaclasses")                               # CL-ELM-001 7.2
 
-# CL-ELM-001 7.2.1 (39 tokens, case-sensitive)
+# CL-ELM-001 7.2.1 (40 tokens, case-sensitive)
 SUPPORTED_TYPES = (
     "Package", "Profile", "Stereotype", "Class", "Block", "Property", "FlowProperty", "Port",
     "Interface", "Activity", "UseCase", "Actor", "StateMachine", "Region", "State", "Pseudostate",
@@ -108,7 +108,206 @@ PREVIEW_LIMIT = 500               # CL-ELM-003 B7
 # Raised by the Python MCP server, never by the plugin (G-012, CL-MCP-002).
 SERVER_ERRORS = ("PLUGIN_INCOMPATIBLE", "PLUGIN_UNREACHABLE", "PLUGIN_OUT_OF_SYNC", "PLUGIN_PROTOCOL_ERROR")
 
-# G-002, G-012
+# ---------------------------------------------------------------- Phase 2 = api_version 2 (Section 5.4)
+API_VERSION_2 = 2                 # CL-HSK-002 B5: new routes raise api_version; min_client_api_version stays 1
+ROUTES_V2 = ROUTES_V1 + (
+    ("POST", "/api/v1/relationships"),
+    ("POST", "/api/v1/relationships/query"),
+    ("POST", "/api/v1/diagrams"),
+    ("POST", "/api/v1/diagrams/query"),
+    ("GET", "/api/v1/diagrams/{id}"),
+    ("POST", "/api/v1/diagrams/{id}/shapes"),
+    ("POST", "/api/v1/diagrams/{id}/paths"),
+)
+CAPABILITIES_FIELDS_V2 = CAPABILITIES_FIELDS + ("relationship_types", "diagram_types")
+
+RELATIONSHIP_TYPES = ("Generalization", "Composition")                                      # CL-REL-001
+RELATIONSHIP_REQUEST_FIELDS = ("type", "source_id", "target_id", "part_name")
+RELATIONSHIP_FIELDS = ("id", "type", "name", "parent_id", "source_id", "target_id", "part_property_id")
+# CL-REL-001 B4: both ends must report the same type, and it must be in the relationship's row.
+ENDPOINT_TYPES = {
+    "Generalization": frozenset({"Class", "Block", "Interface", "InterfaceBlock", "ConstraintBlock", "DataType",
+                                 "ValueType", "Signal", "UseCase", "Actor", "Component"}),
+    "Composition": frozenset({"Class", "Block"}),
+}
+ASSOCIATION_NAME = "A_{whole_end}_{part}"  # CL-REL-001 B3; UML's own convention for an unnamed association
+RELATIONSHIP_QUERY_FIELDS = ("element_id", "direction", "type", "limit", "cursor")          # CL-REL-002
+DIRECTIONS = ("out", "in", "both")
+
+DIAGRAM_TYPES = {"BDD": "SysML Block Definition Diagram"}                                   # CL-DGM-001: token -> Cameo type
+DIAGRAM_REQUEST_FIELDS = ("type", "name", "parent_id")
+DIAGRAM_FIELDS = ("id", "type", "name", "parent_id")
+DIAGRAM_QUERY_FIELDS = ("type", "limit", "cursor")
+DIAGRAM_PARENT_KINDS = frozenset({"Model", "Package"})  # accepted by the fake; others wait on P-DGM-001
+SHAPE_REQUEST_FIELDS = ("element_id", "x", "y", "width", "height")                          # CL-DGM-002
+SHAPE_FIELDS = ("id", "element_id", "x", "y", "width", "height")
+DIAGRAM_ELEMENT_TYPES = {"BDD": frozenset({"Block", "InterfaceBlock", "ConstraintBlock", "ValueType"})}
+COORDINATE_MAX = 100000
+SIZE_MAX = 10000
+PATH_REQUEST_FIELDS = ("relationship_id",)                                                  # CL-DGM-003
+PATH_FIELDS = ("id", "relationship_id", "source_shape_id", "target_shape_id")
+DIAGRAM_CONTENT_FIELDS = DIAGRAM_FIELDS + ("shapes", "paths")                               # CL-DGM-004
+
+# ---------------------------------------------------------------- Phase 3 = api_version 3 (Section 5.5)
+API_VERSION_3 = 3
+ROUTES_V3 = ROUTES_V2 + (
+    ("GET", "/api/v1/elements/{id}/specification"),
+    ("POST", "/api/v1/elements/{id}/specification"),
+    ("POST", "/api/v1/elements/{id}/stereotypes"),
+    ("POST", "/api/v1/elements/{id}/profiles"),
+    ("GET", "/api/v1/transitions/{id}"),
+    ("POST", "/api/v1/transitions/{id}"),
+    ("GET", "/api/v1/states/{id}/behaviors"),
+    ("POST", "/api/v1/states/{id}/behaviors"),
+    ("POST", "/api/v1/elements/tree"),
+    ("POST", "/api/v1/project/save"),
+)
+ROUTES_BY_API = {1: ROUTES_V1, 2: ROUTES_V2, 3: ROUTES_V3}
+CAPABILITIES_FIELDS_BY_API = {1: CAPABILITIES_FIELDS, 2: CAPABILITIES_FIELDS_V2, 3: CAPABILITIES_FIELDS_V2}
+RELATIONSHIP_TYPES_BY_API = {2: RELATIONSHIP_TYPES, 3: RELATIONSHIP_TYPES + ("Transition",)}
+
+SPECIFICATION_FIELDS = ("id", "type", "name", "documentation", "properties", "stereotypes")  # CL-SPC-001
+SPECIFICATION_REQUEST_FIELDS = ("name", "documentation", "properties")                       # CL-SPC-002
+UNNAMED_TYPES = frozenset({"Generalization", "Comment"})
+CLASSIFIER_TYPES = ENDPOINT_TYPES["Generalization"] | {"Requirement", "Activity", "StateMachine", "Enumeration"}
+_FEATURES = frozenset({"Property", "FlowProperty", "Port"})
+# CL-SPC-001 B2: property -> (kind, the types that have it). A specification holds every property of its type.
+PROPERTIES = {
+    "aggregation": ("aggregation", frozenset({"Property"})),
+    "behavior_id": ("reference", frozenset({"CallBehaviorAction"})),
+    "body": ("text", frozenset({"Comment"})),
+    "expression": ("text", frozenset({"Constraint"})),
+    "is_abstract": ("boolean", CLASSIFIER_TYPES),
+    "is_conjugated": ("boolean", frozenset({"Port"})),
+    "is_derived": ("boolean", _FEATURES),
+    "is_read_only": ("boolean", _FEATURES),
+    "lower": ("lower", _FEATURES),
+    "metaclasses": ("names", frozenset({"Stereotype"})),
+    "represents_id": ("reference", frozenset({"ActivityPartition"})),
+    "subject_ids": ("references", frozenset({"UseCase"})),
+    "type_id": ("reference", _FEATURES),
+    "upper": ("upper", _FEATURES),
+}
+# CL-SPC-002 B4: what a reference may point at.
+REFERENCE_TYPES = {
+    "type_id": CLASSIFIER_TYPES, "subject_ids": CLASSIFIER_TYPES,
+    "behavior_id": frozenset({"Activity", "StateMachine"}),
+    "represents_id": CLASSIFIER_TYPES | {"Property"},
+}
+AGGREGATIONS = ("none", "shared", "composite")
+STEREOTYPE_REQUEST_FIELDS = ("stereotype", "profile", "values")                              # CL-STR-001
+STEREOTYPE_FIELDS = ("name", "profile", "values")
+# The SysML tags the tests use (ASSUMED names, P-STR-001): "string", "boolean", or a tuple of literals.
+SYSML_TAGS = {"Requirement": {"Id": "string", "Text": "string"}, "Block": {"isEncapsulated": "boolean"},
+              "FlowProperty": {"direction": ("in", "out", "inout")}}
+PROFILE_REQUEST_FIELDS = ("profile_id",)                                                     # CL-STR-002
+TRANSITION_NAME = "{source} to {target}"                                                     # CL-STM-001 B1
+TRANSITION_FIELDS = ("id", "name", "source_id", "target_id", "triggers", "guard", "effect")
+TRANSITION_REQUEST_FIELDS = ("triggers", "guard", "effect")
+TRIGGER_FIELDS = ("kind", "name", "signal_id", "expression")
+TRIGGER_KINDS = ("signal", "change", "time")
+CODE_FIELDS = ("language", "body")
+BEHAVIOR_SLOTS = ("entry", "do", "exit")                                                     # CL-STM-002
+BEHAVIOR_NAME = "{state} {slot}"
+TREE_REQUEST_FIELDS = ("root_id", "depth", "limit")                                          # CL-TRE-001
+TREE_DEPTH_DEFAULT, TREE_DEPTH_MAX = 2, 20
+SAVE_REQUEST_FIELDS = ("allow_write",)                                                       # CL-PRJ-002
+
+# ---------------------------------------------------------------- Phase 4a = api_version 4 (Section 5.6)
+API_VERSION_4 = 4
+ROUTES_V4 = ROUTES_V3 + (
+    ("GET", "/api/v1/ui"),
+    ("POST", "/api/v1/diagrams/{id}/image"),
+    ("POST", "/api/v1/diagrams/{id}/shapes/move"),
+    ("POST", "/api/v1/diagrams/{id}/paths/route"),
+    ("POST", "/api/v1/diagrams/{id}/remove"),
+    ("POST", "/api/v1/diagrams/{id}/layout"),
+    ("POST", "/api/v1/diagrams/{id}/display"),
+    ("POST", "/api/v1/diagrams/{id}/display/query"),
+)
+ROUTES_BY_API[4] = ROUTES_V4
+CAPABILITIES_FIELDS_BY_API[4] = CAPABILITIES_FIELDS_V2
+RELATIONSHIP_TYPES_BY_API[4] = RELATIONSHIP_TYPES_BY_API[3]
+# 5.6: from version 4 on, every path object also has its bend points, source to target, without the ends.
+PATH_FIELDS_BY_API = {2: PATH_FIELDS, 3: PATH_FIELDS, 4: PATH_FIELDS + ("points",)}
+POINT_FIELDS = ("x", "y")
+ITEMS_MAX, POINTS_MAX = 500, 100                                                             # 5.6 shared rules
+
+IMAGE_REQUEST_FIELDS = ("scale",)                                                            # CL-DGM-005
+IMAGE_FIELDS = ("id", "format", "scale", "width", "height", "data")
+IMAGE_SCALE_DEFAULT, IMAGE_SCALE_MIN, IMAGE_SCALE_MAX = 100, 25, 400
+IMAGE_PIXELS_MAX, IMAGE_BYTES_MAX = 25_000_000, 3_500_000
+MOVE_REQUEST_FIELDS, MOVE_FIELDS = ("shapes",), ("id", "x", "y", "width", "height")          # CL-DGM-006
+ROUTE_REQUEST_FIELDS, ROUTE_FIELDS = ("paths",), ("id", "points")                            # CL-DGM-007
+REMOVE_REQUEST_FIELDS = ("ids",)                                                             # CL-DGM-008
+REMOVED_FIELDS = DIAGRAM_CONTENT_FIELDS + ("removed_ids",)
+DISPLAY_QUERY_FIELDS = ("presentation_id",)                                                  # CL-DSP-001
+DISPLAY_FIELDS = ("diagram_id", "presentation_id", "settings")
+SETTING_FIELDS = ("id", "name", "kind", "value", "choices")
+SETTING_KINDS = ("boolean", "integer", "text", "color", "choice", "other")
+COLOR_RE = r"#[0-9A-F]{6}"
+DISPLAY_REQUEST_FIELDS = ("presentation_id", "values")                                       # CL-DSP-002
+UI_FIELDS = ("active_diagram", "selected_element_ids", "selected_presentation_ids")          # CL-GUI-001
+
+# ---------------------------------------------------------------- Phase 5 = api_version 5 (Section 5.7)
+API_VERSION_5 = 5
+ROUTES_V5 = ROUTES_V4 + (
+    ("POST", "/api/v1/validation/suites/query"),
+    ("POST", "/api/v1/validation/run"),
+)
+ROUTES_BY_API[5] = ROUTES_V5
+CAPABILITIES_FIELDS_BY_API[5] = CAPABILITIES_FIELDS_V2
+PATH_FIELDS_BY_API[5] = PATH_FIELDS_BY_API[4]
+TRACE_TYPES = ("Satisfy", "Verify", "DeriveReqt", "Refine", "Trace", "Allocate")             # CL-REL-003
+FLOW_TYPES = ("ControlFlow", "ObjectFlow")                                                   # CL-REL-004
+RELATIONSHIP_TYPES_BY_API[5] = RELATIONSHIP_TYPES_BY_API[4] + TRACE_TYPES + FLOW_TYPES
+RELATED_NAME = "{source} to {target}"   # the name of every Phase 5 relationship, as for a Transition
+_ANY = frozenset(SUPPORTED_TYPES) - {"Comment", "InitialState"}
+_DESIGN = _ANY - {"Requirement"}
+_REQ = frozenset({"Requirement"})
+TRACE_METACLASS = "Abstraction"
+ACTION_TYPES = frozenset({"CallBehaviorAction", "OpaqueAction"})
+FINAL_TYPES = frozenset({"ActivityFinalNode", "FlowFinalNode"})
+CONTROL_TYPES = frozenset({"DecisionNode", "MergeNode", "ForkNode", "JoinNode"})
+PIN_TYPES = frozenset({"InputPin", "OutputPin"})
+ACTIVITY_NODE_TYPES = ACTION_TYPES | FINAL_TYPES | CONTROL_TYPES | {"InitialNode"}
+# CL-REL-003 B3 and CL-REL-004 B2: type -> (what may be the source, what may be the target).
+RELATED_ENDS = {
+    "Satisfy": (_DESIGN, _REQ), "Verify": (_DESIGN, _REQ), "DeriveReqt": (_REQ, _REQ), "Refine": (_ANY, _REQ),
+    "Trace": (_ANY, _ANY), "Allocate": (_DESIGN, _DESIGN),
+    "ControlFlow": (ACTION_TYPES | CONTROL_TYPES | {"InitialNode"}, ACTION_TYPES | CONTROL_TYPES | FINAL_TYPES),
+    "ObjectFlow": (CONTROL_TYPES | {"OutputPin"}, CONTROL_TYPES | FINAL_TYPES | {"InputPin"}),
+}
+SUITE_QUERY_FIELDS = ("limit", "cursor")                                                     # CL-VAL-001
+SUITE_FIELDS = ("id", "name", "qualified_name")
+VALIDATION_REQUEST_FIELDS = ("suite_id", "scope_id", "minimum_severity", "limit")            # CL-VAL-002
+VALIDATION_FIELDS = ("suite_id", "scope_id", "finding_count", "findings", "truncated")
+NATIVE_FINDING_FIELDS = ("severity", "message", "rule_id", "rule_name", "element_id")
+SEVERITIES = ("debug", "info", "warning", "error", "fatal")     # lowest first
+
+# CL-VER-001 to -005: check -> rule -> severity. These run in the Python server.
+CHECK_FIELDS = ("check", "passed", "complete", "checked_count", "finding_count", "findings")
+FINDING_FIELDS = ("rule", "severity", "element_id", "element_name", "message", "details")
+CHECK_RULES = {
+    "requirements": {"nothing_to_check": "error", "id_missing": "error", "id_duplicate": "error", "text_missing": "error",
+                     "no_directive": "warning", "no_number": "warning", "vague_term": "warning"},
+    "traceability": {"nothing_to_check": "error", "not_satisfied": "error", "not_verified": "warning"},
+    "activity": {"nothing_to_check": "error", "no_initial_node": "error", "no_final_node": "error", "unconnected": "error",
+                 "unreachable": "error", "cannot_finish": "warning"},
+    "interfaces": {"nothing_to_check": "error", "no_flow_properties": "warning", "name_missing": "error",
+                   "name_duplicate": "error", "direction_missing": "error", "type_missing": "warning"},
+    "diagram": {"nothing_to_check": "error", "element_missing": "error", "shapes_overlap": "warning",
+                "relationship_not_drawn": "warning"},
+}
+DIRECTIVES = ("shall", "must", "will")
+VAGUE_TERMS = ("adequate", "and or", "appropriate", "as possible", "easy", "easily", "efficient", "etc", "fast", "flexible",
+               "quickly", "robust", "sufficient", "tbc", "tbd", "user friendly")
+CHECK_ELEMENTS_MAX, CHECK_FINDINGS_MAX = 5000, 500
+GRAPH_FIELDS = ("root_id", "nodes", "edges", "truncated")                                    # CL-VER-006
+GRAPH_NODE_FIELDS = ("id", "type", "name", "distance")
+GRAPH_DEPTH_DEFAULT, GRAPH_DEPTH_MAX = 2, 5
+
+# G-002, G-012, G-015 to G-018
 ERROR_STATUS = {
     "INVALID_REQUEST": 400,
     "UNSUPPORTED_TYPE": 400,
@@ -122,6 +321,19 @@ ERROR_STATUS = {
     "INVALID_PARENT_FOR_TYPE": 422,
     "PROTECTED_ELEMENT": 422,
     "ELEMENT_READ_ONLY": 422,
+    "DIAGRAM_NOT_FOUND": 404,                  # Phase 2 (G-015)
+    "ALREADY_ON_DIAGRAM": 409,
+    "INVALID_ENDPOINTS": 422,
+    "ELEMENT_NOT_ALLOWED_ON_DIAGRAM": 422,
+    "ENDPOINT_NOT_ON_DIAGRAM": 422,
+    "STEREOTYPE_NOT_FOUND": 404,               # Phase 3 (G-016)
+    "AMBIGUOUS_STEREOTYPE": 409,
+    "PROJECT_NOT_SAVABLE": 409,
+    "NOT_APPLICABLE": 422,
+    "INVALID_VALUE": 422,
+    "PRESENTATION_NOT_FOUND": 404,             # Phase 4a (G-017)
+    "IMAGE_TOO_LARGE": 422,
+    "SUITE_NOT_FOUND": 404,                    # Phase 5 (G-018)
     "INTERNAL_ERROR": 500,
     "TIMEOUT": 504,
 }
@@ -145,3 +357,85 @@ TOOLS = {
     "cameo_delete_element": (("id", "allow_write"), ("id",), (("POST", "/api/v1/elements/{id}/delete"),), "write"),
 }
 STATUS_COMPATIBILITY_FIELDS = ("clientCompatible", "client_api_version", "plugin_api_version", "missing_routes")
+
+# CL-MCP-002 5.4.6: the tools a version 2 server adds. A tool whose route has {id} takes the ID from
+# PATH_ARGUMENT and sends its other arguments as the body.
+TOOLS_V2 = {
+    **TOOLS,
+    "cameo_create_relationship": (RELATIONSHIP_REQUEST_FIELDS, ("type", "source_id", "target_id"),
+                                  (("POST", "/api/v1/relationships"),), "write"),
+    "cameo_get_relationships": (RELATIONSHIP_QUERY_FIELDS, ("element_id",),
+                                (("POST", "/api/v1/relationships/query"),), "read"),
+    "cameo_create_diagram": (DIAGRAM_REQUEST_FIELDS, DIAGRAM_REQUEST_FIELDS, (("POST", "/api/v1/diagrams"),), "write"),
+    "cameo_list_diagrams": (DIAGRAM_QUERY_FIELDS, (), (("POST", "/api/v1/diagrams/query"),), "read"),
+    "cameo_get_diagram": (("diagram_id",), ("diagram_id",), (("GET", "/api/v1/diagrams/{id}"),), "read"),
+    "cameo_add_to_diagram": (("diagram_id",) + SHAPE_REQUEST_FIELDS, ("diagram_id", "element_id", "x", "y"),
+                             (("POST", "/api/v1/diagrams/{id}/shapes"),), "write"),
+    "cameo_add_diagram_path": (("diagram_id",) + PATH_REQUEST_FIELDS, ("diagram_id", "relationship_id"),
+                               (("POST", "/api/v1/diagrams/{id}/paths"),), "write"),
+}
+TOOLS_V3 = {   # 5.5.8
+    **TOOLS_V2,
+    "cameo_get_specification": (("id",), ("id",), (("GET", "/api/v1/elements/{id}/specification"),), "read"),
+    "cameo_set_specification": (("id",) + SPECIFICATION_REQUEST_FIELDS, ("id",),
+                                (("POST", "/api/v1/elements/{id}/specification"),), "write"),
+    "cameo_apply_stereotype": (("id",) + STEREOTYPE_REQUEST_FIELDS, ("id", "stereotype"),
+                               (("POST", "/api/v1/elements/{id}/stereotypes"),), "write"),
+    "cameo_apply_profile": (("id",) + PROFILE_REQUEST_FIELDS, ("id", "profile_id"),
+                            (("POST", "/api/v1/elements/{id}/profiles"),), "write"),
+    "cameo_get_transition": (("id",), ("id",), (("GET", "/api/v1/transitions/{id}"),), "read"),
+    "cameo_set_transition": (("id",) + TRANSITION_REQUEST_FIELDS, ("id",), (("POST", "/api/v1/transitions/{id}"),), "write"),
+    "cameo_get_state_behaviors": (("id",), ("id",), (("GET", "/api/v1/states/{id}/behaviors"),), "read"),
+    "cameo_set_state_behaviors": (("id",) + BEHAVIOR_SLOTS, ("id",), (("POST", "/api/v1/states/{id}/behaviors"),), "write"),
+    "cameo_get_containment_tree": (TREE_REQUEST_FIELDS, ("root_id",), (("POST", "/api/v1/elements/tree"),), "read"),
+    "cameo_save_project": (SAVE_REQUEST_FIELDS, (), (("POST", "/api/v1/project/save"),), "write"),
+}
+TOOLS_V4 = {   # 5.6.8
+    **TOOLS_V3,
+    "cameo_get_ui_state": ((), (), (("GET", "/api/v1/ui"),), "read"),
+    # A read, but rendering is slow, so it gets the write limit.
+    "cameo_get_diagram_image": (("diagram_id",) + IMAGE_REQUEST_FIELDS, ("diagram_id",),
+                                (("POST", "/api/v1/diagrams/{id}/image"),), "write"),
+    "cameo_move_shapes": (("diagram_id",) + MOVE_REQUEST_FIELDS, ("diagram_id", "shapes"),
+                          (("POST", "/api/v1/diagrams/{id}/shapes/move"),), "write"),
+    "cameo_route_paths": (("diagram_id",) + ROUTE_REQUEST_FIELDS, ("diagram_id", "paths"),
+                          (("POST", "/api/v1/diagrams/{id}/paths/route"),), "write"),
+    "cameo_remove_from_diagram": (("diagram_id",) + REMOVE_REQUEST_FIELDS, ("diagram_id", "ids"),
+                                  (("POST", "/api/v1/diagrams/{id}/remove"),), "write"),
+    "cameo_layout_diagram": (("diagram_id",), ("diagram_id",), (("POST", "/api/v1/diagrams/{id}/layout"),), "write"),
+    "cameo_get_display_settings": (("diagram_id",) + DISPLAY_QUERY_FIELDS, ("diagram_id",),
+                                   (("POST", "/api/v1/diagrams/{id}/display/query"),), "read"),
+    "cameo_set_display_settings": (("diagram_id",) + DISPLAY_REQUEST_FIELDS, ("diagram_id", "values"),
+                                   (("POST", "/api/v1/diagrams/{id}/display"),), "write"),
+}
+_TREE, _SPEC = ("POST", "/api/v1/elements/tree"), ("GET", "/api/v1/elements/{id}/specification")
+_RELATED = ("POST", "/api/v1/relationships/query")
+# 5.7.6: kind "check" tools run in the server and send many reads. Their routes are the ones they need, the first
+# one they call first; TOOL_RELATIONSHIP_TYPES adds the relationship types the plugin must know.
+CHECK_TOOLS = {
+    "cameo_check_requirements": (("root_id",), ("root_id",), (_TREE, _SPEC), "check"),
+    "cameo_check_traceability": (("root_id",), ("root_id",), (_TREE, _RELATED), "check"),
+    "cameo_check_activity": (("activity_id",), ("activity_id",), (_TREE, _RELATED), "check"),
+    "cameo_check_interfaces": (("root_id",), ("root_id",), (_TREE, _SPEC), "check"),
+    "cameo_check_diagram": (("diagram_id", "expected_element_ids"), ("diagram_id",),
+                            (("GET", "/api/v1/diagrams/{id}"), _RELATED), "check"),
+    "cameo_get_trace_graph": (("element_id", "direction", "types", "depth", "limit"), ("element_id",),
+                              (("GET", "/api/v1/elements/{id}"), _RELATED), "check"),
+}
+TOOL_RELATIONSHIP_TYPES = {"cameo_check_traceability": ("Satisfy", "Verify"), "cameo_check_activity": FLOW_TYPES}
+TOOLS_V5 = {
+    **TOOLS_V4,
+    "cameo_list_validation_suites": (SUITE_QUERY_FIELDS, (), (("POST", "/api/v1/validation/suites/query"),), "read"),
+    # A read, but a suite can be slow, so it gets the write limit.
+    "cameo_run_validation": (VALIDATION_REQUEST_FIELDS, ("suite_id",), (("POST", "/api/v1/validation/run"),), "write"),
+    **CHECK_TOOLS,
+}
+TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5}
+IMAGE_TOOL = "cameo_get_diagram_image"   # CL-MCP-002 B10: its result carries an MCP image item, not base64 text
+PATH_ARGUMENT = {"cameo_get_element": "id", "cameo_delete_element": "id", "cameo_get_diagram": "diagram_id",
+                 "cameo_add_to_diagram": "diagram_id", "cameo_add_diagram_path": "diagram_id",
+                 **{name: "id" for name in TOOLS_V3 if name not in TOOLS_V2 and "id" in TOOLS_V3[name][0]},
+                 **{name: "diagram_id" for name in TOOLS_V4 if "diagram_id" in TOOLS_V4[name][0]}}
+STATUS_COMPATIBILITY_FIELDS_V2 = STATUS_COMPATIBILITY_FIELDS + ("unavailable_tools",)       # CL-MCP-003 B10 (5.4.6)
+STATUS_COMPATIBILITY_FIELDS_BY_API = {1: STATUS_COMPATIBILITY_FIELDS, 2: STATUS_COMPATIBILITY_FIELDS_V2, 3: STATUS_COMPATIBILITY_FIELDS_V2,
+                                      4: STATUS_COMPATIBILITY_FIELDS_V2, 5: STATUS_COMPATIBILITY_FIELDS_V2}

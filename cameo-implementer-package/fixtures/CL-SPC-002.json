@@ -1,0 +1,160 @@
+{
+  "clause": "CL-SPC-002",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <PART>, <REGION>, <OFF>, <ON>, <GO> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-SPC-002-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "B",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<PART>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Property",
+              "name": "p",
+              "parent_id": "<A>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/elements/<PART>/specification",
+        "body": {
+          "name": "engine",
+          "documentation": "One or two.",
+          "properties": {
+            "type_id": "<B>",
+            "aggregation": "composite",
+            "upper": 2
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<PART>",
+            "type": "Property",
+            "name": "engine",
+            "documentation": "One or two.",
+            "properties": {
+              "aggregation": "composite",
+              "is_derived": false,
+              "is_read_only": false,
+              "lower": 1,
+              "type_id": "<B>",
+              "upper": 2
+            },
+            "stereotypes": []
+          }
+        }
+      }
+    },
+    {
+      "id": "F-SPC-002-b",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "B",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/elements/<A>/specification",
+        "body": {
+          "properties": {
+            "lower": 0
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "NOT_APPLICABLE",
+            "details": {
+              "type": "Class",
+              "name": "lower"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

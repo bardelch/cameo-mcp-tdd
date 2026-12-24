@@ -1,0 +1,219 @@
+{
+  "clause": "CL-REL-001",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <GEN>, <DGM>, <SHAPE-A>, <SHAPE-B> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-REL-001-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "B",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/relationships",
+        "body": {
+          "type": "Generalization",
+          "source_id": "<B>",
+          "target_id": "<A>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<NEW:1>",
+            "type": "Generalization",
+            "name": null,
+            "parent_id": "<B>",
+            "source_id": "<B>",
+            "target_id": "<A>",
+            "part_property_id": null
+          }
+        }
+      }
+    },
+    {
+      "id": "F-REL-001-b",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "B",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/relationships",
+        "body": {
+          "type": "Composition",
+          "source_id": "<A>",
+          "target_id": "<B>",
+          "part_name": "b"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<NEW:1>",
+            "type": "Composition",
+            "name": "A_a_b",
+            "parent_id": "<PKG>",
+            "source_id": "<A>",
+            "target_id": "<B>",
+            "part_property_id": "<NEW:2>"
+          }
+        }
+      }
+    },
+    {
+      "id": "F-REL-001-c",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "B",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<GEN>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "type": "Generalization",
+              "source_id": "<B>",
+              "target_id": "<A>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/relationships",
+        "body": {
+          "type": "Generalization",
+          "source_id": "<A>",
+          "target_id": "<B>"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "INVALID_ENDPOINTS",
+            "details": {
+              "type": "Generalization",
+              "source_type": "Class",
+              "target_type": "Class",
+              "reason": "cycle"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

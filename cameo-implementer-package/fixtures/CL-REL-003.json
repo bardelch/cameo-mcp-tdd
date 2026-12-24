@@ -1,0 +1,140 @@
+{
+  "clause": "CL-REL-003",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <REQ>, <START>, <STEP> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-REL-003-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Block",
+              "name": "Pump",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<REQ>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Requirement",
+              "name": "Start",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/relationships",
+        "body": {
+          "type": "Satisfy",
+          "source_id": "<A>",
+          "target_id": "<REQ>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<NEW:1>",
+            "type": "Satisfy",
+            "name": "Pump to Start",
+            "parent_id": "<PKG>",
+            "source_id": "<A>",
+            "target_id": "<REQ>",
+            "part_property_id": null
+          }
+        }
+      }
+    },
+    {
+      "id": "F-REL-003-b",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Block",
+              "name": "Pump",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<REQ>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Requirement",
+              "name": "Start",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/relationships",
+        "body": {
+          "type": "Satisfy",
+          "source_id": "<REQ>",
+          "target_id": "<A>"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "INVALID_ENDPOINTS",
+            "details": {
+              "type": "Satisfy",
+              "source_type": "Requirement",
+              "target_type": "Block",
+              "reason": "type"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

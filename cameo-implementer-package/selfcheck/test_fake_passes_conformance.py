@@ -1,3 +1,4 @@
+import itertools
 import unittest
 
 from conformance.base import non_loopback_ip
@@ -12,17 +13,21 @@ def describe(result):
 
 class FakePassesConformance(unittest.TestCase):
     def test_every_scenario_passes(self):
-        for scenario in SCENARIOS:
-            with self.subTest(scenario=scenario):
-                result = run_suite(scenario)
+        for scenario, api in itertools.product(SCENARIOS, (1, 2, 3, 4, 5)):
+            with self.subTest(scenario=scenario, api=api):
+                result = run_suite(scenario, api=api)
                 self.assertTrue(result.wasSuccessful(), describe(result))
                 self.assertGreaterEqual(len(result.passed), 8)
 
+    def test_a_project_with_a_file_passes(self):
+        result = run_suite("sysml-project", api=5, file_path="C:/work/demo.mdzip")
+        self.assertTrue(result.wasSuccessful(), describe(result))
+
     def test_every_conformance_test_runs_in_at_least_one_scenario(self):
         everything = {t.id() for t in flatten(discover())}
-        ran = set()
+        ran = set(run_suite("uml-project", api=5, file_path="C:/work/demo.mdzip").passed)
         for scenario in SCENARIOS:
-            ran |= set(run_suite(scenario).passed)
+            ran |= set(run_suite(scenario, api=5).passed)
         missing = everything - ran
         if non_loopback_ip() is None:  # that test needs a second network interface
             missing = {m for m in missing if "t_hsk_001_05" not in m}

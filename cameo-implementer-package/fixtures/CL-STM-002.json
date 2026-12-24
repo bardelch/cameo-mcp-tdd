@@ -1,0 +1,112 @@
+{
+  "clause": "CL-STM-002",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <PART>, <REGION>, <OFF>, <ON>, <GO> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-STM-002-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "StateMachine",
+              "name": "M",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<REGION>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Region",
+              "name": "R",
+              "parent_id": "<A>"
+            }
+          }
+        },
+        {
+          "as": "<OFF>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "State",
+              "name": "Off",
+              "parent_id": "<REGION>"
+            }
+          }
+        },
+        {
+          "as": "<ON>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "State",
+              "name": "On",
+              "parent_id": "<REGION>"
+            }
+          }
+        },
+        {
+          "as": "<GO>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "type": "Transition",
+              "source_id": "<OFF>",
+              "target_id": "<ON>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/states/<ON>/behaviors",
+        "body": {
+          "entry": {
+            "language": "English",
+            "body": "pump on"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<ON>",
+            "entry": {
+              "name": "On entry",
+              "language": "English",
+              "body": "pump on"
+            },
+            "do": null,
+            "exit": null
+          }
+        }
+      }
+    }
+  ]
+}

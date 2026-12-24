@@ -4,5 +4,6 @@ class Generalization extends Element {
   Element specific
   Element getGeneral() { general }
   void setGeneral(Element g) { general = g }
+  Element getSpecific() { specific }
   void setSpecific(Element s) { specific = s }
 }

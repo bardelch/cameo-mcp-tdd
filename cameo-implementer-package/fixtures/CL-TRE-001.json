@@ -1,0 +1,95 @@
+{
+  "clause": "CL-TRE-001",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <PART>, <REGION>, <OFF>, <ON>, <GO> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-TRE-001-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "B",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/elements/tree",
+        "body": {
+          "root_id": "<PKG>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "items": [
+              {
+                "id": "<PKG>",
+                "type": "Package",
+                "name": "Pkg",
+                "parent_id": "<ROOT>",
+                "applied_stereotypes": [],
+                "depth": 0,
+                "child_count": 2
+              },
+              {
+                "id": "<A>",
+                "type": "Class",
+                "name": "A",
+                "parent_id": "<PKG>",
+                "applied_stereotypes": [],
+                "depth": 1,
+                "child_count": 0
+              },
+              {
+                "id": "<B>",
+                "type": "Class",
+                "name": "B",
+                "parent_id": "<PKG>",
+                "applied_stereotypes": [],
+                "depth": 1,
+                "child_count": 0
+              }
+            ],
+            "truncated": false
+          }
+        }
+      }
+    }
+  ]
+}

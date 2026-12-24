@@ -90,6 +90,17 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
         "P-SES-002": "CL-ELM-001", "P-SES-003": "CL-ELM-001", "P-THR-001": "CL-ELM-002",
         "P-THR-002": "CL-MCP-003", "P-ELM-004": "CL-ELM-001", "P-ELM-010": "CL-ELM-001",
         "P-ELM-011": "CL-ELM-001", "P-ELM-014": "CL-ELM-001",
+        # Phase 2, written 2026-12-24.
+        "P-REL-001": "CL-REL-001", "P-REL-002": "CL-ELM-003", "P-DGM-001": "CL-DGM-001",
+        "P-DGM-002": "CL-DGM-002", "P-DGM-003": "CL-DGM-003", "P-DGM-004": "CL-DGM-004",
+        # Phase 3, written 2026-12-24.
+        "P-SPC-001": "CL-SPC-001", "P-STR-001": "CL-STR-001", "P-STR-002": "CL-STR-002",
+        "P-STM-001": "CL-STM-001", "P-PRJ-002": "CL-PRJ-002",
+        # Phase 4a, written 2026-12-24.
+        "P-DGM-005": "CL-DGM-005", "P-DGM-006": "CL-DGM-006", "P-DGM-007": "CL-DGM-007",
+        "P-DGM-008": "CL-DGM-009", "P-DSP-001": "CL-DSP-001", "P-GUI-001": "CL-GUI-001",
+        # Phase 5, written 2026-12-24.
+        "P-REL-003": "CL-REL-003", "P-REL-004": "CL-REL-004", "P-VAL-001": "CL-VAL-001", "P-VAL-002": "CL-VAL-002",
     }
 
     def test_phase_one_probes_exist_and_name_their_clause(self):
