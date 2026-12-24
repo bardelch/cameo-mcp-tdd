@@ -1,11 +1,46 @@
 """CL-MCP-002 Tool surface and result mapping."""
+import base64
 from urllib.parse import quote
 
-from contract_constants import TOOLS
+from contract_constants import IMAGE_TOOL, PATH_ARGUMENT, TOOLS_BY_API
 from conformance import client as http
 
-from .base import ServerCase, fake_port, free_port
-from .stub_plugin import error, template_of
+from .base import ServerCase, fake_port, free_port, needs_api, server_api
+from .stub_plugin import IMAGE, error, template_of
+
+TOOLS = TOOLS_BY_API[server_api()]
+PHASE2_CALLS = [
+    ("cameo_create_relationship", {"type": "Generalization", "source_id": "a", "target_id": "b"}),
+    ("cameo_get_relationships", {"element_id": "a"}), ("cameo_create_diagram", {"type": "BDD", "name": "d", "parent_id": "p"}),
+    ("cameo_list_diagrams", {}), ("cameo_get_diagram", {"diagram_id": "d"}),
+    ("cameo_add_to_diagram", {"diagram_id": "d", "element_id": "e", "x": 1, "y": 2}),
+    ("cameo_add_diagram_path", {"diagram_id": "d", "relationship_id": "r"}),
+]
+PHASE3_CALLS = [
+    ("cameo_get_specification", {"id": "e"}), ("cameo_set_specification", {"id": "e", "name": "n", "properties": {"lower": 0}}),
+    ("cameo_apply_stereotype", {"id": "e", "stereotype": "Block"}), ("cameo_apply_profile", {"id": "e", "profile_id": "p"}),
+    ("cameo_get_transition", {"id": "t"}), ("cameo_set_transition", {"id": "t", "guard": None}),
+    ("cameo_get_state_behaviors", {"id": "s"}), ("cameo_set_state_behaviors", {"id": "s", "entry": None}),
+    ("cameo_get_containment_tree", {"root_id": "r"}), ("cameo_save_project", {}),
+]
+PHASE4_CALLS = [
+    ("cameo_get_ui_state", {}), ("cameo_get_diagram_image", {"diagram_id": "d", "scale": 50}),
+    ("cameo_move_shapes", {"diagram_id": "d", "shapes": [{"id": "s", "x": 1, "y": 2}]}),
+    ("cameo_route_paths", {"diagram_id": "d", "paths": [{"id": "p", "points": []}]}),
+    ("cameo_remove_from_diagram", {"diagram_id": "d", "ids": ["s"]}), ("cameo_layout_diagram", {"diagram_id": "d"}),
+    ("cameo_get_display_settings", {"diagram_id": "d"}),
+    ("cameo_set_display_settings", {"diagram_id": "d", "values": {"SHOW": True}}),
+]
+PHASE5_CALLS = [("cameo_list_validation_suites", {}), ("cameo_run_validation", {"suite_id": "v"})]
+# The checks run in the server and send many requests (5.7.6), so the one-request tests leave them out.
+CHECK_CALLS = [
+    ("cameo_check_requirements", {"root_id": "r"}), ("cameo_check_traceability", {"root_id": "r"}),
+    ("cameo_check_activity", {"activity_id": "a"}), ("cameo_check_interfaces", {"root_id": "r"}),
+    ("cameo_check_diagram", {"diagram_id": "d"}), ("cameo_get_trace_graph", {"element_id": "e"}),
+] if server_api() >= 5 else []
+LATER_CALLS = ((PHASE2_CALLS if server_api() >= 2 else []) + (PHASE3_CALLS if server_api() >= 3 else [])
+               + (PHASE4_CALLS if server_api() >= 4 else [])
+               + (PHASE5_CALLS if server_api() >= 5 else []))   # after Phase 1
 
 
 class ToolSurfaceTests(ServerCase):
@@ -172,6 +207,7 @@ class ToolSurfaceTests(ServerCase):
                  ("cameo_create_element", {"type": "Class", "name": "c", "parent_id": "p"}),
                  ("cameo_get_element", {"id": "e"}), ("cameo_query_elements", {"parent_id": "p"}),
                  ("cameo_delete_element", {"id": "e", "allow_write": True})]
+        calls += LATER_CALLS
         for tool, args in calls:
             with self.subTest(tool=tool):
                 del stub.seen[:]
@@ -186,3 +222,169 @@ class ToolSurfaceTests(ServerCase):
         del stub.seen[:]
         self.assert_tool_ok(client.call_tool("cameo_status"))
         self.assertEqual([(s.method, s.raw_path) for s in stub.seen], list(TOOLS["cameo_status"][2]))
+
+    # ---- version 2 servers (contract 5.4.6)
+    @needs_api(2)
+    def test_t_mcp_002_11_phase_two_arguments(self):
+        """B2 to B4 for the Phase 2 tools: bodies verbatim, diagram_id in the path and never in the body."""
+        stub = self.stub()
+        client = self.server(stub.port)
+        for tool, args in PHASE2_CALLS + [
+                ("cameo_create_relationship", {"type": 5, "zzz": None}), ("cameo_get_relationships", {}),
+                ("cameo_create_diagram", {}), ("cameo_list_diagrams", {"limit": 0, "x": 1}),
+                ("cameo_add_to_diagram", {"diagram_id": "a/b c", "x": "left"}), ("cameo_add_diagram_path", {"diagram_id": "d"})]:
+            with self.subTest(tool=tool, args=args):
+                del stub.seen[:]
+                self.assert_tool_ok(client.call_tool(tool, args))
+                (sent,) = [s for s in stub.seen if s.raw_path != "/api/v1/capabilities"]
+                method, template = TOOLS[tool][2][0]
+                path_arg = PATH_ARGUMENT.get(tool)
+                path = template.replace("{id}", quote(args[path_arg], safe="")) if path_arg else template
+                self.assertEqual((sent.method, sent.raw_path), (method, path))
+                body = {k: v for k, v in args.items() if k != path_arg}
+                self.assertEqual(sent.body, None if method == "GET" else body)
+        for tool in ("cameo_get_diagram", "cameo_add_to_diagram", "cameo_add_diagram_path"):
+            for args, field, reason in (({}, "diagram_id", "missing"), ({"diagram_id": 1}, "diagram_id", "wrong_type"),
+                                        ({"diagram_id": " "}, "diagram_id", "blank"),
+                                        ({"id": "d", "diagram_id": "d"}, "id", "unknown")):
+                with self.subTest(tool=tool, args=args):
+                    del stub.seen[:]
+                    self.assert_tool_error(client.call_tool(tool, args), "INVALID_REQUEST", {"field": field, "reason": reason})
+                    self.assertEqual(stub.seen, [], "server-side validation must not contact the plugin")
+
+    @needs_api(2)
+    def test_t_mcp_002_12_phase_two_scenario_through_the_tools(self):
+        _, client = self._fake_client("sysml-project")
+        call = lambda tool, **args: self.assert_tool_ok(client.call_tool(tool, args))  # noqa: E731
+        root = call("cameo_get_project")["root_model_id"]
+        pkg = call("cameo_create_element", type="Package", name="mcp-ph2", parent_id=root)["id"]
+        vehicle, car, engine = (call("cameo_create_element", type="Block", name=n, parent_id=pkg)["id"]
+                                for n in ("Vehicle", "Car", "Engine"))
+        gen = call("cameo_create_relationship", type="Generalization", source_id=car, target_id=vehicle)
+        comp = call("cameo_create_relationship", type="Composition", source_id=vehicle, target_id=engine, part_name="engine")
+        found = call("cameo_get_relationships", element_id=vehicle)["items"]
+        self.assertEqual(found, sorted((gen, comp), key=lambda r: r["id"]))
+        dgm = call("cameo_create_diagram", type="BDD", name="Structure", parent_id=pkg)
+        self.assertIn(dgm, call("cameo_list_diagrams")["items"])
+        shapes = [call("cameo_add_to_diagram", diagram_id=dgm["id"], element_id=e, x=x, y=y)
+                  for e, x, y in ((vehicle, 100, 50), (car, 100, 300), (engine, 500, 50))]
+        paths = [call("cameo_add_diagram_path", diagram_id=dgm["id"], relationship_id=r["id"]) for r in (gen, comp)]
+        by_id = lambda items: sorted(items, key=lambda i: i["id"])  # noqa: E731
+        self.assertEqual(call("cameo_get_diagram", diagram_id=dgm["id"]),
+                         {**dgm, "shapes": by_id(shapes), "paths": by_id(paths)})
+        self.assert_tool_error(client.call_tool("cameo_add_to_diagram", {"diagram_id": dgm["id"], "element_id": car, "x": 0, "y": 0}),
+                               "ALREADY_ON_DIAGRAM", {"element_id": car, "presentation_id": shapes[1]["id"]})
+        call("cameo_delete_element", id=pkg, allow_write=True)
+        self.assert_tool_error(client.call_tool("cameo_get_diagram", {"diagram_id": dgm["id"]}), "DIAGRAM_NOT_FOUND",
+                               {"id": dgm["id"]})
+
+    # ---- version 3 servers (contract 5.5.8)
+    @needs_api(3)
+    def test_t_mcp_002_13_phase_three_arguments(self):
+        stub = self.stub()
+        client = self.server(stub.port)
+        for tool, args in PHASE3_CALLS + [
+                ("cameo_set_specification", {"id": "a/b", "properties": {"zzz": [1, None]}, "name": 5}),
+                ("cameo_apply_stereotype", {"id": "é"}), ("cameo_set_transition", {"id": "t", "triggers": [{"kind": 1}]}),
+                ("cameo_get_containment_tree", {"depth": -1, "extra": 1}), ("cameo_save_project", {"allow_write": "yes"})]:
+            with self.subTest(tool=tool, args=args):
+                del stub.seen[:]
+                self.assert_tool_ok(client.call_tool(tool, args))
+                (sent,) = [s for s in stub.seen if s.raw_path != "/api/v1/capabilities"]
+                method, template = TOOLS[tool][2][0]
+                body = dict(args)
+                path = template.replace("{id}", quote(body.pop("id"), safe="")) if "{id}" in template else template
+                self.assertEqual((sent.method, sent.raw_path, sent.body), (method, path, None if method == "GET" else body))
+        for tool, args, field, reason in (("cameo_get_transition", {}, "id", "missing"),
+                                          ("cameo_set_specification", {"id": "e", "lower": 1}, "lower", "unknown"),
+                                          ("cameo_set_state_behaviors", {"id": ""}, "id", "blank")):
+            with self.subTest(tool=tool, args=args):
+                del stub.seen[:]
+                self.assert_tool_error(client.call_tool(tool, args), "INVALID_REQUEST", {"field": field, "reason": reason})
+                self.assertEqual(stub.seen, [])
+
+    @needs_api(3)
+    def test_t_mcp_002_14_phase_three_scenario_through_the_tools(self):
+        _, client = self._fake_client("sysml-project")
+        call = lambda tool, **args: self.assert_tool_ok(client.call_tool(tool, args))  # noqa: E731
+        pkg = call("cameo_create_element", type="Package", name="mcp-ph3", parent_id=call("cameo_get_project")["root_model_id"])["id"]
+        req = call("cameo_create_element", type="Requirement", name="Start", parent_id=pkg)["id"]
+        call("cameo_apply_stereotype", id=req, stereotype="Requirement", values={"Id": "R-1", "Text": "It shall start."})
+        spec = call("cameo_set_specification", id=req, documentation="Agreed.")
+        self.assertEqual(call("cameo_get_specification", id=req), spec)
+        self.assertEqual((spec["documentation"], spec["stereotypes"][0]["values"]), ("Agreed.", {"Id": "R-1", "Text": "It shall start."}))
+        machine = call("cameo_create_element", type="StateMachine", name="M", parent_id=pkg)["id"]
+        region = call("cameo_query_elements", parent_id=machine)["items"][0]["id"]
+        off, on = (call("cameo_create_element", type="State", name=n, parent_id=region)["id"] for n in ("Off", "On"))
+        go = call("cameo_create_relationship", type="Transition", source_id=off, target_id=on)["id"]
+        changed = call("cameo_set_transition", id=go, triggers=[{"kind": "change", "expression": "key == on"}])
+        self.assertEqual(call("cameo_get_transition", id=go), changed)
+        entry = call("cameo_set_state_behaviors", id=on, entry={"language": "English", "body": "pump on"})
+        self.assertEqual(call("cameo_get_state_behaviors", id=on), entry)
+        tree = call("cameo_get_containment_tree", root_id=machine, depth=20)
+        self.assertEqual([i["name"] for i in tree["items"]], ["M", "M region", "Off", "On", "Off to On"])
+        self.assert_tool_error(client.call_tool("cameo_save_project", {"allow_write": True}), "PROJECT_NOT_SAVABLE", {"reason": "no_file"})
+
+    # ---- version 4 servers (contract 5.6.8)
+    @needs_api(4)
+    def test_t_mcp_002_15_phase_four_arguments(self):
+        stub = self.stub()
+        client = self.server(stub.port)
+        for tool, args in PHASE4_CALLS + [("cameo_move_shapes", {"diagram_id": "a/b", "shapes": "all"}),
+                                          ("cameo_get_diagram_image", {"diagram_id": "d", "scale": "big"}),
+                                          ("cameo_set_display_settings", {"diagram_id": "d", "presentation_id": None})]:
+            with self.subTest(tool=tool, args=args):
+                del stub.seen[:]
+                self.assert_tool_ok(client.call_tool(tool, args))
+                (sent,) = [s for s in stub.seen if s.raw_path != "/api/v1/capabilities"]
+                method, template = TOOLS[tool][2][0]
+                body = dict(args)
+                path = template.replace("{id}", quote(body.pop("diagram_id"), safe="")) if "{id}" in template else template
+                self.assertEqual((sent.method, sent.raw_path, sent.body), (method, path, None if method == "GET" else body))
+        for tool, args, field, reason in (("cameo_layout_diagram", {}, "diagram_id", "missing"),
+                                          ("cameo_get_ui_state", {"x": 1}, "x", "unknown"),
+                                          ("cameo_get_diagram_image", {"diagram_id": "d", "format": "png"}, "format", "unknown")):
+            with self.subTest(tool=tool, args=args):
+                del stub.seen[:]
+                self.assert_tool_error(client.call_tool(tool, args), "INVALID_REQUEST", {"field": field, "reason": reason})
+                self.assertEqual(stub.seen, [])
+
+    @needs_api(4)
+    def test_t_mcp_002_16_an_image_is_an_mcp_image(self):
+        """B10: the picture is an image item the client can show; the text holds everything but the bytes."""
+        stub = self.stub()
+        client = self.server(stub.port)
+        result = self.tool_result(client.call_tool(IMAGE_TOOL, {"diagram_id": "d"}))
+        self.assertIs(result["isError"], False)
+        self.assertEqual(result["structuredContent"], {k: v for k, v in IMAGE.items() if k != "data"})
+        self.assertEqual(result["content"][1], {"type": "image", "data": IMAGE["data"], "mimeType": "image/png"})
+        for broken in ({k: v for k, v in IMAGE.items() if k != "data"}, {**IMAGE, "data": None}, {**IMAGE, "format": "bmp"}):
+            with self.subTest(reply=broken):
+                stub.overrides["/api/v1/diagrams/{id}/image"] = lambda seen: (200, {"ok": True, "data": broken}, "application/json")
+                self.assert_tool_error(client.call_tool(IMAGE_TOOL, {"diagram_id": "d"}), "PLUGIN_PROTOCOL_ERROR", {"http_status": 200})
+        stub.overrides["/api/v1/diagrams/{id}/image"] = error("IMAGE_TOO_LARGE", 422, {"reason": "bytes", "limit": 1})
+        self.assert_tool_error(client.call_tool(IMAGE_TOOL, {"diagram_id": "d"}), "IMAGE_TOO_LARGE", {"reason": "bytes", "limit": 1})
+
+    @needs_api(4)
+    def test_t_mcp_002_17_phase_four_scenario_through_the_tools(self):
+        _, client = self._fake_client("sysml-project")
+        call = lambda tool, **args: self.assert_tool_ok(client.call_tool(tool, args))  # noqa: E731
+        pkg = call("cameo_create_element", type="Package", name="mcp-ph4", parent_id=call("cameo_get_project")["root_model_id"])["id"]
+        vehicle, car = (call("cameo_create_element", type="Block", name=n, parent_id=pkg)["id"] for n in ("Vehicle", "Car"))
+        gen = call("cameo_create_relationship", type="Generalization", source_id=car, target_id=vehicle)["id"]
+        dgm = call("cameo_create_diagram", type="BDD", name="Structure", parent_id=pkg)["id"]
+        top, bottom = (call("cameo_add_to_diagram", diagram_id=dgm, element_id=e, x=0, y=0)["id"] for e in (vehicle, car))
+        path = call("cameo_add_diagram_path", diagram_id=dgm, relationship_id=gen)["id"]
+        call("cameo_move_shapes", diagram_id=dgm, shapes=[{"id": bottom, "x": 300, "y": 300}])
+        call("cameo_layout_diagram", diagram_id=dgm)
+        point = {"x": 500, "y": 500}
+        routed = call("cameo_route_paths", diagram_id=dgm, paths=[{"id": path, "points": [point]}])
+        self.assertEqual(routed["paths"][0]["points"], [point])
+        self.assertEqual(call("cameo_get_diagram", diagram_id=dgm), routed)
+        flag = next(s for s in call("cameo_get_display_settings", diagram_id=dgm, presentation_id=top)["settings"] if s["kind"] == "boolean")
+        shown = call("cameo_set_display_settings", diagram_id=dgm, presentation_id=top, values={flag["id"]: not flag["value"]})
+        self.assertEqual(call("cameo_get_display_settings", diagram_id=dgm, presentation_id=top), shown)
+        image = self.tool_result(client.call_tool(IMAGE_TOOL, {"diagram_id": dgm}))
+        self.assertEqual(base64.b64decode(image["content"][1]["data"])[:4], b"\x89PNG")
+        self.assertEqual(call("cameo_remove_from_diagram", diagram_id=dgm, ids=[bottom])["removed_ids"], sorted([bottom, path]))
+        self.assertIsNone(call("cameo_get_ui_state")["active_diagram"])

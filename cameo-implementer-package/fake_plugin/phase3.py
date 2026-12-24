@@ -1,0 +1,426 @@
+"""Phase 3 of the fake: specifications, stereotypes, state machines, the tree and saving (contract 5.5,
+api_version 3).
+
+As in phase2.py, this follows the contract's DECISIONs. It answers 501 UNMODELED for what only Cameo knows:
+stereotypes defined in the model, and deleting something that another element refers to.
+"""
+from __future__ import annotations
+
+import json
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES,
+                                PROFILE_REQUEST_FIELDS, PROPERTIES, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
+                                REFERENCE_TYPES, SAVE_REQUEST_FIELDS, SPECIFICATION_REQUEST_FIELDS,
+                                STEREOTYPE_REQUEST_FIELDS, SYSML_TAGS, SYSML_TYPES, TRANSITION_NAME,
+                                TRANSITION_REQUEST_FIELDS, TREE_DEPTH_DEFAULT, TREE_DEPTH_MAX, TREE_REQUEST_FIELDS,
+                                TRIGGER_FIELDS, TRIGGER_KINDS, UNNAMED_TYPES)
+
+from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _optional_string, _required_string, _unmodeled
+
+PHASE3_FAULTS = (
+    "ignore_unknown_property", "partial_specification", "rename_follows", "lower_above_upper", "any_reference",
+    "omit_unset_properties", "apply_wrong_stereotype", "ignore_unknown_tag", "stereotype_keeps_type",
+    "transition_across_regions", "unnamed_transition", "triggers_append", "behaviors_clear_unspecified",
+    "tree_ignores_depth", "save_without_guard",
+)
+Reply = Tuple[int, Dict[str, Any]]
+DEFAULTS = {"aggregation": "none", "lower": 1, "upper": 1, "is_abstract": False, "is_conjugated": False,
+            "is_derived": False, "is_read_only": False, "metaclasses": [], "subject_ids": []}
+
+
+# ---------------------------------------------------------------- validation (needs no model)
+
+def _nullable_text(body: Dict[str, Any], key: str, field: str) -> None:
+    if key in body and body[key] is not None:
+        if not isinstance(body[key], str):
+            raise _invalid("wrong_type", field)
+        if not body[key].strip():
+            raise _invalid("blank", field)
+
+
+def _something(body: Dict[str, Any]) -> Dict[str, Any]:
+    if not body:
+        raise _invalid("nothing_to_set")
+    return body
+
+
+def _check_property(name: str, value: Any) -> None:
+    """CL-SPC-002 B6: the JSON form of one property value."""
+    kind, field = PROPERTIES[name][0], "properties." + name
+    number = isinstance(value, int) and not isinstance(value, bool)
+    if kind == "text":
+        return _nullable_text({name: value}, name, field)
+    strings = isinstance(value, list) and all(isinstance(v, str) for v in value)
+    fits = {"boolean": isinstance(value, bool), "aggregation": isinstance(value, str), "lower": number,
+            "upper": number or isinstance(value, str), "reference": value is None or isinstance(value, str),
+            "references": strings, "names": strings}[kind]
+    if not fits:
+        raise _invalid("wrong_type", field)
+    if kind == "aggregation" and value not in AGGREGATIONS:
+        raise _invalid("not_allowed", field)
+    if (kind == "lower" and value < 0
+            or kind == "upper" and value != "*" and (not number or value < 1)):
+        raise _invalid("out_of_range", field)
+
+
+def validate_specification(raw: bytes, faults: frozenset) -> Dict[str, Any]:
+    body = _json_object(raw, SPECIFICATION_REQUEST_FIELDS)
+    _optional_string(body, "name")
+    _nullable_text(body, "documentation", "documentation")
+    if "properties" in body:
+        if not isinstance(body["properties"], dict):
+            raise _invalid("wrong_type", "properties")
+        for name in sorted(body["properties"]):
+            if name not in PROPERTIES:
+                if "ignore_unknown_property" in faults:
+                    continue
+                raise _invalid("unknown", "properties." + name)
+        for name in sorted(set(body["properties"]) & set(PROPERTIES)):
+            _check_property(name, body["properties"][name])
+    return _something({k: v for k, v in body.items() if k != "properties" or v})
+
+
+def validate_stereotype(raw: bytes) -> Dict[str, Any]:
+    body = _json_object(raw, STEREOTYPE_REQUEST_FIELDS)
+    _required_string(body, "stereotype")
+    _optional_string(body, "profile")
+    if not isinstance(body.get("values", {}), dict):
+        raise _invalid("wrong_type", "values")
+    return body
+
+
+def _check_code(body: Dict[str, Any], key: str) -> None:
+    """An opaque behaviour: null, or {language, body}, both non-blank."""
+    value = body.get(key)
+    if value is None:
+        return
+    if not isinstance(value, dict):
+        raise _invalid("wrong_type", key)
+    unknown = sorted(set(value) - set(CODE_FIELDS))
+    if unknown:
+        raise _invalid("unknown", f"{key}.{unknown[0]}")
+    _nested_strings(value, key, CODE_FIELDS)
+
+
+def _nested_strings(value: Dict[str, Any], prefix: str, required: Tuple[str, ...]) -> None:
+    for field in required:
+        where = f"{prefix}.{field}"
+        if field not in value:
+            raise _invalid("missing", where)
+        if not isinstance(value[field], str):
+            raise _invalid("wrong_type", where)
+        if not value[field].strip():
+            raise _invalid("blank", where)
+
+
+def validate_transition(raw: bytes) -> Dict[str, Any]:
+    body = _json_object(raw, TRANSITION_REQUEST_FIELDS)
+    if "triggers" in body:
+        if not isinstance(body["triggers"], list):
+            raise _invalid("wrong_type", "triggers")
+        for i, trigger in enumerate(body["triggers"]):
+            where = f"triggers[{i}]"
+            if not isinstance(trigger, dict):
+                raise _invalid("wrong_type", where)
+            unknown = sorted(set(trigger) - set(TRIGGER_FIELDS))
+            if unknown:
+                raise _invalid("unknown", f"{where}.{unknown[0]}")
+            _nested_strings(trigger, where, ("kind",))
+            if trigger["kind"] not in TRIGGER_KINDS:
+                raise _invalid("not_allowed", where + ".kind")
+            wanted, other = ("signal_id", "expression") if trigger["kind"] == "signal" else ("expression", "signal_id")
+            _nested_strings(trigger, where, (wanted,) + (("name",) if "name" in trigger else ()))
+            if other in trigger:
+                raise _invalid("not_allowed", f"{where}.{other}")
+    _nullable_text(body, "guard", "guard")
+    _check_code(body, "effect")
+    return _something(body)
+
+
+def validate_behaviors(raw: bytes) -> Dict[str, Any]:
+    body = _json_object(raw, BEHAVIOR_SLOTS)
+    for slot in BEHAVIOR_SLOTS:
+        _check_code(body, slot)
+    return _something(body)
+
+
+def validate_tree(raw: bytes) -> Dict[str, Any]:
+    body = _json_object(raw, TREE_REQUEST_FIELDS)
+    _required_string(body, "root_id")
+    _integer(body, "depth", 1, TREE_DEPTH_MAX)
+    _integer(body, "limit", 1, QUERY_LIMIT_MAX)
+    return body
+
+
+def _bad_value(name: str, reason: str) -> ApiError:
+    return ApiError("INVALID_VALUE", f"{name}: {reason}", {"name": name, "reason": reason})
+
+
+def _not_applicable(element: Dict[str, Any], name: str) -> ApiError:
+    return ApiError("NOT_APPLICABLE", f"a {element['type']} has no {name}", {"type": element["type"], "name": name})
+
+
+class Phase3Mixin:
+    """Mixed into FakeModel, which owns properties, documentation, tags, transitions and behaviors."""
+
+    def _referenced(self, doomed: Set[str]) -> bool:
+        """Does an element that stays refer to one of these?"""
+        for owner, values in self.properties.items():
+            for name, value in values.items():
+                if owner not in doomed and name.endswith(("_id", "_ids")):
+                    if doomed & set(value if isinstance(value, list) else [value]):
+                        return True
+        return any(t["signal_id"] in doomed for i, x in self.transitions.items() if i not in doomed for t in x["triggers"])
+
+    # -- CL-SPC-001
+    def _specification(self, element_id: str) -> Dict[str, Any]:
+        e = self.elements[element_id]
+        values = self.properties.get(element_id, {})
+        properties = {n: json.loads(json.dumps(values.get(n, DEFAULTS.get(n))))
+                      for n, (_, types) in PROPERTIES.items() if e["type"] in types}
+        if "omit_unset_properties" in self.faults:
+            properties = {n: v for n, v in properties.items() if n in values}
+        tags = self.tags.get(element_id, {})
+        stereotypes = [{"name": s, "profile": "SysML",
+                        "values": {t: tags.get(s, {}).get(t) for t in SYSML_TAGS.get(s, {})}}
+                       for s in sorted(e["stereotypes"])]
+        return {"id": element_id, "type": e["type"], "name": e["name"],
+                "documentation": self.documentation.get(element_id), "properties": properties, "stereotypes": stereotypes}
+
+    def get_specification(self, element_id: str) -> Reply:
+        self._require_project()
+        with self.lock:
+            self._find(element_id)
+            return _ok(self._specification(element_id))
+
+    # -- CL-SPC-002
+    def _check_references(self, name: str, value: Any) -> None:
+        if "any_reference" in self.faults:
+            return
+        for target in value if isinstance(value, list) else [value]:
+            if target is None:
+                continue
+            if target not in self.elements:
+                raise _bad_value(name, "not_found")
+            if self.elements[target]["type"] not in REFERENCE_TYPES[name]:
+                raise _bad_value(name, "wrong_element_type")
+
+    def set_specification(self, element_id: str, raw: bytes) -> Reply:
+        body = validate_specification(raw, self.faults)
+        with self.lock:
+            self._require_project()
+            element = self._find(element_id)
+            wanted = {k: v for k, v in body.get("properties", {}).items() if k in PROPERTIES}
+            if "partial_specification" in self.faults and "name" in body:
+                element["name"] = body["name"]                             # written before everything is checked
+            if "name" in body and element["type"] in UNNAMED_TYPES:
+                raise _not_applicable(element, "name")
+            for name in sorted(wanted):
+                if element["type"] not in PROPERTIES[name][1]:
+                    raise _not_applicable(element, name)
+            for name in sorted(wanted):
+                if name in REFERENCE_TYPES:
+                    self._check_references(name, wanted[name])
+                if name == "metaclasses" and not set(wanted[name]) <= set(PARENT_RULES):
+                    raise _bad_value(name, "not_found")
+            after = {**DEFAULTS, **self.properties.get(element_id, {}), **wanted}
+            if {"lower", "upper"} & set(wanted) and "lower_above_upper" not in self.faults:
+                if after["upper"] != "*" and after["lower"] > after["upper"]:
+                    raise _bad_value("lower", "above_upper")
+            # Everything is checked: write.
+            if "name" in body:
+                if "rename_follows" in self.faults:
+                    for child in element["children"]:
+                        self.elements[child]["name"] = (self.elements[child]["name"] or "").replace(element["name"], body["name"])
+                element["name"] = body["name"]
+            if "documentation" in body:
+                self.documentation.pop(element_id, None)
+                if body["documentation"] is not None:
+                    self.documentation[element_id] = body["documentation"]
+            if "metaclasses" in wanted:
+                wanted["metaclasses"] = sorted(set(wanted["metaclasses"]))
+            if "subject_ids" in wanted:
+                wanted["subject_ids"] = sorted(set(wanted["subject_ids"]))
+            if wanted:
+                self.properties.setdefault(element_id, {}).update(wanted)
+            return _ok(self._specification(element_id))
+
+    # -- CL-STR-001
+    def _check_tag(self, stereotype: str, tag: str, value: Any) -> None:
+        kind = SYSML_TAGS.get(stereotype, {}).get(tag)
+        if kind is None:
+            if "ignore_unknown_tag" in self.faults:
+                return
+            raise _bad_value(tag, "unknown_tag")
+        if value is None:
+            return
+        if not isinstance(value, bool if kind == "boolean" else str):
+            raise _bad_value(tag, "wrong_type")
+        if isinstance(kind, tuple) and value not in kind:
+            raise _bad_value(tag, "unknown_literal")
+
+    def apply_stereotype(self, element_id: str, raw: bytes) -> Reply:
+        body = validate_stereotype(raw)
+        with self.lock:
+            self._require_project()
+            element, name = self._find(element_id), body["stereotype"]
+            if any(e["type"] == "Stereotype" and e["name"] == name for e in self.elements.values()):
+                raise _unmodeled("CL-STR-001 B3")                          # a stereotype defined in the model
+            if not self.sysml or name not in SYSML_TYPES or body.get("profile", "SysML") != "SysML":
+                raise ApiError("STEREOTYPE_NOT_FOUND", "no such stereotype",
+                               {"stereotype": name, "profile": body.get("profile")})
+            if element["type"] not in (name, BASE_METACLASS[name]) and "apply_wrong_stereotype" not in self.faults:
+                raise _not_applicable(element, name)
+            values = body.get("values", {})
+            for tag in sorted(values):
+                self._check_tag(name, tag, values[tag])
+            if name not in element["stereotypes"]:
+                element["stereotypes"].append(name)
+                if "stereotype_keeps_type" not in self.faults:
+                    element["type"] = name                                 # CL-ELM-002 B5
+            self.tags.setdefault(element_id, {}).setdefault(name, {}).update(values)
+            return _ok(self._specification(element_id))
+
+    # -- CL-STR-002
+    def apply_profile(self, element_id: str, raw: bytes) -> Reply:
+        body = _json_object(raw, PROFILE_REQUEST_FIELDS)
+        _required_string(body, "profile_id")
+        with self.lock:
+            self._require_project()
+            element = self._find(element_id)
+            if element["type"] not in ("Model", "Package", "Profile"):
+                raise _not_applicable(element, "profile_id")
+            profile = self.elements.get(body["profile_id"])
+            if profile is None:
+                raise _bad_value("profile_id", "not_found")
+            if profile["type"] != "Profile":
+                raise _bad_value("profile_id", "wrong_element_type")
+            applied = element.setdefault("profiles", set())
+            applied.add(body["profile_id"])
+            return _ok({"id": element_id, "applied_profile_ids": sorted(applied)})
+
+    # -- CL-STM-001
+    def _create_transition(self, source_id: str, target_id: str, details: Dict[str, Any]) -> str:
+        source, target = self.elements[source_id], self.elements[target_id]
+        if source["type"] not in ("State", "Pseudostate") or target["type"] != "State":
+            raise ApiError("INVALID_ENDPOINTS", "these ends cannot be related", {**details, "reason": "type"})
+        if source["parent_id"] != target["parent_id"] and "transition_across_regions" not in self.faults:
+            raise ApiError("INVALID_ENDPOINTS", "the ends are in different regions", {**details, "reason": "region"})
+        name = "" if "unnamed_transition" in self.faults else TRANSITION_NAME.format(source=source["name"], target=target["name"])
+        rel_id = self._add("Transition", name, source["parent_id"])
+        self.relationships[rel_id] = {"type": "Transition", "source_id": source_id, "target_id": target_id,
+                                      "part_property_id": None}
+        self.transitions[rel_id] = {"triggers": [], "guard": None, "effect": None}
+        return rel_id
+
+    def _find_transition(self, element_id: str) -> Dict[str, Any]:
+        element = self._find(element_id)
+        if element_id not in self.transitions:
+            raise _not_applicable(element, "transition")
+        return self.transitions[element_id]
+
+    def _transition(self, element_id: str) -> Dict[str, Any]:
+        r = self.relationships[element_id]
+        return json.loads(json.dumps({"id": element_id, "name": self.elements[element_id]["name"], "source_id": r["source_id"],
+                                      "target_id": r["target_id"], **self.transitions[element_id]}))
+
+    def get_transition(self, element_id: str) -> Reply:
+        self._require_project()
+        with self.lock:
+            self._find_transition(element_id)
+            return _ok(self._transition(element_id))
+
+    def set_transition(self, element_id: str, raw: bytes) -> Reply:
+        body = validate_transition(raw)
+        with self.lock:
+            self._require_project()
+            transition = self._find_transition(element_id)
+            triggers = []
+            for i, t in enumerate(body.get("triggers", [])):
+                signal = self.elements.get(t.get("signal_id"))
+                if t["kind"] == "signal" and (signal is None or signal["type"] != "Signal"):
+                    raise _bad_value(f"triggers[{i}].signal_id", "not_found" if signal is None else "wrong_element_type")
+                default = signal["name"] if signal else t["expression"]
+                triggers.append({"kind": t["kind"], "name": t.get("name", default), "signal_id": t.get("signal_id"),
+                                 "expression": t.get("expression")})
+            if "triggers" in body:
+                transition["triggers"] = (transition["triggers"] if "triggers_append" in self.faults else []) + triggers
+            for field in ("guard", "effect"):
+                if field in body:
+                    transition[field] = body[field]
+            return _ok(self._transition(element_id))
+
+    # -- CL-STM-002
+    def _behaviors(self, element_id: str) -> Dict[str, Any]:
+        element = self._find(element_id)
+        if element["type"] != "State":
+            raise _not_applicable(element, "behaviors")
+        return self.behaviors.setdefault(element_id, {slot: None for slot in BEHAVIOR_SLOTS})
+
+    def _behaviors_reply(self, element_id: str) -> Reply:
+        return _ok({"id": element_id, **json.loads(json.dumps(self.behaviors[element_id]))})
+
+    def get_behaviors(self, element_id: str) -> Reply:
+        self._require_project()
+        with self.lock:
+            self._behaviors(element_id)
+            return self._behaviors_reply(element_id)
+
+    def set_behaviors(self, element_id: str, raw: bytes) -> Reply:
+        body = validate_behaviors(raw)
+        with self.lock:
+            self._require_project()
+            behaviors, state = self._behaviors(element_id), self.elements[element_id]["name"]
+            for slot in BEHAVIOR_SLOTS:
+                if slot in body or "behaviors_clear_unspecified" in self.faults:
+                    code = body.get(slot)
+                    behaviors[slot] = None if code is None else {"name": BEHAVIOR_NAME.format(state=state, slot=slot), **code}
+            return self._behaviors_reply(element_id)
+
+    # -- CL-TRE-001
+    def tree(self, raw: bytes) -> Reply:
+        body = validate_tree(raw)
+        with self.lock:
+            self._require_project()
+            root_id = body["root_id"]
+            self._find(root_id)
+            deepest = 10 ** 6 if "tree_ignores_depth" in self.faults else body.get("depth", TREE_DEPTH_DEFAULT)
+            found: List[Dict[str, Any]] = []
+
+            def walk(element_id: str, depth: int) -> None:
+                found.append({**self._public(element_id), "depth": depth,
+                              "child_count": len(self.elements[element_id]["children"])})
+                if depth < deepest:
+                    for child in self.elements[element_id]["children"]:
+                        walk(child, depth + 1)
+
+            walk(root_id, 0)
+            limit = body.get("limit", QUERY_LIMIT_DEFAULT)
+            return _ok({"items": found[:limit], "truncated": len(found) > limit})
+
+    # -- CL-PRJ-002. The fake writes no file; it has one only when started with file_path.
+    def save_project(self, raw: bytes) -> Reply:
+        allow_write = _boolean(_json_object(raw, SAVE_REQUEST_FIELDS), "allow_write")
+        with self.lock:
+            self._require_project()
+            if self.file_path is None:
+                raise ApiError("PROJECT_NOT_SAVABLE", "the project has no file", {"reason": "no_file"})
+            if allow_write or "save_without_guard" in self.faults:
+                self.unsaved = False
+            return _ok({"preview": not allow_write, "saved": allow_write, "file_path": self.file_path,
+                        "unsaved_changes": self.unsaved})
+
+
+PHASE3_ROUTES = [
+    ("/api/v1/elements/{id}/specification", {"GET": lambda m, p, raw: m.get_specification(p["id"]),
+                                             "POST": lambda m, p, raw: m.set_specification(p["id"], raw)}),
+    ("/api/v1/elements/{id}/stereotypes", {"POST": lambda m, p, raw: m.apply_stereotype(p["id"], raw)}),
+    ("/api/v1/elements/{id}/profiles", {"POST": lambda m, p, raw: m.apply_profile(p["id"], raw)}),
+    ("/api/v1/transitions/{id}", {"GET": lambda m, p, raw: m.get_transition(p["id"]),
+                                  "POST": lambda m, p, raw: m.set_transition(p["id"], raw)}),
+    ("/api/v1/states/{id}/behaviors", {"GET": lambda m, p, raw: m.get_behaviors(p["id"]),
+                                       "POST": lambda m, p, raw: m.set_behaviors(p["id"], raw)}),
+    ("/api/v1/elements/tree", {"POST": lambda m, p, raw: m.tree(raw)}),
+    ("/api/v1/project/save", {"POST": lambda m, p, raw: m.save_project(raw)}),
+]

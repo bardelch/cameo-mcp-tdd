@@ -71,6 +71,22 @@ than the probe's own elements:
   only records where it looked.
 - P-THR-002 keeps the EDT busy for about 2.5 s, so Cameo pauses briefly.
 
+The Phase 2 probes (`--family diagrams`: P-REL-001, P-REL-002, P-DGM-001 to -004) create a package with
+classes, relationships and diagrams, then remove it. P-DGM-002 to -004 need a project with SysML and
+skip otherwise; run P-DGM-001 on a UML project as well.
+
+The Phase 3 probes are `--family editing` (P-SPC-001, P-STR-001, P-STR-002, P-STM-001) and, on its own,
+`--family saving` (P-PRJ-002). **P-PRJ-002 saves the open project to its file.** Use a disposable project
+that you have saved once by hand; it skips otherwise. After it, the probe's class is removed from the open
+model but stays in the saved file until you save again.
+
+The Phase 4a probes are `--family drawing` (P-DGM-005 to -008, P-DSP-001, P-GUI-001) and need SysML. Run
+P-GUI-001 with a diagram open and something selected in it and in the containment tree; it records only
+types and counts of what is selected, no names.
+
+The Phase 5 probes are `--family checks` (P-REL-003, P-REL-004, P-VAL-001, P-VAL-002); only P-REL-003
+needs SysML. P-VAL-002 runs every validation suite on a small package of its own, which may take a while.
+
 P-THR-001 and P-THR-002 must run on the EDT, the default `--thread`. They start their own threads.
 
 Cleanup convention: a probe creates its elements directly under the root model, or inside a package

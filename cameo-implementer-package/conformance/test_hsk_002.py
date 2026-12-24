@@ -3,10 +3,10 @@
 T-HSK-002-05 (the Python server refuses non-status tools when a route is missing) is a
 layer-C test of the Python MCP server and is not part of this black-box suite.
 """
-from contract_constants import (API_VERSION, CAPABILITIES_FIELDS, MIN_CLIENT_API_VERSION, ROUTES_V1,
-                                SUPPORTED_TYPES)
+from contract_constants import (CAPABILITIES_FIELDS_BY_API, DIAGRAM_TYPES, MIN_CLIENT_API_VERSION,
+                                RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, SUPPORTED_TYPES)
 
-from .base import ConformanceCase, needs
+from .base import ConformanceCase, declared_api, needs
 
 DUMMY_ID = "conformance-dummy-id"
 
@@ -18,7 +18,7 @@ class CapabilitiesTests(ConformanceCase):
     @needs()
     def test_t_hsk_002_01_schema(self):
         data = self.capabilities()
-        self.assertEqual(set(data), set(CAPABILITIES_FIELDS))
+        self.assertEqual(set(data), set(CAPABILITIES_FIELDS_BY_API[declared_api()]))
         self.assertIsInstance(data["plugin_version"], str)
         self.assertIs(type(data["api_version"]), int)
         self.assertIs(type(data["min_client_api_version"]), int)
@@ -44,12 +44,12 @@ class CapabilitiesTests(ConformanceCase):
                 self.assertNotIn(code, ("ROUTE_NOT_FOUND", "METHOD_NOT_ALLOWED"), body)
 
     @needs()
-    def test_t_hsk_002_03_routes_are_exactly_the_api_v1_catalogue(self):
+    def test_t_hsk_002_03_routes_are_exactly_the_catalogue(self):
         data = self.capabilities()
         listed = [(r["method"], r["path"]) for r in data["routes"]]
         self.assertEqual(len(listed), len(set(listed)), "duplicate routes")
-        self.assertEqual(set(listed), set(ROUTES_V1))
-        self.assertEqual(data["api_version"], API_VERSION)
+        self.assertEqual(set(listed), set(ROUTES_BY_API[declared_api()]))
+        self.assertEqual(data["api_version"], declared_api())
         self.assertEqual(data["min_client_api_version"], MIN_CLIENT_API_VERSION)
 
     @needs()
@@ -57,3 +57,10 @@ class CapabilitiesTests(ConformanceCase):
         types = self.capabilities()["element_types"]
         self.assertEqual(len(types), len(set(types)), "duplicate tokens")
         self.assertEqual(set(types), set(SUPPORTED_TYPES))
+
+    @needs(api=2)
+    def test_t_hsk_002_06_relationship_and_diagram_types(self):
+        data = self.capabilities()
+        for field, tokens in (("relationship_types", RELATIONSHIP_TYPES_BY_API[declared_api()]), ("diagram_types", DIAGRAM_TYPES)):
+            with self.subTest(field=field):
+                self.assertEqual(sorted(data[field]), sorted(tokens))

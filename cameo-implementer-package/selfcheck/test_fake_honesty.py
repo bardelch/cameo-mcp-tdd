@@ -25,6 +25,18 @@ class FakeHonesty(unittest.TestCase):
         resp = self.create(type="Class", name="c", parent_id=enum.body["data"]["id"])
         self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "B6"}))
 
+    def test_what_else_a_composition_end_takes_with_it_is_unmodeled(self):
+        self.fake.stop()
+        self.fake = FakePlugin("sysml-project", api_version=2).start()
+        self.addCleanup(self.fake.stop)
+        root = self.root()
+        whole, part = (self.create(type="Block", name=n, parent_id=root).body["data"]["id"] for n in "WP")
+        made = client.request(self.fake.url, "POST", "/api/v1/relationships", json_body={
+            "type": "Composition", "source_id": whole, "target_id": part, "part_name": "p"})
+        self.assertEqual(made.status, 200)
+        resp = client.request(self.fake.url, "POST", f"/api/v1/elements/{part}/delete", json_body={})
+        self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "CL-ELM-003 B3"}))
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -42,9 +54,9 @@ class ContractConstantsAreConsistent(unittest.TestCase):
         self.assertEqual(set(ERROR_STATUS) & set(SERVER_ERRORS), set())
 
     def test_every_route_in_the_catalogue_is_served_by_the_fake(self):
-        from contract_constants import ROUTES_V1
+        from contract_constants import ROUTES_V5
         from fake_plugin.server import resolve
-        for method, path in ROUTES_V1:
+        for method, path in ROUTES_V5:
             with self.subTest(route=(method, path)):
                 match = resolve(path.replace("{id}", "x"))
                 self.assertIsNotNone(match)

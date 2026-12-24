@@ -2,6 +2,7 @@
 
 Target:    CAMEO_CONFORMANCE_URL        e.g. http://127.0.0.1:18740
 Scenario:  CAMEO_CONFORMANCE_SCENARIO   no-project | uml-project | sysml-project
+API:       CAMEO_CONFORMANCE_API        1 (default, Phase 1) | 2 (adds Phase 2) | 3 (adds Phase 3) | 4 (adds Phase 4a) | 5 (adds Phase 5)
 Mutation:  CAMEO_CONFORMANCE_DISPOSABLE yes   (required by tests that create elements)
 
 Tests that need a different scenario are skipped, never faked. Run the suite once
@@ -25,6 +26,11 @@ def declared_scenario() -> str:
     return os.environ.get("CAMEO_CONFORMANCE_SCENARIO", "")
 
 
+def declared_api() -> int:
+    """The api_version the target claims to implement; tests of a later phase run only from its version on."""
+    return int(os.environ.get("CAMEO_CONFORMANCE_API", "") or 1)
+
+
 def disposable_confirmed() -> bool:
     return os.environ.get("CAMEO_CONFORMANCE_DISPOSABLE", "") == "yes"
 
@@ -46,11 +52,12 @@ def non_loopback_ip() -> Optional[str]:
         return None
 
 
-def needs(*scenarios: str, mutates: bool = False):
-    """Declare which scenarios a test can run in, and whether it creates model elements."""
+def needs(*scenarios: str, mutates: bool = False, api: int = 1):
+    """Declare which scenarios a test can run in, whether it creates model elements, and the lowest api_version."""
     def decorate(fn):
         fn.conformance_needs = scenarios
         fn.conformance_mutates = mutates
+        fn.conformance_api = api
         return fn
     return decorate
 
@@ -60,6 +67,9 @@ class ConformanceCase(unittest.TestCase):
         if not target_url():
             self.skipTest("set CAMEO_CONFORMANCE_URL (see README)")
         method = getattr(self, self._testMethodName)
+        api = getattr(method, "conformance_api", 1)
+        if declared_api() < api:
+            self.skipTest(f"needs api_version {api}: set CAMEO_CONFORMANCE_API={api}")
         wanted = getattr(method, "conformance_needs", ())
         if wanted and declared_scenario() not in wanted:
             self.skipTest(f"needs scenario {' or '.join(wanted)}; target declares {declared_scenario() or 'none'}")
@@ -137,6 +147,50 @@ class ConformanceCase(unittest.TestCase):
             cursor = page["next_cursor"]
             if cursor is None:
                 return items
+
+    # ---- Phase 2 helpers
+    def quoted(self, value: str) -> str:
+        import urllib.parse
+        return urllib.parse.quote(value, safe="")
+
+    def block_type(self) -> str:
+        return "Block" if declared_scenario() == "sysml-project" else "Class"
+
+    def relate(self, **body: Any) -> client.Response:
+        return self.post("/api/v1/relationships", body)
+
+    def get_diagram(self, diagram_id: str) -> client.Response:
+        return self.get("/api/v1/diagrams/" + self.quoted(diagram_id))
+
+    def add_shape(self, diagram_id: str, **body: Any) -> client.Response:
+        return self.post(f"/api/v1/diagrams/{self.quoted(diagram_id)}/shapes", body)
+
+    def add_path(self, diagram_id: str, **body: Any) -> client.Response:
+        return self.post(f"/api/v1/diagrams/{self.quoted(diagram_id)}/paths", body)
+
+    # ---- Phase 3 helpers
+    def specification(self, element_id: str) -> Dict[str, Any]:
+        return self.assert_ok(self.get(f"/api/v1/elements/{self.quoted(element_id)}/specification"))
+
+    def set_spec(self, element_id: str, **body: Any) -> client.Response:
+        return self.post(f"/api/v1/elements/{self.quoted(element_id)}/specification", body)
+
+    def stereotype(self, element_id: str, **body: Any) -> client.Response:
+        return self.post(f"/api/v1/elements/{self.quoted(element_id)}/stereotypes", body)
+
+    def pages(self, path: str, body: Dict[str, Any]) -> list:
+        """Every item of a paged query, asserting no empty trailing page."""
+        items, cursor = [], None
+        for _ in range(10000):
+            page = self.assert_ok(self.post(path, {**body, **({"cursor": cursor} if cursor else {})}))
+            self.assertEqual(set(page), {"items", "next_cursor"})
+            if cursor is not None:
+                self.assertTrue(page["items"], "a cursor led to an empty page")
+            items.extend(page["items"])
+            cursor = page["next_cursor"]
+            if cursor is None:
+                return items
+        self.fail("paging did not terminate")
 
     def delete(self, element_id: str, body: Any = None, raw: Optional[bytes] = None) -> client.Response:
         import urllib.parse

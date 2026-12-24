@@ -1,6 +1,6 @@
 # Reference MCP server (authors only)
 
-A contract-derived implementation of the Python MCP server (contract v0.5, Section 5.3), written by
+A contract-derived implementation of the Python MCP server (contract v0.5, Sections 5.3, 5.4.6 and 5.5.8), written by
 the authors for one purpose: to prove that the implementer package's layer-C suite
 (`cameo-implementer-package/server_conformance/`) can be passed and catches real defects.
 
@@ -16,8 +16,9 @@ Python 3.10+, standard library only. Commands are for Windows PowerShell, run fr
 py -m unittest discover -s selfcheck -t . -v
 ```
 
-- `test_reference_passes`: every server conformance test passes, none skipped (about 50 s).
-- `test_server_suite_has_teeth`: 16 injected faults (`CAMEO_REFSERVER_FAULTS`, listed in
+- `test_reference_passes`: every server conformance test passes, none skipped, at version 5; at
+  versions 1 to 4 only the later tests are skipped (about 8 minutes).
+- `test_server_suite_has_teeth`: 34 injected faults (`CAMEO_REFSERVER_FAULTS`, listed in
   `reference_server/server.py`), each caught by the test it targets (about 100 s), and a launch
   command without `-S` (contract A-005), caught by T-MCP-001-09.
 - `test_windows_stdio`: the server command keeps Windows paths intact, and stdio is UTF-8 with
@@ -32,7 +33,8 @@ The selfcheck finds the implementer package next to this folder, or at `CAMEO_IM
 ```powershell
 cd ..\cameo-implementer-package
 $env:CAMEO_SERVER_CMD = "py -S -m reference_server"
+$env:CAMEO_SERVER_API = "5"          # for version 1 to 4, set this and CAMEO_REFSERVER_API to it
 $env:PYTHONPATH = (Resolve-Path ..\cameo-reference-server).Path
 py -m unittest discover -s server_conformance -t . -v
-Remove-Item Env:CAMEO_SERVER_CMD, Env:PYTHONPATH
+Remove-Item Env:CAMEO_SERVER_CMD, Env:CAMEO_SERVER_API, Env:PYTHONPATH
 ```

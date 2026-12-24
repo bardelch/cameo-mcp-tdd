@@ -1,0 +1,29 @@
+{
+  "clause": "CL-GUI-001",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <GEN>, <DGM>, <SHAPE-A>, <SHAPE-B>, <PATH> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-GUI-001-a",
+      "scenario": "sysml-project",
+      "given": [],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/ui",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "active_diagram": null,
+            "selected_element_ids": [],
+            "selected_presentation_ids": []
+          }
+        }
+      }
+    }
+  ]
+}

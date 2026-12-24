@@ -11,6 +11,19 @@ class ReferencePassesTheServerSuite(unittest.TestCase):
         self.assertEqual(result.skipped, [], "nothing may be skipped when CAMEO_SERVER_CMD is set")
         self.assertEqual(set(result.passed), {t.id() for t in flatten(discover())})
 
+    def test_older_servers_pass_and_skip_only_the_later_tests(self):
+        phase5 = sorted(t.id().rsplit(".test_", 1)[1][:12] for t in flatten(discover("test_ver.py")))
+        phase4 = ["t_mcp_002_15", "t_mcp_002_16", "t_mcp_002_17"]
+        phase3 = ["t_mcp_002_13", "t_mcp_002_14"]
+        phase2 = ["t_mcp_002_11", "t_mcp_002_12", "t_mcp_003_09", "t_mcp_003_10", "t_mcp_003_11"]
+        for api, skipped in ((1, phase2 + phase3 + phase4 + phase5), (2, phase3 + phase4 + phase5),
+                             (3, phase4 + phase5), (4, phase5)):
+            with self.subTest(api=api):
+                result = run_suite(api=api)
+                problems = "\n".join(f"{t.id()}\n{tb}" for t, tb in result.failures + result.errors)
+                self.assertTrue(result.wasSuccessful(), problems)
+                self.assertEqual(sorted(t.id().rsplit(".test_", 1)[1][:12] for t, _ in result.skipped), sorted(skipped))
+
 
 if __name__ == "__main__":
     unittest.main()

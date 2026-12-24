@@ -3,12 +3,17 @@ import unittest
 
 from conformance.base import non_loopback_ip
 
+from fake_plugin.phase2 import PHASE2_FAULTS
+from fake_plugin.phase3 import PHASE3_FAULTS
+from fake_plugin.phase4 import PHASE4_FAULTS
+from fake_plugin.phase5 import PHASE5_FAULTS
+
 from .helpers import run_suite
 
 
 class ConformanceHasTeeth(unittest.TestCase):
-    def assert_detected(self, fault, scenario, expected_test):
-        result = run_suite(scenario, faults=(fault,))
+    def assert_detected(self, fault, scenario, expected_test, api=1, **target):
+        result = run_suite(scenario, faults=(fault,), api=api, **target)
         failing = [t.id() for t, _ in result.failures + result.errors]
         self.assertTrue(any(expected_test in f for f in failing),
                         f"fault {fault!r} was not caught by {expected_test}; failing: {failing}")
@@ -72,6 +77,96 @@ class ConformanceHasTeeth(unittest.TestCase):
 
     def test_orphaned_children_after_delete_are_caught(self):
         self.assert_detected("delete_keeps_children", "uml-project", "t_elm_003_03")
+
+    # ---- Phase 2 (api_version 2)
+    PHASE2 = {
+        "any_endpoints": ("uml-project", "t_rel_001_03"),
+        "allow_generalization_cycle": ("uml-project", "t_rel_001_04"),
+        "composition_without_part": ("uml-project", "t_rel_001_02"),
+        "blank_association_name": ("uml-project", "t_rel_001_02"),
+        "hide_generalization_elsewhere": ("uml-project", "t_rel_001_06"),
+        "reversed_directions": ("uml-project", "t_rel_002_01"),
+        "bdd_without_profile": ("uml-project", "t_dgm_001_03"),
+        "ignore_position": ("sysml-project", "t_dgm_002_01"),
+        "shape_twice": ("sysml-project", "t_dgm_002_03"),
+        "any_element_on_bdd": ("sysml-project", "t_dgm_002_04"),
+        "path_reversed": ("sysml-project", "t_dgm_003_01"),
+        "path_without_shapes": ("sysml-project", "t_dgm_003_02"),
+        "contents_omit_paths": ("sysml-project", "t_ph2_001"),
+    }
+
+    def test_each_phase_2_fault_is_caught(self):
+        self.assertEqual(set(self.PHASE2), set(PHASE2_FAULTS))
+        for fault, (scenario, test) in self.PHASE2.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, scenario, test, api=2)
+
+    # ---- Phase 3 (api_version 3)
+    PHASE3 = {
+        "omit_unset_properties": ("uml-project", "t_spc_001_01"),
+        "ignore_unknown_property": ("uml-project", "t_spc_002_05"),
+        "partial_specification": ("uml-project", "t_spc_002_03"),
+        "rename_follows": ("uml-project", "t_spc_002_02"),
+        "lower_above_upper": ("uml-project", "t_spc_002_03"),
+        "any_reference": ("uml-project", "t_spc_002_03"),
+        "apply_wrong_stereotype": ("sysml-project", "t_str_001_03"),
+        "ignore_unknown_tag": ("sysml-project", "t_str_001_04"),
+        "stereotype_keeps_type": ("sysml-project", "t_str_001_01"),
+        "transition_across_regions": ("uml-project", "t_stm_001_02"),
+        "unnamed_transition": ("uml-project", "t_stm_001_01"),
+        "triggers_append": ("uml-project", "t_stm_001_03"),
+        "behaviors_clear_unspecified": ("uml-project", "t_stm_002_01"),
+        "tree_ignores_depth": ("uml-project", "t_tre_001_01"),
+        "save_without_guard": ("uml-project", "t_prj_002_02"),
+    }
+
+    def test_each_phase_3_fault_is_caught(self):
+        self.assertEqual(set(self.PHASE3), set(PHASE3_FAULTS))
+        for fault, (scenario, test) in self.PHASE3.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, scenario, test, api=3, file_path="C:/work/demo.mdzip")
+
+    # ---- Phase 4a (api_version 4)
+    PHASE4 = {
+        "partial_move": "t_dgm_006_03",
+        "move_resets_size": "t_dgm_006_01",
+        "move_skips_paths": "t_dgm_006_04",
+        "route_ignores_points": "t_dgm_007_01",
+        "remove_deletes_element": "t_dgm_008_01",
+        "remove_keeps_paths": "t_dgm_008_01",
+        "layout_does_nothing": "t_dgm_009_01",
+        "image_ignores_scale": "t_dgm_005_01",
+        "stale_image": "t_dgm_005_02",
+        "unlimited_image": "t_dgm_005_03",
+        "ignore_unknown_setting": "t_dsp_002_02",
+        "convert_setting_values": "t_dsp_002_02",
+        "editing_opens_diagram": "t_gui_001_02",
+    }
+
+    def test_each_phase_4a_fault_is_caught(self):
+        self.assertEqual(set(self.PHASE4), set(PHASE4_FAULTS))
+        for fault, test in self.PHASE4.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "sysml-project", test, api=4)
+
+    # ---- Phase 5 (api_version 5)
+    PHASE5 = {
+        "trace_backwards": ("sysml-project", "t_rel_003_01"),
+        "unnamed_trace": ("sysml-project", "t_rel_003_01"),
+        "trace_any_ends": ("sysml-project", "t_rel_003_02"),
+        "derive_cycle": ("sysml-project", "t_rel_003_03"),
+        "trace_without_profile": ("uml-project", "t_rel_003_04"),
+        "flow_across_activities": ("uml-project", "t_rel_004_02"),
+        "validation_ignores_severity": ("uml-project", "t_val_002_01"),
+        "validation_ignores_scope": ("uml-project", "t_val_002_01"),
+        "validation_count_is_page": ("uml-project", "t_val_002_01"),
+    }
+
+    def test_each_phase_5_fault_is_caught(self):
+        self.assertEqual(set(self.PHASE5), set(PHASE5_FAULTS))
+        for fault, (scenario, test) in self.PHASE5.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, scenario, test, api=5)
 
     @unittest.skipIf(non_loopback_ip() is None, "no non-loopback interface in this environment")
     def test_binding_all_interfaces_is_caught(self):

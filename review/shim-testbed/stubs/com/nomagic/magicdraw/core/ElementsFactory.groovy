@@ -5,6 +5,7 @@ class ElementsFactory {
   def createPackageInstance() { new com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package() }
   def createProfileInstance() { new com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile(editable: true) }
   def createGeneralizationInstance() { new Generalization() }
+  def createAssociationInstance() { new Association() }
   // Every other create<Type>Instance gives a generic element reporting <Type> as its metaclass.
   def methodMissing(String name, args) {
     def m = name =~ /^create(\w+)Instance$/

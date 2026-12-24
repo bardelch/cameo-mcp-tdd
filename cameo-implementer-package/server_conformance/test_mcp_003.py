@@ -2,18 +2,22 @@
 Also T-HSK-001-04 and T-HSK-002-05, the layer-C tests named in CL-HSK-001 and CL-HSK-002."""
 import time
 
-from contract_constants import ROUTES_V1, STATUS_COMPATIBILITY_FIELDS, STATUS_FIELDS, TOOLS
+from contract_constants import ROUTES_BY_API, ROUTES_V1, STATUS_COMPATIBILITY_FIELDS_BY_API, STATUS_FIELDS, TOOLS_BY_API
 
-from .base import ServerCase, free_port
-from .stub_plugin import StubPlugin, error, raw
+from .base import ServerCase, as_routes, free_port, needs_api, server_api
+from .stub_plugin import error, raw, template_of
+from .test_mcp_002 import CHECK_CALLS, LATER_CALLS
 
-ALL_MISSING = [{"method": m, "path": p} for m, p in sorted(ROUTES_V1, key=lambda r: (r[1], r[0]))]
+API = server_api()
+TOOLS = TOOLS_BY_API[API]
+ALL_MISSING = as_routes(ROUTES_V1)      # what a Phase 1 tool's refusal lists (B2)
 DELETE_ROUTE = {"method": "POST", "path": "/api/v1/elements/{id}/delete"}
 NON_STATUS = {name: args for name, args in {
     "cameo_get_capabilities": {}, "cameo_get_project": {},
     "cameo_create_element": {"type": "Class", "name": "c", "parent_id": "p"},
     "cameo_get_element": {"id": "e"}, "cameo_query_elements": {"parent_id": "p"},
     "cameo_delete_element": {"id": "e"}}.items()}
+NON_STATUS.update(LATER_CALLS + CHECK_CALLS)
 CAPS = "/api/v1/capabilities"
 
 
@@ -44,7 +48,7 @@ class GuardTests(ServerCase):
         for tool, args in NON_STATUS.items():
             with self.subTest(tool=tool):
                 self.assert_tool_error(client.call_tool(tool, args), "PLUGIN_INCOMPATIBLE",
-                                       {"plugin_api_version": 1, "missing_routes": [DELETE_ROUTE]})
+                                       {"plugin_api_version": API, "missing_routes": [DELETE_ROUTE]})
         self.assertEqual(self.non_route_requests(stub), [], "no route may be called once incompatible")
         drop(stub, "GET", "/api/v1/status")
         drop(stub, "POST", "/api/v1/elements")
@@ -57,11 +61,11 @@ class GuardTests(ServerCase):
 
     def test_t_mcp_003_02_version_and_malformed_capabilities(self):
         cases = [
-            ({"min_client_api_version": 2, "api_version": 2}, {"plugin_api_version": 2, "missing_routes": []}),
+            ({"min_client_api_version": API + 1, "api_version": API + 1}, {"plugin_api_version": API + 1, "missing_routes": []}),
             ({"api_version": "1"}, {"plugin_api_version": None, "missing_routes": []}),
-            ({"min_client_api_version": None}, {"plugin_api_version": 1, "missing_routes": []}),
-            ({"routes": "all"}, {"plugin_api_version": 1, "missing_routes": ALL_MISSING}),
-            ({"routes": None}, {"plugin_api_version": 1, "missing_routes": ALL_MISSING}),
+            ({"min_client_api_version": None}, {"plugin_api_version": API, "missing_routes": []}),
+            ({"routes": "all"}, {"plugin_api_version": API, "missing_routes": ALL_MISSING}),
+            ({"routes": None}, {"plugin_api_version": API, "missing_routes": ALL_MISSING}),
         ]
         for change, details in cases:
             with self.subTest(change=change):
@@ -72,9 +76,9 @@ class GuardTests(ServerCase):
         stub = self.stub()
         del stub.capabilities["routes"]
         self.assert_tool_error(self.server(stub.port).call_tool("cameo_get_project"), "PLUGIN_INCOMPATIBLE",
-                               {"plugin_api_version": 1, "missing_routes": ALL_MISSING})
+                               {"plugin_api_version": API, "missing_routes": ALL_MISSING})
         stub = self.stub()
-        stub.capabilities.update(api_version=2, min_client_api_version=1,
+        stub.capabilities.update(api_version=API + 1, min_client_api_version=1,
                                  routes=stub.capabilities["routes"] + [{"method": "GET", "path": "/api/v2/new"}])
         self.assert_tool_ok(self.server(stub.port).call_tool("cameo_get_project"))   # newer but still compatible
 
@@ -83,8 +87,7 @@ class GuardTests(ServerCase):
         drop(stub, "POST", "/api/v1/elements/{id}/delete")
         client = self.server(stub.port)
         status = self.assert_tool_ok(client.call_tool("cameo_status"))
-        self.assertEqual(status["compatibility"], {"clientCompatible": False, "client_api_version": 1,
-                                                   "plugin_api_version": 1, "missing_routes": [DELETE_ROUTE]})
+        self.assertEqual(status["compatibility"], self.compatibility(False, API, [("POST", DELETE_ROUTE["path"])]))
         self.assert_tool_error(client.call_tool("cameo_get_project"), "PLUGIN_INCOMPATIBLE")
         stub.capabilities["routes"].append(DELETE_ROUTE)                     # "redeploy"
         self.assert_tool_error(client.call_tool("cameo_get_project"), "PLUGIN_INCOMPATIBLE")  # still held
@@ -129,8 +132,7 @@ class GuardTests(ServerCase):
         self.assert_tool_error(client.call_tool("cameo_get_project"), "PLUGIN_OUT_OF_SYNC",
                                {"method": "GET", "path": CAPS})
         status = self.assert_tool_ok(client.call_tool("cameo_status"))
-        self.assertEqual(status["compatibility"], {"clientCompatible": False, "client_api_version": 1,
-                                                   "plugin_api_version": None, "missing_routes": ALL_MISSING})
+        self.assertEqual(status["compatibility"], self.compatibility(False, None, self.ALL_ROUTES))
         self.assertEqual(len(stub.requests_to(CAPS)), 2, "a failed check is not held")
 
     def test_t_mcp_003_05_protocol_errors(self):
@@ -186,13 +188,67 @@ class GuardTests(ServerCase):
         client = self.server(stub.port)
         status = self.assert_tool_ok(client.call_tool("cameo_status"))
         self.assertEqual(set(status), set(STATUS_FIELDS) | {"compatibility"})
-        self.assertEqual(set(status["compatibility"]), set(STATUS_COMPATIBILITY_FIELDS))
-        self.assertEqual(status["compatibility"], {"clientCompatible": True, "client_api_version": 1,
-                                                   "plugin_api_version": 1, "missing_routes": []})
+        self.assertEqual(set(status["compatibility"]), set(STATUS_COMPATIBILITY_FIELDS_BY_API[API]))
+        self.assertEqual(status["compatibility"], self.compatibility(True, API))
         self.assertEqual(status["port"], stub.port)
         stub.overrides[CAPS] = raw(500, b"oops")
         status = self.assert_tool_ok(client.call_tool("cameo_status"))
-        self.assertEqual(status["compatibility"]["clientCompatible"], False)
-        self.assertEqual(status["compatibility"]["missing_routes"], ALL_MISSING)
+        self.assertEqual(status["compatibility"], self.compatibility(False, None, self.ALL_ROUTES))
         stub.overrides["/api/v1/status"] = error("INTERNAL_ERROR", 500)
         self.assert_tool_error(client.call_tool("cameo_status"), "INTERNAL_ERROR")
+
+    # ---- version 2 servers (contract 5.4.6)
+    @needs_api(2)
+    def test_t_mcp_003_09_a_version_1_plugin_still_serves_phase_1(self):
+        stub = self.stub(api=1)
+        client = self.server(stub.port)
+        later = dict(LATER_CALLS + CHECK_CALLS)
+        gone = set(ROUTES_BY_API[API]) - set(ROUTES_V1)
+        for tool, args in NON_STATUS.items():
+            with self.subTest(tool=tool):
+                reply = client.call_tool(tool, args)
+                if tool in later:
+                    self.assert_tool_error(reply, "PLUGIN_INCOMPATIBLE", self.refusal(tool, 1, gone))
+                else:
+                    self.assert_tool_ok(reply)
+        self.assertEqual(len(stub.requests_to(CAPS)), 2, "one check, and the capabilities tool's own request")
+        self.assertEqual({template_of(s.raw_path) for s in stub.seen} - {path for _, path in ROUTES_V1}, set())
+        status = self.assert_tool_ok(client.call_tool("cameo_status"))
+        self.assertEqual(status["compatibility"], self.compatibility(True, 1, set(ROUTES_BY_API[API]) - set(ROUTES_V1)))
+        self.assertEqual(status["compatibility"]["unavailable_tools"], sorted(later))
+
+    @needs_api(2)
+    def test_t_mcp_003_10_a_missing_phase_2_route_refuses_only_its_tool(self):
+        stub = self.stub()
+        drop(stub, "GET", "/api/v1/diagrams/{id}")
+        client = self.server(stub.port)
+        for tool, args in NON_STATUS.items():
+            with self.subTest(tool=tool):
+                reply = client.call_tool(tool, args)
+                if ("GET", "/api/v1/diagrams/{id}") in TOOLS[tool][2]:
+                    self.assert_tool_error(reply, "PLUGIN_INCOMPATIBLE", self.refusal(tool, API, [("GET", "/api/v1/diagrams/{id}")]))
+                else:
+                    self.assert_tool_ok(reply)
+        drop(stub, "POST", "/api/v1/elements/{id}/delete")              # now a Phase 1 route is missing too
+        status = self.assert_tool_ok(client.call_tool("cameo_status"))
+        gone = [("GET", "/api/v1/diagrams/{id}"), ("POST", DELETE_ROUTE["path"])]
+        self.assertEqual(status["compatibility"], self.compatibility(False, API, gone))
+        self.assert_tool_error(client.call_tool("cameo_get_diagram", {"diagram_id": "d"}), "PLUGIN_INCOMPATIBLE",
+                               {"plugin_api_version": API, "missing_routes": as_routes(gone)})
+        self.assert_tool_error(client.call_tool("cameo_list_diagrams"), "PLUGIN_INCOMPATIBLE",
+                               {"plugin_api_version": API, "missing_routes": [DELETE_ROUTE]})
+
+    @needs_api(2)
+    def test_t_mcp_003_11_later_timeouts_by_kind(self):
+        stub = self.stub()
+        client = self.server(stub.port, CAMEO_BRIDGE_READ_TIMEOUT_S="0.5", CAMEO_BRIDGE_WRITE_TIMEOUT_S="4")
+        self.assert_tool_ok(client.call_tool("cameo_get_project"))
+        for tool, args in LATER_CALLS:
+            with self.subTest(tool=tool):
+                _, _, ((_, path),), kind = TOOLS[tool]
+                stub.delays[path] = 1.2
+                reply = client.call_tool(tool, args)
+                if kind == "write":
+                    self.assert_tool_ok(reply)
+                else:
+                    self.assert_tool_error(reply, "TIMEOUT", {"timeout_s": 0.5})

@@ -1,0 +1,129 @@
+{
+  "clause": "CL-DGM-005",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <GEN>, <DGM>, <SHAPE-A>, <SHAPE-B>, <PATH> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-DGM-005-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Block",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Block",
+              "name": "B",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<GEN>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "type": "Generalization",
+              "source_id": "<B>",
+              "target_id": "<A>"
+            }
+          }
+        },
+        {
+          "as": "<DGM>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams",
+            "body": {
+              "type": "BDD",
+              "name": "Structure",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "element_id": "<A>",
+              "x": 100,
+              "y": 50
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "element_id": "<B>",
+              "x": 100,
+              "y": 300
+            }
+          }
+        },
+        {
+          "as": "<PATH>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/paths",
+            "body": {
+              "relationship_id": "<GEN>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/diagrams/<DGM>/image",
+        "body": {
+          "scale": 200
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<DGM>",
+            "format": "png",
+            "scale": 200,
+            "width": 320,
+            "height": 700,
+            "data": "<BASE64>"
+          }
+        }
+      }
+    }
+  ]
+}

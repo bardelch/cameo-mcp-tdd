@@ -10,7 +10,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 from urllib.parse import unquote
 
-from contract_constants import API_VERSION, MIN_CLIENT_API_VERSION, ROUTES_V1, SUPPORTED_TYPES
+from contract_constants import (DIAGRAM_TYPES, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V5,
+                                SUPPORTED_TYPES)
 
 
 class Seen(NamedTuple):
@@ -21,26 +22,68 @@ class Seen(NamedTuple):
 
 
 def template_of(raw_path: str) -> Optional[str]:
-    segs = raw_path.split("?")[0].split("/")
-    if raw_path in ("/api/v1/status", "/api/v1/capabilities", "/api/v1/project", "/api/v1/elements",
-                    "/api/v1/elements/query"):
+    templates = [path for _, path in ROUTES_V5]
+    if raw_path in templates:                       # a literal segment beats {id} (G-011)
         return raw_path
-    if len(segs) == 5 and segs[:4] == ["", "api", "v1", "elements"]:
-        return "/api/v1/elements/{id}"
-    if len(segs) == 6 and segs[:4] == ["", "api", "v1", "elements"] and segs[5] == "delete":
-        return "/api/v1/elements/{id}/delete"
+    segs = raw_path.split("?")[0].split("/")
+    for template in templates:
+        parts = template.split("/")
+        if len(parts) == len(segs) and all(p == s or p == "{id}" for p, s in zip(parts, segs)):
+            return template
     return None
 
 
 ELEMENT = {"id": "el-1", "type": "Class", "name": "C", "parent_id": "root", "applied_stereotypes": []}
+DIAGRAM = {"id": "d-1", "type": "BDD", "name": "D", "parent_id": "root"}
+PHASE2_REPLIES = {
+    "/api/v1/relationships": {"id": "r-1", "type": "Generalization", "name": None, "parent_id": "a", "source_id": "a",
+                              "target_id": "b", "part_property_id": None},
+    "/api/v1/relationships/query": {"items": [], "next_cursor": None},
+    "/api/v1/diagrams": DIAGRAM,
+    "/api/v1/diagrams/query": {"items": [DIAGRAM], "next_cursor": None},
+    "/api/v1/diagrams/{id}": {**DIAGRAM, "shapes": [], "paths": []},
+    "/api/v1/diagrams/{id}/shapes": {"id": "s-1", "element_id": "e", "x": 0, "y": 0, "width": 10, "height": 10},
+    "/api/v1/diagrams/{id}/paths": {"id": "p-1", "relationship_id": "r", "source_shape_id": "s-1", "target_shape_id": "s-2"},
+}
+SPEC = {"id": "el-1", "type": "Class", "name": "C", "documentation": None, "properties": {}, "stereotypes": []}
+TRANSITION = {"id": "t-1", "name": "a to b", "source_id": "a", "target_id": "b", "triggers": [], "guard": None, "effect": None}
+PHASE3_REPLIES = {
+    "/api/v1/elements/{id}/specification": SPEC,
+    "/api/v1/elements/{id}/stereotypes": SPEC,
+    "/api/v1/elements/{id}/profiles": {"id": "p", "applied_profile_ids": ["x"]},
+    "/api/v1/transitions/{id}": TRANSITION,
+    "/api/v1/states/{id}/behaviors": {"id": "s", "entry": None, "do": None, "exit": None},
+    "/api/v1/elements/tree": {"items": [{**ELEMENT, "type": "Activity", "depth": 0, "child_count": 0}], "truncated": False},
+    "/api/v1/project/save": {"preview": True, "saved": False, "file_path": "x.mdzip", "unsaved_changes": True},
+}
+CONTENTS = {**DIAGRAM, "shapes": [], "paths": []}
+SETTINGS = {"diagram_id": "d-1", "presentation_id": None, "settings": []}
+IMAGE = {"id": "d-1", "format": "png", "scale": 100, "width": 1, "height": 1, "data": "iVBORw0KGgo="}
+PHASE4_REPLIES = {
+    "/api/v1/ui": {"active_diagram": None, "selected_element_ids": [], "selected_presentation_ids": []},
+    "/api/v1/diagrams/{id}/image": IMAGE,
+    "/api/v1/diagrams/{id}/shapes/move": CONTENTS,
+    "/api/v1/diagrams/{id}/paths/route": CONTENTS,
+    "/api/v1/diagrams/{id}/remove": {**CONTENTS, "removed_ids": ["s-1"]},
+    "/api/v1/diagrams/{id}/layout": CONTENTS,
+    "/api/v1/diagrams/{id}/display": SETTINGS,
+    "/api/v1/diagrams/{id}/display/query": SETTINGS,
+}
+PHASE5_REPLIES = {
+    "/api/v1/validation/suites/query": {"items": [{"id": "v-1", "name": "S", "qualified_name": "P::S"}], "next_cursor": None},
+    "/api/v1/validation/run": {"suite_id": "v-1", "scope_id": "root", "finding_count": 0, "findings": [], "truncated": False},
+}
 
 
 class StubPlugin:
-    def __init__(self, port: int = 0) -> None:
+    def __init__(self, port: int = 0, api: int = 1) -> None:
+        self.api = api
         self.seen: List[Seen] = []
         self.capabilities: Dict[str, Any] = {
-            "plugin_version": "stub", "api_version": API_VERSION, "min_client_api_version": MIN_CLIENT_API_VERSION,
-            "routes": [{"method": m, "path": p} for m, p in ROUTES_V1], "element_types": list(SUPPORTED_TYPES)}
+            "plugin_version": "stub", "api_version": api, "min_client_api_version": MIN_CLIENT_API_VERSION,
+            "routes": [{"method": m, "path": p} for m, p in ROUTES_BY_API[api]], "element_types": list(SUPPORTED_TYPES)}
+        if api >= 2:
+            self.capabilities.update(relationship_types=list(RELATIONSHIP_TYPES_BY_API[api]), diagram_types=list(DIAGRAM_TYPES))
         # template -> callable(Seen) -> (status, json-able or bytes, content_type)
         self.overrides: Dict[str, Callable[[Seen], Tuple[int, Any, str]]] = {}
         self.delays: Dict[str, float] = {}
@@ -86,7 +129,7 @@ class StubPlugin:
     def default(self, seen: Seen, template: Optional[str]) -> Tuple[int, Any, str]:
         ok = lambda data: (200, {"ok": True, "data": data}, "application/json")
         if template == "/api/v1/status":
-            return ok({"plugin_version": "stub", "api_version": API_VERSION, "cameo_version": None,
+            return ok({"plugin_version": "stub", "api_version": self.api, "cameo_version": None,
                        "project_open": True, "port": self.port})
         if template == "/api/v1/capabilities":
             return ok(self.capabilities)
@@ -100,6 +143,14 @@ class StubPlugin:
             return ok({"items": [ELEMENT], "next_cursor": None})
         if template == "/api/v1/elements/{id}/delete":
             return ok({"preview": True, "would_delete": [], "count": 0, "truncated": False})
+        if template in PHASE2_REPLIES and self.api >= 2:
+            return ok(PHASE2_REPLIES[template])
+        if template in PHASE3_REPLIES and self.api >= 3:
+            return ok(PHASE3_REPLIES[template])
+        if template in PHASE4_REPLIES and self.api >= 4:
+            return ok(PHASE4_REPLIES[template])
+        if template in PHASE5_REPLIES and self.api >= 5:
+            return ok(PHASE5_REPLIES[template])
         return (404, {"ok": False, "error": {"code": "ROUTE_NOT_FOUND", "message": "no route", "details": {}}},
                 "application/json")
 

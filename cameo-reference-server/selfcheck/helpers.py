@@ -43,12 +43,15 @@ def server_command(site=False):
     return subprocess.list2cmdline(argv) if os.name == "nt" else " ".join(shlex.quote(a) for a in argv)
 
 
-def run_suite(faults=(), only=None, command=None):
+def run_suite(faults=(), only=None, command=None, api=5):
     """Run the server suite (or the tests whose id contains `only`) against the reference server."""
-    env = {"CAMEO_SERVER_CMD": command or server_command(),
+    # The test modules read CAMEO_SERVER_API when imported, so a run at another version imports them again.
+    for name in [m for m in sys.modules if m.startswith("server_conformance")]:
+        del sys.modules[name]
+    env = {"CAMEO_SERVER_API": str(api), "CAMEO_REFSERVER_API": str(api), "CAMEO_SERVER_CMD": command or server_command(),
            "PYTHONPATH": HERE + os.pathsep + os.environ.get("PYTHONPATH", ""),
            "CAMEO_REFSERVER_FAULTS": ",".join(faults)}
-    suite = unittest.TestSuite(t for t in flatten(discover()) if only is None or only in t.id())
     with mock.patch.dict(os.environ, env):
+        suite = unittest.TestSuite(t for t in flatten(discover()) if only is None or only in t.id())
         runner = unittest.TextTestRunner(stream=io.StringIO(), resultclass=Recorder, verbosity=0)
         return runner.run(suite)

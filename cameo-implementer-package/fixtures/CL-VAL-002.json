@@ -1,0 +1,67 @@
+{
+  "clause": "CL-VAL-002",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <REQ>, <START>, <STEP> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-VAL-002-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "type": "Class",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/validation/run",
+        "body": {
+          "suite_id": "fake-suite-1",
+          "scope_id": "<A>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "suite_id": "fake-suite-1",
+            "scope_id": "<A>",
+            "finding_count": 1,
+            "findings": [
+              {
+                "severity": "info",
+                "message": "A: documentation",
+                "rule_id": "fake-rule-documentation",
+                "rule_name": "documentation",
+                "element_id": "<A>"
+              }
+            ],
+            "truncated": false
+          }
+        }
+      }
+    }
+  ]
+}

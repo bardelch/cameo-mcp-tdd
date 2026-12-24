@@ -6,19 +6,24 @@ the contract clause it implements. Behaviour the contract still lists as OPEN an
 """
 from __future__ import annotations
 
-import base64
 import hashlib
 import json
 import threading
-import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
-from contract_constants import (API_VERSION, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, ERROR_STATUS,
+from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_5, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, QUERY_FIELDS, QUERY_LIMIT_DEFAULT,
-                                QUERY_LIMIT_MAX, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, ROOT_TYPE, ROUTES_V1, SCENARIOS,
+                                PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
                                 SUPPORTED_TYPES, SYSML_TYPES)
+
+from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
+                     _optional_string, _required_string, _unmodeled)
+from .phase2 import PHASE2_FAULTS, PHASE2_ROUTES, Phase2Mixin
+from .phase3 import PHASE3_FAULTS, PHASE3_ROUTES, Phase3Mixin
+from .phase4 import PHASE4_FAULTS, PHASE4_ROUTES, Phase4Mixin
+from .phase5 import PHASE5_FAULTS, PHASE5_ROUTES, Phase5Mixin
 
 # Deliberate defects, used by selfcheck/ to prove the conformance suite catches them.
 FAULTS = (
@@ -31,68 +36,10 @@ FAULTS = (
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     # v0.5
     "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
-)
+) + PHASE2_FAULTS + PHASE3_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
 
 # Only used by the type_filter_follows_subtyping fault.
 _CLASS_SUBTYPES = {"Block", "ConstraintBlock", "InterfaceBlock", "Requirement"}
-
-
-def _new_id() -> str:
-    return "el-" + uuid.uuid4().hex[:12]
-
-
-class ApiError(Exception):
-    def __init__(self, code: str, message: str, details: Dict[str, Any] = None, status: int = None):
-        super().__init__(message)
-        self.code, self.message, self.details = code, message, details or {}
-        self.status = status if status is not None else ERROR_STATUS[code]
-
-    def payload(self) -> Dict[str, Any]:
-        return {"ok": False, "error": {"code": self.code, "message": self.message, "details": self.details}}
-
-
-def _ok(data: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
-    return 200, {"ok": True, "data": data}
-
-
-def _unmodeled(item: str) -> ApiError:
-    return ApiError("UNMODELED", f"not modeled by the fake: contract item {item} is OPEN",
-                    {"open_item": item}, status=501)
-
-
-def _invalid(reason: str, field: str = None) -> ApiError:
-    details = {"reason": reason} if field is None else {"field": field, "reason": reason}
-    return ApiError("INVALID_REQUEST", f"invalid request: {reason}", details)
-
-
-# ---------------------------------------------------------------- validation (G-014)
-
-def _json_object(raw: bytes, allowed: Iterable[str]) -> Dict[str, Any]:
-    """Body must be a JSON object; the alphabetically first unknown field is reported (G-014)."""
-    try:
-        body = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
-        raise _invalid("not_a_json_object")
-    if not isinstance(body, dict):
-        raise _invalid("not_a_json_object")
-    unknown = sorted(k for k in body if k not in allowed)
-    if unknown:
-        raise _invalid("unknown", unknown[0])
-    return body
-
-
-def _required_string(body: Dict[str, Any], field: str) -> None:
-    if field not in body:
-        raise _invalid("missing", field)
-    _optional_string(body, field)
-
-
-def _optional_string(body: Dict[str, Any], field: str) -> None:
-    if field in body:
-        if not isinstance(body[field], str):
-            raise _invalid("wrong_type", field)
-        if not body[field].strip():
-            raise _invalid("blank", field)
 
 
 def validate_create(raw: bytes) -> Dict[str, Any]:
@@ -116,14 +63,7 @@ def validate_query(raw: bytes) -> Dict[str, Any]:
     _required_string(body, "parent_id")
     for field in ("type", "name", "stereotype"):
         _optional_string(body, field)
-    if "limit" in body:
-        limit = body["limit"]
-        if isinstance(limit, bool) or not isinstance(limit, int):
-            raise _invalid("wrong_type", "limit")
-        if not 1 <= limit <= QUERY_LIMIT_MAX:
-            raise _invalid("out_of_range", "limit")
-    if body.get("cursor") is not None and not isinstance(body["cursor"], str):
-        raise _invalid("wrong_type", "cursor")
+    _check_paging(body)
     return body
 
 
@@ -142,20 +82,34 @@ def validate_delete(raw: bytes, faults: frozenset) -> bool:
 
 # ---------------------------------------------------------------- the model
 
-class FakeModel:
-    def __init__(self, scenario: str, faults: Iterable[str] = ()) -> None:
+class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
+    def __init__(self, scenario: str, faults: Iterable[str] = (), api_version: int = API_VERSION,
+                 file_path: Optional[str] = None) -> None:
         if scenario not in SCENARIOS:
             raise ValueError(f"unknown scenario {scenario!r}; expected one of {SCENARIOS}")
         self.faults = frozenset(faults)
         unknown = self.faults - set(FAULTS)
         if unknown:
             raise ValueError(f"unknown faults {sorted(unknown)}")
+        if api_version not in ROUTES_BY_API:
+            raise ValueError(f"unknown api_version {api_version!r}")
+        self.api_version = api_version
+        self.file_path, self.unsaved = file_path, False
         self.scenario = scenario
         self.project_open = scenario != "no-project"
         self.sysml = scenario == "sysml-project"
         self.port = 0
         self.lock = threading.RLock()
         self.elements: Dict[str, Dict[str, Any]] = {}
+        self.relationships: Dict[str, Dict[str, Any]] = {}   # Phase 2: by relationship element ID
+        self.diagrams: Dict[str, Dict[str, Any]] = {}        # Phase 2: by Diagram element ID
+        self.properties: Dict[str, Dict[str, Any]] = {}      # Phase 3: values set, by element ID
+        self.documentation: Dict[str, str] = {}
+        self.tags: Dict[str, Dict[str, Dict[str, Any]]] = {} # element ID -> stereotype -> tag values
+        self.transitions: Dict[str, Dict[str, Any]] = {}
+        self.behaviors: Dict[str, Dict[str, Any]] = {}
+        self.display: Dict[str, Dict[str, Any]] = {}         # Phase 4a: settings changed, by presentation or diagram ID
+        self.active_diagram_id: Optional[str] = None         # nobody is at the fake's screen
         self.root_id: Optional[str] = None
         if self.project_open:
             self.root_id = _new_id()
@@ -187,22 +141,25 @@ class FakeModel:
 
     # -- CL-HSK-001
     def status(self) -> Tuple[int, Dict[str, Any]]:
-        return _ok({"plugin_version": "fake-0.2.0", "api_version": API_VERSION, "cameo_version": None,
+        return _ok({"plugin_version": "fake-0.2.0", "api_version": self.api_version, "cameo_version": None,
                     "project_open": self.project_open, "port": self.port})
 
     # -- CL-HSK-002
     def capabilities(self) -> Tuple[int, Dict[str, Any]]:
-        routes = [{"method": m, "path": p} for m, p in ROUTES_V1]
+        routes = [{"method": m, "path": p} for m, p in ROUTES_BY_API[self.api_version]]
         if "capabilities_missing_route" in self.faults:
             routes = [r for r in routes if not r["path"].endswith("/delete")]
-        return _ok({"plugin_version": "fake-0.2.0", "api_version": API_VERSION,
-                    "min_client_api_version": MIN_CLIENT_API_VERSION, "routes": routes,
-                    "element_types": list(SUPPORTED_TYPES)})
+        data = {"plugin_version": "fake-0.2.0", "api_version": self.api_version,
+                "min_client_api_version": MIN_CLIENT_API_VERSION, "routes": routes,
+                "element_types": list(SUPPORTED_TYPES)}
+        if self.api_version >= API_VERSION_2:
+            data.update(relationship_types=list(RELATIONSHIP_TYPES_BY_API[self.api_version]), diagram_types=list(DIAGRAM_TYPES))
+        return _ok(data)
 
     # -- CL-PRJ-001
     def project(self) -> Tuple[int, Dict[str, Any]]:
         self._require_project()
-        return _ok({"name": "Fake Project", "file_path": None, "root_model_id": self.root_id})
+        return _ok({"name": "Fake Project", "file_path": self.file_path, "root_model_id": self.root_id})
 
     # -- CL-ELM-001
     def create_element(self, raw: bytes) -> Tuple[int, Dict[str, Any]]:
@@ -248,6 +205,8 @@ class FakeModel:
                 "children": [],
             }
             parent["children"].append(new_id)
+            if body.get("metaclasses"):
+                self.properties[new_id] = {"metaclasses": sorted(set(body["metaclasses"]))}
             if kind == "StateMachine" and "no_default_region" not in self.faults:
                 # B12 (D-030): a new StateMachine comes with one Region, created in the same session.
                 region_id = _new_id()
@@ -277,21 +236,6 @@ class FakeModel:
         key = json.dumps([body["parent_id"], body.get("type"), body.get("name"), body.get("stereotype")])
         return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
-    @staticmethod
-    def _encode_cursor(offset: int, key: str) -> str:
-        return base64.urlsafe_b64encode(json.dumps({"o": offset, "q": key}).encode("utf-8")).decode("ascii")
-
-    @staticmethod
-    def _decode_cursor(cursor: str, key: str) -> int:
-        try:
-            data = json.loads(base64.urlsafe_b64decode(cursor.encode("ascii")).decode("utf-8"))
-            offset = data["o"]
-            if data["q"] != key or not isinstance(offset, int) or isinstance(offset, bool) or offset < 1:
-                raise ValueError
-            return offset
-        except Exception:
-            raise _invalid("invalid", "cursor")
-
     def query(self, raw: bytes) -> Tuple[int, Dict[str, Any]]:
         body = validate_query(raw)                                    # B10 (INVALID_REQUEST first)
         self._require_project()                                       # G-010
@@ -300,7 +244,7 @@ class FakeModel:
             if parent_id not in self.elements:                        # B4
                 raise ApiError("PARENT_NOT_FOUND", "parent not found", {"parent_id": parent_id})
             key = self._query_key(body)
-            offset = 0 if body.get("cursor") is None else self._decode_cursor(body["cursor"], key)
+            offset = 0 if body.get("cursor") is None else _decode_cursor(body["cursor"], key)
             limit = body.get("limit", QUERY_LIMIT_DEFAULT)
 
             def matches(element_id: str) -> bool:
@@ -323,7 +267,7 @@ class FakeModel:
             end = offset + limit
             more = end <= len(hits) if "query_trailing_empty_page" in self.faults else end < len(hits)
             return _ok({"items": [self._public(i) for i in page],
-                        "next_cursor": self._encode_cursor(end, key) if more else None})   # B9
+                        "next_cursor": _encode_cursor(end, key) if more else None})   # B9
 
     # -- CL-ELM-003
     def delete_element(self, element_id: str, raw: bytes) -> Tuple[int, Dict[str, Any]]:
@@ -335,6 +279,7 @@ class FakeModel:
             if is_root and not ("preview_allows_root" in self.faults and not allow_write):
                 raise ApiError("PROTECTED_ELEMENT", "the root model cannot be deleted", {"id": element_id})
             doomed = self._subtree(element_id)
+            doomed += self._doomed_elsewhere(doomed)                  # B3, B9: outside the tree, after it
             if allow_write or "preview_commits" in self.faults:
                 self._remove(element_id, doomed)
             if not allow_write:                                       # B1: preview by default
@@ -351,7 +296,12 @@ class FakeModel:
             self.elements[parent_id]["children"].remove(element_id)
         targets = [element_id] if "delete_keeps_children" in self.faults else doomed
         for i in targets:
-            self.elements.pop(i, None)
+            gone = self.elements.pop(i, None)
+            if gone and gone["parent_id"] in self.elements and i in self.elements[gone["parent_id"]]["children"]:
+                self.elements[gone["parent_id"]]["children"].remove(i)   # owned by a surviving element
+            self.relationships.pop(i, None)
+            for table in (self.diagrams, self.properties, self.documentation, self.tags, self.transitions, self.behaviors):
+                table.pop(i, None)
 
 
 # ---------------------------------------------------------------- routing (G-011)
@@ -366,6 +316,9 @@ ROUTES: List[Tuple[str, Dict[str, Handler]]] = [
     ("/api/v1/elements/{id}", {"GET": lambda m, p, raw: m.get_element(p["id"])}),
     ("/api/v1/elements/{id}/delete", {"POST": lambda m, p, raw: m.delete_element(p["id"], raw)}),
 ]
+ROUTE_TABLES = {1: ROUTES, 2: ROUTES + PHASE2_ROUTES, 3: ROUTES + PHASE2_ROUTES + PHASE3_ROUTES,
+                4: ROUTES + PHASE2_ROUTES + PHASE3_ROUTES + PHASE4_ROUTES,
+                5: ROUTES + PHASE2_ROUTES + PHASE3_ROUTES + PHASE4_ROUTES + PHASE5_ROUTES}
 
 
 def _segments(raw_path: str, faults: frozenset) -> List[str]:
@@ -375,12 +328,12 @@ def _segments(raw_path: str, faults: frozenset) -> List[str]:
     return [unquote(s) for s in raw_path.split("/")[1:]]
 
 
-def resolve(raw_path: str, faults: frozenset = frozenset()) -> Optional[Tuple[Dict[str, Handler], Dict[str, str]]]:
+def resolve(raw_path: str, faults: frozenset = frozenset(), api_version: int = API_VERSION_5) -> Optional[Tuple[Dict[str, Handler], Dict[str, str]]]:
     """Exact, case-sensitive match. A literal segment beats a {param} at the first position where
     two matching templates differ (G-011)."""
     segs = _segments(raw_path, faults)
     found = []
-    for template, methods in ROUTES:
+    for template, methods in ROUTE_TABLES[api_version]:
         parts = template.split("/")[1:]
         if len(parts) != len(segs):
             continue
@@ -423,7 +376,7 @@ class _Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length) if length else b""
         raw_path = urlparse(self.path).path
         try:
-            match = resolve(raw_path, model.faults)
+            match = resolve(raw_path, model.faults, model.api_version)
             if match is None:
                 if "html_404" in model.faults:
                     return self._send(404, "text/html", b"<html><body>404 Not Found</body></html>")
@@ -432,6 +385,8 @@ class _Handler(BaseHTTPRequestHandler):
             if method not in methods:
                 raise ApiError("METHOD_NOT_ALLOWED", f"{method} is not allowed on {raw_path}")
             status, payload = methods[method](model, params, raw)
+            if method == "POST" and not raw_path.endswith(("/query", "/tree", "/save", "/image", "/run")) and payload["data"].get("preview") is not True:
+                model.unsaved = True
         except ApiError as exc:
             status, payload = exc.status, exc.payload()
         except Exception:  # the contract promises INTERNAL_ERROR, never a stack trace
@@ -449,8 +404,9 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 class FakePlugin:
-    def __init__(self, scenario: str = "sysml-project", port: int = 0, faults: Iterable[str] = ()) -> None:
-        self.model = FakeModel(scenario, faults)
+    def __init__(self, scenario: str = "sysml-project", port: int = 0, faults: Iterable[str] = (),
+                 api_version: int = API_VERSION, file_path: Optional[str] = None) -> None:
+        self.model = FakeModel(scenario, faults, api_version, file_path)
         host = "0.0.0.0" if "bind_all_interfaces" in self.model.faults else "127.0.0.1"  # A-004
         self._server = ThreadingHTTPServer((host, port), _Handler)
         self._server.model = self.model

@@ -10,6 +10,10 @@ class Project {
   ElementsFactory getElementsFactory() { elementsFactory }
   String getFileName() { System.getProperty("stub.fileName") }   // null, like an unsaved project, unless set
   boolean isRemote() { false }
+  List stubDiagrams = []
+  Collection getDiagrams() { new ArrayList(stubDiagrams) }
+  Object getDiagram(Object d) { stubDiagrams.find { it.diagram.is(d) } }
+  Object getActiveDiagram() { null }
   StubCommandHistory commandHistory = new StubCommandHistory()
   StubCommandHistory getCommandHistory() { commandHistory }
   Element getElementByID(String id) {

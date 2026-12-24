@@ -9,11 +9,11 @@ you must not look for them.
 | Path | What it is |
 | --- | --- |
 | `contract_constants.py` | Machine-readable extract of the contract: routes' field sets, type tokens, error-to-status map. The document wins if they differ. |
-| `conformance/` | Black-box tests for the plugin's HTTP boundary: every Phase 1 clause (CL-GLB-001, CL-HSK-001, CL-HSK-002, CL-PRJ-001, CL-ELM-001, CL-ELM-002, CL-ELM-003) plus the Phase 1 end-to-end scenario T-PH1-001. Test names carry the contract test IDs. |
+| `conformance/` | (Phase 1; Phase 2 adds `test_rel.py` and `test_dgm.py`, Phase 3 `test_spc.py` and `test_stm.py`, Phase 4a `test_drawing.py`, Phase 5 `test_trace.py`, see below) Black-box tests for the plugin's HTTP boundary: every Phase 1 clause (CL-GLB-001, CL-HSK-001, CL-HSK-002, CL-PRJ-001, CL-ELM-001, CL-ELM-002, CL-ELM-003) plus the Phase 1 end-to-end scenario T-PH1-001. Test names carry the contract test IDs. |
 | `server_conformance/` | Layer-C tests of your Python MCP server (contract Section 5.3: CL-MCP-001 to -003, plus T-HSK-001-04 and T-HSK-002-05). They launch your server over stdio and point it at the fake plugin or a scripted stub plugin. |
 | `fake_plugin/` | A contract-derived fake of the plugin, for building the Python MCP server without Cameo. |
 | `fixtures/` | Request/response pairs per clause (illustrative until replaced by live captures). |
-| `selfcheck/` | Tests of this package itself: the fake passes the suite in every scenario, every test runs in at least one scenario, the suite catches 17 injected faults, fixtures match the fake. |
+| `selfcheck/` | Tests of this package itself: the fake passes the suite in every scenario, every test runs in at least one scenario, the suite catches every injected fault, fixtures match the fake. |
 
 Python 3.10+, standard library only.
 
@@ -30,6 +30,12 @@ py -m fake_plugin --scenario sysml-project --port 18740
 
 Scenarios: `no-project`, `uml-project` (no SysML profile), `sysml-project`.
 
+`--api 1` (the default) is Phase 1. `--api 2` adds the Phase 2 routes: relationships and BDDs
+(contract 5.4). `--api 3` adds Phase 3: specifications, stereotypes, state machines, the tree and
+saving (contract 5.5). `--api 4` adds Phase 4a: editing diagrams, images, display settings and the UI
+state (contract 5.6). `--api 5` adds Phase 5: traces, activity flows and native validation (contract
+5.7); its rule checks are part of your server, not of the plugin. Build the phases in order.
+
 ## Check your Python MCP server against the contract
 
 ```powershell
@@ -37,6 +43,9 @@ $env:CAMEO_SERVER_CMD = "py -S -m cameo_mcp_server"
 py -m unittest discover -s server_conformance -t . -v
 Remove-Item Env:CAMEO_SERVER_CMD
 ```
+
+The suite expects a version 1 server (seven tools). For a server with the Phase 2 tools (contract
+5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8) `"4"` for the Phase 4a tools too (5.6.8), or `"5"` for the Phase 5 tools and checks (5.7), and remove it afterwards.
 
 Start Python with `-S` and use only the standard library (contract A-005). On the target
 workstation pip is disabled, and a site-wide `sitecustomize.py` prints a line to stdout at every
@@ -58,6 +67,10 @@ $env:CAMEO_CONFORMANCE_DISPOSABLE = "yes"
 py -m unittest discover -s conformance -t . -v
 Remove-Item Env:CAMEO_CONFORMANCE_URL, Env:CAMEO_CONFORMANCE_SCENARIO, Env:CAMEO_CONFORMANCE_DISPOSABLE
 ```
+
+The suite checks api_version 1 unless you also set `$env:CAMEO_CONFORMANCE_API = "2"`; then the
+Phase 2 tests run too, and with `"3"` the Phase 3 tests with `"4"` the Phase 4a tests, and with `"5"` the Phase 5 tests. **T-PRJ-002-02 saves the open project** if it
+has a file, so use a disposable one. Remove that variable afterwards as well.
 
 Run it once per scenario: tests that need another scenario are skipped, never faked.
 `CAMEO_CONFORMANCE_DISPOSABLE=yes` is required by the tests that create elements; use a disposable
@@ -86,4 +99,4 @@ py -m unittest discover -s selfcheck -t .
   probe has run yet.
 - Tests that need control of Cameo internals: T-ELM-001-05 (atomic failure), -06 (one session
   per request), -07 (serialization), T-HSK-001-03 (answers while the EDT is busy).
-- Phase 2 clauses (relationships and diagrams), which are not written yet.
+- Phases 4 to 7 (contract 5.1).
