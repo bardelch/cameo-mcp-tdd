@@ -95,13 +95,13 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 | CL-DGM-002 | Add element to diagram | 2 Diagrams | Presentation objects and geometry | Not started |
 | CL-DGM-003 | Add relationship path to diagram | 2 Diagrams | Paths between shapes | Not started |
 | CL-DGM-004 | Get diagram contents | 2 Diagrams | Reading presentation state | Not started |
-| CL-VER-001 | Verify requirement quality | 3 Later | Pure-logic heuristic over readback | Outline |
+| CL-VER-001 | Verify requirement quality | 5 Checks | Pure-logic heuristic over readback | Outline |
 
 Calibration note for CL-VER-001: the reference describes this check only as testing requirement IDs, non-blank text and basic measurability. A contract for a heuristic tool must contain the rule table itself (each rule, its input, its threshold and its finding code). Otherwise the implementer invents the heuristic.
 
 ### 5.1 Delivery phases
 
-The slice is built in three phases (D-009). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
+The bridge is built in phases (D-009, D-031). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
 
 **Phase 1, Basics.** A client can check health and compatibility, find the root, create an element, read it back, and delete it safely. Exit criteria:
 
@@ -112,7 +112,18 @@ The slice is built in three phases (D-009). Each phase ends with a blind build r
 
 **Phase 2, Diagrams from scratch.** The local requirement: build a BDD with blocks and relationships on it, then read it back. Its acceptance scenario creates a Package, three Blocks, a Generalization and a Composition, then a BDD; adds three shapes and two paths; reads the diagram back and checks it; then deletes the Package. Open questions to probe first: element ID versus presentation ID (and adding the same element twice), geometry (origin, units, default and minimum sizes, auto-resize), which element types each diagram type accepts, and whether a diagram must be open in the UI to be edited.
 
-**Phase 3, Later.** CL-VER-001, then other diagram types. Deferred with no phase: move, resize and auto-layout, image export, IBDs (ports and nested parts are a large probe family), matrices and tables, Relation Maps, reports, import and export, Teamwork, DataHub, simulation, and arbitrary macro execution, which has no place in a bridge built from a contract.
+**Later phases (D-031), in order.** Each gets its clauses, tests and probes when it starts.
+
+| Phase | Adds | Needs |
+| --- | --- | --- |
+| 3 Full model editing | Modify elements; read and set specifications, stereotypes, tagged values and profiles; transition triggers and state behaviors; the containment tree; save | 1; 2 for transitions |
+| 4a Diagram editing and images | Move, resize, delete, reparent and route; automatic layout; shape properties and compartments; image export; what is open in the UI | 2 |
+| 4b Label presets and repairs | Convenience operations over 4a, each built only when real diagrams need it | 4a |
+| 5 Checks | Rule checks over readback (CL-VER-001 first), traceability, Cameo's native validation | 2, 3; 4a for visual checks |
+| 6 Tables, requirements exchange and reports | Matrices, generic tables, CSV and JSON requirements, report generation | 2, 3 |
+| 7 Relation Maps | Create, configure, render and check native Relation Maps | 2, 4a |
+
+CL-VER-001 needs Phase 3, because requirement IDs and text are read from the specification. On hold until the product is available and wanted: Simulation, Teamwork, DataHub, variants, safety and cyber extensions. Not planned: arbitrary macro execution, which has no place in a bridge built from a contract; forcing another session closed (D-028); methodology recipes; snapshots; and previews that never write. Triggers and state behaviors therefore get routes of their own, not macros.
 
 ### 5.2 Phase 1 clauses: capabilities, read, delete
 
@@ -641,6 +652,7 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-028 | A write that finds a session already open returns 409 SESSION\_CONFLICT and never touches that session (G-004, P-SES-003) | Decided |
 | D-029 | Parent compatibility is whatever Cameo's `addElement` accepts; its `IllegalArgumentException` becomes 422 INVALID\_PARENT\_FOR\_TYPE `{"type", "parent_type"}`; the observed table is evidence and the fake's model (CL-ELM-001 B6, P-ELM-010) | Decided |
 | D-030 | State machines: a new StateMachine comes with one Region; Region is a token; State and the initial pseudostate need a Region parent, and the bridge refuses an initial pseudostate directly under a StateMachine even though Cameo accepts it (CL-ELM-001 B12) | Decided |
+| D-031 | Phases 3 to 7 replace "Phase 3, Later" (5.1): model editing, diagram editing, checks, tables and exchange, Relation Maps | Decided |
 
 ## 11. Contract defect log (blind builds)
 
