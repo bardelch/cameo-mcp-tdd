@@ -195,7 +195,7 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual(self.assert_tool_ok(client.call_tool("cameo_get_element", {"id": pkg["id"]})), pkg)
         self.assertEqual(self.assert_tool_ok(client.call_tool("cameo_get_element", {"id": block["id"]})), block)
         page = self.assert_tool_ok(client.call_tool("cameo_query_elements", {"parent_id": pkg["id"]}))
-        self.assertEqual(page, {"items": [block], "next_cursor": None})
+        self.assertEqual(page, {"items": [{**block, "child_count": 0}], "next_cursor": None})
         preview = self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": pkg["id"]}))
         self.assertEqual((preview["preview"], preview["count"]), (True, 2))
         commit = self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": pkg["id"], "allow_write": True}))
@@ -249,7 +249,7 @@ class ToolSurfaceTests(ServerCase):
         for tool, (ids, code) in RESERVED_IDS.items():
             for one in ids if tool in TOOLS else ():
                 with self.subTest(tool=tool, id=one):
-                    self.assert_tool_error(client.call_tool(tool, {PATH_ARGUMENT[tool]: one}), code, {"id": one})
+                    self.assert_tool_error(client.call_tool(tool, {TOOLS[tool][1][0]: one}), code, {"id": one})
         self.assertEqual(stub.seen, [], "such an ID needs no request")
         self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": "query"}))
         self.assertEqual([s.raw_path for s in stub.seen], ["/api/v1/elements/query/delete"])

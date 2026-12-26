@@ -55,7 +55,6 @@ PHASE3_REPLIES = {
     "/api/v1/elements/{id}/profiles": {"id": "p", "applied_profile_ids": ["x"]},
     "/api/v1/transitions/{id}": TRANSITION,
     "/api/v1/states/{id}/behaviors": {"id": "s", "entry": None, "do": None, "exit": None},
-    "/api/v1/elements/tree": {"items": [{**ELEMENT, "type": "Activity", "depth": 0, "child_count": 0}], "truncated": False},
     "/api/v1/project/save": {"preview": True, "saved": False, "file_path": "x.mdzip", "unsaved_changes": True},
 }
 CONTENTS = {**DIAGRAM, "shapes": [], "paths": []}
@@ -144,7 +143,11 @@ class StubPlugin:
         if template == "/api/v1/elements/{id}":
             return ok({**ELEMENT, "id": unquote(seen.raw_path.split("/")[4])})
         if template == "/api/v1/elements/query":
-            return ok({"items": [ELEMENT], "next_cursor": None})
+            return ok({"items": [{**ELEMENT, "child_count": 0}], "next_cursor": None})
+        if template == "/api/v1/elements/tree" and self.api >= 3:           # CL-TRE-001: the root asked for comes first
+            root_id = seen.body.get("root_id") if isinstance(seen.body, dict) else None
+            return ok({"items": [{**ELEMENT, "id": root_id if isinstance(root_id, str) else "el-1", "type": "Activity",
+                                  "depth": 0, "child_count": 0}], "truncated": False})
         if template == "/api/v1/elements/{id}/delete":
             return ok({"preview": True, "would_delete": [], "count": 0, "truncated": False})
         if template in PHASE2_REPLIES and self.api >= 2:
@@ -177,6 +180,62 @@ def error(code: str, status: int, details: Optional[Dict[str, Any]] = None):
 
 def raw(status: int, data: bytes, ctype: str = "text/html"):
     return lambda seen: (status, data, ctype)
+
+
+def serve_model(stub: StubPlugin, elements, specs=None, relationships=()) -> None:
+    """Let `stub` answer the element, tree, query, specification and relationship reads for a model of any size.
+
+    elements: (id, type, parent_id) or (id, type, parent_id, name), parents before children, in containment order;
+    specs: id -> {stereotype: tag values}; relationships: (id, type, source_id, target_id).
+    """
+    rows = {e[0]: {"id": e[0], "type": e[1], "name": e[3] if len(e) > 3 else e[0], "parent_id": e[2],
+                   "applied_stereotypes": []} for e in elements}
+    children: Dict[Any, List[str]] = {}
+    for i, row in rows.items():
+        children.setdefault(row["parent_id"], []).append(i)
+    edges = [{"id": i, "type": t, "name": None, "parent_id": None, "source_id": a, "target_id": b, "part_property_id": None}
+             for i, t, a, b in relationships]
+    count = lambda i: len(children.get(i, ()))
+    ok = lambda data: (200, {"ok": True, "data": data}, "application/json")
+
+    def page(body, items):
+        start = int(body.get("cursor") or 0)
+        stop = start + body.get("limit", 100)
+        return ok({"items": items[start:stop], "next_cursor": str(stop) if stop < len(items) else None})
+
+    def tree(seen):
+        root_id, deepest, limit = seen.body["root_id"], seen.body.get("depth", 2), seen.body.get("limit", 100)
+        if root_id not in rows:
+            return error("ELEMENT_NOT_FOUND", 404, {"id": root_id})(seen)
+        found, todo = [], [(root_id, 0)]
+        while todo and len(found) <= limit:
+            i, depth = todo.pop()
+            found.append({**rows[i], "depth": depth, "child_count": count(i)})
+            if depth < deepest:
+                todo += [(c, depth + 1) for c in reversed(children.get(i, ()))]
+        return ok({"items": found[:limit], "truncated": len(found) > limit})
+
+    def query(seen):
+        kept = [i for i in children.get(seen.body["parent_id"], ()) if all(
+            rows[i][f] == seen.body[f] for f in ("type", "name") if f in seen.body)]
+        return page(seen.body, [{**rows[i], "child_count": count(i)} for i in kept])
+
+    def element(seen):
+        i = unquote(seen.raw_path.split("/")[4])
+        return ok(rows[i]) if i in rows else error("ELEMENT_NOT_FOUND", 404, {"id": i})(seen)
+
+    def specification(seen):
+        i = unquote(seen.raw_path.split("/")[4])
+        return ok({**{k: rows[i][k] for k in ("id", "type", "name")}, "documentation": None, "properties": {}, "stereotypes": [
+            {"name": name, "profile": "SysML", "values": values} for name, values in (specs or {}).get(i, {}).items()]})
+
+    def related(seen):
+        i, way = seen.body["element_id"], seen.body.get("direction", "both")
+        return page(seen.body, [e for e in edges if (way != "in" and e["source_id"] == i or way != "out" and e["target_id"] == i)
+                                and seen.body.get("type", e["type"]) == e["type"]])
+
+    stub.overrides.update({"/api/v1/elements/tree": tree, "/api/v1/elements/query": query, "/api/v1/elements/{id}": element,
+                           "/api/v1/elements/{id}/specification": specification, "/api/v1/relationships/query": related})
 
 
 class RawPlugin:

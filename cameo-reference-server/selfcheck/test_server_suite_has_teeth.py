@@ -50,7 +50,16 @@ EXPECTED = {
     "touching_is_overlap": "t_ver_005_01",
     "graph_ignores_depth": "t_ver_006_01",
     "scan_stops_at_first_page": "t_ver_007_01",
-    "unfinished_passes": "t_ver_007_02",
+    "unfinished_passes": "t_ver_007_06",
+    "ids_untrimmed": "t_ver_001_04",
+    "judge_unread_groups": "t_ver_007_05",
+    "empty_when_unfinished": "t_ver_007_05",
+    "asks_for_every_leaf": "t_ver_007_02",
+    "nulls_last": "t_ver_005_02",
+    "ignore_other_nodes": "t_ver_003_04",
+    "limit_reached_is_truncated": "t_ver_006_02",
+    "no_check_limit": "t_ver_007_06",
+    "unverified_replies": "t_ver_007_07",
 }
 
 

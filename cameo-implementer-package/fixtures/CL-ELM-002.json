@@ -134,7 +134,8 @@
                 "type": "Class",
                 "name": "A",
                 "parent_id": "<PKG>",
-                "applied_stereotypes": []
+                "applied_stereotypes": [],
+                "child_count": 0
               }
             ],
             "next_cursor": "<CURSOR>"
@@ -203,7 +204,8 @@
                 "type": "Class",
                 "name": "B",
                 "parent_id": "<PKG>",
-                "applied_stereotypes": []
+                "applied_stereotypes": [],
+                "child_count": 0
               }
             ],
             "next_cursor": null

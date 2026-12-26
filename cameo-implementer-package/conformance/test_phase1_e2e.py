@@ -19,7 +19,7 @@ class PhaseOneEndToEnd(ConformanceCase):
 
         self.assertEqual(self.assert_ok(self.get_element(pkg["id"])), pkg)
         self.assertEqual(self.assert_ok(self.get_element(part["id"])), part)
-        self.assertEqual(self.query_all(parent_id=pkg["id"]), [part])
+        self.assertEqual(self.query_all(parent_id=pkg["id"]), [{**part, "child_count": 0}])
 
         preview = self.assert_ok(self.delete(pkg["id"]))
         self.assertEqual([w["id"] for w in preview["would_delete"]], [pkg["id"], part["id"]])

@@ -1,0 +1,92 @@
+test_t_mcp_001_01_initialize_reply (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_01_initialize_reply) ... ok
+test_t_mcp_001_02_unknown_requested_version_gets_the_contract_version (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_02_unknown_requested_version_gets_the_contract_version) ... ok
+test_t_mcp_001_03_handshake_and_listing_need_no_plugin (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_03_handshake_and_listing_need_no_plugin) ... ok
+test_t_mcp_001_04_jsonrpc_hygiene (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_04_jsonrpc_hygiene) ... ok
+test_t_mcp_001_05_stdout_carries_only_jsonrpc (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_05_stdout_carries_only_jsonrpc) ... ok
+test_t_mcp_001_06_exits_cleanly_when_stdin_closes (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_06_exits_cleanly_when_stdin_closes) ... ok
+test_t_mcp_001_07_bad_configuration_exits_non_zero (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_07_bad_configuration_exits_non_zero) ... ok
+test_t_mcp_001_08_uses_loopback_on_the_configured_port (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_08_uses_loopback_on_the_configured_port) ... ok
+test_t_mcp_001_09_interpreter_startup_noise_never_reaches_stdout (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_09_interpreter_startup_noise_never_reaches_stdout) ... ok
+test_t_mcp_001_10_exits_while_a_request_is_running (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_10_exits_while_a_request_is_running)
+B4 holds although the plugin takes longer than 5 s to answer. ... ok
+test_t_mcp_001_11_malformed_messages (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_11_malformed_messages) ... ok
+test_t_mcp_001_12_a_tool_call_without_an_id_does_nothing (server_conformance.test_mcp_001.TransportTests.test_t_mcp_001_12_a_tool_call_without_an_id_does_nothing) ... ok
+test_t_mcp_002_01_tools_list_is_the_catalogue (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_01_tools_list_is_the_catalogue) ... ok
+test_t_mcp_002_02_success_carries_the_plugin_data (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_02_success_carries_the_plugin_data) ... ok
+test_t_mcp_002_03_plugin_errors_pass_through_unchanged (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_03_plugin_errors_pass_through_unchanged) ... ok
+test_t_mcp_002_04_ids_are_one_percent_encoded_segment (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_04_ids_are_one_percent_encoded_segment) ... ok
+test_t_mcp_002_05_create_and_query_arguments_are_sent_verbatim (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_05_create_and_query_arguments_are_sent_verbatim) ... ok
+test_t_mcp_002_06_delete_sends_the_remaining_arguments (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_06_delete_sends_the_remaining_arguments) ... ok
+test_t_mcp_002_07_server_side_validation (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_07_server_side_validation) ... ok
+test_t_mcp_002_08_unknown_tools_and_bad_arguments (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_08_unknown_tools_and_bad_arguments) ... ok
+test_t_mcp_002_09_phase_one_scenario_through_the_tools (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_09_phase_one_scenario_through_the_tools) ... ok
+test_t_mcp_002_10_one_request_per_tool_and_no_retries (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_10_one_request_per_tool_and_no_retries) ... ok
+test_t_mcp_002_11_phase_two_arguments (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_11_phase_two_arguments)
+B2 to B4 for the Phase 2 tools: bodies verbatim, diagram_id in the path and never in the body. ... ok
+test_t_mcp_002_12_phase_two_scenario_through_the_tools (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_12_phase_two_scenario_through_the_tools) ... ok
+test_t_mcp_002_13_phase_three_arguments (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_13_phase_three_arguments) ... ok
+test_t_mcp_002_14_phase_three_scenario_through_the_tools (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_14_phase_three_scenario_through_the_tools) ... ok
+test_t_mcp_002_15_phase_four_arguments (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_15_phase_four_arguments) ... ok
+test_t_mcp_002_16_an_image_is_an_mcp_image (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_16_an_image_is_an_mcp_image)
+B10: the picture is an image item the client can show; the text holds everything but the bytes. ... ok
+test_t_mcp_002_17_phase_four_scenario_through_the_tools (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_17_phase_four_scenario_through_the_tools) ... ok
+test_t_mcp_002_18_bodies_are_sent_as_json (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_18_bodies_are_sent_as_json)
+G-013: a real plugin refuses any other content type. ... ok
+test_t_mcp_002_19_ids_that_name_a_route (server_conformance.test_mcp_002.ToolSurfaceTests.test_t_mcp_002_19_ids_that_name_a_route)
+B3: GET /elements/query would be refused as a wrong method, and a healthy plugin look out of sync. ... ok
+test_t_hsk_001_04_status_reports_mismatch_and_status_recovers (server_conformance.test_mcp_003.GuardTests.test_t_hsk_001_04_status_reports_mismatch_and_status_recovers) ... ok
+test_t_hsk_002_05_missing_route_refuses_every_non_status_tool (server_conformance.test_mcp_003.GuardTests.test_t_hsk_002_05_missing_route_refuses_every_non_status_tool) ... ok
+test_t_mcp_003_01_one_check_then_none_until_status (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_01_one_check_then_none_until_status) ... ok
+test_t_mcp_003_02_version_and_malformed_capabilities (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_02_version_and_malformed_capabilities) ... ok
+test_t_mcp_003_03_unreachable_plugin (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_03_unreachable_plugin) ... ok
+test_t_mcp_003_04_out_of_sync_replies (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_04_out_of_sync_replies) ... ok
+test_t_mcp_003_05_protocol_errors (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_05_protocol_errors) ... ok
+test_t_mcp_003_06_timeouts_by_kind_and_no_retries (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_06_timeouts_by_kind_and_no_retries) ... ok
+test_t_mcp_003_07_validation_precedes_the_check (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_07_validation_precedes_the_check) ... ok
+test_t_mcp_003_08_status_result (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_08_status_result) ... ok
+test_t_mcp_003_09_a_version_1_plugin_still_serves_phase_1 (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_09_a_version_1_plugin_still_serves_phase_1) ... ok
+test_t_mcp_003_10_a_missing_phase_2_route_refuses_only_its_tool (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_10_a_missing_phase_2_route_refuses_only_its_tool) ... ok
+test_t_mcp_003_11_later_timeouts_by_kind (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_11_later_timeouts_by_kind) ... ok
+test_t_mcp_003_12_when_the_held_result_goes (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_12_when_the_held_result_goes)
+B1, B3 and B5: a failed check is returned as it is and not held; any status call drops the held result. ... ok
+test_t_mcp_003_13_a_request_that_was_sent_says_so (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_13_a_request_that_was_sent_says_so)
+B7: the plugin may have carried out a request whose reply was lost. ... ok
+test_t_mcp_003_14_not_http (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_14_not_http) ... ok
+test_t_mcp_003_15_the_limit_covers_the_whole_request (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_15_the_limit_covers_the_whole_request) ... ok
+test_t_mcp_003_16_no_connection_is_unreachable_not_a_timeout (server_conformance.test_mcp_003.GuardTests.test_t_mcp_003_16_no_connection_is_unreachable_not_a_timeout)
+B7. A full listen queue leaves a connection attempt hanging; where it is refused instead, that works too. ... ok
+test_t_ver_003_01_one_defect_per_rule (server_conformance.test_ver.ActivityTests.test_t_ver_003_01_one_defect_per_rule) ... ok
+test_t_ver_003_02_pins_belong_to_their_action (server_conformance.test_ver.ActivityTests.test_t_ver_003_02_pins_belong_to_their_action) ... ok
+test_t_ver_003_03_missing_ends_and_other_elements (server_conformance.test_ver.ActivityTests.test_t_ver_003_03_missing_ends_and_other_elements) ... ok
+test_t_ver_007_01_a_scope_larger_than_one_reply (server_conformance.test_ver.CommonTests.test_t_ver_007_01_a_scope_larger_than_one_reply) ... ok
+test_t_ver_007_02_too_much_to_check_is_never_a_pass (server_conformance.test_ver.CommonTests.test_t_ver_007_02_too_much_to_check_is_never_a_pass) ... ERROR
+test_t_ver_007_03_a_plugin_that_does_not_know_the_relationship_types (server_conformance.test_ver.CommonTests.test_t_ver_007_03_a_plugin_that_does_not_know_the_relationship_types)
+Without this, an older plugin would make every requirement look unsatisfied. ... ok
+test_t_ver_007_04_arguments_and_errors (server_conformance.test_ver.CommonTests.test_t_ver_007_04_arguments_and_errors) ... ok
+test_t_ver_005_01_one_defect_per_rule (server_conformance.test_ver.DiagramTests.test_t_ver_005_01_one_defect_per_rule) ... ok
+test_t_ver_006_01_walks_out_from_an_element (server_conformance.test_ver.GraphTests.test_t_ver_006_01_walks_out_from_an_element) ... ok
+test_t_ver_004_01_one_defect_per_rule (server_conformance.test_ver.InterfaceTests.test_t_ver_004_01_one_defect_per_rule) ... ok
+test_t_ver_001_01_one_defect_per_rule (server_conformance.test_ver.RequirementTests.test_t_ver_001_01_one_defect_per_rule) ... ok
+test_t_ver_001_02_whole_words_only_and_warnings_pass (server_conformance.test_ver.RequirementTests.test_t_ver_001_02_whole_words_only_and_warnings_pass) ... ok
+test_t_ver_001_03_scope (server_conformance.test_ver.RequirementTests.test_t_ver_001_03_scope) ... ok
+test_t_ver_002_01_satisfied_and_verified (server_conformance.test_ver.TraceabilityTests.test_t_ver_002_01_satisfied_and_verified) ... ok
+test_t_ver_002_02_nothing_to_check (server_conformance.test_ver.TraceabilityTests.test_t_ver_002_02_nothing_to_check) ... ok
+
+======================================================================
+ERROR: test_t_ver_007_02_too_much_to_check_is_never_a_pass (server_conformance.test_ver.CommonTests.test_t_ver_007_02_too_much_to_check_is_never_a_pass)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/-home-chuck-repo/2771e1c5-93bc-47b3-9dd7-e165f3472abd/scratchpad/blind-full/cameo-implementer-package/server_conformance/test_ver.py", line 305, in test_t_ver_007_02_too_much_to_check_is_never_a_pass
+    result = self.assert_tool_ok(self.client.call_tool("cameo_check_requirements", {"root_id": "root"}))
+                                 ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/-home-chuck-repo/2771e1c5-93bc-47b3-9dd7-e165f3472abd/scratchpad/blind-full/cameo-implementer-package/server_conformance/mcp_client.py", line 90, in call_tool
+    return self.request("tools/call", params, timeout=timeout)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/-home-chuck-repo/2771e1c5-93bc-47b3-9dd7-e165f3472abd/scratchpad/blind-full/cameo-implementer-package/server_conformance/mcp_client.py", line 68, in request
+    raise McpError(f"no reply to {method} within {timeout}s; stderr: {bytes(self.stderr)[-500:]!r}")
+server_conformance.mcp_client.McpError: no reply to tools/call within 60.0s; stderr: b''
+
+----------------------------------------------------------------------
+Ran 64 tests in 227.822s
+
+FAILED (errors=1)

@@ -51,6 +51,9 @@ class ConformanceHasTeeth(unittest.TestCase):
         self.assert_detected("trim_names", "sysml-project", "t_elm_001_01b")
 
     # ---- v0.4: capabilities, get and query, guarded delete
+    def test_a_wrong_child_count_is_caught(self):
+        self.assert_detected("child_count_zero", "uml-project", "t_elm_002_10")
+
     def test_unlisted_route_is_caught(self):
         self.assert_detected("capabilities_missing_route", "no-project", "t_hsk_002_03")
 

@@ -32,7 +32,7 @@ FAULTS = (
     "html_404", "trim_names", "bind_all_interfaces",
     # v0.4
     "capabilities_missing_route", "decode_before_split", "template_shadows_literal",
-    "get_omits_stereotypes", "type_filter_follows_subtyping", "query_trailing_empty_page",
+    "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     "any_content_type",
     # v0.5
@@ -267,7 +267,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
             page = hits[offset:offset + limit]
             end = offset + limit
             more = end <= len(hits) if "query_trailing_empty_page" in self.faults else end < len(hits)
-            return _ok({"items": [self._public(i) for i in page],
+            children = lambda i: 0 if "child_count_zero" in self.faults else len(self.elements[i]["children"])  # noqa: E731
+            return _ok({"items": [{**self._public(i), "child_count": children(i)} for i in page],
                         "next_cursor": _encode_cursor(end, key) if more else None})   # B9
 
     # -- CL-ELM-003

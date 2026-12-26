@@ -3,12 +3,17 @@
 Each check gets a clean model, which must pass without a finding, and a model with one planted defect per rule,
 of which it must report exactly those.
 """
-from contract_constants import (CHECK_ELEMENTS_MAX, CHECK_FIELDS, CHECK_FINDINGS_MAX, CHECK_RULES, FINDING_FIELDS, GRAPH_FIELDS,
-                                GRAPH_NODE_FIELDS)
+import json
+import time
+
+from contract_constants import (CHECK_ELEMENTS_MAX, CHECK_FIELDS, CHECK_FINDINGS_MAX, CHECK_RULES, CHECK_TIMEOUT_ENV, FINDING_FIELDS,
+                                GRAPH_FIELDS, GRAPH_NODE_FIELDS, VAGUE_TERMS)
 from conformance import client as http
 
 from .base import ServerCase, fake_port, needs_api
-from .stub_plugin import ELEMENT
+from .stub_plugin import DIAGRAM, serve_model
+
+REQUIREMENT = {"Requirement": {"Id": "R-1", "Text": "It shall take 5 s."}}
 
 
 class CheckCase(ServerCase):
@@ -49,16 +54,23 @@ class CheckCase(ServerCase):
             self.assertEqual(set(row), set(FINDING_FIELDS))
             self.assertEqual(row["severity"], CHECK_RULES[name][row["rule"]])
             self.assertIsInstance(row["message"], str)
-        self.assertEqual([(r["severity"], r["rule"], r["element_id"]) for r in rows],
-                         sorted((r["severity"], r["rule"], r["element_id"]) for r in rows))
+        order = [(r["severity"], r["rule"], r["element_id"] is not None, r["element_id"] or "",
+                  json.dumps(r["details"], sort_keys=True, ensure_ascii=False)) for r in rows]
+        self.assertEqual(order, sorted(order))
         self.assertEqual(len(rows), min(result["finding_count"], CHECK_FINDINGS_MAX))
         errors = any(r["severity"] == "error" for r in rows)              # errors sort first, so a cut keeps one
         self.assertEqual(result["passed"], result["complete"] and not errors)
         return result
 
+    def big_model(self, elements, specs=None, relationships=(), **env):
+        """A stub that serves a model the fake could not build quickly or at all, and a server on it."""
+        self.plugin = self.stub()
+        serve_model(self.plugin, elements, specs, relationships)
+        self.client = self.server(self.plugin.port, **env)
+
     def assert_findings(self, result, *expected):
         """expected: (rule, element_id) or (rule, element_id, details)"""
-        key = lambda f: (f[0], f[1], str(sorted(f[2].items())))  # noqa: E731
+        key = lambda f: (f[0], str(f[1]), str(sorted(f[2].items())))  # noqa: E731
         got = [(f["rule"], f["element_id"], f["details"]) for f in result["findings"]]
         self.assertEqual(sorted(got, key=key), sorted(((*e, {})[:3] for e in expected), key=key))
 
@@ -111,6 +123,21 @@ class RequirementTests(CheckCase):
         self.assertEqual(self.check("requirements", root_id=bad)["checked_count"], 1)              # the root itself counts
 
 
+    @needs_api(5)
+    def test_t_ver_001_04_blank_and_trimmed_ids_and_every_vague_term(self):
+        good = "It shall take 5 s."
+        texts = {"adequate": "adequate", "and or": "and/or", "as possible": "As possible", "tbc": "TBC", "tbd": "(TBD)", "user friendly": "user-friendly"}
+        tags = {"blank": (" ", good), "none": (None, good), "same": (" R-1 ", good), "again": ("R-1", good), "case": ("r-1", good),
+                "apart": ("R-2", "It must be possible, as 5 is, and it will do or not."), "empty": ("R-3", " ")}
+        tags.update({f"v{i}": (f"V-{i}", f"It shall be {texts.get(t, t)} in 5 s.") for i, t in enumerate(VAGUE_TERMS)})
+        self.big_model([("p", "Package", None)] + [(i, "Requirement", "p") for i in tags],
+                       {i: {"Requirement": {"Id": number, "Text": text}} for i, (number, text) in tags.items()})
+        self.assert_findings(self.check("requirements", root_id="p"), ("id_missing", "blank"), ("id_missing", "none"), ("text_missing", "empty"),
+                             ("id_duplicate", "same", {"requirement_id": "R-1", "other_ids": ["again"]}),
+                             ("id_duplicate", "again", {"requirement_id": "R-1", "other_ids": ["same"]}),
+                             *(("vague_term", f"v{i}", {"term": t}) for i, t in enumerate(VAGUE_TERMS)))
+
+
 class TraceabilityTests(CheckCase):
     @needs_api(5)
     def test_t_ver_002_01_satisfied_and_verified(self):
@@ -131,6 +158,15 @@ class TraceabilityTests(CheckCase):
     def test_t_ver_002_02_nothing_to_check(self):
         self.model()
         self.assert_nothing("traceability", self.pkg, root_id=self.pkg)
+
+    @needs_api(5)
+    def test_t_ver_002_03_from_outside_the_scope_and_indirect_groups(self):
+        self.big_model([("p", "Package", None), ("b", "Block", "p"), ("in", "Package", "p"), ("r", "Requirement", "in"),
+                        ("c", "Class", "r"), ("deep", "Requirement", "c")],       # r owns no Requirement directly, so it is judged
+                       None, [("s", "Satisfy", "b", "r"), ("v", "Verify", "b", "deep")])
+        result = self.check("traceability", root_id="in")
+        self.assert_findings(result, ("not_verified", "r"), ("not_satisfied", "deep"))
+        self.assertEqual(result["checked_count"], 2)
 
 
 class ActivityTests(CheckCase):
@@ -180,6 +216,23 @@ class ActivityTests(CheckCase):
         self.assert_findings(self.check("activity", activity_id=act), ("no_initial_node", act), ("no_final_node", act))
         self.assert_tool_error(self.client.call_tool("cameo_check_activity", {"activity_id": self.pkg}), "NOT_APPLICABLE",
                                {"type": "Package", "name": "activity"})
+
+
+    @needs_api(5)
+    def test_t_ver_003_04_flows_through_elements_that_are_not_judged(self):
+        """An action fed by a parameter runs, and so does what follows an event that nothing leads to."""
+        flow = lambda n, a, b: (f"f{n}", "ObjectFlow", a, b)  # noqa: E731
+        self.big_model([("a", "Activity", None), ("i", "InitialNode", "a"), ("x", "OpaqueAction", "a"), ("e", "FlowFinalNode", "a"),
+                        ("param", "ActivityParameterNode", "a"), ("result", "ActivityParameterNode", "a"), ("fed", "OpaqueAction", "a"),
+                        ("fed.in", "InputPin", "fed"), ("fed.out", "OutputPin", "fed"),
+                        ("signal", "SendSignalAction", "a"), ("signal.in", "InputPin", "signal"), ("after", "OpaqueAction", "a"),
+                        ("lost", "OpaqueAction", "a"), ("lost2", "OpaqueAction", "a")], None,
+                       [flow(1, "i", "x"), flow(2, "x", "e"), flow(3, "param", "fed.in"), flow(4, "fed.out", "result"),
+                        flow(5, "x", "signal.in"), flow(6, "signal", "after"), flow(7, "after", "e"),
+                        flow(8, "lost", "lost2"), flow(9, "lost2", "lost")])
+        result = self.check("activity", activity_id="a")
+        self.assert_findings(result, *((rule, node) for rule in ("unreachable", "cannot_finish") for node in ("lost", "lost2")))
+        self.assertEqual(result["checked_count"], 7)
 
 
 class InterfaceTests(CheckCase):
@@ -237,6 +290,22 @@ class DiagramTests(CheckCase):
         self.assertEqual({f["element_name"] for f in result["findings"]}, {None})
 
 
+    @needs_api(5)
+    def test_t_ver_005_02_shapes_without_an_element(self):
+        """A note or a picture has no element (CL-DGM-004 B1). Two such shapes and a block, all overlapping."""
+        self.plugin = self.stub()
+        self.client = self.server(self.plugin.port)
+        shape = lambda i, element: {"id": i, "element_id": element, "x": 0, "y": 0, "width": 50, "height": 50}  # noqa: E731
+        path = {"id": "p", "relationship_id": None, "source_shape_id": "s1", "target_shape_id": "s2"}
+        self.plugin.overrides["/api/v1/diagrams/{id}"] = lambda seen: (200, {"ok": True, "data": {
+            **DIAGRAM, "shapes": [shape("s3", "b"), shape("s2", "a"), shape("s1", None), shape("s4", None)], "paths": [path]}}, "application/json")
+        result = self.check("diagram", diagram_id="d-1", expected_element_ids=["z", "a"])
+        pairs = ((None, "s1", "s2"), (None, "s1", "s3"), (None, "s1", "s4"), ("a", "s2", "s3"), ("a", "s2", "s4"), ("b", "s3", "s4"))
+        self.assertEqual([(f["rule"], f["element_id"], f["details"]) for f in result["findings"]],
+                         [("element_missing", "z", {})] + [("shapes_overlap", e, {"shape_ids": [a, b]}) for e, a, b in pairs])
+        self.assertEqual(result["checked_count"], 5)
+
+
 class GraphTests(CheckCase):
     def graph(self, **args):
         data = self.assert_tool_ok(self.client.call_tool("cameo_get_trace_graph", args))
@@ -264,6 +333,19 @@ class GraphTests(CheckCase):
         self.assertEqual((len(data["nodes"]), len(data["edges"]), data["truncated"]), (2, 1, True))
         self.assert_tool_error(self.client.call_tool("cameo_get_trace_graph", {"element_id": "nope"}), "ELEMENT_NOT_FOUND", {"id": "nope"})
 
+    @needs_api(5)
+    def test_t_ver_006_02_the_limit_and_an_empty_list_of_types(self):
+        self.big_model([(i, "Class", None) for i in "abcd"], None, [("r1", "Trace", "a", "d"), ("r2", "Trace", "a", "c"), ("r3", "Trace", "c", "b"),
+                                                                    ("r4", "Trace", "c", "d")])
+        data, seen = self.graph(element_id="a", limit=4)                 # exactly as many as there are: nothing is left out
+        self.assertEqual((seen, data["truncated"]), ({"a": 0, "c": 1, "d": 1, "b": 2}, False))
+        data, seen = self.graph(element_id="a", limit=2)
+        self.assertEqual((seen, [e["id"] for e in data["edges"]], data["truncated"]), ({"a": 0, "c": 1}, ["r2"], True))
+        data, seen = self.graph(element_id="a", depth=1)                 # c and d are as far as it goes, so r4 was never read
+        self.assertEqual((seen, [e["id"] for e in data["edges"]], data["truncated"]), ({"a": 0, "c": 1, "d": 1}, ["r1", "r2"], False))
+        data, seen = self.graph(element_id="a", types=[])
+        self.assertEqual((seen, data["edges"], data["truncated"]), ({"a": 0}, [], False))
+
 
 class CommonTests(CheckCase):
     @needs_api(5)
@@ -277,34 +359,73 @@ class CommonTests(CheckCase):
         self.assertEqual(len(result["findings"]), CHECK_FINDINGS_MAX)
 
     @needs_api(5)
-    def test_t_ver_007_02_too_much_to_check_is_never_a_pass(self):
-        stub = self.stub()
-        self.client = self.server(stub.port)
-        reply = lambda data: (200, {"ok": True, "data": data}, "application/json")  # noqa: E731
-        good = {"id": "r", "type": "Requirement", "name": "r", "documentation": None, "properties": {}, "stereotypes": [
-            {"name": "Requirement", "profile": "SysML", "values": {"Id": None, "Text": "It shall take 5 s."}}]}
-        root = {**ELEMENT, "id": "root", "type": "Package", "depth": 0, "child_count": CHECK_ELEMENTS_MAX + 500}
+    def test_t_ver_007_02_the_first_5000_elements(self):
+        """5.7.4 B2: depth-first order decides which elements are read, so every server gives the same answer."""
+        filler = lambda parent, start, stop: [(f"c{i}", "Class", parent) for i in range(start, stop)]  # noqa: E731
+        ends = [("early", "Requirement", "root"), ("group", "Package", "root")]
+        tags = {i: {"Requirement": {"Id": None, "Text": "It shall take 5 s."}} for i in ("early", "last", "beyond")}
+        for total, complete, found in ((CHECK_ELEMENTS_MAX, True, ("early", "last")), (CHECK_ELEMENTS_MAX + 1, False, ("early", "last"))):
+            with self.subTest(total=total):
+                rows = [("root", "Package", None)] + ends + filler("group", 0, CHECK_ELEMENTS_MAX - 4) + [("last", "Requirement", "root")]
+                rows += [("beyond", "Requirement", "root")][:total - CHECK_ELEMENTS_MAX]
+                self.assertEqual(len(rows), total)
+                self.big_model(rows, tags)
+                result = self.check("requirements", root_id="root")
+                self.assertEqual((result["complete"], result["checked_count"], result["passed"]), (complete, 2, False))
+                self.assert_findings(result, *(("id_missing", i) for i in found))
+                reads = len(self.plugin.requests_to("/api/v1/elements/tree")) + len(self.plugin.requests_to("/api/v1/elements/query"))
+                self.assertLess(reads, 50, "an element with no children need not be asked for (child_count)")
 
-        def tree(seen):
-            if seen.body["root_id"] == "root":
-                return reply({"items": [root], "truncated": True})
-            return reply({"items": [{**ELEMENT, "id": seen.body["root_id"], "type": "Block", "depth": 0, "child_count": 0}], "truncated": False})
+    @needs_api(5)
+    def test_t_ver_007_05_what_was_not_read_is_not_judged(self):
+        """Beyond 5,000 elements no finding may rest on what was left out, and nothing is said to be missing."""
+        big = [(f"c{i}", "Class", "root") for i in range(CHECK_ELEMENTS_MAX + 100)]
+        for name, type_ in (("requirements", "Package"), ("traceability", "Requirement"), ("interfaces", "InterfaceBlock"), ("activity", "Activity")):
+            with self.subTest(check=name):
+                self.big_model([("root", type_, None)] + big + [("late", "Requirement", "root"), ("flow", "FlowProperty", "root")])
+                result = self.check(name, **{"activity_id" if name == "activity" else "root_id": "root"})
+                self.assertEqual((result["complete"], result["passed"], result["findings"]), (False, False, []))
+                self.assertEqual(result["checked_count"], 1 if name == "interfaces" else 0)
 
-        def children(seen):
-            start = int(seen.body.get("cursor") or 0)
-            stop = min(start + seen.body.get("limit", 100), root["child_count"])
-            return reply({"items": [{**ELEMENT, "id": f"c{i}"} for i in range(start, stop)],
-                          "next_cursor": str(stop) if stop < root["child_count"] else None})
-        stub.overrides.update({"/api/v1/elements/tree": tree, "/api/v1/elements/query": children,
-                               "/api/v1/elements/{id}/specification": lambda seen: reply(good)})
-        result = self.assert_tool_ok(self.client.call_tool("cameo_check_requirements", {"root_id": "root"}))
-        self.assertEqual((result["complete"], result["passed"]), (False, False))
-        stub.overrides["/api/v1/elements/tree"] = lambda seen: reply({"items": [
-            {**ELEMENT, "id": "root", "type": "Requirement", "depth": 0, "child_count": root["child_count"]}], "truncated": True})
-        good["stereotypes"][0]["values"]["Id"] = "R-1"
-        result = self.assert_tool_ok(self.client.call_tool("cameo_check_requirements", {"root_id": "root"}))
-        self.assertEqual([f["severity"] for f in result["findings"] if f["severity"] == "error"], [])
-        self.assertEqual((result["complete"], result["passed"]), (False, False))
+    @needs_api(5)
+    def test_t_ver_007_06_a_check_has_a_time_limit(self):
+        """CL-MCP-003 B12: a check answers with what it has, and never calls that a pass."""
+        rows = [("root", "Package", None)] + [(f"r{i}", "Requirement", "root") for i in range(40)]
+        slow = "/api/v1/elements/{id}/specification"
+        self.big_model(rows, {f"r{i}": {"Requirement": {"Id": f"R-{i}", "Text": "It shall take 5 s."}} for i in range(40)}, **{CHECK_TIMEOUT_ENV: "2"})
+        self.plugin.delays[slow] = 0.3
+        started = time.monotonic()
+        result = self.check("requirements", root_id="root")
+        self.assertLess(time.monotonic() - started, 4.0)
+        self.assertEqual((result["complete"], result["passed"], result["findings"]), (False, False, []))
+        self.assertTrue(1 <= result["checked_count"] < 40, result)
+        self.plugin.delays = {"/api/v1/elements/tree": 5.0}                 # nothing was read at all
+        self.assert_tool_error(self.client.call_tool("cameo_check_requirements", {"root_id": "root"}), "TIMEOUT", {"timeout_s": 2})
+        self.big_model([(f"n{i}", "Class", None) for i in range(20)], None,
+                       [(f"e{i}", "Trace", "n0", f"n{i}") for i in range(1, 20)], **{CHECK_TIMEOUT_ENV: "2"})
+        self.plugin.delays["/api/v1/elements/{id}"] = 0.3
+        data = self.assert_tool_ok(self.client.call_tool("cameo_get_trace_graph", {"element_id": "n0"}))
+        self.assertIs(data["truncated"], True)
+        self.assertTrue(1 <= len(data["nodes"]) < 20, data)
+
+    @needs_api(5)
+    def test_t_ver_007_07_replies_that_break_their_clause(self):
+        element = {"id": "root", "type": "Requirement", "name": "r", "parent_id": None, "applied_stereotypes": [], "depth": 0, "child_count": 0}
+        spec = "/api/v1/elements/{id}/specification"
+        for label, path, data in (
+                ("another root", "/api/v1/elements/tree", {"items": [{**element, "id": "other"}], "truncated": False}),
+                ("no items", "/api/v1/elements/tree", {"items": [], "truncated": False}),
+                ("no child_count", "/api/v1/elements/tree", {"items": [{k: v for k, v in element.items() if k != "child_count"}], "truncated": False}),
+                ("not a list", "/api/v1/elements/tree", {"items": {}, "truncated": False}),
+                ("no stereotypes", spec, {"id": "root", "properties": {}})):
+            with self.subTest(case=label):
+                self.big_model([("root", "Requirement", None)], {"root": REQUIREMENT})
+                self.plugin.overrides[path] = lambda seen, data=data: (200, {"ok": True, "data": data}, "application/json")
+                self.assert_tool_error(self.client.call_tool("cameo_check_requirements", {"root_id": "root"}),
+                                       "PLUGIN_PROTOCOL_ERROR", {"http_status": 200})
+        self.big_model([("n", "Class", None)])                              # a cursor that leads back to itself never ends
+        self.plugin.overrides["/api/v1/relationships/query"] = lambda seen: (200, {"ok": True, "data": {"items": [], "next_cursor": "same"}}, "application/json")
+        self.assert_tool_error(self.client.call_tool("cameo_get_trace_graph", {"element_id": "n"}), "PLUGIN_PROTOCOL_ERROR", {"http_status": 200})
 
     @needs_api(5)
     def test_t_ver_007_03_a_plugin_that_does_not_know_the_relationship_types(self):

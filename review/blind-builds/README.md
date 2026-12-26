@@ -6,5 +6,9 @@ Not part of the implementer package: a later blind build must not see it.
 | Date | Built | First run | After its own fix | Defects |
 | --- | --- | --- | --- | --- |
 | 2026-12-25 | Phase 1 MCP server (`2026-12-25-phase1-server/`) | 25 of 29 passed | 29 of 29 | 30 notes, logged as CD-013 to CD-025, closed the same day |
+| 2026-12-26 | Version 5 MCP server, all 40 tools (`2026-12-26-phases1-5-server/`) | 60 of 64 passed | 64 of 64 | 31 notes, logged as CD-026 to CD-037, closed the same day |
 
-The kept server was built before those fixes. It fails T-MCP-002-19, T-MCP-003-12 and T-MCP-003-13 of today's suite.
+Each server is kept as it was built, before those fixes, so neither is the version to use. The first fails T-MCP-002-19, T-MCP-003-12 and T-MCP-003-13 of today's suite.
+
+The second fails 7 of today's 72 tests, all on rules that its notes led to: T-MCP-001-07 and T-VER-007-06 (the time limit
+for a check), T-VER-002-03, T-VER-003-04, T-VER-007-02, T-VER-007-05 and T-VER-007-07.
