@@ -1,0 +1,47 @@
+== by hand against the separately started fake plugin
+initialize {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {}}, 'serverInfo': {'name': 'cameo-mcp-server', 'version': '1.0.0'}}
+tools/list ['cameo_status', 'cameo_get_capabilities', 'cameo_get_project', 'cameo_create_element', 'cameo_get_element', 'cameo_query_elements', 'cameo_delete_element']
+cameo_status {} -> ok {"plugin_version": "fake-0.2.0", "api_version": 1, "cameo_version": null, "project_open": true, "port": 46047, "compatibility": {"clientCompatible": true, "client_api_version": 1, "plugin_api_version": 1, "missing_routes": []}}
+cameo_get_project {} -> ok {"name": "Fake Project", "file_path": null, "root_model_id": "el-ac5bbe13721f"}
+cameo_create_element {'type': 'Package', 'name': 'Hand é', 'parent_id': 'el-ac5bbe13721f'} -> ok {"id": "el-34b49d3f0222", "type": "Package", "name": "Hand \u00e9", "parent_id": "el-ac5bbe13721f", "applied_stereotypes": []}
+cameo_get_element {'id': 'el-34b49d3f0222'} -> ok {"id": "el-34b49d3f0222", "type": "Package", "name": "Hand \u00e9", "parent_id": "el-ac5bbe13721f", "applied_stereotypes": []}
+read back equal: True
+cameo_query_elements {'parent_id': 'el-ac5bbe13721f'} -> ok {"items": [{"id": "el-34b49d3f0222", "type": "Package", "name": "Hand \u00e9", "parent_id": "el-ac5bbe13721f", "applied_stereotypes": []}], "next_cursor": null}
+-- id 'query' (A-5)
+cameo_get_element {'id': 'query'} -> ERROR {"code": "PLUGIN_OUT_OF_SYNC", "message": "The plugin does not serve GET /api/v1/elements/{id}. Redeploy the matching plugin.", "details": {"method": "GET", "path": "/api/v1/elements/{id}"}}
+server exit 0
+fake stopped -15
+== scripted replies the suite does not cover
+-- body cut short
+cameo_create_element {'type': 'Class', 'name': 'c', 'parent_id': 'p'} -> ERROR {"code": "PLUGIN_UNREACHABLE", "message": "No complete reply from the Cameo plugin on 127.0.0.1:46363: [Errno 104] Connection reset by peer. Is Cameo running with the plugin?", "details": {"port": 46363}}
+   0.1 s, requests 2
+-- headers cut short
+cameo_create_element {'type': 'Class', 'name': 'c', 'parent_id': 'p'} -> ERROR {"code": "PLUGIN_UNREACHABLE", "message": "No complete reply from the Cameo plugin on 127.0.0.1:44299: [Errno 104] Connection reset by peer. Is Cameo running with the plugin?", "details": {"port": 44299}}
+   0.1 s, requests 2
+-- closed at once
+cameo_create_element {'type': 'Class', 'name': 'c', 'parent_id': 'p'} -> ERROR {"code": "PLUGIN_UNREACHABLE", "message": "No complete reply from the Cameo plugin on 127.0.0.1:33199: connection closed before the end of the headers. Is Cameo running with the plugin?", "details": {"port": 33199}}
+   0.1 s, requests 2
+-- not HTTP
+cameo_create_element {'type': 'Class', 'name': 'c', 'parent_id': 'p'} -> ERROR {"code": "PLUGIN_PROTOCOL_ERROR", "message": "The program on the plugin's port sent a reply that is not a bridge reply (HTTP status None).", "details": {"http_status": null}}
+   0.1 s, requests 2
+-- plugin TIMEOUT
+cameo_create_element {'type': 'Class', 'name': 'c', 'parent_id': 'p'} -> ERROR {"code": "TIMEOUT", "message": "m", "details": {"started": true}}
+   0.1 s, requests 2
+-- dribble past the limit
+cameo_create_element {'type': 'Class', 'name': 'c', 'parent_id': 'p'} -> ERROR {"code": "TIMEOUT", "message": "The plugin did not answer within 1.5 s. A write may still have been committed: read back before repeating it.", "details": {"timeout_s": 1.5}}
+   1.6 s, requests 2
+-- request head sent: b'POST /api/v1/elements HTTP/1.1\r\nHost: 127.0.0.1:40525\r\nAccept-Encoding: identity\r\nContent-Length: 48\r\nAccept: application/json\r\nConnection: close\r\nContent-Type: application/json\r\n\r\n'
+-- failure envelope from capabilities (A-1)
+cameo_get_project {} -> ERROR {"code": "PLUGIN_INCOMPATIBLE", "message": "This server and the Cameo plugin do not match. Redeploy the plugin, then call cameo_status.", "details": {"plugin_api_version": null, "missing_routes": [{"method": "GET", "path": "/api/v1/capabilities"}, {"method": "POST", "path": "/api/v1/elements"}, {"method": "POST", "path": "/api/v1/elements/query"}, {"method": "GET", "path": "/api/v1/elements/{id}"}, {"method": "POST",
+-- stdin closed with a 1 s request running
+   exit 0 after 0.6 s, reply delivered: True
+-- stdin closed with a 20 s request running
+   exit 0 after 4.0 s, reply delivered: False
+-- malformed input
+   b'nope' b'{"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "Not a JSON message: Expecting value: line 1 column 1 (char 0)"}}\n'
+   b'[]' b'{"jsonrpc": "2.0", "id": null, "error": {"code": -32600, "message": "A message must be one JSON object"}}\n'
+   b'{"jsonrpc":"2.0","id":null,"method":"ping"}' b'{"jsonrpc": "2.0", "id": null, "error": {"code": -32600, "message": "Not a JSON-RPC 2.0 request"}}\n'
+   b'{"jsonrpc":"2.0","id":1}' b'{"jsonrpc": "2.0", "id": 1, "error": {"code": -32600, "message": "Not a JSON-RPC 2.0 request"}}\n'
+   b'\xff' b'{"jsonrpc": "2.0", "id": null, "error": {"code": -32700, "message": "Not a JSON message: \'utf-8\' codec can\'t decode byte 0xff in position 0: invalid start byte"}}\n'
+   b'{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"cameo_status","arguments":null}}' b'{"jsonrpc": "2.0", "id": 5, "error": {"code": -32602, "message": "arguments must be an object"}}\n'
+exit 0

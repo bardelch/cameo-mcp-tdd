@@ -11,8 +11,11 @@ from __future__ import annotations
 import http.client
 import json
 import os
+import queue
 import socket
 import sys
+import threading
+import time
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote
 
@@ -125,6 +128,9 @@ FAULTS = (
     "encode_keep_slash", "validate_create", "jsonrpc_errors_for_tool_failures", "single_timeout",
     "retry_writes", "log_to_stdout", "html_404_protocol_error", "missing_routes_unsorted",
     "ignore_port_env", "contact_plugin_on_initialize", "default_on_bad_config", "pass_route_not_found",
+    # after blind build 1
+    "hold_failed_check", "status_keeps_result", "no_sent_flag", "connect_timeout_code", "limit_per_read", "loose_envelope",
+    "wrong_content_type", "query_out_of_sync", "exit_waits_for_request", "ignore_malformed", "run_notifications",
     # version 2
     "phase2_needed_by_all", "phase2_unchecked", "path_id_in_body", "no_unavailable_tools", "phase2_read_timeout",
     # version 4
@@ -173,30 +179,77 @@ class Bridge:
         self.port, self.read_s, self.write_s, self.faults = port, read_s, write_s, faults
         self.compat: Optional[Dict[str, Any]] = None   # held check result (CL-MCP-003 B1)
 
-    # ---- one plugin request (CL-MCP-002 B1, B5; CL-MCP-003 B6, B7) ----
-    def request(self, method: str, template: str, path: str, body: Any, timeout_s: float) -> Dict[str, Any]:
+    def _exchange(self, method: str, path: str, body: Any, timeout_s: float) -> Tuple[int, bytes]:
+        """One HTTP exchange within timeout_s in all, from connecting to the last byte (CL-MCP-003 B6, B7)."""
+        def unreachable(sent: bool) -> ToolError:
+            if "keep_result_after_unreachable" not in self.faults:
+                self.compat = None
+            details = {"port": self.port, **({"sent": True} if sent and "no_sent_flag" not in self.faults else {})}
+            return ToolError("PLUGIN_UNREACHABLE", f"no complete reply from 127.0.0.1:{self.port}", details)
+
+        late = ToolError("TIMEOUT", f"no reply within {timeout_s} s", {"timeout_s": timeout_s})
+        ends = time.monotonic() + timeout_s
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=timeout_s)   # A-003, A-004
         try:
+            conn.connect()
+        except TimeoutError:
+            raise late if "connect_timeout_code" in self.faults else unreachable(False)
+        except OSError:
+            raise unreachable(False)
+        sock, expired = conn.sock, threading.Event()    # http.client drops conn.sock when a reply says Connection: close
+
+        def expire() -> None:
+            expired.set()
+            try:
+                sock.shutdown(socket.SHUT_RDWR)         # wakes a blocked read
+            except OSError:
+                pass
+        watchdog = threading.Timer(max(0.0, ends - time.monotonic()), expire)
+        watchdog.daemon = True
+        try:
+            if "limit_per_read" in self.faults:
+                sock.settimeout(timeout_s)
+            else:
+                sock.settimeout(None)
+                watchdog.start()
             data = None if body is None else json.dumps(body).encode("utf-8")
-            headers = {"Content-Type": "application/json"} if data is not None else {}
+            headers = {"Content-Type": "text/plain" if "wrong_content_type" in self.faults else "application/json"} if data is not None else {}
             conn.request(method, path, body=data, headers=headers)
             reply = conn.getresponse()
             status, raw = reply.status, reply.read()
-        except (socket.timeout, TimeoutError):
-            raise ToolError("TIMEOUT", f"no reply within {timeout_s} s", {"timeout_s": timeout_s})
-        except (ConnectionError, http.client.HTTPException, OSError):
-            if "keep_result_after_unreachable" not in self.faults:
-                self.compat = None
-            raise ToolError("PLUGIN_UNREACHABLE", f"no plugin answered on 127.0.0.1:{self.port}", {"port": self.port})
+            if expired.is_set():
+                raise late
+            return status, raw
+        except TimeoutError:
+            raise late
+        except (OSError, http.client.HTTPException) as exc:
+            if expired.is_set():
+                raise late
+            if isinstance(exc, (http.client.BadStatusLine, http.client.UnknownProtocol, http.client.LineTooLong)) \
+                    and not isinstance(exc, http.client.RemoteDisconnected):
+                raise ToolError("PLUGIN_PROTOCOL_ERROR", "the reply is not HTTP", {"http_status": None})
+            raise unreachable(True)
         finally:
+            watchdog.cancel()
             conn.close()
+
+    # ---- one plugin request (CL-MCP-002 B1, B5; CL-MCP-003 B6, B7) ----
+    def request(self, method: str, template: str, path: str, body: Any, timeout_s: float) -> Dict[str, Any]:
+        if method == "GET" and "query_out_of_sync" not in self.faults:         # CL-MCP-002 B3: no such ID can exist
+            for base, ids, code in (("/api/v1/elements/", ("query", "tree"), "ELEMENT_NOT_FOUND"),
+                                    ("/api/v1/diagrams/", ("query",), "DIAGRAM_NOT_FOUND")):
+                if path in [base + i for i in ids]:
+                    raise ToolError(code, "this ID names a route", {"id": path[len(base):]})
+        status, raw = self._exchange(method, path, body, timeout_s)
         try:
             envelope = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, ValueError):
             envelope = None
+        error = envelope.get("error") if isinstance(envelope, dict) else None
         ok = isinstance(envelope, dict) and isinstance(envelope.get("ok"), bool) and (
             isinstance(envelope.get("data"), dict) if envelope["ok"] else
-            isinstance(envelope.get("error"), dict) and isinstance(envelope["error"].get("code"), str))
+            isinstance(error, dict) and isinstance(error.get("code"), str)
+            and ("loose_envelope" in self.faults or isinstance(error.get("message"), str) and isinstance(error.get("details"), dict)))
         if not ok:
             if status == 404 and "html_404_protocol_error" not in self.faults:
                 raise ToolError("PLUGIN_OUT_OF_SYNC", f"{method} {template} is not served",
@@ -213,7 +266,12 @@ class Bridge:
 
     # ---- compatibility (CL-MCP-003 B1, B2, B3) ----
     def check(self) -> Dict[str, Any]:
-        caps = self.request("GET", CAPS_ROUTE[1], CAPS_ROUTE[1], None, self.read_s)
+        try:
+            caps = self.request("GET", CAPS_ROUTE[1], CAPS_ROUTE[1], None, self.read_s)
+        except ToolError:                                                # B3: returned as it is, never held
+            if "hold_failed_check" not in self.faults:
+                raise
+            caps = {}
         api = caps.get("api_version")
         api = api if type(api) is int else None
         minimum = caps.get("min_client_api_version")
@@ -312,6 +370,8 @@ class Bridge:
             raise
 
     def status(self) -> Dict[str, Any]:                                  # CL-MCP-003 B5
+        if "status_keeps_result" not in self.faults:
+            self.compat = None
         data = self.request("GET", STATUS_ROUTE[1], STATUS_ROUTE[1], None, self.read_s)
         try:
             compat = self.check()
@@ -368,9 +428,8 @@ def main() -> int:
         port, read_s, write_s = 18740, 10.0, 30.0
     bridge = Bridge(port, read_s, write_s, faults)
     # MCP stdio is UTF-8 with bare \n line ends. Python's defaults on Windows are the ANSI code
-    # page and \r\n, so set both explicitly.
-    for stream in (sys.stdin, sys.stdout):
-        stream.reconfigure(encoding="utf-8", newline="\n" if stream is sys.stdout else None)
+    # page and \r\n, so set both explicitly. Input is read as bytes, so a bad line is that line's problem only.
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     out = sys.stdout
 
     def send(message: Dict[str, Any]) -> None:
@@ -380,20 +439,45 @@ def main() -> int:
     if "log_to_stdout" in faults:
         out.write("cameo-mcp-server starting\n")
         out.flush()
-    for line in sys.stdin:
+    lines: "queue.Queue[Optional[bytes]]" = queue.Queue()
+    finished = threading.Event()
+
+    def read_stdin() -> None:                                            # CL-MCP-001 B4
+        for line in sys.stdin.buffer:
+            lines.put(line)
+        lines.put(None)
+        if "exit_waits_for_request" not in faults and not finished.wait(3.0):
+            os._exit(0)                                                  # a request is still running: give it up
+
+    threading.Thread(target=read_stdin, daemon=True).start()
+
+    def refuse(rid: Any, code: int, message: str) -> None:
+        if "ignore_malformed" not in faults:
+            send({"jsonrpc": "2.0", "id": rid, "error": {"code": code, "message": message}})
+
+    while True:
+        line = lines.get()
+        if line is None:
+            break
         if not line.strip():
             continue
         try:
-            msg = json.loads(line)
-        except ValueError:
-            send({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "parse error"}})
+            msg = json.loads(line.decode("utf-8"))
+        except (ValueError, RecursionError):                             # CL-MCP-001 B7
+            refuse(None, -32700, "parse error")
             continue
-        if not isinstance(msg, dict) or "method" not in msg:
-            continue                                                     # replies to us, or junk
-        rid, method, params = msg.get("id"), msg["method"], msg.get("params") or {}
-        is_request = "id" in msg
-        if not is_request:
-            continue                                                     # CL-MCP-001 B3: notifications
+        if isinstance(msg, dict) and "method" not in msg and ("result" in msg or "error" in msg):
+            continue                                                     # a reply to us; we ask nothing
+        is_request = isinstance(msg, dict) and "id" in msg
+        rid = msg["id"] if is_request and isinstance(msg["id"], (str, int)) and not isinstance(msg["id"], bool) else None
+        if not isinstance(msg, dict) or not isinstance(msg.get("method"), str) or (is_request and rid is None):
+            refuse(rid, -32600, "not a JSON-RPC request")
+            continue
+        method, params = msg["method"], msg.get("params") if isinstance(msg.get("params"), dict) else {}
+        if not is_request:                                               # CL-MCP-001 B3: notifications
+            if "run_notifications" in faults and method == "tools/call":
+                bridge.call(params.get("name"), params.get("arguments", {}))
+            continue
         reply: Dict[str, Any] = {"jsonrpc": "2.0", "id": rid}
         if method == "initialize":                                       # CL-MCP-001 B1, B2
             if "contact_plugin_on_initialize" in faults:
@@ -423,4 +507,5 @@ def main() -> int:
         else:
             reply["error"] = {"code": -32601, "message": f"method not found: {method}"}
         send(reply)
+    finished.set()
     return 0

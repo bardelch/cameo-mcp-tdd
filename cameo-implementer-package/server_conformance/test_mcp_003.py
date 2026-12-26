@@ -1,5 +1,6 @@
 """CL-MCP-003 Plugin guard: compatibility, reachability and timeouts.
 Also T-HSK-001-04 and T-HSK-002-05, the layer-C tests named in CL-HSK-001 and CL-HSK-002."""
+import socket
 import time
 
 from contract_constants import ROUTES_BY_API, ROUTES_V1, STATUS_COMPATIBILITY_FIELDS_BY_API, STATUS_FIELDS, TOOLS_BY_API
@@ -138,13 +139,74 @@ class GuardTests(ServerCase):
     def test_t_mcp_003_05_protocol_errors(self):
         for reply, status in [(raw(500, b"<html>boom</html>"), 500), (raw(200, b"not json", "application/json"), 200),
                               (raw(200, b'{"data": {}}', "application/json"), 200),
-                              (raw(502, b'["ok"]', "application/json"), 502)]:
+                              (raw(502, b'["ok"]', "application/json"), 502),
+                              (raw(422, b'{"ok": false, "error": {"code": "X", "details": {}}}', "application/json"), 422),
+                              (raw(422, b'{"ok": false, "error": {"code": "X", "message": "x"}}', "application/json"), 422)]:
             with self.subTest(status=status):
                 stub = self.stub()
                 stub.overrides["/api/v1/project"] = reply
                 client = self.server(stub.port)
                 self.assert_tool_error(client.call_tool("cameo_get_project"), "PLUGIN_PROTOCOL_ERROR",
                                        {"http_status": status})
+
+    def test_t_mcp_003_12_when_the_held_result_goes(self):
+        """B1, B3 and B5: a failed check is returned as it is and not held; any status call drops the held result."""
+        stub = self.stub()
+        client = self.server(stub.port)
+        stub.overrides[CAPS] = error("INTERNAL_ERROR", 500, {"why": "busy"})
+        self.assert_tool_error(client.call_tool("cameo_get_project"), "INTERNAL_ERROR", {"why": "busy"})
+        del stub.overrides[CAPS]
+        del stub.seen[:]
+        self.assert_tool_ok(client.call_tool("cameo_get_capabilities"))
+        self.assertEqual([s.raw_path for s in stub.seen], [CAPS, CAPS], "the check, then the tool's own request")
+        stub.overrides["/api/v1/status"] = error("INTERNAL_ERROR", 500)
+        self.assert_tool_error(client.call_tool("cameo_status"), "INTERNAL_ERROR")
+        del stub.seen[:]
+        self.assert_tool_ok(client.call_tool("cameo_get_project"))
+        self.assertEqual([s.raw_path for s in stub.seen], [CAPS, "/api/v1/project"])
+
+    def test_t_mcp_003_13_a_request_that_was_sent_says_so(self):
+        """B7: the plugin may have carried out a request whose reply was lost."""
+        cut = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 500\r\n\r\n{\"ok\": tr"
+        for name, script in (("no reply", lambda c: None), ("half a reply", lambda c: c.sendall(cut))):
+            for tool, args in (("cameo_create_element", {"type": "Class", "name": "c", "parent_id": "p"}), ("cameo_get_project", {})):
+                with self.subTest(case=name, tool=tool):
+                    plugin = self.raw_plugin(script)
+                    client = self.server(plugin.port)
+                    self.assert_tool_error(client.call_tool(tool, args), "PLUGIN_UNREACHABLE", {"port": plugin.port, "sent": True})
+                    self.assertEqual(len(plugin.requests), 1, "never retried")
+        port = free_port()
+        self.assert_tool_error(self.server(port).call_tool("cameo_get_project"), "PLUGIN_UNREACHABLE", {"port": port})
+
+    def test_t_mcp_003_14_not_http(self):
+        plugin = self.raw_plugin(lambda c: c.sendall(b"220 mail.example ready\r\n"))
+        self.assert_tool_error(self.server(plugin.port).call_tool("cameo_get_project"), "PLUGIN_PROTOCOL_ERROR", {"http_status": None})
+
+    def test_t_mcp_003_15_the_limit_covers_the_whole_request(self):
+        def dribble(connection):
+            connection.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 100\r\n\r\n")
+            for _ in range(40):
+                connection.sendall(b" ")
+                time.sleep(0.2)
+        client = self.server(self.raw_plugin(dribble).port, CAMEO_BRIDGE_READ_TIMEOUT_S="1")
+        started = time.monotonic()
+        self.assert_tool_error(client.call_tool("cameo_get_project"), "TIMEOUT", {"timeout_s": 1})
+        self.assertLess(time.monotonic() - started, 4.0)
+
+    def test_t_mcp_003_16_no_connection_is_unreachable_not_a_timeout(self):
+        """B7. A full listen queue leaves a connection attempt hanging; where it is refused instead, that works too."""
+        listener = socket.socket()
+        self.addCleanup(listener.close)
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(0)
+        for _ in range(8):
+            filler = socket.socket()
+            self.addCleanup(filler.close)
+            filler.setblocking(False)
+            filler.connect_ex(listener.getsockname())
+        port = listener.getsockname()[1]
+        client = self.server(port, CAMEO_BRIDGE_READ_TIMEOUT_S="0.5")
+        self.assert_tool_error(client.call_tool("cameo_get_project"), "PLUGIN_UNREACHABLE", {"port": port})
 
     def test_t_mcp_003_06_timeouts_by_kind_and_no_retries(self):
         stub = self.stub()

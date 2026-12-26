@@ -34,6 +34,7 @@ FAULTS = (
     "capabilities_missing_route", "decode_before_split", "template_shadows_literal",
     "get_omits_stereotypes", "type_filter_follows_subtyping", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
+    "any_content_type",
     # v0.5
     "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
 ) + PHASE2_FAULTS + PHASE3_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
@@ -384,6 +385,9 @@ class _Handler(BaseHTTPRequestHandler):
             methods, params = match
             if method not in methods:
                 raise ApiError("METHOD_NOT_ALLOWED", f"{method} is not allowed on {raw_path}")
+            ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if raw and ctype != "application/json" and "any_content_type" not in model.faults:   # G-013
+                raise _invalid("content_type")
             status, payload = methods[method](model, params, raw)
             if method == "POST" and not raw_path.endswith(("/query", "/tree", "/save", "/image", "/run")) and payload["data"].get("preview") is not True:
                 model.unsaved = True

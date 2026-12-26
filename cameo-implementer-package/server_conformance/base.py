@@ -15,7 +15,7 @@ from contract_constants import RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_
 from fake_plugin.server import FakePlugin
 
 from .mcp_client import McpClient
-from .stub_plugin import StubPlugin
+from .stub_plugin import RawPlugin, StubPlugin
 
 
 def server_command() -> str:
@@ -67,6 +67,11 @@ class ServerCase(unittest.TestCase):
         stub = StubPlugin(port, api or server_api()).start()
         self.addCleanup(stub.stop)
         return stub
+
+    def raw_plugin(self, script) -> RawPlugin:
+        plugin = RawPlugin(server_api(), script)
+        self.addCleanup(plugin.stop)
+        return plugin
 
     def fake(self, scenario: str = "sysml-project") -> FakePlugin:
         fake = FakePlugin(scenario, api_version=server_api()).start()

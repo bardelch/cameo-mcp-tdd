@@ -115,3 +115,44 @@ class TransportTests(ServerCase):
             with self.subTest(line=line[:80]):
                 message = json.loads(line.decode("utf-8"))
                 self.assertEqual(message.get("jsonrpc"), "2.0")
+
+    def test_t_mcp_001_10_exits_while_a_request_is_running(self):
+        """B4 holds although the plugin takes longer than 5 s to answer."""
+        stub = self.stub()
+        client = self.server(stub.port)
+        self.assert_tool_ok(client.call_tool("cameo_get_project"))
+        stub.delays["/api/v1/elements"] = 12.0
+        client.send({"jsonrpc": "2.0", "id": 99, "method": "tools/call", "params": {
+            "name": "cameo_create_element", "arguments": {"type": "Class", "name": "c", "parent_id": "p"}}})
+        deadline = time.monotonic() + 5
+        while not stub.requests_to("/api/v1/elements") and time.monotonic() < deadline:
+            time.sleep(0.05)
+        self.assertEqual(client.close(timeout=6.0), 0)
+
+    def test_t_mcp_001_11_malformed_messages(self):
+        client = self.server(free_port())
+        cases = [(b"{nope", -32700), (b"\xff\xfe", -32700), (b"[]", -32600), (b"3", -32600),
+                 (b'[{"jsonrpc": "2.0", "id": 1, "method": "ping"}]', -32600), (b'{"jsonrpc": "2.0", "id": null, "method": "ping"}', -32600),
+                 (b'{"jsonrpc": "2.0", "id": true, "method": "ping"}', -32600), (b'{"jsonrpc": "2.0", "id": {}, "method": "ping"}', -32600)]
+        for line, code in cases:
+            with self.subTest(line=line):
+                client.proc.stdin.write(line + b"\n")
+                client.proc.stdin.flush()
+                (reply,) = client.drain(1.5)
+                self.assert_jsonrpc_error(reply, code)
+                self.assertIsNone(reply["id"])
+        client.send({"jsonrpc": "2.0", "id": 5})
+        (reply,) = client.drain(1.5)
+        self.assert_jsonrpc_error(reply, -32600)
+        self.assertEqual(reply["id"], 5)
+        client.proc.stdin.write(b"\n")
+        client.send({"jsonrpc": "2.0", "id": 6, "result": {}})          # a reply to a request we never made
+        self.assertEqual(client.drain(1.0), [])
+        self.assertEqual(client.request("ping")["result"], {}, "the server must survive all of this")
+
+    def test_t_mcp_001_12_a_tool_call_without_an_id_does_nothing(self):
+        stub = self.stub()
+        client = self.server(stub.port)
+        client.notify("tools/call", {"name": "cameo_get_project", "arguments": {}})
+        self.assertEqual(client.drain(1.0), [])
+        self.assertEqual(stub.seen, [])
