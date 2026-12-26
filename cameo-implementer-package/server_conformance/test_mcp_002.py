@@ -2,7 +2,7 @@
 import base64
 from urllib.parse import quote
 
-from contract_constants import IMAGE_TOOL, PATH_ARGUMENT, TOOLS_BY_API
+from contract_constants import IMAGE_TOOL, PATH_ARGUMENT, RESERVED_IDS, TOOLS_BY_API
 from conformance import client as http
 
 from .base import ServerCase, fake_port, free_port, needs_api, server_api
@@ -61,6 +61,10 @@ class ToolSurfaceTests(ServerCase):
                 self.assertEqual(set(schema.get("properties", {})), set(props))
                 self.assertEqual(set(schema.get("required", [])), set(required))
                 self.assertIs(schema.get("additionalProperties"), False)
+                for prop, rule in schema.get("properties", {}).items():
+                    self.assertIn("type", rule, prop)
+                    self.assertEqual(set(rule) & {"minimum", "maximum", "enum", "const", "pattern", "minLength", "maxLength"}, set(),
+                                     f"{prop}: the plugin judges values, not the schema")
 
     def test_t_mcp_002_02_success_carries_the_plugin_data(self):
         fake, client = self._fake_client("sysml-project")
@@ -96,7 +100,7 @@ class ToolSurfaceTests(ServerCase):
         stub = self.stub()
         client = self.server(stub.port)
         for element_id, encoded in [("a/b", "a%2Fb"), ("sp ace", "sp%20ace"), ("pct%41", "pct%2541"),
-                                    ("é", "%C3%A9"), ("query", "query"), ("A-z.0_~", "A-z.0_~"),
+                                    ("é", "%C3%A9"), ("queries", "queries"), ("A-z.0_~", "A-z.0_~"),
                                     ("?#&+=", "%3F%23%26%2B%3D")]:
             with self.subTest(id=element_id):
                 del stub.seen[:]
@@ -222,6 +226,33 @@ class ToolSurfaceTests(ServerCase):
         del stub.seen[:]
         self.assert_tool_ok(client.call_tool("cameo_status"))
         self.assertEqual([(s.method, s.raw_path) for s in stub.seen], list(TOOLS["cameo_status"][2]))
+
+    def test_t_mcp_002_18_bodies_are_sent_as_json(self):
+        """G-013: a real plugin refuses any other content type."""
+        stub = self.stub()
+        client = self.server(stub.port)
+        for tool, args in [("cameo_create_element", {"type": "Class", "name": "c", "parent_id": "p"}),
+                           ("cameo_query_elements", {"parent_id": "p"}), ("cameo_delete_element", {"id": "e"})] + LATER_CALLS:
+            client.call_tool(tool, args)
+        posts = [s for s in stub.seen if s.method == "POST"]
+        self.assertGreaterEqual(len(posts), 3)
+        for seen in posts:
+            with self.subTest(path=seen.raw_path):
+                self.assertEqual((seen.content_type or "").split(";")[0].strip().lower(), "application/json")
+
+    def test_t_mcp_002_19_ids_that_name_a_route(self):
+        """B3: GET /elements/query would be refused as a wrong method, and a healthy plugin look out of sync."""
+        stub = self.stub()
+        client = self.server(stub.port)
+        self.assert_tool_ok(client.call_tool("cameo_get_project"))
+        del stub.seen[:]
+        for tool, (ids, code) in RESERVED_IDS.items():
+            for one in ids if tool in TOOLS else ():
+                with self.subTest(tool=tool, id=one):
+                    self.assert_tool_error(client.call_tool(tool, {PATH_ARGUMENT[tool]: one}), code, {"id": one})
+        self.assertEqual(stub.seen, [], "such an ID needs no request")
+        self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": "query"}))
+        self.assertEqual([s.raw_path for s in stub.seen], ["/api/v1/elements/query/delete"])
 
     # ---- version 2 servers (contract 5.4.6)
     @needs_api(2)

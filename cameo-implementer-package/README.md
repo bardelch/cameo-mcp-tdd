@@ -47,6 +47,9 @@ Remove-Item Env:CAMEO_SERVER_CMD
 The suite expects a version 1 server (seven tools). For a server with the Phase 2 tools (contract
 5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8) `"4"` for the Phase 4a tools too (5.6.8), or `"5"` for the Phase 5 tools and checks (5.7), and remove it afterwards.
 
+`-S` also hides `site-packages`, so Python finds your package only in the current folder or on
+`PYTHONPATH`: set `$env:PYTHONPATH` to the folder that holds it.
+
 Start Python with `-S` and use only the standard library (contract A-005). On the target
 workstation pip is disabled, and a site-wide `sitecustomize.py` prints a line to stdout at every
 Python start, which would corrupt the MCP stream; `-S` skips it. T-MCP-001-09 checks this.

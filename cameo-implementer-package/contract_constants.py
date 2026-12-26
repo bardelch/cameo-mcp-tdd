@@ -356,6 +356,10 @@ TOOLS = {
     "cameo_query_elements": (QUERY_FIELDS, ("parent_id",), (("POST", "/api/v1/elements/query"),), "read"),
     "cameo_delete_element": (("id", "allow_write"), ("id",), (("POST", "/api/v1/elements/{id}/delete"),), "write"),
 }
+# CL-MCP-002 B3: a GET for one of these would hit a literal segment of another route (G-011), so the server
+# answers for the plugin: tool -> (the IDs that cannot exist, the error).
+RESERVED_IDS = {"cameo_get_element": (("query", "tree"), "ELEMENT_NOT_FOUND"),
+                "cameo_get_diagram": (("query",), "DIAGRAM_NOT_FOUND")}
 STATUS_COMPATIBILITY_FIELDS = ("clientCompatible", "client_api_version", "plugin_api_version", "missing_routes")
 
 # CL-MCP-002 5.4.6: the tools a version 2 server adds. A tool whose route has {id} takes the ID from

@@ -24,6 +24,9 @@ class ConformanceHasTeeth(unittest.TestCase):
     def test_silent_fallback_to_plain_uml_is_caught(self):
         self.assert_detected("sysml_without_profile_ok", "uml-project", "t_elm_001_03")
 
+    def test_accepting_any_content_type_is_caught(self):
+        self.assert_detected("any_content_type", "no-project", "t_glb_001_05")
+
     def test_wrong_error_precedence_is_caught(self):
         self.assert_detected("check_parent_before_type", "sysml-project", "t_elm_001_10b")
 

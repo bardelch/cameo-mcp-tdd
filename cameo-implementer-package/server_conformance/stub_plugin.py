@@ -4,6 +4,7 @@ Unlike fake_plugin it models nothing: it answers each route with a canned succes
 request, and lets a test replace any route's reply, delay it, or change the capabilities.
 """
 import json
+import socket
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,6 +20,7 @@ class Seen(NamedTuple):
     raw_path: str
     body: Optional[Any]   # parsed JSON body, or None when absent
     raw_body: bytes
+    content_type: Optional[str] = None
 
 
 def template_of(raw_path: str) -> Optional[str]:
@@ -99,7 +101,7 @@ class StubPlugin:
                     body = json.loads(raw.decode("utf-8")) if raw else None
                 except ValueError:
                     body = None
-                seen = Seen(self.command, self.path, body, raw)
+                seen = Seen(self.command, self.path, body, raw, self.headers.get("Content-Type"))
                 stub.seen.append(seen)
                 template = template_of(self.path)
                 time.sleep(stub.delays.get(template, 0.0))
@@ -127,6 +129,8 @@ class StubPlugin:
         self.port = self.server.server_address[1]
 
     def default(self, seen: Seen, template: Optional[str]) -> Tuple[int, Any, str]:
+        if template and (seen.method, template) not in ROUTES_V5:            # G-011: GET /elements/query is no element
+            return error("METHOD_NOT_ALLOWED", 405)(seen)
         ok = lambda data: (200, {"ok": True, "data": data}, "application/json")
         if template == "/api/v1/status":
             return ok({"plugin_version": "stub", "api_version": self.api, "cameo_version": None,
@@ -173,3 +177,47 @@ def error(code: str, status: int, details: Optional[Dict[str, Any]] = None):
 
 def raw(status: int, data: bytes, ctype: str = "text/html"):
     return lambda seen: (status, data, ctype)
+
+
+class RawPlugin:
+    """A plugin whose capabilities are fine and whose every other request is handled by `script(connection)`,
+    called once the request has been read. For replies that no HTTP server class would send."""
+
+    def __init__(self, api: int, script: Callable[[socket.socket], None]) -> None:
+        self.capabilities, self.script = StubPlugin(0, api), script
+        self.requests: List[bytes] = []
+        self.listener = socket.create_server(("127.0.0.1", 0))
+        self.port = self.listener.getsockname()[1]
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    def _accept(self) -> None:
+        while True:
+            try:
+                connection, _ = self.listener.accept()
+            except OSError:
+                return
+            threading.Thread(target=self._serve, args=(connection,), daemon=True).start()
+
+    def _serve(self, connection: socket.socket) -> None:
+        with connection:
+            try:
+                data = b""
+                while b"\r\n\r\n" not in data:
+                    data += connection.recv(65536) or b"\r\n\r\n"
+                head, _, body = data.partition(b"\r\n\r\n")
+                length = next((int(h.split(b":")[1]) for h in head.lower().split(b"\r\n") if h.startswith(b"content-length:")), 0)
+                while len(body) < length:
+                    body += connection.recv(65536)
+                if b" /api/v1/capabilities " in head:
+                    reply = json.dumps({"ok": True, "data": self.capabilities.capabilities}).encode("utf-8")
+                    connection.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n"
+                                       b"Content-Length: %d\r\n\r\n" % len(reply) + reply)
+                else:
+                    self.requests.append(head)
+                    self.script(connection)
+            except OSError:
+                pass
+
+    def stop(self) -> None:
+        self.listener.close()
+        self.capabilities.server.server_close()
