@@ -1,0 +1,77 @@
+
+================ fake plugin at API 5
+initialize -> {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "cameo-mcp-server", "version": "5.0.0"}}
+tools/list -> 40 tools: cameo_status, cameo_get_capabilities, cameo_get_project, cameo_create_element, cameo_get_element, cameo_query_elements, cameo_delete_element, cameo_create_relationship, cameo_get_relationships, cameo_create_diagram, cameo_list_diagrams, cameo_get_diagram, cameo_add_to_diagram, cameo_add_diagram_path, cameo_get_specification, cameo_set_specification, cameo_apply_stereotype, cameo_apply_profile, cameo_get_transition, cameo_set_transition, cameo_get_state_behaviors, cameo_set_state_behaviors, cameo_get_containment_tree, cameo_save_project, cameo_get_diagram_image, cameo_move_shapes, cameo_route_paths, cameo_remove_from_diagram, cameo_layout_diagram, cameo_get_display_settings, cameo_set_display_settings, cameo_get_ui_state, cameo_list_validation_suites, cameo_run_validation, cameo_check_requirements, cameo_check_traceability, cameo_check_activity, cameo_check_interfaces, cameo_check_diagram, cameo_get_trace_graph
+
+> cameo_status {}
+  isError=False {"plugin_version": "fake-0.2.0", "api_version": 5, "cameo_version": null, "project_open": true, "port": 60259, "compatibility": {"clientCompatible": true, "client_api_version": 5, "plugin_api_version": 5, "missing_routes": [], "unavailable_tools": []}}
+
+> cameo_get_project {}
+  isError=False {"name": "Fake Project", "file_path": null, "root_model_id": "el-04aea6f4d621"}
+
+> cameo_create_element {"type": "Package", "name": "Hand check", "parent_id": "el-04aea6f4d621"}
+  isError=False {"id": "el-c6630c041946", "type": "Package", "name": "Hand check", "parent_id": "el-04aea6f4d621", "applied_stereotypes": []}
+
+> cameo_create_element {"type": "Block", "name": "Pump", "parent_id": "el-c6630c041946"}
+  isError=False {"id": "el-3dd9ffbe722d", "type": "Block", "name": "Pump", "parent_id": "el-c6630c041946", "applied_stereotypes": ["Block"]}
+
+> cameo_create_element {"type": "Block", "name": "Ger\u00e4t", "parent_id": "el-c6630c041946"}
+  isError=False {"id": "el-e82c88cec92b", "type": "Block", "name": "Ger\u00e4t", "parent_id": "el-c6630c041946", "applied_stereotypes": ["Block"]}
+
+> cameo_create_relationship {"type": "Generalization", "source_id": "el-3dd9ffbe722d", "target_id": "el-e82c88cec92b"}
+  isError=False {"id": "el-95cdb6dd9842", "type": "Generalization", "name": null, "parent_id": "el-3dd9ffbe722d", "source_id": "el-3dd9ffbe722d", "target_id": "el-e82c88cec92b", "part_property_id": null}
+
+> cameo_create_diagram {"type": "BDD", "name": "Structure", "parent_id": "el-c6630c041946"}
+  isError=False {"id": "el-4ef6e2bf743b", "type": "BDD", "name": "Structure", "parent_id": "el-c6630c041946"}
+
+> cameo_add_to_diagram {"diagram_id": "el-4ef6e2bf743b", "element_id": "el-e82c88cec92b", "x": 100, "y": 50}
+  isError=False {"id": "el-8ed2b512f977", "element_id": "el-e82c88cec92b", "x": 100, "y": 50, "width": 120, "height": 60}
+
+> cameo_add_to_diagram {"diagram_id": "el-4ef6e2bf743b", "element_id": "el-3dd9ffbe722d", "x": 100, "y": 300}
+  isError=False {"id": "el-7c2002c10c24", "element_id": "el-3dd9ffbe722d", "x": 100, "y": 300, "width": 120, "height": 60}
+
+> cameo_check_diagram {"diagram_id": "el-4ef6e2bf743b"}
+  isError=False {"check": "diagram", "passed": true, "complete": true, "checked_count": 2, "finding_count": 1, "findings": [{"rule": "relationship_not_drawn", "severity": "warning", "element_id": "el-3dd9ffbe722d", "element_name": null, "message": "Both ends of a Generalization are shown, but it is not", "details": {"relationship_id": "el-95cdb6dd9842", "type": "Generalization", "target_id": "el-e82c88cec92b"}}]}
+
+> cameo_add_diagram_path {"diagram_id": "el-4ef6e2bf743b", "relationship_id": "el-95cdb6dd9842"}
+  isError=False {"id": "el-e28878e87c2b", "relationship_id": "el-95cdb6dd9842", "source_shape_id": "el-7c2002c10c24", "target_shape_id": "el-8ed2b512f977", "points": []}
+
+> cameo_get_diagram {"diagram_id": "el-4ef6e2bf743b"}
+  isError=False {"id": "el-4ef6e2bf743b", "type": "BDD", "name": "Structure", "parent_id": "el-c6630c041946", "shapes": [{"id": "el-7c2002c10c24", "element_id": "el-3dd9ffbe722d", "x": 100, "y": 300, "width": 120, "height": 60}, {"id": "el-8ed2b512f977", "element_id": "el-e82c88cec92b", "x": 100, "y": 50, "width": 120, "height": 60}], "paths": [{"id": "el-e28878e87c2b", "relationship_id": "el-95cdb6dd9842", "source_shape_id": "el-7c2002c10c24", "target_shape_id": "el-8ed2b512f977", "points": []}]}
+
+> cameo_get_diagram_image {"diagram_id": "el-4ef6e2bf743b"}
+  isError=False {"id": "el-4ef6e2bf743b", "format": "png", "scale": 100, "width": 160, "height": 350}
+  image item, image/png, 395 bytes, PNG header True, size (160, 350)
+
+> cameo_check_diagram {"diagram_id": "el-4ef6e2bf743b", "expected_element_ids": ["el-3dd9ffbe722d", "el-e82c88cec92b", "el-95cdb6dd9842"]}
+  isError=False {"check": "diagram", "passed": true, "complete": true, "checked_count": 3, "finding_count": 0, "findings": []}
+
+> cameo_check_requirements {"root_id": "el-c6630c041946"}
+  isError=False {"check": "requirements", "passed": false, "complete": true, "checked_count": 0, "finding_count": 1, "findings": [{"rule": "nothing_to_check", "severity": "error", "element_id": "el-c6630c041946", "element_name": "Hand check", "message": "There is no requirement here", "details": {}}]}
+
+> cameo_get_trace_graph {"element_id": "el-3dd9ffbe722d"}
+  isError=False {"root_id": "el-3dd9ffbe722d", "nodes": [{"id": "el-3dd9ffbe722d", "type": "Block", "name": "Pump", "distance": 0}, {"id": "el-e82c88cec92b", "type": "Block", "name": "Ger\u00e4t", "distance": 1}], "edges": [{"id": "el-95cdb6dd9842", "type": "Generalization", "name": null, "parent_id": "el-3dd9ffbe722d", "source_id": "el-3dd9ffbe722d", "target_id": "el-e82c88cec92b", "part_property_id": null}], "truncated": false}
+
+> cameo_check_diagram {"diagram_id": "query"}
+  isError=True {"code": "DIAGRAM_NOT_FOUND", "message": "No such ID: query", "details": {"id": "query"}}
+
+server exit status 0
+fake stopped, status -15
+
+================ fake plugin at API 1
+initialize -> {"protocolVersion": "2025-06-18", "capabilities": {"tools": {}}, "serverInfo": {"name": "cameo-mcp-server", "version": "5.0.0"}}
+
+> cameo_status {}
+  isError=False {"plugin_version": "fake-0.2.0", "api_version": 1, "cameo_version": null, "project_open": true, "port": 37339, "compatibility": {"clientCompatible": true, "client_api_version": 5, "plugin_api_version": 1, "missing_routes": [{"method": "POST", "path": "/api/v1/diagrams"}, {"method": "POST", "path": "/api/v1/diagrams/query"}, {"method": "GET", "path": "/api/v1/diagrams/{id}"}, {"method": "POST", "path": "/api/v1/diagrams/{id}/display"}, {"method": "POST", "path": "/api/v1/diagrams/{id}/display/query"}, {"method": "POST", "path": "/api/v1/diagrams/{id}/image"}, {"method": "POST", "path": "/api/v1/diagrams/{id}/layout"}, {"method": "POST", "path": "/api/v1/diagrams/{id}/paths"}, {"method": "POST", "path": "/api/v1/diagrams/{id}/paths/route"}, {"method": "POST", "path": "/api/v1/diagrams/{id}/remove"}, {"method": "POST", "path": "/api/v1/diagrams/{id}/shapes"}, {"method": "POST", "path": "/api/v1/diagrams/{id}/shapes/move"}, {"method": "POST", "path": "/api/v1/elements/tree"}, {"method": "POST", "path": "/api/v1/elements/{id}/profiles"}, {"method": "GET", "path": "/api/v1/elements/{id}/specification"}, {"method": "POST", "path": "/api/v1/elements/{id}/specification"}, {"method": "POST", "path": "/api/v1/elements/{id}/stereotypes"}, {"method": "POST", "path": "/api/v1/project/save"}, {"method": "POST", "path": "/api/v1/relationships"}, {"method": "POST", "path": "/api/v1/relationships/query"}, {"method": "GET", "path": "/api/v1/states/{id}/behaviors"}, {"method": "POST", "path": "/ ...
+
+> cameo_get_project {}
+  isError=False {"name": "Fake Project", "file_path": null, "root_model_id": "el-8cbc99964d31"}
+
+> cameo_create_diagram {"type": "BDD", "name": "Structure", "parent_id": "x"}
+  isError=True {"code": "PLUGIN_INCOMPATIBLE", "message": "The plugin (api_version 1) does not offer what cameo_create_diagram needs; cameo_status lists what is missing", "details": {"plugin_api_version": 1, "missing_routes": [{"method": "POST", "path": "/api/v1/diagrams"}]}}
+
+> cameo_check_traceability {"root_id": "x"}
+  isError=True {"code": "PLUGIN_INCOMPATIBLE", "message": "The plugin (api_version 1) does not offer what cameo_check_traceability needs; cameo_status lists what is missing", "details": {"plugin_api_version": 1, "missing_routes": [{"method": "POST", "path": "/api/v1/elements/tree"}, {"method": "POST", "path": "/api/v1/relationships/query"}], "missing_relationship_types": ["Satisfy", "Verify"]}}
+
+server exit status 0
+fake stopped, status -15

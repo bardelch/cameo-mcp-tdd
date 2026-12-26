@@ -12,6 +12,7 @@ STATUS_FIELDS = ("plugin_version", "api_version", "cameo_version", "project_open
 CAMEO_VERSION_JAR_RE = r"core-(\d+(?:\.\d+)*)-(\d+)-[0-9a-f]+\.jar"
 PROJECT_FIELDS = ("name", "file_path", "root_model_id")                                     # CL-PRJ-001 T2
 ELEMENT_FIELDS = ("id", "type", "name", "parent_id", "applied_stereotypes")                 # CL-ELM-001 7.2
+QUERY_ITEM_FIELDS = ELEMENT_FIELDS + ("child_count",)                                         # CL-ELM-002 (D-050)
 REQUEST_FIELDS = ("type", "name", "parent_id", "metaclasses")                               # CL-ELM-001 7.2
 
 # CL-ELM-001 7.2.1 (40 tokens, case-sensitive)
@@ -303,6 +304,8 @@ DIRECTIVES = ("shall", "must", "will")
 VAGUE_TERMS = ("adequate", "and or", "appropriate", "as possible", "easy", "easily", "efficient", "etc", "fast", "flexible",
                "quickly", "robust", "sufficient", "tbc", "tbd", "user friendly")
 CHECK_ELEMENTS_MAX, CHECK_FINDINGS_MAX = 5000, 500
+CHECK_TIMEOUT_S_DEFAULT = 50            # 5.7.6 B12 (CL-MCP-003): one whole check, compatibility check included
+CHECK_TIMEOUT_ENV = "CAMEO_BRIDGE_CHECK_TIMEOUT_S"      # version 5 servers only
 GRAPH_FIELDS = ("root_id", "nodes", "edges", "truncated")                                    # CL-VER-006
 GRAPH_NODE_FIELDS = ("id", "type", "name", "distance")
 GRAPH_DEPTH_DEFAULT, GRAPH_DEPTH_MAX = 2, 5
@@ -341,7 +344,7 @@ ERROR_STATUS = {
 
 # ---------------------------------------------------------------- Python MCP server (Section 5.3)
 MCP_PROTOCOL_VERSION = "2025-06-18"      # CL-MCP-001 T2
-SERVER_API_VERSION = 1                   # CL-MCP-003 T2
+SERVER_API_VERSION = 1                   # CL-MCP-003 T2: a Phase 1 server; later ones use 2 to 5 (5.4.6, 5.7.6)
 READ_TIMEOUT_S_DEFAULT = 10              # CL-MCP-001 T2, G-008
 WRITE_TIMEOUT_S_DEFAULT = 30
 SERVER_ENV = ("CAMEO_BRIDGE_PORT", "CAMEO_BRIDGE_READ_TIMEOUT_S", "CAMEO_BRIDGE_WRITE_TIMEOUT_S")
@@ -359,7 +362,9 @@ TOOLS = {
 # CL-MCP-002 B3: a GET for one of these would hit a literal segment of another route (G-011), so the server
 # answers for the plugin: tool -> (the IDs that cannot exist, the error).
 RESERVED_IDS = {"cameo_get_element": (("query", "tree"), "ELEMENT_NOT_FOUND"),
-                "cameo_get_diagram": (("query",), "DIAGRAM_NOT_FOUND")}
+                "cameo_get_trace_graph": (("query", "tree"), "ELEMENT_NOT_FOUND"),
+                "cameo_get_diagram": (("query",), "DIAGRAM_NOT_FOUND"),
+                "cameo_check_diagram": (("query",), "DIAGRAM_NOT_FOUND")}
 STATUS_COMPATIBILITY_FIELDS = ("clientCompatible", "client_api_version", "plugin_api_version", "missing_routes")
 
 # CL-MCP-002 5.4.6: the tools a version 2 server adds. A tool whose route has {id} takes the ID from

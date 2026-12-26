@@ -188,7 +188,7 @@ These three clauses are written at full depth. Every test ID below is a test met
 
 **T3 Behavior.**
 
-- B1 (DECISION): before its first non-status tool call, the Python server reads capabilities. If its own API version is below `min_client_api_version`, or a route it needs is missing, it refuses every non-status tool with PLUGIN\_INCOMPATIBLE, with `details` `{"plugin_api_version": n, "missing_routes": [...]}`. CL-MCP-003 B1 and B2 give the exact rules, including when the check reruns and how `missing_routes` is ordered.
+- B1 (DECISION): before its first non-status tool call, the Python server reads capabilities. If its own API version is below `min_client_api_version`, or a route it needs is missing (from version 2 on, a Phase 1 route: 5.4.6), it refuses every non-status tool with PLUGIN\_INCOMPATIBLE, with `details` `{"plugin_api_version": n, "missing_routes": [...]}`. CL-MCP-003 B1 and B2 give the exact rules, including when the check reruns and how `missing_routes` is ordered.
 - B2 (REF): `compatibility.clientCompatible` in the status tool (CL-HSK-001 B3) is the result of this check.
 - B3 (DECISION): works with no project open and never opens a session.
 - B4 (DECISION): `routes` lists exactly the routes the plugin serves. A listed route never answers ROUTE\_NOT\_FOUND or METHOD\_NOT\_ALLOWED for its listed method.
@@ -215,7 +215,7 @@ Needs no probes: it describes the bridge, not Cameo.
 **T2 Interface.** MCP tools `cameo_get_element` and `cameo_query_elements` (REF; the reference queries by type, name, package and stereotype, with paging and compact or full views; compact and full views are deferred here).
 
 - `GET /api/v1/elements/{id}` (DECISION) returns an element object: the five fields of the create response in 7.2.
-- `POST /api/v1/elements/query` (DECISION; POST so filters travel as a JSON body). Response: `items` (array of element objects) and `next_cursor` (string, or null).
+- `POST /api/v1/elements/query` (DECISION; POST so filters travel as a JSON body). Response: `items` and `next_cursor` (string, or null). Each item is an element object plus `child_count`, the number of its direct children, whatever the filters (D-050): a client sees which items are worth asking about.
 
 | Field | Type | Required | Rule |
 | --- | --- | --- | --- |
@@ -264,6 +264,7 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND (get), PARENT
 | T-ELM-002-08 | P | Unknown parent | B4 |
 | T-ELM-002-09 | P | Sixteen invalid bodies, each with its exact details | B10, G-014 |
 | T-ELM-002-09b | P | A null cursor and the maximum limit are accepted | B9, B10 |
+| T-ELM-002-10 | P | `child_count` counts direct children only, with and without filters | T2 |
 
 #### CL-ELM-003 Delete element, guarded
 
@@ -315,6 +316,8 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, PROTECTED\_E
 
 Sections 5.2, 6 and 7 specify the HTTP boundary, which the plugin serves. This section specifies the other side: the Python MCP server that an MCP client launches, which turns each tool call into one plugin request. Every statement here is a DECISION. None depends on Cameo, so none needs a probe. The tests are layer C (Section 7.6): they launch the implementer's server as a subprocess, speak MCP to it over stdio, and point it at either the fake plugin or a scripted stub plugin. They live in the implementer package's `server_conformance/` suite.
 
+Three later sections extend these clauses for servers of a later version, and go on with each clause's own numbering: 5.4.6 (CL-MCP-002 B8 and B9, CL-MCP-003 B8 to B10), 5.6.8 (CL-MCP-002 B10) and 5.7.6 (CL-MCP-002 B11 and B12, CL-MCP-003 B11 and B12).
+
 #### CL-MCP-001 Transport, lifecycle and configuration
 
 **T1 Intent.** Any MCP client must be able to launch the server, complete the handshake and list its tools, with or without a plugin running. Configuration must be small and fail loudly.
@@ -331,6 +334,8 @@ Sections 5.2, 6 and 7 specify the HTTP boundary, which the plugin serves. This s
 | CAMEO\_BRIDGE\_READ\_TIMEOUT\_S | 10 | Positive number of seconds, digits with an optional decimal part (`10`, `0.5`), for read tools (G-008) |
 | CAMEO\_BRIDGE\_WRITE\_TIMEOUT\_S | 30 | Positive number of seconds, digits with an optional decimal part (`10`, `0.5`), for write tools (G-008) |
 
+Version 5 adds one more, CAMEO\_BRIDGE\_CHECK\_TIMEOUT\_S (5.7.6).
+
 The server always connects to `127.0.0.1` (A-003, A-004). It has no host setting.
 
 **T3 Behavior.**
@@ -341,7 +346,7 @@ The server always connects to `127.0.0.1` (A-003, A-004). It has no host setting
 - B4 Shutdown. (DECISION) When stdin reaches end of file, the server exits with status 0 within 5 s, also while a plugin request is running. Requests not finished by then are abandoned without a reply; the server never waits for the plugin longer than that.
 - B5 Bad configuration. (DECISION) An invalid value for any T2 variable, an empty one included, makes the server exit with a non-zero status before it reads stdin. An unset variable takes its default. It writes nothing to stdout and says why on stderr.
 - B6 Start-up noise. (DECISION) Interpreter start-up code outside the server, such as a site-wide `sitecustomize` module that prints, never reaches stdout when the server is started with its documented command (A-005).
-- B7 Malformed messages. (DECISION) A line that is not UTF-8 JSON gets JSON-RPC error -32700. JSON that is not a request gets -32600: a batch or any other non-object, a missing or non-string `method`, an `id` that is not a string or a number (null included). The error carries the `id` if there is a valid one, and null otherwise. Blank lines and replies to requests the server never made are ignored. The server keeps running.
+- B7 Malformed messages. (DECISION) A line that is not UTF-8 JSON gets JSON-RPC error -32700. JSON that is not a request gets -32600: a batch or any other non-object, a missing or non-string `method`, an `id` that is not a string or a number (null included). The error carries the `id` if there is a valid one, and null otherwise. Blank lines, replies to requests the server never made, and notifications it does not know (`notifications/cancelled` too) are ignored. A missing or different `jsonrpc` member is let pass. The server keeps running.
 
 **T4 Examples.** None beyond the MCP specification's own.
 
@@ -404,10 +409,10 @@ Server-side TIMEOUT reuses the plugin's code with `details` `{"timeout_s": x}` (
 
 - B1 One tool, one request. (DECISION) A catalogue tool sends exactly one plugin request for its route (cameo\_status sends two, CL-MCP-003 B5) and never retries, because writes are not idempotent (CL-ELM-001 B7).
 - B2 Bodies pass through. (DECISION) For cameo\_create\_element and cameo\_query\_elements the server sends the call's `arguments` object, unchanged, as the request body. It does not validate them. The plugin's B10 checks and their `details` reach the client unchanged, so INVALID\_REQUEST means the same thing in both layers. "Unchanged" means the same JSON value, not the same bytes. Every POST carries `Content-Type: application/json` (G-013).
-- B3 Path IDs. (DECISION) For cameo\_get\_element and cameo\_delete\_element the server removes `id` from the arguments and percent-encodes it as one path segment: every byte of its UTF-8 form outside RFC 3986's unreserved set (`A-Z a-z 0-9 - . _ ~`) becomes `%XX`, so "/" is sent as `%2F`. cameo\_delete\_element sends what is left of the arguments as its body: `{}` when only `id` was given. Exception: a GET whose encoded ID would be a literal segment of another route (G-011) would be refused as a wrong method, so the server answers it itself, after the compatibility check and without a request: `query` and `tree` for cameo\_get\_element are ELEMENT\_NOT\_FOUND, `query` for cameo\_get\_diagram is DIAGRAM\_NOT\_FOUND, with `details` `{"id"}`. No Cameo ID looks like these (G-003).
+- B3 Path IDs. (DECISION) For cameo\_get\_element and cameo\_delete\_element the server removes `id` from the arguments and percent-encodes it as one path segment: every byte of its UTF-8 form outside RFC 3986's unreserved set (`A-Z a-z 0-9 - . _ ~`) becomes `%XX`, so "/" is sent as `%2F`. cameo\_delete\_element sends what is left of the arguments as its body: `{}` when only `id` was given. Exception: a GET whose encoded ID would be a literal segment of another route (G-011) would be refused as a wrong method, so the server answers it itself, after the compatibility check and without a request: `query` and `tree` as an element's ID are ELEMENT\_NOT\_FOUND (cameo\_get\_element and, from version 5 on, cameo\_get\_trace\_graph), `query` as a diagram's is DIAGRAM\_NOT\_FOUND (cameo\_get\_diagram and cameo\_check\_diagram), with `details` `{"id"}`. No Cameo ID looks like these (G-003).
 - B4 Server-side validation. (DECISION) Only arguments that never reach a body are checked by the server, before any plugin request. Each failure is INVALID\_REQUEST with the plugin's `details` conventions (G-014): (1) an argument outside the tool's properties, the alphabetically first one reported (`unknown`), for cameo\_status, cameo\_get\_capabilities, cameo\_get\_project, cameo\_get\_element and cameo\_delete\_element; (2) `id` absent (`missing`), not a string, null included (`wrong_type`), or blank after trimming (`blank`). An absent `arguments` counts as `{}`.
 - B5 Plugin errors pass through. (DECISION) A G-001 failure envelope becomes a failed tool result with the plugin's error object unchanged, except ROUTE\_NOT\_FOUND and METHOD\_NOT\_ALLOWED, which become PLUGIN\_OUT\_OF\_SYNC (CL-HSK-001 B4).
-- B6 Unknown tool. (DECISION) A `tools/call` naming a tool outside the catalogue, or whose `arguments` is present but not an object, returns JSON-RPC error -32602 and makes no plugin request.
+- B6 Unknown tool. (DECISION) A `tools/call` naming a tool outside the catalogue, or without a string `name`, or whose `arguments` is present but not an object, returns JSON-RPC error -32602 and makes no plugin request.
 - B7 Listing. (DECISION) `tools/list` returns the catalogue in one page, with no `nextCursor`.
 
 **T4 Examples.** F-MCP-002-a: `cameo_get_element` with `{"id": "a/b"}` against a plugin with no such element sends `GET /api/v1/elements/a%2Fb` and returns `isError` true with `structuredContent` `{"code": "ELEMENT_NOT_FOUND", "message": "...", "details": {"id": "a/b"}}`.
@@ -431,7 +436,7 @@ Server-side TIMEOUT reuses the plugin's code with `details` `{"timeout_s": x}` (
 
 #### CL-MCP-003 Plugin guard: compatibility, reachability and timeouts
 
-**T1 Intent.** Detect a mismatched or missing plugin before any model call, turn every way the plugin can fail into a stable error code, and never leave a client waiting longer than G-008 allows. This clause makes CL-HSK-001 B3 and B4 and CL-HSK-002 B1 and B2 precise.
+**T1 Intent.** Detect a mismatched or missing plugin before any model call, turn every way the plugin can fail into a stable error code, and never leave a client waiting longer than G-008 allows (for the checks of version 5, longer than their own limit, 5.7.6). This clause makes CL-HSK-001 B3 and B4 and CL-HSK-002 B1 and B2 precise.
 
 **T2 Interface.** No tools of its own. The server's own API version is 1, and it needs all seven routes in 5.2.1.
 
@@ -870,7 +875,7 @@ A reply always has all four fields, with null for the one that does not apply.
 
 **Tree, T2.** `POST /api/v1/elements/tree` with `root_id` (required), `depth` (1 to 20, default 2) and `limit` (1 to 500, default 100). Reply: `items` and `truncated`. Each item is a CL-ELM-002 element object plus `depth` (0 for the root) and `child_count` (direct children, listed or not).
 
-**Tree, T3.** (DECISION) Items come depth-first in containment order, the root first, down to `depth` levels below it. A reply is cut after `limit` items and says so in `truncated`. There is no cursor: ask again from a lower root, or list one parent's children with CL-ELM-002. An unknown root is ELEMENT\_NOT\_FOUND.
+**Tree, T3.** (DECISION) Items come depth-first in containment order, the root first, down to `depth` levels below it. A reply is cut after `limit` items and says so in `truncated`. There is no cursor: ask again from a lower root, or list one parent's children with CL-ELM-002. An unknown root is ELEMENT\_NOT\_FOUND with `details` `{"id"}`.
 
 **Save, T1.** Write the project to its own file. This is guarded (G-007), because it overwrites the file and includes whatever else the user has changed.
 
@@ -949,7 +954,7 @@ Not in this phase (D-044): moving a shape into another shape. A BDD here has no 
 
 **T1 Intent.** See the diagram as the user would.
 
-**T2 Interface.** `POST /api/v1/diagrams/{id}/image` with optional `scale`, a percentage from 25 to 400, default 100. Reply: `id`, `format` ("png"), `scale`, `width`, `height` (pixels of the image) and `data` (base64). Own error: IMAGE\_TOO\_LARGE.
+**T2 Interface.** `POST /api/v1/diagrams/{id}/image` with optional `scale`, an integer percentage from 25 to 400, default 100. Reply: `id`, `format` ("png"), `scale`, `width`, `height` (pixels of the image) and `data` (base64). Own error: IMAGE\_TOO\_LARGE.
 
 **T3 Behavior.**
 
@@ -1193,8 +1198,8 @@ No test expects a particular native finding: that is Cameo's business. The fake'
 | --- | --- |
 | check | `requirements`, `traceability`, `activity`, `interfaces` or `diagram` |
 | passed | True when there is no finding of severity `error` and `complete` is true |
-| complete | False when the scope had more elements than the check reads |
-| checked\_count | How many elements the check applied its rules to |
+| complete | False when the scope had more elements than the check reads, or its time ran out (5.7.6 B12) |
+| checked\_count | How many it judged. requirements: Requirements. traceability: Requirements, groups not counted. activity: the nodes, without the Activity and without pins. interfaces: InterfaceBlocks, not their FlowProperties. diagram: shapes plus paths |
 | finding\_count, findings | All findings are counted; at most the first 500 are listed |
 
 A finding: `rule` (a code from the tables below), `severity` (`error` or `warning`), `element_id`, `element_name`, `message` (informative, never asserted) and `details` (an object, `{}` unless the table says otherwise).
@@ -1202,10 +1207,12 @@ A finding: `rule` (a code from the tables below), `severity` (`error` or `warnin
 **T3 Behavior.** (DECISION)
 
 - **B1 Only these rules.** An implementation reports what the tables say and nothing else. An `error` is a defect in any model; a `warning` is a matter for a person to judge, and does not fail the check.
-- **B2 Scope.** A check with `root_id` covers the root itself and everything under it, up to 5,000 elements. Beyond that it checks what it has read, and `complete`, and so `passed`, is false.
-- **B3 Nothing to check.** If the scope holds nothing the check applies to, the only finding is `nothing_to_check` (error, on the root), so an empty check never looks like a pass.
-- **B4 Order.** Findings are sorted by severity (errors first), rule, `element_id`, and then `details`.
+- **B2 Scope.** A check with `root_id` or `activity_id` covers that element and everything under it, up to 5,000 elements: the first 5,000 in the depth-first order of CL-TRE-001. If there are more, `complete`, and so `passed`, is false. The order is part of the contract, so two servers give the same answer; how the elements are fetched is not. (One way: read the tree; where a reply is cut, list the rest of each unfinished parent's children with CL-ELM-002, from the innermost parent outward, and read a new tree only for a child whose `child_count` is not 0.)
+- **B3 Nothing to check.** If `complete` is true and the scope holds nothing the check applies to, there is one finding `nothing_to_check` (error, on the root; for a diagram, on the diagram), so an empty check never looks like a pass. The only finding that can stand beside it is `element_missing` (CL-VER-005).
+- **B4 Order.** Findings are sorted by severity (errors first), rule, `element_id` (null first), and then `details`, compared as JSON text with sorted keys.
 - **B5 Words.** A text's words are its runs of the letters a to z and digits, in lower case. A term is found when its words follow each other in the text, so "etc" is not found in "etching". The word rules are for English.
+- **B6 Not read, not judged.** When `complete` is false, no finding rests on something that was not read. Elements that were not reached are neither judged nor counted, and nothing is called missing because of them: a Requirement with unread children, none of the read ones a Requirement, is not judged by CL-VER-002; an InterfaceBlock with unread children gets no `no_flow_properties`; an Activity is judged whole or not at all, so its `checked_count` is 0 and it has no findings.
+- **B7 Tags.** A tag is read from the SysML stereotype the rule names. If the element does not have that one, it is read from the first of its stereotypes that has a value for the tag, as with a specialised requirement.
 
 #### 5.7.5 The checks
 
@@ -1214,13 +1221,13 @@ A finding: `rule` (a code from the tables below), `severity` (`error` or `warnin
 | Rule | Severity | Reported when | details |
 | --- | --- | --- | --- |
 | id\_missing | error | Id is null or blank | |
-| id\_duplicate | error | Another requirement in the scope has exactly the same Id; each of them is reported | `requirement_id`, `other_ids` (sorted) |
+| id\_duplicate | error | Another requirement in the scope has exactly the same Id, a blank one not counting; each of them is reported | `requirement_id` (the tag, trimmed), `other_ids` (their element IDs, sorted) |
 | text\_missing | error | Text is null or blank; the rules below then do not apply | |
 | no\_directive | warning | Text has none of the words shall, must, will | |
 | no\_number | warning | Text has no digit, so nothing to measure against | |
 | vague\_term | warning | Text has one of: adequate, and/or, appropriate, as possible, easy, easily, efficient, etc, fast, flexible, quickly, robust, sufficient, TBC, TBD, user-friendly; one finding per term | `term`, in lower case, with a space for "/" and "-" |
 
-**CL-VER-002 Traceability** (`root_id`). Applies to every Requirement in the scope that does not itself contain Requirements; a group is judged by its members.
+**CL-VER-002 Traceability** (`root_id`). Applies to every Requirement in the scope that has no Requirement among its direct children; one that has is a group, judged by its members.
 
 | Rule | Severity | Reported when |
 | --- | --- | --- |
@@ -1231,13 +1238,15 @@ The other end may lie outside the scope. A DeriveReqt satisfies nothing. Unlike 
 
 **CL-VER-003 Activity** (`activity_id`). Applies to the nodes of one Activity: its actions, control nodes, InitialNodes, ActivityFinalNodes and FlowFinalNodes, not those of an Activity nested in it. Another element returns NOT\_APPLICABLE with `details` `{"type", "name": "activity"}`. A flow to or from a pin counts as its action's. Flows are followed in their direction, and loops are fine.
 
+A person can draw flows through elements the bridge does not create, such as an ActivityParameterNode, a SendSignalAction or a pin of the Activity itself. These are not judged or counted, but flows are followed through them: a node they lead to or from is connected, and one that no flow enters is a start, like an InitialNode, just as one that no flow leaves is an end, like a final node. Whether the first two rules apply still depends on InitialNodes and final nodes alone.
+
 | Rule | Severity | Reported when |
 | --- | --- | --- |
 | no\_initial\_node | error | There is no InitialNode; reported on the Activity |
 | no\_final\_node | error | There is no ActivityFinalNode or FlowFinalNode; reported on the Activity |
 | unconnected | error | No flow enters or leaves the node; the two rules below then do not apply to it |
-| unreachable | error | There are InitialNodes, but no path from one leads to the node |
-| cannot\_finish | warning | There are final nodes, but no path leads from the node to one |
+| unreachable | error | There are InitialNodes, but no path leads to the node from one, or from another start |
+| cannot\_finish | warning | There are final nodes, but no path leads from the node to one, or to another end |
 
 **CL-VER-004 Interfaces** (`root_id`). Applies to every InterfaceBlock in the scope and the FlowProperties it owns.
 
@@ -1245,13 +1254,13 @@ The other end may lie outside the scope. A DeriveReqt satisfies nothing. Unlike 
 | --- | --- | --- | --- |
 | no\_flow\_properties | warning | The InterfaceBlock owns none | |
 | name\_missing | error | A FlowProperty's name is blank | |
-| name\_duplicate | error | Another FlowProperty of the same InterfaceBlock has exactly the same name; each is reported | `other_ids` (sorted) |
-| direction\_missing | error | Its `direction` tag is null | |
+| name\_duplicate | error | Another FlowProperty of the same InterfaceBlock has exactly the same name, a blank one not counting; each is reported | `other_ids` (element IDs, sorted) |
+| direction\_missing | error | Its `direction` tag is null or absent | |
 | type\_missing | warning | Its `type_id` is null | |
 
 The same name in two InterfaceBlocks is normal and is not reported.
 
-**CL-VER-005 Diagram** (`diagram_id`, optional `expected_element_ids`). Applies to the shapes and paths CL-DGM-004 lists. `element_name` is always null.
+**CL-VER-005 Diagram** (`diagram_id`, optional `expected_element_ids`). Applies to the shapes and paths CL-DGM-004 lists, those without an element included. `element_name` is always null, and `element_id` is null for a shape without an element.
 
 | Rule | Severity | Reported when | details |
 | --- | --- | --- | --- |
@@ -1261,10 +1270,10 @@ The same name in two InterfaceBlocks is normal and is not reported.
 
 It looks at geometry, not at pixels: the image is for the client to look at (CL-DGM-005).
 
-**CL-VER-006 Trace graph.** `cameo_get_trace_graph` follows relationships outward from `element_id`: `direction` as in CL-REL-002 (default `both`), `types` (default every type), `depth` 1 to 5 (default 2) and `limit` 1 to 500 nodes (default 100). It is a read, not a check. Result: `root_id`; `nodes`, each `{"id", "type", "name", "distance"}`, sorted by `distance` and then `id`; `edges`, relationship objects sorted by ID; `truncated`.
+**CL-VER-006 Trace graph.** `cameo_get_trace_graph` follows relationships outward from `element_id`: `direction` as in CL-REL-002 (default `both`), `types` (default every type; an empty list follows nothing, and an unknown type matches nothing), `depth` 1 to 5 (default 2) and `limit` 1 to 500 nodes (default 100). It is a read, not a check. Result: `root_id`; `nodes`, each `{"id", "type", "name", "distance"}`, sorted by `distance` and then `id`; `edges`, relationship objects sorted by ID; `truncated`.
 
 - **B1** (DECISION) `distance` is the least number of relationships from the root. The relationships of nodes nearer than `depth` are read; an edge is listed when it was read and both its ends are in `nodes`.
-- **B2** (DECISION) When the limit is reached, the nodes with the lowest IDs at that distance are kept, nothing further out is read, and `truncated` is true.
+- **B2** (DECISION) When the nodes at some distance would exceed the limit, those with the lowest IDs are kept, nothing further out is read, and `truncated` is true. It is true only when a node was left out, or the time ran out (5.7.6 B12): a graph with exactly `limit` nodes is whole.
 
 | Test | Layer | Asserts | Backed by |
 | --- | --- | --- | --- |
@@ -1274,11 +1283,18 @@ It looks at geometry, not at pixels: the image is for the client to look at (CL-
 | T-VER-004-01 | C | One defect per rule | CL-VER-004 |
 | T-VER-005-01 | C | One defect per rule, touching shapes, an empty diagram | CL-VER-005 |
 | T-VER-006-01 | C | Distances, direction, types, depth and limit | CL-VER-006 |
-| T-VER-007-01, -02 | C | 520 requirements, over several reads and with the finding cap; a scope over 5,000 is never a pass | 5.7.4 |
+| T-VER-001-04 | C | Blank and trimmed Ids; every vague term | CL-VER-001, B7 |
+| T-VER-002-03 | C | A Satisfy from outside the scope; what makes a group | CL-VER-002 |
+| T-VER-003-04 | C | Flows through elements that are not judged | CL-VER-003 |
+| T-VER-005-02 | C | Shapes and paths without an element, and the order of findings | CL-VER-005, B4 |
+| T-VER-006-02 | C | A graph of exactly `limit` nodes, one more, and an empty `types` | CL-VER-006 |
+| T-VER-007-01 | C | 520 requirements, over several reads and with the finding cap | 5.7.4 |
+| T-VER-007-02 | C | Exactly 5,000 elements, and 5,001: which are judged, and that leaves cost no request | B2, B4 |
+| T-VER-007-05 | C | Beyond 5,000, nothing is judged on what was not read | B3, B6 |
 
 #### 5.7.6 The MCP server at version 5
 
-(DECISION) 5.4.6 and CL-MCP-002 B10 apply with version 5. A version 5 server has the thirty-two tools of version 4 and these eight.
+(DECISION) 5.4.6 and CL-MCP-002 B10 apply with version 5: `client_api_version` is 5, a `min_client_api_version` above 5 is incompatible, and `missing_routes` in status covers all thirty-four routes, which is also what a failed check reports. A version 5 server has the thirty-two tools of version 4 and these eight.
 
 | Tool | Properties (required in bold) | Needs | Kind |
 | --- | --- | --- | --- |
@@ -1293,15 +1309,18 @@ It looks at geometry, not at pixels: the image is for the client to look at (CL-
 
 The first two follow CL-MCP-002 B2. For the six of kind check:
 
-- **B11 Many reads.** (CL-MCP-002) The tool may send any number of requests, only to read routes: those named above, the first of them first, and the Phase 1 reads. It never writes. The read limit applies to each request. The first request that fails ends the tool with that error; there is no partial result. Because the model can change between two reads, a result describes roughly, not exactly, one moment.
+- **B11 Many reads.** (CL-MCP-002) The tool may send any number of requests, only to read routes: those named above, the first of them first, and the Phase 1 reads. It never writes. The read limit applies to each request. The first request that fails ends the tool with that error; there is no partial result. A success envelope whose `data` lacks what its clause promises and the check needs, or has it with a wrong type, is PLUGIN\_PROTOCOL\_ERROR with `details` `{"http_status": 200}`; so are a tree that does not begin with the root asked for and a cursor that comes back. Because the model can change between two reads, a result describes roughly, not exactly, one moment.
 - **B12 Arguments.** (CL-MCP-002) The server validates them, before any request, by the plugin's conventions: the alphabetically first unknown one; the required ID (`missing`, `wrong_type`, `blank`); then the others in table order (`wrong_type`, `blank` for a list's items, as `types[0]`; `not_allowed`; `out_of_range`).
-- **B11 What it needs.** (CL-MCP-003) A check is unavailable when any of its routes is missing, or when `relationship_types` in the capabilities lacks a type named above. The refusal is PLUGIN\_INCOMPATIBLE as before, and in the second case its `details` also have `missing_relationship_types`, in table order. Without this, an older plugin would make every requirement look unsatisfied. `unavailable_tools` includes such tools.
+- **B11 What it needs.** (CL-MCP-003) A check is unavailable when any of its routes is missing, or when `relationship_types` in the capabilities lacks a type named above. The refusal is PLUGIN\_INCOMPATIBLE as before. Its `details` also have `missing_relationship_types`, in table order, whenever a type is lacking, also when routes are missing too, and only then. A `relationship_types` that is absent or not a list lacks them all. Without this, an older plugin would make every requirement look unsatisfied. `unavailable_tools` includes such tools.
 
-Tests (C): T-VER-007-03 (a version 4 plugin), T-VER-007-04 (arguments and errors), and the tests of 5.3 to 5.6.8 at version 5 (`CAMEO_SERVER_API=5`).
+- **B12 Time limit.** (CL-MCP-003, D-051) One call of a check, its compatibility check included, takes at most CAMEO\_BRIDGE\_CHECK\_TIMEOUT\_S: default 50, with the form and rules of the other two limits (CL-MCP-001 T2, B5). When it has passed, no further request is sent and a running one is given up, and the tool returns what it has: a check with `complete` false (5.7.4 B6), the trace graph with `truncated` true. If nothing had been read yet, it is TIMEOUT with `details` `{"timeout_s"}`, this limit. Many MCP clients give up after 60 s, hence 50; how much a live Cameo answers in that time is not known yet.
+
+Tests (C): T-VER-007-03 (a version 4 plugin), T-VER-007-04 (arguments and errors), T-VER-007-06 (the time limit), T-VER-007-07 (replies that break their clause), and the tests of 5.3 to 5.6.8 at version 5 (`CAMEO_SERVER_API=5`).
 
 #### 5.7.7 Still open in Phase 5
 
 - What Cameo does to traces and flows when one end is deleted (CL-ELM-003 B3, P-REL-003, P-REL-004). The fake answers 501.
+- Whether 50 s is enough for a large model: measure it with the first live run (B12).
 - Every ASSUMED statement above. The four Phase 5 probes are written and wait for a live run. CL-VER-003 needs no probe of its own, but rests on P-REL-004; the others rest on earlier clauses.
 
 ## 6. Worked clause: CL-HSK-001 Status
@@ -1589,6 +1608,9 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-047 | Traceability means Satisfy and Verify relationships. The reference's matching of activity, port and part names by similar words is not built, because it guesses (CL-VER-002) | Proposed |
 | D-048 | Traces are named "<source> to <target>" and owned by the source's package, flows by their Activity (CL-REL-003 B2, CL-REL-004 B1) | Proposed |
 | D-049 | Blind build 1's defects are closed as proposed: failed checks are not held, an unreachable plugin says whether the request was sent, limits cover whole requests, only `application/json` is accepted, and IDs that name a route do not exist (5.3, G-013) | Decided |
+| D-050 | Items of an element query also carry `child_count`, so that a client does not have to ask for each leaf of a long list (CL-ELM-002). No plugin exists yet, so this is part of api\_version 1 | Decided |
+| D-051 | A whole check has a time limit, 50 s by default, after which it returns what it has, marked incomplete (5.7.6 B12). The number is a guess until a live Cameo has been timed | Decided |
+| D-052 | Blind build 2's defects are closed as proposed: the first 5,000 elements in tree order, nothing judged on what was not read, counts and orders spelled out, and flows followed through nodes that are not judged (5.7.4 to 5.7.6) | Decided |
 
 ## 11. Contract defect log (blind builds)
 
@@ -1621,8 +1643,22 @@ One row per question, assumption or deviation raised by an implementer.
 | CD-023 | Blind build 1 (Phase 1 server) | CL-MCP-001 B3 | Nothing on malformed JSON-RPC: bad lines, batches, a null ID | -32700 and -32600 with a null ID; batches are -32600 | v0.5 |
 | CD-024 | Blind build 1 (Phase 1 server) | 5.3.1 | Whether ranges, enumerations and descriptions belong in a tool's schema | Types only, so that the plugin stays the judge (B2); descriptions are welcome | v0.5 |
 | CD-025 | Blind build 1 (Phase 1 server) | Several | Fifteen smaller points, such as fixtures that are named but absent (F-HSK-001-c, -d, F-MCP-002-a, F-MCP-003-a) | Clarified in 5.3, G-014 and 6; the fixtures are no longer promised. The full list is with the authors | v0.5 |
+| CD-026 | Blind build 2 (version 5 server) | 5.7.4 | `checked_count` was not said per check; the build counted FlowProperties, the test did not | A definition per check | v0.5 |
+| CD-027 | Blind build 2 (version 5 server) | CL-ELM-002, 5.7.4 B2 | After a cut tree reply, only one request per child told whether it had children: 10,009 requests for 4,999 requirements | `child_count` in query items (D-050) | v0.5 |
+| CD-028 | Blind build 2 (version 5 server) | 5.7.4 B2, B3 | Which 5,000 elements count was open, and a check that had read only part reported things as missing. The authors' reference server did: a full package had "nothing to check", a large group was "not satisfied" | B2 fixes the order, B6 forbids judging what was not read | v0.5 |
+| CD-029 | Blind build 2 (version 5 server) | 5.7.6 B11 | No limit on a whole check, though CL-MCP-003 T1 promises one | B12, 50 s (D-051) | v0.5 |
+| CD-030 | Blind build 2 (version 5 server) | 5.7.6 B11 | No code for a success envelope whose data breaks its clause | PLUGIN\_PROTOCOL\_ERROR with `http_status` 200 | v0.5 |
+| CD-031 | Blind build 2 (version 5 server) | CL-VER-006 B2 | Is a graph with exactly `limit` nodes truncated? What does an empty `types` mean? | Only when a node was left out; it follows nothing | v0.5 |
+| CD-032 | Blind build 2 (version 5 server) | CL-MCP-002 B3 | CD-016's exception left out the two version 5 tools that send the same GET | Both named | v0.5 |
+| CD-033 | Blind build 2 (version 5 server) | 5.7.4 B4, CL-VER-005 | `details` had no order, and a null `element_id` was not mentioned. The authors' reference server crashed on overlapping shapes without an element | JSON text with sorted keys; null first | v0.5 |
+| CD-034 | Blind build 2 (version 5 server) | CL-VER-003 | Flows through nodes the bridge does not create made sound actions look unconnected or unreachable | Followed, not judged | v0.5 |
+| CD-035 | Blind build 2 (version 5 server) | CL-VER-001, -002, -004 | Whether blanks are duplicates, what `other_ids` holds, which stereotype has the tag, what "contains" means | Spelled out; 5.7.4 B7 | v0.5 |
+| CD-036 | Blind build 2 (version 5 server) | T-MCP-003-10, T-VER-007-02, -03 (tests) | The stub's tree ignored `root_id`, so a server that checks its replies failed | The stub answers for the root asked for; large models are served consistently | v0.5 |
+| CD-037 | Blind build 2 (version 5 server) | Several | Ten smaller points: clause numbers continued in other sections, the number of routes, `scale`'s type, the README's phases and duration | Clarified in place | v0.5 |
 
 **Blind build 1 (2026-12-25, Phase 1 MCP server).** An agent that saw only this contract and the implementer package built the server before it opened any test. First run: 25 of the 29 version 1 tests passed; the four failures had one cause, a bug of its own where the contract was clear. After the fix all 29 passed. No blockers. After the fixes the unchanged server fails exactly three of the 39 version 1 tests, one for each behavior the fixes changed (CD-013, CD-014, CD-016). The plugin has not been built blind.
+
+**Blind build 2 (2026-12-26, version 5 MCP server, all 40 tools).** Again an agent with only this contract and the implementer package. First run: 60 of 64 tests passed. One failure was unclear wording (CD-026), three came from the stub (CD-036); none was a plain bug of its own. Final: 64 of 64. No blockers. Comparing it with the authors' reference server also showed three bugs in the latter (CD-028, CD-033).
 
 ## 12. Feasibility metrics
 
@@ -1638,12 +1674,12 @@ Two packages, built tests first and each verified from a fresh unzip. Only the a
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
-| Conformance suite | Implementer | 160 black-box test methods. Phase 1 (53): CL-GLB-001 (5), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (14), CL-ELM-002 (15), CL-ELM-003 (9) and T-PH1-001 (1). Phase 2 (35, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (9), CL-REL-002 (5), CL-DGM-001 to -004 (19) and T-PH2-001 (1). Phase 3 (33, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, and T-PH3-001. Phase 4a (28, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (11, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
+| Conformance suite | Implementer | 161 black-box test methods. Phase 1 (54): CL-GLB-001 (5), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (14), CL-ELM-002 (16), CL-ELM-003 (9) and T-PH1-001 (1). Phase 2 (35, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (9), CL-REL-002 (5), CL-DGM-001 to -004 (19) and T-PH2-001 (1). Phase 3 (33, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, and T-PH3-001. Phase 4a (28, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (11, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
 | Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `5`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
 | Fixtures | Implementer | 52 request and response pairs for 30 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
-| Fault injection | Implementer | 73 deliberate defects in the fake, each breaking one rule | All 73 caught by the intended test |
-| Server conformance suite | Implementer | 64 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and fifteen (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
-| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 45 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
+| Fault injection | Implementer | 74 deliberate defects in the fake, each breaking one rule | All 74 caught by the intended test |
+| Server conformance suite | Implementer | 72 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and twenty-three (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
+| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 54 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
 | Probe harness | Authors | 39 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002 | 17 probes reviewed against live evidence; P-ELM-014 and the twenty-one probes of Phases 2 to 5 await live runs; 94 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 

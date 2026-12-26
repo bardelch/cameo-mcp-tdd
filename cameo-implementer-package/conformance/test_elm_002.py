@@ -1,7 +1,7 @@
 """CL-ELM-002 Get and query elements."""
 import uuid
 
-from contract_constants import (CANONICAL_TYPE, ELEMENT_FIELDS, QUERY_LIMIT_MAX, ROOT_TYPE,
+from contract_constants import (CANONICAL_TYPE, ELEMENT_FIELDS, QUERY_ITEM_FIELDS, QUERY_LIMIT_MAX, ROOT_TYPE,
                                 SUPPORTED_TYPES)
 
 from .base import ConformanceCase, declared_scenario, needs
@@ -77,7 +77,22 @@ class QueryTests(ConformanceCase):
         self.assertEqual(self.query_all(parent_id=pkg, name="ALPHA"), [], "name match is case-sensitive")
         self.assertEqual(self.query_all(parent_id=pkg, type="Widget"), [], "unknown type values match nothing")
         for item in self.query_all(parent_id=pkg):
-            self.assertEqual(self.assert_ok(self.get_element(item["id"])), item)
+            self.assertEqual({**self.assert_ok(self.get_element(item["id"])), "child_count": 0}, item)
+
+    @needs("uml-project", "sysml-project", mutates=True)
+    def test_t_elm_002_10_items_say_how_many_children_they_have(self):
+        """Without it, a client has to ask for every element of a long list to learn that it is a leaf."""
+        pkg = self.fresh_package()
+        full, empty = self.create_ok("Package", "full", pkg)["id"], self.create_ok("Package", "empty", pkg)["id"]
+        inner = self.create_ok("Package", "inner", full)["id"]
+        self.create_ok("Class", "direct", full)
+        self.create_ok("Class", "deeper", inner)                        # not a direct child of "full"
+        items = self.query_all(parent_id=pkg)
+        for item in items:
+            self.assertEqual(set(item), set(QUERY_ITEM_FIELDS))
+        self.assertEqual({i["id"]: i["child_count"] for i in items}, {full: 2, empty: 0})
+        self.assertEqual([i["child_count"] for i in self.query_all(parent_id=pkg, name="full")], [2])
+        self.assertEqual({i["id"]: i["child_count"] for i in self.query_all(parent_id=full, type="Package")}, {inner: 1})
 
     @needs("sysml-project", mutates=True)
     def test_t_elm_002_03b_type_and_stereotype_filters_do_not_follow_subtyping(self):

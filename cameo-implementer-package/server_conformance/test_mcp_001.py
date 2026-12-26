@@ -3,9 +3,9 @@ import json
 import subprocess
 import time
 
-from contract_constants import MCP_PROTOCOL_VERSION
+from contract_constants import CHECK_TIMEOUT_ENV, MCP_PROTOCOL_VERSION
 
-from .base import ServerCase, free_port, server_command
+from .base import ServerCase, free_port, server_api, server_command
 from .mcp_client import McpClient
 
 
@@ -76,6 +76,8 @@ class TransportTests(ServerCase):
             {"CAMEO_BRIDGE_PORT": ""}, {"CAMEO_BRIDGE_READ_TIMEOUT_S": "0"},
             {"CAMEO_BRIDGE_READ_TIMEOUT_S": "fast"}, {"CAMEO_BRIDGE_WRITE_TIMEOUT_S": "-1"},
         ]
+        if server_api() >= 5:
+            cases += [{CHECK_TIMEOUT_ENV: "0"}, {CHECK_TIMEOUT_ENV: ""}]
         for env in cases:
             with self.subTest(env=env):
                 client = McpClient(server_command(), {"CAMEO_BRIDGE_PORT": "18740", **env})

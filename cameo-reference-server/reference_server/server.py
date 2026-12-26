@@ -152,7 +152,7 @@ def _invalid(field: str, reason: str) -> ToolError:
 
 # ---------------------------------------------------------------- configuration (CL-MCP-001 T2, B5)
 
-def _config(env: Dict[str, str], faults: frozenset) -> Tuple[int, float, float]:
+def _config(env: Dict[str, str], faults: frozenset) -> Tuple[int, float, float, float]:
     def number(name: str, default: float) -> float:
         raw = env.get(name)
         if raw is None:
@@ -171,12 +171,13 @@ def _config(env: Dict[str, str], faults: frozenset) -> Tuple[int, float, float]:
         if not raw_port.isdigit() or not 1 <= int(raw_port) <= 65535:
             raise ValueError(f"CAMEO_BRIDGE_PORT={raw_port!r} must be an integer from 1 to 65535")
         port = int(raw_port)
-    return port, number("CAMEO_BRIDGE_READ_TIMEOUT_S", 10.0), number("CAMEO_BRIDGE_WRITE_TIMEOUT_S", 30.0)
+    return (port, number("CAMEO_BRIDGE_READ_TIMEOUT_S", 10.0), number("CAMEO_BRIDGE_WRITE_TIMEOUT_S", 30.0),
+            number("CAMEO_BRIDGE_CHECK_TIMEOUT_S", 50.0) if CLIENT_API_VERSION >= 5 else 50.0)
 
 
 class Bridge:
-    def __init__(self, port: int, read_s: float, write_s: float, faults: frozenset) -> None:
-        self.port, self.read_s, self.write_s, self.faults = port, read_s, write_s, faults
+    def __init__(self, port: int, read_s: float, write_s: float, check_s: float, faults: frozenset) -> None:
+        self.port, self.read_s, self.write_s, self.check_s, self.faults = port, read_s, write_s, check_s, faults
         self.compat: Optional[Dict[str, Any]] = None   # held check result (CL-MCP-003 B1)
 
     def _exchange(self, method: str, path: str, body: Any, timeout_s: float) -> Tuple[int, bytes]:
@@ -346,7 +347,8 @@ class Bridge:
                 raise ToolError("PLUGIN_PROTOCOL_ERROR", "the reply holds no PNG", {"http_status": 200})
         return data
 
-    def run_check(self, name: str, args: Dict[str, Any]) -> Dict[str, Any]:   # 5.7.6 B11
+    def run_check(self, name: str, args: Dict[str, Any]) -> Dict[str, Any]:   # 5.7.6 B11, B12
+        ends = time.monotonic() + self.check_s
         try:
             checks.validate(name, args, CHECK_TOOLS[name][0])
         except checks.BadArgument as exc:
@@ -355,11 +357,27 @@ class Bridge:
 
         def read(method: str, template: str, path_id: Optional[str], body: Any) -> Dict[str, Any]:
             path = template if path_id is None else template.replace("{id}", quote(path_id, safe=""))
-            return self.request(method, template, path, body, self.read_s)
+            left = self.read_s if "no_check_limit" in self.faults else ends - time.monotonic()
+            if left <= 0:
+                raise checks.OutOfTime
+            try:
+                data = self.request(method, template, path, body, min(self.read_s, left))
+            except ToolError as exc:
+                # The check ran out of time, not this request: the shorter of the two limits decided.
+                if left < self.read_s and time.monotonic() >= ends and exc.error["code"] in ("TIMEOUT", "PLUGIN_UNREACHABLE"):
+                    raise checks.OutOfTime
+                raise
+            if "unverified_replies" not in self.faults:
+                checks.verify(template, body, data)
+            return data
         try:
             return checks.CHECKS[name](read, args, self.faults)
         except checks.NotApplicable as exc:
             raise ToolError("NOT_APPLICABLE", f"a {exc.type} is not an {exc.name}", {"type": exc.type, "name": exc.name})
+        except checks.BadReply:
+            raise ToolError("PLUGIN_PROTOCOL_ERROR", "a reply lacks what its clause promises", {"http_status": 200})
+        except checks.OutOfTime:                                         # before the check had read anything
+            raise ToolError("TIMEOUT", f"no reply within {self.check_s} s", {"timeout_s": self.check_s})
 
     def _send(self, method, template, path, body, timeout_s, kind):
         try:
@@ -420,13 +438,13 @@ def main() -> int:
         print(f"unknown faults {sorted(unknown)}", file=sys.stderr)
         return 2
     try:
-        port, read_s, write_s = _config(dict(os.environ), faults)
+        port, read_s, write_s, check_s = _config(dict(os.environ), faults)
     except ValueError as exc:                                            # CL-MCP-001 B5
         if "default_on_bad_config" not in faults:
             print(f"cameo-mcp-server: bad configuration: {exc}", file=sys.stderr)
             return 2
-        port, read_s, write_s = 18740, 10.0, 30.0
-    bridge = Bridge(port, read_s, write_s, faults)
+        port, read_s, write_s, check_s = 18740, 10.0, 30.0, 50.0
+    bridge = Bridge(port, read_s, write_s, check_s, faults)
     # MCP stdio is UTF-8 with bare \n line ends. Python's defaults on Windows are the ANSI code
     # page and \r\n, so set both explicitly. Input is read as bytes, so a bad line is that line's problem only.
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
