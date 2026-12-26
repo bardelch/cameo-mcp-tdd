@@ -4,6 +4,7 @@ import itertools
 import json
 import re
 import tempfile
+import os
 import unittest
 
 from cameo_probe.executors import ScriptedExecutor
@@ -112,6 +113,23 @@ class CleanupConventionTests(unittest.TestCase):
 
     def test_only_the_environment_probe_runs_without_a_project(self):
         self.assertEqual([p.id for p in builtin().all() if not p.needs_project], ["P-ENV-001"])
+
+
+class LiveSessionScriptTests(unittest.TestCase):
+    """live_session.ps1 names its probes itself, so the list must follow the registry."""
+
+    def setUp(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "live_session.ps1")
+        with open(path, "rb") as handle:
+            self.raw = handle.read()
+
+    def test_it_runs_every_draft_probe(self):
+        import re
+        named = set(re.findall(r"'(P-[A-Z]{3}-\d{3})'", self.raw.decode("ascii"))) - {"P-ENV-001", "P-SES-001"}
+        self.assertEqual(named, {p.id for p in builtin().all() if p.status == "draft"})
+
+    def test_it_is_ascii_for_windows_powershell_5(self):
+        self.assertTrue(self.raw.isascii())
 
 
 if __name__ == "__main__":

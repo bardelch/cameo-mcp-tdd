@@ -33,6 +33,24 @@ py -m cameo_probe run --url http://127.0.0.1:18750/probe --family elements --rep
 
 The shim is in `shim/` (see `shim/README.md`).
 
+### All waiting probes in one go
+
+`live_session.ps1` runs every draft probe in a safe order and zips the evidence. Start
+`shim/probe_shim.groovy` in Cameo, have a disposable SysML project and a disposable UML project (no
+SysML) ready, then:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\live_session.ps1
+```
+
+It asks for the token, runs `doctor`, shows the open project's name and starts only after you type `yes`.
+Each probe is its own command, so a crash loses at most one result. P-PRJ-002, which **saves the open
+project**, runs only if you type the project's name. The result is `evidence/session-<time>.zip`; nothing is
+sent anywhere. After a crash, run what is left with `-Probe P-DGM-005,P-VAL-002`.
+
+The script was tested with PowerShell 7 against the stub Cameo and checked for 5.1 with
+PSScriptAnalyzer. It has not run on Windows yet.
+
 ## How a probe works
 
 A probe is a hypothesis plus Groovy snippets: optional precondition, setup, one action,
