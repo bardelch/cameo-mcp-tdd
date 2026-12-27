@@ -8,7 +8,9 @@
  *
  * Facts used, seen live 2026-12-27 (Cameo 2024x Refresh 3 HF3): adding shapes draws their relationships
  * automatically, so only missing paths are drawn here; a path between the wrong ends throws
- * IllegalArgumentException, so both orders are tried; a StateMachine comes with one Region.
+ * IllegalArgumentException, so both orders are tried; a StateMachine comes with one Region; Cameo replaces a
+ * requirement's Id when the session that made it a requirement closes, so Ids are set in a later session;
+ * changePathBreakPoints wants the whole line, both ends included, from the supplier (target) to the client.
  */
 import javax.swing.SwingUtilities
 
@@ -53,10 +55,11 @@ def make = { String type, String key, String name, String owner, String doc = nu
     return e
 }
 def block = { String key, String name, String owner, String doc -> def b = make("Class", key, name, owner, doc); helper.addStereotype(b, st("Block")); return b }
+def IDS = [:]        // requirement key -> Id
 def requirement = { String key, String id, String name, String text ->
     def r = make("Class", key, name, "requirements", null)
     helper.addStereotype(r, st("Requirement"))
-    helper.setStereotypePropertyValue(r, st("Requirement"), "Id", id)
+    IDS[key] = id
     helper.setStereotypePropertyValue(r, st("Requirement"), "Text", text)
     return r
 }
@@ -65,23 +68,24 @@ def compose = { String whole, String part, String partName, String owner, String
     def a = ef.createAssociationInstance()
     def ends = new ArrayList(a.getMemberEnd())
     while (ends.size() < 2) { def p = ef.createPropertyInstance(); a.getOwnedEnd().add(p); ends << p }
-    ends[0].setType(E[whole]); ends[0].setName(whole)
+    def wholeName = whole.replace("block", "")
+    ends[0].setType(E[whole]); ends[0].setName(wholeName)
     ends[1].setType(E[part]); ends[1].setName(partName)
     ends[1].setAggregation(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum.COMPOSITE)
-    a.setName("A_" + whole + "_" + partName)
+    a.setName("A_" + wholeName + "_" + partName)
     mem.addElement(a, E[owner])
     mem.addElement(ends[1], E[whole])
     if (multiplicity) { attempt("multiplicity of " + partName) { com.nomagic.uml2.ext.jmi.helpers.ModelHelper.setMultiplicity(multiplicity, ends[1]) } }
     R["compose " + whole + " " + partName] = [a, whole, part]
     E["part " + whole + "." + partName] = ends[1]
 }
-def associate = { String from, String to, String owner ->
+def associate = { String from, String to, String role, String owner ->
     def a = ef.createAssociationInstance()
     def ends = new ArrayList(a.getMemberEnd())
     while (ends.size() < 2) { def p = ef.createPropertyInstance(); a.getOwnedEnd().add(p); ends << p }
     ends[0].setType(E[from]); ends[0].setName(from)
-    ends[1].setType(E[to]); ends[1].setName(to)
-    a.setName("A_" + from + "_" + to)
+    ends[1].setType(E[to]); ends[1].setName(role)
+    a.setName("A_" + from + "_" + role)
     mem.addElement(a, E[owner])
     R["associate " + from + " " + to] = [a, from, to]
 }
@@ -243,8 +247,8 @@ def buildUseCases = {
     make("Actor", "modeler", "Modeler", "usecases", "Uses Cameo, and runs the probes on that machine.")
     [ucProbe: "Probe Cameo", ucEvidence: "Review evidence", ucContract: "Write contract", ucFaults: "Prove tests catch faults",
      ucBuild: "Build the bridge", ucRun: "Run conformance tests", ucModel: "Edit model through AI"].each { k, n -> make("UseCase", k, n, "usecases") }
-    [["author", "ucContract"], ["author", "ucEvidence"], ["modeler", "ucProbe"], ["modeler", "ucModel"], ["builder", "ucBuild"]].each { a, u ->
-        attempt("association " + a + " " + u) { associate(a, u, "usecases") } }
+    [["author", "ucContract", "writes"], ["author", "ucEvidence", "reviews"], ["modeler", "ucProbe", "runs"], ["modeler", "ucModel", "requests"], ["builder", "ucBuild", "builds"]].each { a, u, role ->
+        attempt("association " + a + " " + u) { associate(a, u, role, "usecases") } }
     [["ucContract", "ucFaults"], ["ucBuild", "ucRun"], ["ucEvidence", "ucProbe"]].each { a, b -> attempt("include " + b) { include(a, b) } }
 }
 def buildActivities = {
@@ -288,13 +292,14 @@ def buildMachines = {
     transition("mWrite.region", "tLate", "tCommitted", "worked"); transition("mWrite.region", "tLate", "tCancelled", "failed")
 }
 
-// ---- diagrams: name, Cameo's type names to try, owner, shapes [key, x, y, width, height] -------
+// ---- diagrams: name, Cameo's type names to try, owner, documentation, shapes [key, x, y, width, height],
+//      options: lines (a Cameo path style), bends (relationship -> bend points from source to target) ----
 def BDD = ["SysML Block Definition Diagram"]
 def ACT = ["SysML Activity Diagram", "Activity Diagram"]
 def STM = ["SysML State Machine Diagram", "State Machine Diagram"]
 def structureDiagrams = { [
     ["01 Repository Map", ["SysML Package Diagram", "Package Diagram"], "repository", "Start here. The folders and what each one needs.",
-     [["contract", 420, 80, 240, 80], ["implementer", 80, 300, 260, 80], ["probe", 740, 300, 220, 80], ["refserver", 80, 520, 260, 80], ["review", 740, 520, 220, 80]]],
+     [["contract", 420, 80, 240, 80], ["implementer", 80, 300, 260, 80], ["probe", 740, 300, 220, 80], ["refserver", 420, 520, 240, 80], ["review", 740, 520, 220, 80]]],
     ["02 System Context", BDD, "structure", "The four parts of the bridge at run time.",
      [["system", 440, 80, 240, 120], ["client", 60, 360, 220, 80], ["server", 330, 360, 220, 120], ["plugin", 600, 360, 220, 80], ["cameo", 870, 360, 220, 80]]],
     ["03 Runtime Connections", ["SysML Internal Block Diagram"], "system", "How the four parts talk to each other.",
@@ -318,32 +323,47 @@ def behaviorDiagrams = { [
       ["ucFaults", 720, 80, 220, 70], ["ucRun", 720, 650, 220, 70]]],
     ["09 Develop a Clause", ACT, "aContract", "Test first, probe, then a blind build; every surprise goes back into the contract.",
      [["c0", 90, 100, 20, 20], ["cAgain", 240, 90, 40, 40], ["c1", 400, 80, 160, 60], ["c2", 680, 80, 180, 60], ["c3", 980, 80, 160, 60], ["cd1", 1040, 260, 40, 40],
-      ["c4", 980, 420, 160, 60], ["cd2", 760, 430, 40, 40], ["c5", 400, 420, 160, 60], ["c6", 700, 600, 160, 60], ["c9", 980, 620, 20, 20]]],
+      ["c4", 980, 420, 160, 60], ["cd2", 760, 430, 40, 40], ["c5", 400, 420, 160, 60], ["c6", 700, 600, 160, 60], ["c9", 980, 620, 20, 20]],
+     [lines: "OBLIQUE", bends: ["flow cd1 cAgain": [[340, 285]], "flow c5 cAgain": [[265, 455]]]]],
     ["10 Handle a Write", ACT, "aWrite", "The checks come in a fixed order, and a failure leaves the model unchanged.",
      [["w0", 90, 100, 20, 20], ["w1", 200, 80, 160, 60], ["wd1", 480, 90, 40, 40], ["wd2", 480, 230, 40, 40], ["wd3", 480, 370, 40, 40], ["wd4", 480, 510, 40, 40],
       ["w2", 400, 640, 200, 60], ["wd5", 480, 780, 40, 40], ["w3", 420, 900, 160, 60], ["w4", 420, 1040, 160, 60], ["w8", 490, 1180, 20, 20],
-      ["w5", 740, 770, 160, 60], ["wm", 1000, 370, 40, 40], ["w6", 1160, 360, 160, 60], ["w9", 1440, 380, 20, 20]]],
+      ["w5", 740, 770, 160, 60], ["wm", 1000, 370, 40, 40], ["w6", 1160, 360, 160, 60], ["w9", 1440, 380, 20, 20]],
+     [lines: "OBLIQUE", bends: ["flow wd1 wm": [[1025, 115]], "flow w5 wm": [[1025, 805]]]]],
     ["11 Clause Status", STM, "mClause", "How trust in a clause grows.",
      [["s0", 80, 140, 20, 20], ["sDraft", 200, 120, 140, 60], ["sProbed", 540, 120, 140, 60], ["sReady", 900, 120, 140, 60], ["sFrozen", 1300, 120, 140, 60]]],
     ["12 Write Timing", STM, "mWrite", "Why a timeout reply says whether the write had started.",
-     [["t0", 80, 140, 20, 20], ["tQueued", 200, 120, 160, 60], ["tRunning", 600, 120, 160, 60], ["tNever", 200, 400, 160, 60], ["tLate", 600, 400, 160, 60], ["tCommitted", 1040, 120, 160, 60], ["tCancelled", 1040, 400, 160, 60]]]
+     [["t0", 80, 280, 20, 20], ["tQueued", 200, 260, 160, 60], ["tNever", 200, 480, 160, 60], ["tRunning", 560, 260, 160, 60], ["tLate", 1260, 260, 160, 60],
+      ["tCommitted", 910, 80, 160, 60], ["tCancelled", 910, 440, 160, 60]], [lines: "OBLIQUE", bends: [:]]]
 ] }
 
 // ---- drawing and reading back ------------------------------------------------------------------
 def elementOf = { Object pe -> try { return pe.getElement() } catch (Throwable ignored) { return null } }
+def isPath = { Object pe -> pe instanceof com.nomagic.magicdraw.uml.symbols.paths.PathElement }
 // A shape's header and compartments are views of the same element (seen live), so the search stops at the outermost one.
+// It does not look inside a line either: an association's end labels are views of the blocks they belong to.
 def viewsOf
 viewsOf = { Object pe, Object element ->
     def l = []
-    new ArrayList(pe.getPresentationElements() ?: []).each { if (elementOf(it) == element) { l << it } else { l.addAll(viewsOf(it, element)) } }
+    new ArrayList(pe.getPresentationElements() ?: []).each { if (elementOf(it) == element) { l << it } else if (!isPath(it)) { l.addAll(viewsOf(it, element)) } }
     return l
 }
+def trail = { Object pe -> def l = []; for (def x = pe; x != null && l.size() < 6; x = x.getParent()) { l << x.getClass().getSimpleName() }; return l.reverse().join(" > ") }
 def rect = { Object pe -> def b = pe.getBounds(); new java.awt.Rectangle(b.x as int, b.y as int, b.width as int, b.height as int) }
+def points = { Object path -> path.getAllBreakPoints().collect { new java.awt.Point(it.x as int, it.y as int) } }
+def setting = { Object pe, String id, Object value ->
+    def manager = pe.getPropertyManager().clone()
+    def property = manager.getProperties().find { String.valueOf(it.getID()) == id }
+    if (property == null) { throw new IllegalStateException("no display setting " + id) }
+    property.setValue(value)
+    pem.setPresentationElementProperties(pe, manager)
+}
 def folder = new File(System.getProperty("user.home"), "cameo-self-document/" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date()))
 def totals = [passed: 0, failed: 0]
 
 def draw = { List spec ->
     def (String name, List types, String owner, String doc, List places) = spec
+    def options = spec.size() > 5 ? spec[5] : [:]
     def faults = []
     def shapes = [:]
     def dpe = null
@@ -377,15 +397,51 @@ def draw = { List spec ->
                 }
             }
         }
+        def lines = expected.collectEntries { k, r -> [(k): viewsOf(dpe, r[0])[0]] }.findAll { k, v -> v != null }
+        session("Self-document: display of " + name) {
+            shapes.each { k, v ->
+                def kind = E[k].eClass().getName()
+                // By default Cameo shows an opaque action's body, which is empty here, and hides operations.
+                if (kind == "OpaqueAction") { attempt("name of " + k) { setting(v, "OPAQUE_ACTION_DISPLAY_MODE", "SHOW_ACTION_NAME") } }
+                if (kind == "Class" && TOOLS.containsKey(k)) { attempt("operations of " + k) { setting(v, "SUPPRESS_CLASS_OPERATIONS", false) } }
+            }
+            lines.each { k, v ->
+                if (R[k][0].eClass().getName() == "Association") { attempt("label of " + k) { setting(v, "SHOW_NAME", false) } }
+                if (options.lines) { attempt("style of " + k) { setting(v, "LINK_LINE_STYLE", options.lines) } }
+            }
+        }
+        if (options.lines) {
+            session("Self-document: routes of " + name) {
+                lines.each { k, v -> attempt("route of " + k) {
+                    def bends = (options.bends[k] ?: []).collect { new java.awt.Point(it[0], it[1]) }
+                    pem.changePathBreakPoints(v, [v.getSupplierPoint()] + bends.reverse() + [v.getClientPoint()])
+                } }
+            }
+        }
+        // A line may touch its own two shapes at the edge, but not run through their middle or through any other shape.
+        def crossing = {
+            def found = []
+            lines.each { k, v ->
+                def p = points(v)
+                shapes.each { sk, sv ->
+                    def b = rect(sv); boolean own = sk == R[k][1] || sk == R[k][2]
+                    b.grow(own ? -(int) (b.width / 4) : -2, own ? -(int) (b.height / 4) : -2)
+                    if ((1..<p.size()).any { i -> b.intersectsLine(p[i - 1].x, p[i - 1].y, p[i].x, p[i].y) }) { found << (k + " runs through " + sk) }
+                }
+            }
+            return found
+        }
         def overlapping = { def l = shapes.collect { k, s -> [k, rect(s)] }
             [l, l].combinations().findAll { a, b -> a[0] < b[0] && a[1].intersects(b[1]) }.collect { a, b -> a[0] + " and " + b[0] } }
         def laidOut = false
         if (overlapping()) { attempt("layout") { session("Self-document: layout of " + name) { laidOut = dpe.layout(true) } } }
 
-        // The test: one shape per element, one path per relationship, nothing on top of anything else.
-        places.each { p -> def n = viewsOf(dpe, E[p[0]]).size(); if (n != 1) { faults << (p[0] + " has " + n + " shapes") } }
+        // The test: one shape per element, one line per relationship, nothing on top of or running through anything else.
+        places.each { p -> def v = viewsOf(dpe, E[p[0]]); if (v.size() != 1) { faults << (p[0] + " has " + v.size() + " shapes: " + v.collect { trail(it) }) } }
         expected.each { k, r -> def n = viewsOf(dpe, r[0]).size(); if (n != 1) { faults << (k + " has " + n + " paths") } }
         overlapping().each { faults << ("overlap: " + it) }
+        crossing().each { faults << it }
+        options.bends?.each { k, b -> if (lines[k] == null || points(lines[k]).size() != b.size() + 2) { faults << (k + " did not keep its bends") } }
         attempt("picture") {
             def image = com.nomagic.magicdraw.export.image.ImageExporter.export(dpe, false, 100)
             javax.imageio.ImageIO.write(image, "png", new File(folder, name.replace(" ", "-") + ".png"))
@@ -410,6 +466,11 @@ def run = {
     try {
         try { session("Self-document: model") { [buildStructure, buildTools, buildEvidence, buildRequirements, buildUseCases, buildActivities, buildMachines].each { it.call() } } }
         catch (Throwable t) { note("FAIL model: " + why(t) + ". Nothing was added."); problems.each { note("     " + it) }; return }
+        attempt("requirement Ids") {
+            session("Self-document: requirement Ids") { IDS.each { k, id -> helper.setStereotypePropertyValue(E[k], st("Requirement"), "Id", id) } }
+            IDS.each { k, id -> def now = helper.getStereotypePropertyValue(E[k], st("Requirement"), "Id").collect { String.valueOf(it) }
+                if (now != [id]) { problems << (id + " reads back as " + now) } }
+        }
         note((problems ? "FAIL" : "PASS") + " model: " + E.size() + " elements, " + R.size() + " relationships")
         problems.each { note("     " + it) }
         totals[problems ? "failed" : "passed"]++
