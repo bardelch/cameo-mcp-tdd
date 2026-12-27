@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Runs the waiting (draft) probes against a live Cameo in a safe order and zips the evidence.
+  Runs the queued probes against a live Cameo in a safe order and zips the evidence.
 
 .DESCRIPTION
   Start probe_shim.groovy inside Cameo first (shim/README.md). Then, in PowerShell:
@@ -16,6 +16,8 @@
   Address of the probe shim.
 .PARAMETER Repeat
   How often each probe runs. Evidence needs at least 2 to show that a result is stable.
+.PARAMETER All
+  Also repeat the 20 SysML probes that already gave stable results on 2026-12-27.
 .PARAMETER Probe
   Run only these probes, for example -Probe P-DGM-005,P-VAL-002 (after a crash, or to repeat some).
   They run on the project that is open now; the UML part and P-PRJ-002's question are left out.
@@ -24,15 +26,26 @@
 param(
     [string]$Url = 'http://127.0.0.1:18750/probe',
     [ValidateRange(1, 20)][int]$Repeat = 3,
-    [string[]]$Probe = @()
+    [string[]]$Probe = @(),
+    [switch]$All
 )
 
 # Windows PowerShell 5.1 turns a program's error output into a terminating error under 'Stop', so this
 # script checks exit codes itself. Keep this file ASCII: 5.1 reads it in the ANSI code page.
 $ErrorActionPreference = 'Continue'
 
-# P-DGM-002 comes first because it skips without SysML, which shows a wrong project at once.
-# P-VAL-002 comes last because a slow validation suite can keep Cameo busy after its time limit.
+# The queue of 2026-12-27, most useful first: how a drawing is restored, then what the contract still guesses.
+# Its first probe skips without SysML, which shows a wrong project at once. Probes that try wrong values, open
+# a window or may keep Cameo busy after their time limit come last.
+$QueuedProbes = @(
+    'P-DGM-010', 'P-DGM-009', 'P-DGM-011', 'P-ELM-018', 'P-STR-003',
+    'P-DGM-012', 'P-DGM-013', 'P-DGM-014', 'P-DGM-015', 'P-DGM-016', 'P-DGM-020',
+    'P-ELM-015', 'P-ELM-016', 'P-ELM-017', 'P-STR-004', 'P-STR-005',
+    'P-REL-005', 'P-REL-006', 'P-REL-007', 'P-STM-002',
+    'P-DGM-017', 'P-DGM-018', 'P-DGM-019', 'P-DGM-022',
+    'P-VAL-003', 'P-THR-003', 'P-DGM-021', 'P-DSP-002', 'P-GUI-002', 'P-VAL-004'
+)
+# Already run on 2026-12-27 (all stable) and waiting for review; repeated only with -All.
 $SysmlProbes = @(
     'P-DGM-002', 'P-DGM-001', 'P-DGM-003', 'P-DGM-004',
     'P-ELM-014', 'P-REL-001', 'P-REL-002',
@@ -118,7 +131,7 @@ function Test-Healthy([string]$Stage) {
 function Invoke-Stage([string]$Stage, [string[]]$Ids) {
     foreach ($id in $Ids) {
         $row = Invoke-Probe $id $Stage
-        if ($Stage -eq 'sysml' -and $id -eq 'P-DGM-002' -and $row.Level -eq 'SKIPPED') {
+        if ($Stage -eq 'sysml' -and $id -eq $Ids[0] -and $row.Level -eq 'SKIPPED') {
             Say 'This project has no SysML profile. Open a disposable SysML project and start again.' 'Red'
             return $false
         }
@@ -200,7 +213,10 @@ try {
             Say "`nPart 1 of 4: a disposable SysML project" 'White'
             [void](Read-Host '  Open it in Cameo, then press Enter')
             $name = Confirm-Project 'sysml' 'SysML'
-            if ($name -and (Invoke-Stage 'sysml' $SysmlProbes)) {
+            $ids = $QueuedProbes
+            if ($All) { $ids += $SysmlProbes }
+            if ($name) { Say "  $($ids.Count) probes, $Repeat times each." }
+            if ($name -and (Invoke-Stage 'sysml' $ids)) {
                 Say "`nPart 2 of 4: what the user has open" 'White'
                 [void](Read-Host '  In Cameo, open any diagram, select a shape in it and an element in the containment tree, then press Enter')
                 [void](Invoke-Stage 'sysml' @('P-GUI-001'))

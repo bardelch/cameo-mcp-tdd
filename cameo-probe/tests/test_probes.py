@@ -101,6 +101,15 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
         "P-DGM-008": "CL-DGM-009", "P-DSP-001": "CL-DSP-001", "P-GUI-001": "CL-GUI-001",
         # Phase 5, written 2026-12-24.
         "P-REL-003": "CL-REL-003", "P-REL-004": "CL-REL-004", "P-VAL-001": "CL-VAL-001", "P-VAL-002": "CL-VAL-002",
+        # Follow-up probes, written 2026-12-27.
+        "P-DGM-009": "CL-DGM-006", "P-DGM-010": "CL-DGM-006", "P-DGM-011": "CL-DGM-006", "P-DGM-012": "CL-DGM-007",
+        "P-DGM-013": "CL-DGM-002", "P-DGM-014": "CL-DGM-003", "P-DGM-015": "CL-DGM-002", "P-DGM-016": "CL-DGM-009",
+        "P-DGM-020": "CL-DGM-002", "P-DGM-017": "CL-DGM-001", "P-DGM-018": "CL-DGM-001", "P-DGM-019": "CL-DGM-002",
+        "P-DGM-022": "CL-DGM-001", "P-DGM-021": "CL-DGM-005", "P-DSP-002": "CL-DSP-001", "P-STR-003": "CL-STR-001",
+        "P-STR-004": "CL-STR-001", "P-STR-005": "CL-STR-001", "P-ELM-015": "CL-ELM-001", "P-ELM-016": "CL-ELM-001",
+        "P-ELM-017": "CL-ELM-001", "P-ELM-018": "CL-ELM-003", "P-REL-005": "CL-REL-001", "P-REL-006": "CL-REL-002",
+        "P-REL-007": "CL-REL-001", "P-STM-002": "CL-STM-001", "P-THR-003": "CL-ELM-002", "P-VAL-003": "CL-VAL-001",
+        "P-VAL-004": "CL-VAL-002", "P-GUI-002": "CL-GUI-001",
     }
 
     def test_phase_one_probes_exist_and_name_their_clause(self):

@@ -1,0 +1,452 @@
+"""Follow-up probes, written 2026-12-27 after the first long live session. Each asks one question that session raised
+or left open. As in diagrams.py, calls under test go through `attempt` or `read`, so a wrong API name is an observation.
+
+Cameo numbers new requirements from a counter, so Ids are recorded as "kept" or "changed", never as values.
+Speed is read from the report's timings_ms; no snippet returns a time.
+"""
+from ..model import Probe, Step
+from .common import CLEANUP
+from .checks import VALIDATION
+from .diagrams import COMPOSE, NEEDS_SYSML
+from .drawing import SCENE
+
+TOOLS = SCENE + COMPOSE + r"""
+def P = { int x, int y -> new java.awt.Point(x, y) }
+def R = { int x, int y, int w, int h -> new java.awt.Rectangle(x, y, w, h) }
+def add = { String type, String n, Object owner -> def e = ef."create${type}Instance"(); if (named.isInstance(e)) { e.setName(n) }; mem.addElement(e, owner); return e }
+def package_ = { String n -> def p = null; sm.createSession(project, "probe package"); p = add("Package", n, primaryModel); sm.closeSession(project); return p }
+def find = { String n -> primaryModel.getOwnedElement().find { named.isInstance(it) && it.getName() == n } }
+def setting = { Object pe, String id -> pe.getPropertyManager().getProperties().find { String.valueOf(it.getID()) == id } }
+def set = { Object pe, String id, Object v ->
+  def m = pe.getPropertyManager().clone(); m.getProperties().find { String.valueOf(it.getID()) == id }.setValue(v); pem.setPresentationElementProperties(pe, m) }
+// The whole line, ends included, from the supplier to the client (seen live 2026-12-27).
+def route = { Object p, List via -> pem.changePathBreakPoints(p, [p.getSupplierPoint()] + via + [p.getClientPoint()]) }
+def isLine = { Object pe -> !pe.getClass().getMethods().findAll { it.getName() == "getSupplierPoint" }.isEmpty() }
+def line = { Object p -> read { points(p.getAllBreakPoints()) } }
+def shown = { Object dpe -> read { dpe.getPresentationElements().collect { show(it) }.sort() } }
+def diff = { List a, List b -> def x = new ArrayList(a); b.each { x.remove((Object) it) }; def y = new ArrayList(b); a.each { y.remove((Object) it) }; return [gone: x, added: y] }
+def cancelled = { Closure work -> sm.createSession(project, "probe cancelled"); try { return attempt(work) } finally { sm.cancelSession(project) } }
+def undo = { read { project.getCommandHistory().undo(); "ok" } }
+def st = { String n -> helper.getStereotype(project, n, "SysML") }
+"""
+
+# What a user sees of a drawing: places, lines, line style, contents.
+DRAWING_STATE = r"""
+def state = { Object s -> [places: s.dpe.getPresentationElements().findAll { !isLine(it) }.collect { [show(it), bounds(it)] }.sort { String.valueOf(it) },
+  lines: s.dpe.getPresentationElements().findAll { isLine(it) }.collect { [show(it), line(it), read { String.valueOf(setting(it, "LINK_LINE_STYLE").getValue()) }] }.sort { String.valueOf(it) }] }
+def edits = { Object s -> [
+  move: { pem.reshapeShapeElement(s.bottom, R(600, 300, 200, 90)) },
+  route: { route(s.path, [P(300, 100), P(300, 350)]) },
+  style: { set(s.path, "LINK_LINE_STYLE", "OBLIQUE") },
+  setting: { set(s.top, "SUPPRESS_CLASS_OPERATIONS", false) },
+  addShape: { pem.createShapeElement(s.extra, s.dpe, true, P(800, 50)) },
+  layout: { s.dpe.layout(true) },
+  removePath: { pem.deletePresentationElement(s.path) },
+  removeShape: { pem.deletePresentationElement(s.bottom) }] }
+def sceneWithExtra = { String n -> def s = scene(n); inSession { s.extra = makeBlock("Extra", s.pkg) }; return s }
+"""
+
+
+def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe=()):
+    """A probe whose steps all share TOOLS and turn an escaped exception into a probe failure."""
+    def step(name, code):
+        return Step(name, TOOLS + DRAWING_STATE + VALIDATION + "\ntry {\n" + code + "\n} catch (Throwable t) { return fail(t) }\nreturn __json(out)\n")
+    return Probe(id=probe_id, family="followup", hypothesis=hypothesis, clauses=clauses,
+                 precondition=NEEDS_SYSML if sysml else None,
+                 setup=tuple(step(n, c) for n, c in setup), action=step("try", body),
+                 observe=tuple(step(n, c) for n, c in observe), teardown=(CLEANUP,))
+
+
+PROBES = (
+    # ---- restoring a drawing after a failed write (contract G-006) ----
+    _probe("P-DGM-009", ("CL-DGM-006", "CL-DGM-007", "CL-DGM-008", "CL-DGM-009", "CL-DSP-002"),
+           "cancelSession does not restore a drawing. Records for each kind of drawing edit whether a cancel restores it.", r"""
+def names = ["move", "route", "style", "setting", "addShape", "layout", "removePath", "removeShape"]
+names.each { n ->
+  def s = sceneWithExtra("__probe_dgm009_" + n + "__")
+  def before = state(s); def flag = read { setting(s.top, "SUPPRESS_CLASS_OPERATIONS").getValue() }
+  def r = cancelled(edits(s)[n])
+  out[n] = [edit: r, restored: state(s) == before, settingRestored: read { setting(s.top, "SUPPRESS_CLASS_OPERATIONS").getValue() } == flag, left: diff(before.places + before.lines, state(s).places + state(s).lines)]
+}"""),
+    _probe("P-DGM-010", ("CL-DGM-006", "CL-DGM-007", "CL-DGM-008", "CL-DGM-009", "CL-DSP-002"),
+           "Closing the session and then undoing it does restore a drawing, for each kind of drawing edit. If so, a plugin can "
+           "commit and undo instead of cancelling.", r"""
+["move", "route", "style", "setting", "addShape", "layout", "removePath", "removeShape"].each { n ->
+  def s = sceneWithExtra("__probe_dgm010_" + n + "__")
+  def before = state(s); def flag = read { setting(s.top, "SUPPRESS_CLASS_OPERATIONS").getValue() }
+  def r = inSession(edits(s)[n]); def changed = state(s) != before
+  out[n] = [edit: r, changed: changed, undo: r == "ok" ? undo() : "not run", restored: state(s) == before,
+            settingRestored: read { setting(s.top, "SUPPRESS_CLASS_OPERATIONS").getValue() } == flag]
+}"""),
+    _probe("P-DGM-011", ("CL-DGM-006", "CL-DGM-007"),
+           "A plugin can put a drawing back itself: by reversing the edit before the cancel, or in a session of its own afterwards.", r"""
+def s = scene("__probe_dgm011__"); def before = state(s); def b = s.bottom.getBounds(); def old = R(b.x as int, b.y as int, b.width as int, b.height as int)
+out.reversedThenCancelled = [cancelled { pem.reshapeShapeElement(s.bottom, R(600, 300, 200, 90)); pem.reshapeShapeElement(s.bottom, old) }, state(s) == before]
+out.cancelledThenRepaired = [cancelled { pem.reshapeShapeElement(s.bottom, R(600, 300, 200, 90)) }, inSession { pem.reshapeShapeElement(s.bottom, old) }, state(s) == before, bounds(s.bottom)]
+out.lineAfterRepair = [before.lines, state(s).lines]
+out.modelAndDrawing = [cancelled { s.car.setName("Changed"); pem.reshapeShapeElement(s.bottom, R(600, 300, 200, 90)) }, s.car.getName(), bounds(s.bottom)]"""),
+    # ---- lines ----
+    _probe("P-DGM-012", ("CL-DGM-007",),
+           "changePathBreakPoints keeps the bends when it is given the whole line, from the supplier to the client, in every line "
+           "style; the same line in the other order, or without its ends, loses them.", r"""
+def s = scene("__probe_dgm012__"); def via = [P(300, 100), P(300, 350)]
+["RECTILINEAR", "OBLIQUE", "BEZIER"].each { style ->
+  def r = [:]
+  r.style = inSession { set(s.path, "LINK_LINE_STYLE", style) }
+  r.whole = [inSession { route(s.path, via) }, line(s.path)]
+  r.reversed = [inSession { pem.changePathBreakPoints(s.path, [s.path.getClientPoint()] + via.reverse() + [s.path.getSupplierPoint()]) }, line(s.path)]
+  r.bendsOnly = [inSession { pem.changePathBreakPoints(s.path, via) }, line(s.path)]
+  r.diagonal = [inSession { route(s.path, [P(333, 222)]) }, line(s.path)]
+  r.straight = [inSession { route(s.path, []) }, line(s.path)]
+  r.manyBends = [inSession { route(s.path, (1..20).collect { P(200 + 20 * it, it % 2 == 0 ? 150 : 250) }) }, read { s.path.getAllBreakPoints().size() }]
+  out[style] = r
+}
+out.keptWhenAShapeMoves = [inSession { route(s.path, via) }, inSession { pem.reshapeShapeElement(s.bottom, R(100, 500, 120, 60)) }, line(s.path)]"""),
+    _probe("P-DGM-013", ("CL-DGM-002", "CL-DGM-003"),
+           "Records when Cameo draws relationships by itself (in the session or at its close), whether the third argument of "
+           "createShapeElement prevents it, whether a removed line comes back, and whether a relationship added later is drawn.", r"""
+def build = { String n, boolean flag ->
+  def r = [:]; sm.createSession(project, "probe auto"); def pkg = add("Package", n, primaryModel)
+  def a = makeBlock("A", pkg); def b = makeBlock("B", pkg); def c = makeBlock("C", pkg); def g = generalize(b, a)
+  def d = mem.createDiagram(BDD, pkg); d.setName("D"); def dpe = open(d)
+  pem.createShapeElement(a, dpe, flag, P(100, 50)); pem.createShapeElement(b, dpe, flag, P(100, 300))
+  r.inSession = shown(dpe); sm.closeSession(project); r.afterClose = shown(dpe)
+  return [r: r, pkg: pkg, a: a, b: b, c: c, g: g, dpe: dpe]
+}
+def one = build("__probe_dgm013_true__", true); out.flagTrue = one.r
+out.flagFalse = build("__probe_dgm013_false__", false).r
+def auto = one.dpe.getPresentationElements().find { it.getElement() == one.g }
+out.removeLine = auto == null ? "nothing drawn" : [inSession { pem.deletePresentationElement(auto) }, shown(one.dpe)]
+out.thirdShape = [inSession { pem.createShapeElement(one.c, one.dpe, true, P(500, 50)) }, shown(one.dpe)]
+out.laterRelationship = [inSession { generalize(one.c, one.a) }, shown(one.dpe)]
+out.explicitAndAuto = { def s = scene("__probe_dgm013_both__"); shown(s.dpe) }.call()""",
+           observe=(("later", r"""out.later = shown(open(find("__probe_dgm013_true__").getOwnedElement().find { it.eClass().getName() == "Diagram" }))"""),)),
+    _probe("P-DGM-014", ("CL-DGM-003",),
+           "Records which end Cameo calls client and supplier on the line of a Composition, and in which order createPathElement accepts them.", r"""
+def pkg = null; def c = null; def dpe = null; def w = null; def p = null
+sm.createSession(project, "probe"); pkg = add("Package", "__probe_dgm014__", primaryModel)
+def whole = makeBlock("Whole", pkg); def part = makeBlock("Part", pkg); c = compose(whole, part, pkg)
+dpe = open(mem.createDiagram(BDD, pkg)); w = pem.createShapeElement(whole, dpe, true, P(100, 50)); p = pem.createShapeElement(part, dpe, true, P(100, 300))
+sm.closeSession(project)
+def lines = { dpe.getPresentationElements().findAll { it.getElement() == c.association } }
+def ends = { lines().collect { l -> [client: read { label(l.getClient().getElement()) }, supplier: read { label(l.getSupplier().getElement()) }] } }
+out.automatic = ends()
+out.memberEnds = read { c.association.getMemberEnd().collect { label(it) } }
+out.cleared = inSession { lines().each { pem.deletePresentationElement(it) } }
+out.wholeToPart = [inSession { pem.createPathElement(c.association, w, p) }, ends()]
+out.cleared2 = inSession { lines().each { pem.deletePresentationElement(it) } }
+out.partToWhole = [inSession { pem.createPathElement(c.association, p, w) }, ends()]"""),
+    # ---- places and sizes ----
+    _probe("P-DGM-015", ("CL-DGM-002", "CL-DGM-006"),
+           "Records when Cameo shifts shapes by 5: only when the first session closes, for every new shape, or because of the "
+           "diagram's frame; and whether moving a shape again in a second session puts it exactly.", r"""
+def go = { String n, boolean frame ->
+  def r = [:]; sm.createSession(project, "probe"); def pkg = add("Package", n, primaryModel); def a = makeBlock("A", pkg); def b = makeBlock("B", pkg); def c = makeBlock("C", pkg)
+  def dpe = open(mem.createDiagram(BDD, pkg))
+  if (!frame) { r.frameOff = attempt { set(dpe, "SHOW_DIAGRAM_FRAME", false) } }
+  def sa = pem.createShapeElement(a, dpe, true, P(100, 50)); r.firstInSession = bounds(sa); sm.closeSession(project); r.first = bounds(sa)
+  def sb = null; r.addSecond = inSession { sb = pem.createShapeElement(b, dpe, true, P(300, 200)) }; r.second = bounds(sb); r.firstAfterSecond = bounds(sa)
+  def sc = null; r.addAtOrigin = inSession { sc = pem.createShapeElement(c, dpe, true, P(0, 0)) }; r.origin = bounds(sc); r.othersAfterOrigin = [bounds(sa), bounds(sb)]
+  r.moveExact = [inSession { pem.reshapeShapeElement(sa, R(100, 50, 120, 60)) }, bounds(sa), bounds(sb), bounds(sc)]
+  r.moveToOrigin = [inSession { pem.reshapeShapeElement(sa, R(0, 0, 120, 60)) }, bounds(sa)]
+  return r
+}
+out.withFrame = go("__probe_dgm015_frame__", true); out.withoutFrame = go("__probe_dgm015_plain__", false)"""),
+    _probe("P-DGM-016", ("CL-DGM-009",),
+           "Automatic layout keeps the same shapes and lines. Records exactly what it adds or removes, how sizes change, and "
+           "whether a second layout changes anything.", r"""
+def s = sceneWithExtra("__probe_dgm016__"); inSession { pem.createShapeElement(s.extra, s.dpe, true, P(110, 60)) }
+def before = shown(s.dpe); def places = state(s).places
+out.first = inSession { out.returned = s.dpe.layout(true) }; out.contents = diff(before, shown(s.dpe)); out.places = [places, state(s).places]
+def once = state(s); out.second = inSession { s.dpe.layout(true) }; out.secondChangesNothing = state(s) == once"""),
+    _probe("P-DGM-020", ("CL-DGM-002", "CL-DGM-006", "CL-DSP-002"),
+           "Records the smallest size of a block with properties and operations, before and after its compartments are shown, and what "
+           "the setting AUTOSIZE does to a requested size.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm020__", primaryModel); def b = makeBlock("Block with members", pkg)
+(1..5).each { add("Property", "property" + it, b); add("Operation", "operation" + it, b) }
+def dpe = open(mem.createDiagram(BDD, pkg)); def s = pem.createShapeElement(b, dpe, true, P(100, 100)); sm.closeSession(project)
+out.fresh = bounds(s)
+out.tiny = [inSession { pem.reshapeShapeElement(s, R(100, 100, 5, 5)) }, bounds(s)]
+["SUPPRESS_CLASS_OPERATIONS", "SUPPRESS_CLASS_ATTRIBUTES"].each { out["show " + it] = [inSession { set(s, it, false) }, bounds(s)] }
+out.tinyWithMembers = [inSession { pem.reshapeShapeElement(s, R(100, 100, 5, 5)) }, bounds(s)]
+out.large = [inSession { pem.reshapeShapeElement(s, R(100, 100, 500, 400)) }, bounds(s)]
+out.autosize = [read { setting(s, "AUTOSIZE").getValue() }, inSession { set(s, "AUTOSIZE", true) }, bounds(s)]
+out.largeWithAutosize = [inSession { pem.reshapeShapeElement(s, R(100, 100, 500, 400)) }, bounds(s)]"""),
+    # ---- other kinds of diagram ----
+    _probe("P-DGM-017", ("CL-DGM-001",),
+           "Records for each kind of diagram the exact type name Cameo accepts, and what else it creates (an owner, a frame "
+           "element) when the parent is a Package.", r"""
+def pkg = package_("__probe_dgm017__")
+["SysML Package Diagram", "Package Diagram", "SysML Block Definition Diagram", "SysML Internal Block Diagram", "Requirement Diagram", "SysML Requirement Diagram", "SysML Parametric Diagram",
+ "SysML Use Case Diagram", "Use Case Diagram", "SysML Activity Diagram", "Activity Diagram", "SysML State Machine Diagram", "State Machine Diagram", "SysML Sequence Diagram", "Sequence Diagram",
+ "Class Diagram", "Content Diagram", "Relation Map Diagram", "Generic Table", "Requirement Table", "Satisfy Requirement Matrix"].each { type ->
+  def made = null; def r = cancelled { made = mem.createDiagram(type, pkg); out[type] = [name: made.getName(), type: read { project.getDiagram(made).getDiagramType().getType() }, tree: tree(pkg).findAll { !it.startsWith("StringTaggedValue") }] }
+  if (r != "ok") { out[type] = r }
+}
+out.left = tree(pkg)"""),
+    _probe("P-DGM-018", ("CL-DGM-001",),
+           "Records which owners each SysML diagram accepts, and where the diagram ends up.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm018__", primaryModel)
+def owners = [Package: pkg, Block: makeBlock("B", pkg), Class: makeClass("C", pkg), Activity: add("Activity", "A", pkg), StateMachine: add("StateMachine", "M", pkg), Interaction: add("Interaction", "I", pkg), UseCase: add("UseCase", "U", pkg)]
+sm.closeSession(project)
+["SysML Package Diagram", "SysML Internal Block Diagram", "Requirement Diagram", "SysML Parametric Diagram", "SysML Use Case Diagram", "SysML Activity Diagram", "SysML State Machine Diagram", "SysML Sequence Diagram"].each { type ->
+  out[type] = owners.collectEntries { k, o -> def d = null; def where = null; def r = cancelled { d = mem.createDiagram(type, o); where = d.getOwner() == o ? "there" : label(d.getOwner()) }; [(k): r == "ok" ? where : r] }
+}"""),
+    _probe("P-DGM-019", ("CL-DGM-002",),
+           "Records which element types a BDD, a package, a use case and a requirement diagram show as a shape, and the class of the shape.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm019__", primaryModel)
+def things = ["Package", "Class", "Interface", "DataType", "Enumeration", "Signal", "Actor", "UseCase", "Activity", "StateMachine", "Component", "Constraint", "Comment"].collectEntries { [(it): add(it, "a " + it, pkg)] }
+["Block", "InterfaceBlock", "ConstraintBlock", "Requirement"].each { def c = makeClass("a " + it, pkg); helper.addStereotype(c, st(it)); things[it] = c }
+def vt = add("DataType", "a ValueType", pkg); helper.addStereotype(vt, st("ValueType")); things.ValueType = vt
+things.Property = add("Property", "a property", things.Block); things.Operation = add("Operation", "an operation", things.Block)
+sm.closeSession(project)
+[BDD, "SysML Package Diagram", "SysML Use Case Diagram", "Requirement Diagram"].each { type ->
+  def dpe = null; def r = [:]; r.diagram = inSession { dpe = open(mem.createDiagram(type, pkg)) }; int i = 0
+  if (dpe != null) { things.each { k, e -> def s = null; int x = 50 + 200 * (i % 6); int y = 80 + 150 * (int) (i / 6); i++
+    def a = inSession { s = pem.createShapeElement(e, dpe, true, P(x, y)) }; r[k] = a == "ok" ? (s == null ? "null" : s.getClass().getSimpleName()) : a } }
+  out[type] = r
+}"""),
+    _probe("P-DGM-022", ("CL-DGM-001", "CL-DGM-002"),
+           "Lifelines and a message can be made and drawn on a sequence diagram through the Open API.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm022__", primaryModel); def it1 = add("Interaction", "I", pkg)
+def l1 = add("Lifeline", "client", it1); def l2 = add("Lifeline", "server", it1); sm.closeSession(project)
+def dpe = null; def v1 = null; def v2 = null; def m = null
+out.diagram = inSession { dpe = open(mem.createDiagram("SysML Sequence Diagram", it1)) }
+out.lifelines = dpe == null ? "no diagram" : inSession { v1 = pem.createShapeElement(l1, dpe, true, P(100, 60)); v2 = pem.createShapeElement(l2, dpe, true, P(400, 60)) }
+out.message = inSession { m = ef.createMessageInstance(); m.setName("call")
+  def s = ef.createMessageOccurrenceSpecificationInstance(); def r = ef.createMessageOccurrenceSpecificationInstance(); s.setName("send"); r.setName("receive")
+  mem.addElement(s, it1); mem.addElement(r, it1); s.getCovered().add(l1); r.getCovered().add(l2); mem.addElement(m, it1); m.setSendEvent(s); m.setReceiveEvent(r) }
+out.path = m == null || v1 == null || v2 == null ? "no message or lifeline" : inSession { pem.createPathElement(m, v1, v2) }
+out.shown = dpe == null ? null : shown(dpe); out.tree = tree(it1)
+out.managerMethods = read { pem.getClass().getMethods().collect { it.getName() }.findAll { it.toLowerCase().contains("message") || it.toLowerCase().contains("lifeline") }.unique().sort() }"""),
+    # ---- pictures ----
+    _probe("P-DGM-021", ("CL-DGM-005",),
+           "The picture of a diagram with 60 blocks is made well within 25 s at 100 and 400 percent (see timings_ms), and its size "
+           "can be worked out from the diagram's bounds before rendering.", r"""
+def dpe = open(find("__probe_dgm021__").getOwnedElement().find { it.eClass().getName() == "Diagram" }); def b = bounds(dpe); out.bounds = b
+def i = com.nomagic.magicdraw.export.image.ImageExporter.export(dpe, false, 100); out.size = [i.getWidth(), i.getHeight()]
+def o = new java.io.ByteArrayOutputStream(); javax.imageio.ImageIO.write(i, "png", o); out.pngUnder3500000 = o.size() < 3500000""",
+           setup=(("sixty-blocks", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm021__", primaryModel); def dpe = open(mem.createDiagram(BDD, pkg))
+(0..<60).each { int n -> pem.createShapeElement(makeBlock("Block " + n, pkg), dpe, true, P(50 + 220 * (n % 10), 80 + 130 * (int) (n / 10))) }
+sm.closeSession(project); out.shapes = dpe.getPresentationElements().size()"""),),
+           observe=(("at-400", r"""
+def dpe = open(find("__probe_dgm021__").getOwnedElement().find { it.eClass().getName() == "Diagram" })
+def i = com.nomagic.magicdraw.export.image.ImageExporter.export(dpe, false, 400); out.size = [i.getWidth(), i.getHeight()]
+def o = new java.io.ByteArrayOutputStream(); javax.imageio.ImageIO.write(i, "png", o); out.pngUnder3500000 = o.size() < 3500000"""),)),
+    # ---- display settings ----
+    _probe("P-DSP-002", ("CL-DSP-001", "CL-DSP-002"),
+           "Records what each kind of display setting accepts (a number, a choice, an unknown choice, a wrong type), and whether a "
+           "diagram's setting changes the shapes on it.", r"""
+def s = scene("__probe_dsp002__"); def value = { pe, id -> read { String.valueOf(setting(pe, id).getValue()) } }
+[["LINE_WIDTH", 3], ["LINE_WIDTH", "3"], ["LINE_WIDTH", -1], ["STEREOTYPES_DISPLAY_MODE", "STEREOTYPE_DISPLAY_MODE_DO_NOT_DISPLAY_STEREOTYPES"], ["STEREOTYPES_DISPLAY_MODE", "NO_SUCH_CHOICE"],
+ ["SUPPRESS_CLASS_OPERATIONS", false], ["SUPPRESS_CLASS_OPERATIONS", "yes"], ["FILL_COLOR", "red"], ["FILL_COLOR", null]].each { id, v -> out[id + " = " + v] = [before: value(s.top, id), set: inSession { set(s.top, id, v) }, after: value(s.top, id)] }
+out.diagramToShape = [before: value(s.bottom, "LINE_WIDTH"), set: inSession { set(s.dpe, "LINE_WIDTH", 4) }, diagram: value(s.dpe, "LINE_WIDTH"), shape: value(s.bottom, "LINE_WIDTH")]
+out.otherShapeUnchanged = value(s.bottom, "STEREOTYPES_DISPLAY_MODE")"""),
+    # ---- requirement Ids, tags and stereotypes ----
+    _probe("P-STR-003", ("CL-STR-001", "CL-ELM-001"),
+           "Cameo replaces a requirement's Id when the session that applied Requirement closes; an Id set in a later session stays, "
+           "also after a rename, a move, a second stereotype and an undo of something else. Text is never replaced.", r"""
+def pkg = package_("__probe_str003__"); def req = st("Requirement")
+def tag = { e, n -> read { helper.getStereotypePropertyValue(e, req, n).collect { String.valueOf(it) } } }
+def verdict = { e, String want -> def v = tag(e, "Id"); v == [want] ? "kept" : (v == [] ? "empty" : "changed") }
+def fresh = { String n, String id -> def c = makeClass(n, pkg); helper.addStereotype(c, req); if (id != null) { helper.setStereotypePropertyValue(c, req, "Id", id) }; helper.setStereotypePropertyValue(c, req, "Text", "text of " + n); return c }
+def a = null; def b = null; def c = null
+out.sameSession = [inSession { a = fresh("a", "X-1") }, verdict(a, "X-1"), tag(a, "Text")]
+out.noIdGiven = [inSession { b = fresh("b", null) }, verdict(b, "")]
+out.laterSession = [inSession { helper.setStereotypePropertyValue(a, req, "Id", "X-1") }, verdict(a, "X-1")]
+out.duplicateId = [inSession { helper.setStereotypePropertyValue(b, req, "Id", "X-1") }, verdict(b, "X-1"), verdict(a, "X-1")]
+out.rename = [inSession { a.setName("renamed") }, verdict(a, "X-1")]
+out.move = [inSession { mem.addElement(a, add("Package", "inner", pkg)) }, verdict(a, "X-1")]
+out.moreText = [inSession { helper.setStereotypePropertyValue(a, req, "Text", "new") }, verdict(a, "X-1")]
+out.unrelatedUndo = [inSession { makeClass("other", pkg) }, undo(), verdict(a, "X-1")]
+out.cleared = [inSession { helper.clearStereotypeProperty(a, req, "Id") }, verdict(a, "")]
+out.emptyText = [inSession { helper.setStereotypePropertyValue(a, req, "Id", "") }, verdict(a, "")]
+out.existingClass = [inSession { c = makeClass("c", pkg) }, inSession { helper.addStereotype(c, req) }, verdict(c, ""), inSession { helper.setStereotypePropertyValue(c, req, "Id", "X-3") }, verdict(c, "X-3")]""",
+           observe=(("later", r"""
+def r = find("__probe_str003__").getOwnedElement().find { named.isInstance(it) && it.getName() == "c" }
+out.stillKept = read { helper.getStereotypePropertyValue(r, st("Requirement"), "Id").collect { String.valueOf(it) } } == ["X-3"]"""),)),
+    _probe("P-STR-004", ("CL-STR-001", "CL-SPC-001"),
+           "Records how to tell a stereotype's real tags from Cameo's internal ones (base_Class) and its computed ones (SatisfiedBy), "
+           "and how boolean, number, element and many-valued tags are written and read back.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_str004__", primaryModel); def profile = add("Profile", "P", pkg); def s = add("Stereotype", "S", profile)
+helper.setBaseClasses(s, [helper.getMetaClassByName(project, "Class")])
+def type = { String n -> read { com.nomagic.magicdraw.uml.Finder.byQualifiedName().find(project, "UML Standard Profile::UML2 Metamodel::PrimitiveTypes::" + n) } }
+["String", "Integer", "Boolean", "Real"].each { n -> def t = type(n); out["type " + n] = t instanceof String ? t : label(t); if (t != null && !(t instanceof String)) { def p = add("Property", "tag" + n, s); p.setType(t) } }
+def many = add("Property", "tagMany", s); out.manySetup = attempt { many.setType(type("String")); com.nomagic.uml2.ext.jmi.helpers.ModelHelper.setMultiplicity("0..*", many) }
+def element = add("Property", "tagElement", s); element.setType(helper.getMetaClassByName(project, "Class"))
+def c = makeClass("C", pkg); def other = makeClass("Other", pkg); helper.addStereotype(c, s); sm.closeSession(project)
+def back = { n -> read { helper.getStereotypePropertyValue(c, s, n).collect { it.getClass().getSimpleName() + ":" + (named.isInstance(it) ? it.getName() : it) } } }
+[tagString: "text", tagInteger: 7, tagBoolean: true, tagReal: 1.5d, tagMany: ["a", "b"], tagElement: other].each { n, v -> out[n] = [inSession { helper.setStereotypePropertyValue(c, s, n, v) }, back(n)] }
+out.wrong = [inSession { helper.setStereotypePropertyValue(c, s, "tagInteger", "seven") }, back("tagInteger")]
+out.tagsOf = ["Requirement", "Block", "FlowProperty"].collectEntries { n -> [(n): read { helper.getPropertiesWithDerived(st(n)).collect { p -> [p.getName(), "derived " + p.isDerived(), "extension end " + (p.getAssociation() != null && p.getAssociation().eClass().getName() == "Extension")] }.sort { it[0] } }] }
+out.children = c.getOwnedElement().collect { label(it) }"""),
+    _probe("P-STR-005", ("CL-STR-001",),
+           "canApplyStereotype tells for each SysML type which metaclasses fit. Records it, and what removing a stereotype with set "
+           "tags leaves behind.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_str005__", primaryModel)
+def e = ["Class", "DataType", "Package", "Interface", "Activity", "Signal", "Enumeration"].collectEntries { [(it): add(it, "a " + it, pkg)] }; e.Property = add("Property", "p", e.Class); e.Port = add("Port", "q", e.Class); sm.closeSession(project)
+out.fits = ["Block", "Requirement", "InterfaceBlock", "ConstraintBlock", "ValueType", "FlowProperty", "TestCase"].collectEntries { n -> [(n): e.findAll { k, v -> read { helper.canApplyStereotype(v, st(n)) } == true }.keySet() as List] }
+def r = e.Class; out.apply = inSession { helper.addStereotype(r, st("Requirement")); helper.setStereotypePropertyValue(r, st("Requirement"), "Text", "t") }
+out.remove = [inSession { helper.removeStereotype(r, st("Requirement")) }, read { helper.getStereotypes(r).collect { it.getName() } }, r.getHumanType(), r.getOwnedElement().collect { label(it) }]
+out.interfaceBlockStereotypes = [inSession { helper.addStereotype(r, st("InterfaceBlock")) }, read { helper.getStereotypes(r).collect { it.getName() } }, r.getHumanType(), read { helper.hasStereotypeOrDerived(r, st("Block")) }]"""),
+    # ---- what Cameo adds by itself ----
+    _probe("P-ELM-015", ("CL-ELM-001", "CL-ELM-002", "CL-TRE-001"),
+           "Records which child elements Cameo adds by itself, for every type the bridge creates and for common edits, and that they "
+           "are all tagged values or value specifications, so that one rule can leave them out of child lists.", r"""
+def pkg = package_("__probe_elm015__"); def inner = { e -> tree(e).drop(1) }
+def tv = read { java.lang.Class.forName("com.nomagic.uml2.ext.magicdraw.mdprofiles.TaggedValue", false, pem.getClass().getClassLoader()) }
+def vs = read { java.lang.Class.forName("com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification", false, pem.getClass().getClassLoader()) }
+out.classes = [String.valueOf(tv), String.valueOf(vs)]
+["Package", "Profile", "Class", "Interface", "Activity", "UseCase", "Actor", "StateMachine", "DataType", "Signal", "Enumeration", "Component", "Comment", "Constraint"].each { t -> def e = null; out[t] = [inSession { e = add(t, "x", pkg) }, e == null ? null : inner(e)] }
+["Block", "Requirement", "InterfaceBlock", "ConstraintBlock"].each { t -> def e = null; out[t] = [inSession { e = makeClass("x", pkg); helper.addStereotype(e, st(t)) }, e == null ? null : inner(e)] }
+def act = null; def c = null; inSession { act = add("Activity", "act", pkg); c = makeClass("c", pkg) }
+["CallBehaviorAction", "OpaqueAction", "ActivityPartition", "InitialNode", "ActivityFinalNode", "FlowFinalNode", "DecisionNode", "MergeNode", "ForkNode", "JoinNode"].each { t -> def e = null; out[t] = [inSession { e = add(t, "x", act) }, e == null ? null : inner(e)] }
+["Property", "Port", "Operation"].each { t -> def e = null; out[t] = [inSession { e = add(t, "x", c) }, e == null ? null : inner(e)] }
+def d = null; out.Diagram = [inSession { d = mem.createDiagram(BDD, pkg); d.setName("D") }, d == null ? null : inner(d)]
+def all = []; def walk; walk = { x -> x.getOwnedElement().each { all << it; walk(it) } }; walk(pkg)
+def odd = all.findAll { !named.isInstance(it) || !it.getName() }
+out.unnamedKinds = odd.collect { it.eClass().getName() }.unique().sort()
+out.unnamedOutsideTheRule = read { odd.findAll { !tv.isInstance(it) && !vs.isInstance(it) }.collect { it.eClass().getName() }.unique().sort() }"""),
+    _probe("P-ELM-016", ("CL-ELM-001", "CL-SPC-002"),
+           "The unnamed elements Cameo adds (tagged values, multiplicity bounds, flow weights) can be given a name and keep it.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_elm016__", primaryModel); def c = makeClass("c", pkg); def p = add("Property", "p", c)
+com.nomagic.uml2.ext.jmi.helpers.ModelHelper.setMultiplicity("2..5", p)
+def r = makeClass("r", pkg); helper.addStereotype(r, st("Requirement")); helper.setStereotypePropertyValue(r, st("Requirement"), "Text", "t")
+def act = add("Activity", "act", pkg); def n1 = add("InitialNode", "a", act); def n2 = add("ActivityFinalNode", "b", act); def f = ef.createControlFlowInstance(); f.setName("f"); f.setSource(n1); f.setTarget(n2); mem.addElement(f, act)
+sm.closeSession(project)
+def name = { String k, Object owner -> new ArrayList(owner.getOwnedElement()).eachWithIndex { e, i -> def r2 = inSession { e.setName(k + " " + i) }; out[k + " " + i] = [e.eClass().getName(), r2, read { e.getName() }] } }
+name("bound", p); name("tag", r); name("flow part", f)
+out.stillWorks = [read { [p.getLower(), p.getUpper()] }, read { helper.getStereotypePropertyValue(r, st("Requirement"), "Text").collect { String.valueOf(it) } }]"""),
+    _probe("P-ELM-017", ("CL-ELM-001",),
+           "Records what Cameo accepts under the parents not probed so far (Enumeration, Signal, DataType, Actor, Property, actions, State).", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_elm017__", primaryModel); def act = add("Activity", "act", pkg); def m = add("StateMachine", "m", pkg)
+def region = m.getRegion().isEmpty() ? add("Region", "r", m) : m.getRegion().iterator().next(); def cls = makeClass("c", pkg)
+def parents = [Enumeration: add("Enumeration", "e", pkg), Signal: add("Signal", "s", pkg), DataType: add("DataType", "d", pkg), Actor: add("Actor", "a", pkg), Property: add("Property", "p", cls), Operation: add("Operation", "o", cls),
+  CallBehaviorAction: add("CallBehaviorAction", "cb", act), ActivityPartition: add("ActivityPartition", "ap", act), State: add("State", "st", region), Diagram: mem.createDiagram(BDD, pkg), Comment: add("Comment", "", pkg), Constraint: add("Constraint", "k", pkg)]
+sm.closeSession(project)
+def types = ["Package", "Class", "Property", "Port", "Operation", "Activity", "StateMachine", "Region", "State", "Pseudostate", "Comment", "Constraint", "OpaqueAction", "ActivityPartition", "InputPin", "OutputPin", "EnumerationLiteral"]
+parents.each { k, parent -> out[k] = types.findAll { t -> cancelled { add(t, "x", parent) } == "ok" } }"""),
+    _probe("P-ELM-018", ("CL-ELM-003", "CL-DGM-004"),
+           "Deleting in a session that is then cancelled is a true preview: it lists what a real delete removes and leaves the model "
+           "AND every diagram as they were. (The drawing half is doubtful, because a cancel does not restore moved shapes.)", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_elm018__", primaryModel)
+def engine = makeBlock("Engine", pkg); def car = makeBlock("Car", pkg); def fast = makeBlock("Fast", pkg); def c = compose(car, engine, pkg); generalize(fast, engine)
+def user = add("Property", "spare", fast); user.setType(engine)
+def r = makeClass("Req", pkg); helper.addStereotype(r, st("Requirement")); def sat = ef.createAbstractionInstance(); sat.setName("sat"); sat.getClient().add(engine); sat.getSupplier().add(r); mem.addElement(sat, pkg); helper.addStereotype(sat, st("Satisfy"))
+def dpe = open(mem.createDiagram(BDD, pkg)); [[engine, 100, 80], [car, 400, 80], [fast, 100, 300]].each { e, x, y -> pem.createShapeElement(e, dpe, true, P(x, y)) }
+sm.closeSession(project)
+def before = tree(pkg); def drawn = shown(dpe)
+sm.createSession(project, "probe preview"); mem.removeElement(engine); def after = tree(pkg); sm.cancelSession(project)
+out.previewModel = diff(before, after); out.modelRestored = tree(pkg) == before; out.drawingRestored = shown(dpe) == drawn; out.drawingDiff = diff(drawn, shown(dpe))
+out.typeOfSpare = read { label(user.getType()) }
+def drawnNow = shown(dpe); out.commit = inSession { mem.removeElement(engine) }
+out.sameAsPreview = diff(before, tree(pkg)) == out.previewModel; out.drawingAfterCommit = diff(drawnNow, shown(dpe)); out.typeOfSpareAfter = read { label(user.getType()) }
+out.undo = [undo(), tree(pkg) == before, shown(dpe) == drawn]""",
+           observe=(("later", r"""out.shown = shown(open(find("__probe_elm018__").getOwnedElement().find { it.eClass().getName() == "Diagram" }))"""),)),
+    # ---- relationships ----
+    _probe("P-REL-005", ("CL-REL-001",),
+           "A Composition between two Blocks keeps its names and ends. Records the stereotypes Cameo adds to its part property and "
+           "whether they arrive only when the session closes.", r"""
+def c = null; def inS = null; def pkg = null
+def names = { e -> read { helper.getStereotypes(e).collect { it.getName() }.sort() } }
+out.compose = inSession { pkg = add("Package", "__probe_rel005__", primaryModel); c = compose(makeBlock("Vehicle", pkg), makeBlock("Engine", pkg), pkg); inS = names(c.partEnd) }
+out.partStereotypes = [inSession: inS, afterClose: names(c.partEnd)]; out.partHumanType = read { c.partEnd.getHumanType() }; out.associationStereotypes = names(c.association)
+out.names = [c.association, c.partEnd, c.wholeEnd].collect { label(it) }; out.owners = [c.association, c.partEnd, c.wholeEnd].collect { label(it.getOwner()) }; out.tree = tree(pkg)
+def v = null; out.valueProperty = [inSession { v = add("Property", "mass", c.partEnd.getOwner()); def t = add("DataType", "Kg", pkg); helper.addStereotype(t, st("ValueType")); v.setType(t) }, names(v), read { v.getHumanType() }]"""),
+    _probe("P-REL-006", ("CL-REL-002",),
+           "Every relationship kind of the bridge can be found from either end with a few calls. Records which calls find which kind.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_rel006__", primaryModel); def a = makeBlock("A", pkg); def b = makeBlock("B", pkg); def r = makeClass("R", pkg); helper.addStereotype(r, st("Requirement"))
+generalize(a, b); compose(a, b, pkg); def t = ef.createAbstractionInstance(); t.setName("t"); t.getClient().add(a); t.getSupplier().add(r); mem.addElement(t, pkg); helper.addStereotype(t, st("Satisfy"))
+def m = add("StateMachine", "M", pkg); def region = m.getRegion().isEmpty() ? add("Region", "x", m) : m.getRegion().iterator().next(); def s1 = add("State", "S1", region); def s2 = add("State", "S2", region)
+def tr = ef.createTransitionInstance(); tr.setName("tr"); mem.addElement(tr, region); tr.setSource(s1); tr.setTarget(s2); sm.closeSession(project)
+def calls = [get_relationshipOfRelatedElement: { it.get_relationshipOfRelatedElement() }, get_directedRelationshipOfSource: { it.get_directedRelationshipOfSource() }, get_directedRelationshipOfTarget: { it.get_directedRelationshipOfTarget() },
+  getClientDependency: { it.getClientDependency() }, getSupplierDependency: { it.getSupplierDependency() }, getGeneralization: { it.getGeneralization() }, get_generalizationOfGeneral: { it.get_generalizationOfGeneral() },
+  get_typedElementOfType: { it.get_typedElementOfType() }, getOutgoing: { it.getOutgoing() }, getIncoming: { it.getIncoming() }]
+[A: a, B: b, R: r, S1: s1, S2: s2].each { k, e -> out[k] = calls.collectEntries { n, f -> [(n): read { f(e).collect { label(it) }.sort() }] } }"""),
+    _probe("P-REL-007", ("CL-REL-001",),
+           "A Connector between two parts is owned by the block and is drawn on an internal block diagram. Records what deleting a "
+           "part does to it.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_rel007__", primaryModel); def sys = makeBlock("Sys", pkg); def t = makeBlock("T", pkg)
+def parts = ["left", "right"].collect { n -> def p = add("Property", n, sys); p.setType(t); p.setAggregation(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum.COMPOSITE); return p }; sm.closeSession(project)
+def k = null; out.endsFromFactory = read { ef.createConnectorInstance().getEnd().size() }
+out.connect = inSession { k = ef.createConnectorInstance(); k.setName("link"); mem.addElement(k, sys); def ends = k.getEnd(); while (ends.size() < 2) { ends.add(ef.createConnectorEndInstance()) }; ends[0].setRole(parts[0]); ends[1].setRole(parts[1]) }
+out.owner = read { label(k.getOwner()) }; out.roles = read { k.getEnd().collect { label(it.getRole()) } }; out.tree = tree(sys)
+def dpe = null; out.diagram = inSession { dpe = open(mem.createDiagram("SysML Internal Block Diagram", sys)); pem.createShapeElement(parts[0], dpe, true, P(80, 80)); pem.createShapeElement(parts[1], dpe, true, P(400, 80)) }
+out.shown = dpe == null ? null : shown(dpe)
+out.deletePart = [cancelled { mem.removeElement(parts[0]); out.treeAfterDelete = tree(sys) }, tree(sys).size()]"""),
+    # ---- state machines ----
+    _probe("P-STM-002", ("CL-STM-001", "CL-STM-002"),
+           "Removing a trigger removes its event, but not one that another trigger uses. Setting a guard, effect or state behaviour to "
+           "null, or to a new one, leaves no orphan behind.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_stm002__", primaryModel); def m = add("StateMachine", "M", pkg); def region = m.getRegion().isEmpty() ? add("Region", "x", m) : m.getRegion().iterator().next()
+def a = add("State", "A", region); def b = add("State", "B", region); def sig = add("Signal", "Go", pkg)
+def trans = { String n -> def t = ef.createTransitionInstance(); t.setName(n); mem.addElement(t, region); t.setSource(a); t.setTarget(b); return t }; def t1 = trans("t1"); def t2 = trans("t2")
+def shared = add("SignalEvent", "shared event", pkg); shared.setSignal(sig); def own = add("SignalEvent", "own event", pkg); own.setSignal(sig)
+def trig = { t, String n, e -> def g = ef.createTriggerInstance(); g.setName(n); g.setEvent(e); mem.addElement(g, t); return g }; def g1 = trig(t1, "g1", shared); def g2 = trig(t2, "g2", shared); def g3 = trig(t2, "g3", own); sm.closeSession(project)
+def has = { String n -> tree(pkg).any { it.endsWith(":" + n) } }; def opaque = { String n -> def o = ef.createOpaqueBehaviorInstance(); o.setName(n); o.getBody().add("x"); return o }
+out.removeOwn = [inSession { mem.removeElement(g3) }, "event left", has("own event")]
+out.removeFirstShared = [inSession { mem.removeElement(g1) }, "event left", has("shared event")]
+out.removeLastShared = [inSession { mem.removeElement(g2) }, "event left", has("shared event")]
+out.guard = [inSession { def k = ef.createConstraintInstance(); k.setName("k1"); def l = ef.createLiteralStringInstance(); l.setValue("x > 0"); k.setSpecification(l); t1.setGuard(k) }, has("k1")]
+out.replaceGuard = [inSession { def k = ef.createConstraintInstance(); k.setName("k2"); t1.setGuard(k) }, has("k1"), has("k2")]
+out.clearGuard = [inSession { t1.setGuard(null) }, has("k2")]
+out.effect = [inSession { t1.setEffect(opaque("e1")) }, inSession { t1.setEffect(opaque("e2")) }, has("e1"), has("e2"), inSession { t1.setEffect(null) }, has("e2")]
+out.entry = [inSession { a.setEntry(opaque("n1")) }, inSession { a.setEntry(opaque("n2")) }, has("n1"), has("n2"), inSession { a.setEntry(null) }, has("n2")]
+out.deleteSignal = [cancelled { mem.removeElement(sig) }, has("Go")]"""),
+    # ---- speed (read timings_ms) ----
+    _probe("P-THR-003", ("CL-ELM-002", "CL-TRE-001", "CL-VER-001"),
+           "Reading 2,000 elements with name, type, owner and stereotypes takes well under a second, and finding 2,000 by ID too. The "
+           "50 s limit of a whole check (contract D-051) rests on this; see timings_ms.", r"""
+int n = 0; def pkg = find("__probe_thr003__"); def walk; walk = { e -> e.getOwnedElement().each { x -> n++; x.eClass().getName(); if (named.isInstance(x)) { x.getName() }; x.getOwner(); helper.getStereotypes(x).size(); walk(x) } }; walk(pkg); out.read = n""",
+           setup=(("make-2000", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_thr003__", primaryModel); def block = st("Block")
+(1..40).each { int i -> def p = add("Package", "p" + i, pkg); (1..49).each { int j -> def c = makeClass("c" + j, p); if (j % 5 == 0) { helper.addStereotype(c, block) } } }
+sm.closeSession(project); out.made = 2000"""),),
+           observe=(("find-by-id", r"""
+def ids = []; def walk; walk = { e -> e.getOwnedElement().each { ids << it.getID(); walk(it) } }; walk(find("__probe_thr003__")); out.found = ids.count { project.getElementByID(it) != null }"""),
+                    ("tags-of-200", r"""
+int n = 0; find("__probe_thr003__").getOwnedElement().take(5).each { p -> p.getOwnedElement().each { c -> helper.getStereotypes(c).each { s -> helper.getPropertiesWithDerived(s).each { t -> helper.getStereotypePropertyValue(c, s, t.getName()); n++ } } } }; out.tagsRead = n"""))),
+    # ---- Cameo's own validation ----
+    _probe("P-VAL-003", ("CL-VAL-001",),
+           "Validation suites are packages whose stereotype is validationSuite or a specialisation of it (such as activeValidationSuite). "
+           "Records every stereotype with 'validation' in its name and the packages that have one.", r"""
+def found = read { helper.getAllStereotypes(project).findAll { it.getName() != null && it.getName().toLowerCase().contains("validation") } }
+out.stereotypes = found instanceof String ? found : found.collect { s -> [s.getName(), path(s), read { s.getGeneral().collect { it.getName() }.sort() }] }.sort { it[1] }
+if (!(found instanceof String)) { out.packages = found.collectEntries { s -> [(path(s)): read { helper.getExtendedElements(s).collect { it.eClass().getName() + " " + path(it) }.sort().take(60) }] } }
+out.lookup = ["validationSuite", "ValidationSuite", "activeValidationSuite"].collectEntries { n -> [(n): read { def s = helper.getStereotype(project, n); s == null ? "null" : path(s) }] }""", sysml=False),
+    _probe("P-VAL-004", ("CL-VAL-002",),
+           "A native suite reports real mistakes. Runs every suite found on a package with deliberate ones, and records severity, rule, "
+           "message and element of the first findings of each. Stops starting suites after 15 s and says which it left out.", r"""
+def pkg = find("__probe_val004__"); def known = read { finder("UML Standard Profile::Validation Profile::Active Validation::UML Correctness") }
+def found = read { helper.getAllStereotypes(project).findAll { it.getName() in ["validationSuite", "activeValidationSuite"] }.collectMany { helper.getExtendedElements(it) as List } }
+out.found = found instanceof String ? found : found.size()
+def suites = ((found instanceof String ? [] : found) + (known == null || known instanceof String ? [] : [known])).unique().sort { path(it) }
+long start = System.currentTimeMillis(); def before = tree(pkg); def skippedAny = false
+suites.each { suite -> if (System.currentTimeMillis() - start > 15000) { skippedAny = true; out[path(suite)] = "not run"; return }
+  out[path(suite)] = read { def d = new com.nomagic.magicdraw.validation.ValidationRunData(suite, false, [pkg], null, true); d.setEnableSettingsDialog(false); d.setAddElementsRecursively(true)
+    def res = com.nomagic.magicdraw.validation.ValidationHelper.validate(d, "probe P-VAL-004", null)
+    [count: res.size(), first: res.collect { r -> [read { r.getAnnotation().getSeverity().getName() }, read { r.getRule().getName() }, read { r.getRule().getID() != null }, read { r.getErrorMessage() ?: r.getAnnotation().getText() }, read { label(r.getElement()) }] }.sort { String.valueOf(it) }.take(8)] } }
+out.suiteCount = suites.size(); out.leftOut = skippedAny; out.modelUnchanged = tree(pkg) == before; out.sessionOpenAfter = sm.isSessionCreated(project)""", sysml=False,
+           setup=(("mistakes", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_val004__", primaryModel); def a = makeClass("Same", pkg); makeClass("Same", pkg); makeClass("", pkg); def b = makeClass("B", pkg)
+generalize(a, b); generalize(b, a); add("Property", "", a); add("Property", "twice", b); add("Property", "twice", b); def m = add("StateMachine", "M", pkg)
+def region = m.getRegion().isEmpty() ? add("Region", "x", m) : m.getRegion().iterator().next(); def t = ef.createTransitionInstance(); t.setName("t"); mem.addElement(t, region); def s = add("State", "S", region); t.setSource(s); t.setTarget(s)
+if (st("Requirement") != null) { def r = makeClass("Empty requirement", pkg); helper.addStereotype(r, st("Requirement")) }
+sm.closeSession(project)"""),)),
+    # ---- the user interface, without needing the user ----
+    _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
+           "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "
+           "to another diagram change neither. Opens one diagram and closes it again.", r"""
+def was = read { project.getActiveDiagram() }; def s = scene("__probe_gui002_open__"); def other = scene("__probe_gui002_other__")
+def seen = { def d = read { project.getActiveDiagram() }; d == null || d instanceof String ? d : [isOurs: d == s.dpe, selected: read { d.getSelected().collect { show(it) }.sort() }] }
+def nodes = { read { application.getMainFrame().getBrowser().getContainmentTree().getSelectedNodes()?.collect { def u = it.getUserObject(); named.isInstance(u) ? label(u) : u.getClass().getSimpleName() }?.sort() } }
+out.open = attempt { s.dpe.open() }; out.afterOpen = seen()
+out.select = [setSelectedTrue: attempt { s.top.setSelected(true) }, seen: seen()]
+out.treeSelect = [attempt { application.getMainFrame().getBrowser().getContainmentTree().openNode(s.car, true) }, nodes()]
+def before = [seen(), nodes()]
+out.editOther = [inSession { pem.reshapeShapeElement(other.top, R(500, 50, 120, 60)) }, inSession { other.dpe.layout(true) }, attempt { com.nomagic.magicdraw.export.image.ImageExporter.export(other.dpe, false, 100) }]; out.unchangedByOther = [seen(), nodes()] == before
+out.editOpen = inSession { pem.reshapeShapeElement(s.bottom, R(400, 300, 120, 60)) }; out.unchangedByOwn = [seen(), nodes()] == before
+out.close = attempt { s.dpe.close() }; out.activeAfterClose = read { project.getActiveDiagram() == s.dpe }
+if (was != null && !(was instanceof String)) { out.reopenUsers = attempt { was.open() } }"""),
+)

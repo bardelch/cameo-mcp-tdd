@@ -1519,6 +1519,36 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-REL-004 | Control and object flows: owner, forbidden ends, deleting an action | CL-REL-004, CL-ELM-003 B3 | 5 | As P-REL-003, on any project |
 | P-VAL-001 | Validation suites found by stereotype, and which there are | CL-VAL-001 | 5 | As P-REL-004 |
 | P-VAL-002 | Running each suite on a small package: findings, severities, scope, no side effects | CL-VAL-002 | 5 | As P-REL-004 |
+| P-DGM-009 | Which drawing edits a cancelled session restores (8 kinds) | CL-DGM-006, CL-DGM-007, CL-DGM-008, CL-DGM-009, CL-DSP-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-010 | Whether committing and then undoing restores each of them | CL-DGM-006, CL-DGM-007, CL-DGM-008, CL-DGM-009, CL-DSP-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-011 | Whether the plugin can put a drawing back itself | CL-DGM-006, CL-DGM-007 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-012 | Bend points in every line style; order, ends, many bends | CL-DGM-007 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-013 | When Cameo draws relationships by itself, and whether a removed line returns | CL-DGM-002, CL-DGM-003 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-014 | Client and supplier end of a Composition's line | CL-DGM-003 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-015 | When new shapes shift by 5 | CL-DGM-002, CL-DGM-006 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-016 | What automatic layout adds, removes and resizes | CL-DGM-009 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-020 | Smallest sizes, compartments and AUTOSIZE | CL-DGM-002, CL-DGM-006, CL-DSP-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-017 | Exact type names of 21 kinds of diagram | CL-DGM-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-018 | Which owners each SysML diagram accepts | CL-DGM-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-019 | Which elements each kind of diagram shows as a shape | CL-DGM-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-022 | Lifelines and messages on a sequence diagram | CL-DGM-001, CL-DGM-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-021 | Time and size of the picture of a 60-block diagram | CL-DGM-005 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DSP-002 | Right and wrong values for display settings; a diagram's setting and its shapes | CL-DSP-001, CL-DSP-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-STR-003 | When Cameo replaces a requirement's Id | CL-STR-001, CL-ELM-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-STR-004 | Telling real tags from internal ones; typed and many-valued tags | CL-STR-001, CL-SPC-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-STR-005 | Which types each stereotype fits; removing one | CL-STR-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-ELM-015 | Which children Cameo adds by itself, and one rule to recognise them | CL-ELM-001, CL-ELM-002, CL-TRE-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-ELM-016 | Whether those children can be named | CL-ELM-001, CL-SPC-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-ELM-017 | What twelve more parent types accept | CL-ELM-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-ELM-018 | Whether a cancelled delete is a true preview, drawings included | CL-ELM-003, CL-DGM-004 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-REL-005 | Stereotypes Cameo adds to a Composition's part | CL-REL-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-REL-006 | Which calls find each relationship from either end | CL-REL-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-REL-007 | Connectors between parts, and their drawing | CL-REL-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-STM-002 | Shared events, and orphans after replacing guards, effects and behaviors | CL-STM-001, CL-STM-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-THR-003 | Speed of reading 2,000 elements, their IDs and tags | CL-ELM-002, CL-TRE-001, CL-VER-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-VAL-003 | The stereotypes that mark validation suites | CL-VAL-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-VAL-004 | What native suites report about deliberate mistakes | CL-VAL-002 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-GUI-002 | Active diagram and selection, opened and selected by the probe | CL-GUI-001, CL-DGM-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
 
 The draft probes use Cameo API names written from general knowledge. They are unverified until a human reviews them against a live run.
 
@@ -1680,7 +1710,7 @@ Two packages, built tests first and each verified from a fresh unzip. Only the a
 | Fault injection | Implementer | 74 deliberate defects in the fake, each breaking one rule | All 74 caught by the intended test |
 | Server conformance suite | Implementer | 72 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and twenty-three (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 54 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 39 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002 | 17 probes reviewed against live evidence; P-ELM-014 and the twenty-one probes of Phases 2 to 5 await live runs; 94 harness tests pass |
+| Probe harness | Authors | 69 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 30 follow-up probes at the end of section 8 | 17 probes reviewed against live evidence; 21 more ran live on 2026-12-27 and await review; P-PRJ-002 and the follow-up probes await live runs; 96 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07, T-ELM-001-13 to -15, T-HSK-001-03 and T-HSK-001-07, and the clauses still marked Outline.
