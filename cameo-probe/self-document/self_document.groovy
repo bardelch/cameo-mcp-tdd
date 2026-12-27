@@ -330,10 +330,14 @@ def behaviorDiagrams = { [
 ] }
 
 // ---- drawing and reading back ------------------------------------------------------------------
-def every
-every = { Object pe -> def l = []; new ArrayList(pe.getPresentationElements() ?: []).each { l << it; l.addAll(every(it)) }; return l }
 def elementOf = { Object pe -> try { return pe.getElement() } catch (Throwable ignored) { return null } }
-def viewsOf = { Object dpe, Object element -> every(dpe).findAll { elementOf(it) == element } }
+// A shape's header and compartments are views of the same element (seen live), so the search stops at the outermost one.
+def viewsOf
+viewsOf = { Object pe, Object element ->
+    def l = []
+    new ArrayList(pe.getPresentationElements() ?: []).each { if (elementOf(it) == element) { l << it } else { l.addAll(viewsOf(it, element)) } }
+    return l
+}
 def rect = { Object pe -> def b = pe.getBounds(); new java.awt.Rectangle(b.x as int, b.y as int, b.width as int, b.height as int) }
 def folder = new File(System.getProperty("user.home"), "cameo-self-document/" + new java.text.SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date()))
 def totals = [passed: 0, failed: 0]

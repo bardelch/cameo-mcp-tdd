@@ -23,5 +23,7 @@ shapes overlap, and the picture was exported. Whether a diagram reads well is fo
 | 09 Develop a Clause, 10 Handle a Write | Activity |
 | 11 Clause Status, 12 Write Timing | State machine |
 
-Only block definition diagrams have been seen working in a real Cameo (2026-12-27). There is no sequence diagram.
+First run in a real Cameo (2024x Refresh 3 HF3, 2026-12-27): all seven kinds were created, and Cameo drew all 93
+expected paths by itself, each once. Twelve diagrams were reported as FAIL only because the macro counted a shape's
+header and compartments as further shapes; that count is fixed. There is no sequence diagram.
 The counts in the model (tools, tests, faults) are text in the macro: update them when the contract changes.
