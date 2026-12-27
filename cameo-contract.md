@@ -76,7 +76,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 * **G-011 (DECISION) Routing.** An unknown route returns 404 ROUTE\_NOT\_FOUND, and a known route called with the wrong method returns 405 METHOD\_NOT\_ALLOWED, both in the G-001 envelope with empty `details`. Paths match exactly and case-sensitively, with no trailing-slash normalisation. The raw path is split on "/" before each segment is percent-decoded, so an ID may contain an encoded "/". Where a literal segment and a `{id}` template both match, the literal wins, so `/api/v1/elements/query` is never an element ID (D-013). Tests: T-GLB-001-01 to -04, T-ELM-002-02b and -02c.
 
 - **G-012 (DECISION) Phase 1 error codes.** Added to the G-002 mapping: 404 ELEMENT\_NOT\_FOUND; 422 PROTECTED\_ELEMENT and ELEMENT\_READ\_ONLY. PLUGIN\_UNREACHABLE, PLUGIN\_OUT\_OF\_SYNC, PLUGIN\_INCOMPATIBLE and PLUGIN\_PROTOCOL\_ERROR are raised by the Python server, never by the plugin, and travel in tool results rather than HTTP replies (CL-MCP-002).
-- **G-013 (DECISION) No browser access.** Unlike the reference, which sends a wildcard CORS header, the plugin sends no CORS headers and accepts request bodies only as `application/json`, so a web page in a local browser cannot drive it (D-011). A request with a body of any other content type (parameters such as `charset` and letter case do not matter) returns 400 INVALID\_REQUEST with `details` `{"reason": "content_type"}`, after routing and before the body is looked at. Test: T-GLB-001-05.
+- **G-013 (DECISION) No browser access.** The plugin sends no CORS headers and, unlike the reference, accepts request bodies only as `application/json`, so a web page in a local browser cannot drive it (D-011). A request with a body of any other content type (parameters such as `charset` and letter case do not matter) returns 400 INVALID\_REQUEST with `details` `{"reason": "content_type"}`, after routing and before the body is looked at. Test: T-GLB-001-05.
 
 * **G-014 (DECISION) Validation does not depend on key order.** JSON key order carries no meaning, because not every JSON library preserves it. When several fields are unknown, the alphabetically first is reported; otherwise the order each clause gives decides. JSON null counts as `wrong_type` for every field except a query `cursor` (D-014). The `details` are `{"field", "reason"}` (CL-ELM-001 B10). Alphabetical means code-point order, here and everywhere else. Tests: T-ELM-001-09 and T-ELM-002-09.
 
@@ -1120,7 +1120,7 @@ The tests of 5.3 to 5.5.8 run at version 4 too (`CAMEO_SERVER_API=4`).
 
 ### 5.7 Phase 5 clauses: checks
 
-These clauses let a client ask whether a model is any good. There are two kinds of answer. The bridge's own checks apply the rules written here, and nothing else, to what the earlier reads return. Cameo's native validation runs the suites that Cameo and its profiles bring along.
+These clauses let a client ask whether a model is any good. There are two kinds of answer. The bridge's own checks apply the rules written here, and nothing else, to what the earlier reads return. Cameo's native validation runs the suites that Cameo and its profiles bring along. Suites defined in the open model run too, which is part of an open security issue (D-061).
 
 **Where the rules run.** (DECISION, D-045) The bridge's own checks are tools of the Python server, not plugin routes. They are plain logic over replies the contract already defines, so they never run on Cameo's EDT, cannot change the model, and are tested completely without Cameo. This is the one exception to CL-MCP-002's "one tool, one request" and "the server adds no rules of its own".
 
@@ -1614,13 +1614,13 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-007 | The contract defines its own envelope, routes and error codes, so the reference cannot pass the conformance suite without an adapter. Decide whether to write one (the reference then validates the tests) or to validate the tests only on the fake and a live Cameo | Open |
 | D-008 | Two packages with no shared code: cameo-probe for authors, and an implementer package (conformance suite, fake plugin, fixtures) | Proposed |
 | D-009 | Deliver in phases: Basics, then Diagrams from scratch, then later work (5.1) | Decided |
-| D-010 | Guarded delete (CL-ELM-003) replaces the separate guarded-write outline CL-GRD-001 | Proposed |
-| D-011 | No CORS headers and JSON-only bodies, unlike the reference (G-013) | Proposed |
+| D-010 | Guarded delete (CL-ELM-003) replaces the separate guarded-write outline CL-GRD-001 | Decided |
+| D-011 | No CORS headers, and JSON-only bodies, which the reference does not require (G-013) | Proposed |
 | D-012 | InitialState is an alias of Pseudostate; responses and reads report the canonical Pseudostate | Proposed |
 | D-013 | Exact path matching; split the raw path before decoding; literal segments beat templates (G-011) | Proposed |
 | D-014 | Validation is independent of JSON key order; the alphabetically first unknown field is reported (G-014) | Proposed |
 | D-015 | Query semantics: exact filters with no subtyping, cursors bound to parent and filters but not limit, no empty last page, paging consistent only while children are unchanged (CL-ELM-002 B8, B9, B12) | Proposed |
-| D-016 | Delete: a body is required, only a JSON boolean true commits, and the root is protected in preview too (CL-ELM-003 B4, B10) | Proposed |
+| D-016 | Delete: a body is required, only a JSON boolean true commits, and the root is protected in preview too (CL-ELM-003 B4, B10) | Decided |
 | D-017 | The Phase 1 exit scenario is itself a conformance test (T-PH1-001), run against the fake and later against a live Cameo | Decided |
 | D-018 | MCP over stdio at protocol revision 2025-06-18; configuration by environment only; the server always connects to 127.0.0.1 (CL-MCP-001) | Proposed |
 | D-019 | Every tool failure is a tool result with isError and the G-001 error object, never a JSON-RPC error; only an unknown tool or non-object arguments are JSON-RPC errors (CL-MCP-002) | Proposed |
@@ -1637,22 +1637,22 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-030 | State machines: a new StateMachine comes with one Region; Region is a token; State and the initial pseudostate need a Region parent, and the bridge refuses an initial pseudostate directly under a StateMachine even though Cameo accepts it (CL-ELM-001 B12) | Decided |
 | D-031 | Phases 3 to 7 replace "Phase 3, Later" (5.1): model editing, diagram editing, checks, tables and exchange, Relation Maps | Decided |
 | D-032 | Phase 2 is api\_version 2, additive, with min\_client\_api\_version 1; Phase 1 stays complete on its own (5.4) | Proposed |
-| D-033 | A Composition makes a real part property owned by the whole, named by the client, and names the Association and its other end, so nothing is unnamed (CL-REL-001 B3) | Proposed |
-| D-034 | An element or relationship appears at most once per diagram through the bridge; a repeat returns ALREADY\_ON\_DIAGRAM with the existing ID (CL-DGM-002 B3) | Proposed |
+| D-033 | A Composition makes a real part property owned by the whole, named by the client, and names the Association and its other end, so nothing is unnamed (CL-REL-001 B3) | Decided |
+| D-034 | An element or relationship appears at most once per diagram through the bridge; a repeat returns ALREADY\_ON\_DIAGRAM with the existing ID (CL-DGM-002 B3) | Decided |
 | D-035 | A version 2 server works with a version 1 plugin: only tools whose own route is missing are refused, and status names them in `unavailable_tools` (5.4.6) | Proposed |
 | D-036 | Phase 3 is api\_version 3, additive; ten routes cover what the reference does with fourteen tools, and none runs a macro (5.5) | Proposed |
 | D-037 | Applying a stereotype and setting its tags is one request; an unknown property, tag or value is always an error, never skipped (CL-STR-001 B1, 5.5) | Proposed |
-| D-038 | Saving is guarded: it previews unless `allow_write` is true, never picks a file name, and refuses remote projects (CL-PRJ-002) | Proposed |
+| D-038 | Saving is guarded: it previews unless `allow_write` is true, never picks a file name, and refuses remote projects (CL-PRJ-002) | Decided |
 | D-039 | Phase 4a is api\_version 4, additive; eight routes cover ten of the reference's tools. Path objects gain `points` (5.6) | Proposed |
-| D-040 | Images are PNG only, with limits on pixels (checked before rendering) and bytes; a too large one is refused, never silently shrunk (CL-DGM-005 B3) | Proposed |
+| D-040 | Images are PNG only, with limits on pixels (checked before rendering) and bytes; a too large one is refused, never silently shrunk (CL-DGM-005 B3) | Decided |
 | D-041 | Removing shapes and paths from a diagram is not guarded, because no model element is lost; the reply lists everything that went (CL-DGM-008 B2) | Proposed |
 | D-042 | Display settings use Cameo's own property IDs, listed by the plugin, instead of a list of names in the contract; compartments have no route of their own (CL-DSP-001 B1) | Proposed |
-| D-043 | The image tool returns an MCP image item and leaves the bytes out of the text (CL-MCP-002 B10) | Proposed |
+| D-043 | The image tool returns an MCP image item and leaves the bytes out of the text (CL-MCP-002 B10) | Decided |
 | D-044 | Moving a shape into another shape waits for the first diagram type whose shapes contain others; a BDD's do not (5.6) | Proposed |
 | D-045 | The bridge's own checks run in the Python server over existing reads, not in the plugin; every rule is in the contract (5.7) | Proposed |
 | D-046 | Native validation replies with its findings and stores nothing, so there is no result to fetch later (CL-VAL-002 B4) | Proposed |
-| D-047 | Traceability means Satisfy and Verify relationships. The reference's matching of activity, port and part names by similar words is not built, because it guesses (CL-VER-002) | Proposed |
-| D-048 | Traces are named "<source> to <target>" and owned by the source's package, flows by their Activity (CL-REL-003 B2, CL-REL-004 B1) | Proposed |
+| D-047 | Traceability means Satisfy and Verify relationships. The reference's matching of activity, port and part names by similar words is not built, because it guesses (CL-VER-002) | Decided |
+| D-048 | Traces are named "<source> to <target>" and owned by the source's package, flows by their Activity (CL-REL-003 B2, CL-REL-004 B1) | Decided |
 | D-049 | Blind build 1's defects are closed as proposed: failed checks are not held, an unreachable plugin says whether the request was sent, limits cover whole requests, only `application/json` is accepted, and IDs that name a route do not exist (5.3, G-013) | Decided |
 | D-050 | Items of an element query also carry `child_count`, so that a client does not have to ask for each leaf of a long list (CL-ELM-002). No plugin exists yet, so this is part of api\_version 1 | Decided |
 | D-051 | A whole check has a time limit, 50 s by default, after which it returns what it has, marked incomplete (5.7.6 B12). The number is a guess until a live Cameo has been timed | Decided |
@@ -1661,6 +1661,11 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-054 | An Id given together with Requirement is set in a second session, at the price of a second undo step (CL-STR-001 B6) | Decided |
 | D-055 | Tagged values are left out of child lists, trees, counts and previews (CL-ELM-002 B13) | Decided for tagged values; proposed for value specifications |
 | D-056 | Specifications leave out Extension ends and derived tags (CL-SPC-001 B4) | Proposed |
+| D-057 | Full compatibility with the reference is not a design constraint: tool names, routes, replies and behavior may differ wherever that serves this contract. What remains open in D-007 is only whether an adapter is worth writing to validate the tests | Decided |
+| D-058 | No route or tool of the bridge ever runs code supplied by a client, whether macro, script or expression, not even as an option that is off by default. It would bypass every guard in this contract, so features are built as routes of their own instead | Decided |
+| D-059 | A later release may add a tool that closes a stuck session, but only one the bridge itself opened (as D-028) | Decided |
+| D-060 | Where security and support for an edge case conflict, security wins | Decided |
+| D-061 | **Security issue.** Stored text might be run indirectly, against D-058: a client can write a Constraint's `expression` or a behavior's `body`, apply a stereotype that makes it a validation rule or a Cameo customization, and call CL-VAL-002. Whether Cameo then executes the text is not known. Proposed, following D-060: the bridge refuses to apply or edit stereotypes that define validation rules, validation suites or customizations, and a probe looks for other routes. Until this is settled, CL-SPC-001, CL-STR-001, CL-STM-001, CL-STM-002 and CL-VAL-002 cannot become READY. Simulation, if ever built, runs stored behavior text by design and needs its own decision | Open |
 
 ## 11. Contract defect log (blind builds)
 

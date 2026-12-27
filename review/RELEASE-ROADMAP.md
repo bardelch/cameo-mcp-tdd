@@ -1,0 +1,232 @@
+# Release roadmap: 0.1 to 1.0 (authors only)
+
+**Proposed 2026-12-27.** Do not give this file to implementers (contract 2.4). Tool names are the reference's
+(github.com/ajhcs/cameo-mcp-bridge, commit `c00f0cf`, version 2.3.5), without the `cameo_` prefix. `TOOL-ROADMAP.md`
+has the older map by phase, with the reason for each folded or excluded tool; where they differ, this file is newer.
+
+- **0.1** is the small coherent set now in the contract: 40 tools, phases 1, 2, 3, 4a and 5.
+- **1.0** is a functional clone: whatever a user can get done with the reference's 162 tools can be done with ours.
+  Full compatibility is not a design constraint (D-057, Decided): tool names, routes, replies and behavior may differ, and
+  several reference tools may become one of ours.
+
+These numbers are releases of the bridge. The contract document has its own version (now v0.5).
+
+## The map
+
+"Covers" counts reference tools. Every release adds a new `api_version`; nothing earlier breaks.
+
+| Release | Adds | Covers | Total | Needs | Live Cameo needed for |
+| --- | --- | --- | --- | --- | --- |
+| 0.1 Core | Model reads and writes, BDDs, images, checks | 58 | 58 | - | Last probes; proving the Java plugin |
+| 0.2 Search and relationships | Whole-model search, 5 more relationships, more properties | 3 | 61 | 0.1 | A few short probes |
+| 0.3 Structure diagrams | 10 diagram types, shapes inside shapes, connectors, item flows | 1 | 62 | 0.2 | Many probes: nesting and ports |
+| 0.4 Behavior diagrams | 8 diagram types, swimlanes, regions, lifelines | 2 | 64 | 0.3 | Many probes: containers, messages |
+| 0.5 Clean-up | Label presets, repairs, text proofing | 11 | 75 | 0.3, 0.4 | Diagrams with real defects |
+| 0.6 Data in and out | Matrices, tables, requirements CSV and JSON, reports | 21 | 96 | 0.2 | Tables, matrices and report templates |
+| 0.7 Relation Maps | Relation Maps, criteria, snapshots | 25 | 121 | 0.2 | Almost all of it; can freeze Cameo on large maps |
+| 0.8 Methodology | OOSEM packs, recipes, review packets, PPT and PDF | 10 | 131 | 0.3, 0.4 | One end-to-end run |
+| 0.9 Optional products | Simulation, Teamwork, DataHub, variants, safety and cyber | 25 | 156 | 0.1 | The products and their licenses |
+| 1.0 Clone | Five special tools, `execute_macro` left out, a parity check, everything frozen | 6 | 162 | All | A full acceptance run |
+
+After 0.2, the diagram work (0.3 to 0.5) and the data work (0.6, 0.7) do not depend on each other and can swap places.
+
+## Intended differences from the reference
+
+These stay different in 1.0 on purpose; they are not gaps. The reference column was checked in its source at `c00f0cf`, by
+reading, not by running it. "Proposed" and "Decided" are the status of the decision in the contract.
+
+**Safety**
+
+| Subject | Reference | Ours | Decision |
+| --- | --- | --- | --- |
+| Deleting an element | Deletes at once | Shows what would go; deletes only with `allow_write` true; the root is protected | D-010, D-016 Decided |
+| Saving | Saves at once | Shows first; saves only with `allow_write` true; refuses Teamwork projects | D-038 Decided |
+| A write that fails half-way | Always cancels, which does not restore moved or deleted drawings | Closes and undoes when cancelling is not safe | D-053 Decided |
+| A list with one bad item | Moves the good shapes, reports the bad one | Changes nothing | 5.6, shared rules |
+| A write that times out | "May still be running" | Cancels it if it has not started, and says which it was | D-027 Decided |
+| Request bodies | Any content type, so a web page could post to it | `application/json` only | D-011 Proposed |
+| Running code | `execute_macro` runs any script inside Cameo | Never, not even as an option | D-058 Decided |
+| Closing a stuck session | Cancels any open session, whoever opened it | Only one the bridge opened | D-059 Decided |
+| State machine tools | Send Groovy macros | Plugin routes of their own | D-036 Proposed |
+| Label and shape repairs (0.5) | Write unless `dry_run` is true | Report first, write only when told to | This roadmap, proposed |
+
+**What ends up in the model**
+
+| Subject | Reference | Ours | Decision |
+| --- | --- | --- | --- |
+| Composition | The Association owns both ends; names only the Association, and only if asked | A real part property in the whole; both ends and the Association get names | D-033 Decided |
+| Traces, flows, transitions | No name unless given | Always named, "<source> to <target>" | D-048 Decided |
+| Same element twice on a diagram | Adds another shape | Refused, with the ID of the shape already there | D-034 Decided |
+| Traceability check | Also matches names by similar words | Only Satisfy and Verify relationships | D-047 Decided |
+
+**The interface**
+
+| Subject | Reference | Ours | Decision |
+| --- | --- | --- | --- |
+| Tools | 162, many overlapping | Fewer; several of theirs become one of ours. Clients written for the reference need changes | D-057 Decided; D-036, D-039 Proposed |
+| Replies and errors | Plain objects; `error`, `code`, `message` | One envelope for all; fixed codes with testable `details` | D-003, D-006 Proposed |
+| Images | PNG, JPEG or WebP, resized on request, as base64 in the reply | PNG only, as an MCP image; too large is refused, never shrunk | D-040, D-043 Decided |
+| Native validation | Keeps the last 50 results to fetch later | Findings in the reply, nothing kept | D-046 Proposed |
+| Python packages | `mcp`, `httpx`, `Pillow`, `python-pptx` | Standard library only | D-024 Proposed |
+
+**Not settled:** making PPT and PDF files (0.8) may need an exception to "standard library only".
+
+**Not intended, only not built yet:** the other diagram types and relationships, searching the whole model by part of a name, guards on
+flows, and the properties we do not read or write. Releases 0.2 to 0.4 close these. Naming traces and flows ourselves becomes the
+default rather than the rule once 0.2 lets the client choose a name.
+
+## 0.1 Core
+
+**Covers:** `status`, `get_capabilities`, `get_project`, `create_element`, `get_element`, `query_elements`, `delete_element`,
+`create_relationship`, `get_relationships`, `create_diagram`, `list_diagrams`, `add_to_diagram`, `add_diagram_paths`,
+`list_diagram_shapes`, `list_diagram_types`, `modify_element`, `get_specification`, `set_specification`, `set_usecase_subject`,
+`get_containment_tree`, `apply_stereotype`, `set_tagged_values`, `apply_profile`, `set_stereotype_metaclasses`,
+`get_transition_triggers`, `set_transition_trigger`, `get_state_behaviors`, `set_state_behaviors`, `save_project`,
+`list_containment_children`, `get_diagram_image`, `move_shapes`, `delete_shapes`, `route_paths`, `auto_layout`,
+`get_shape_properties`, `set_shape_properties`, `set_shape_compartments`, `get_ui_state`, `get_active_diagram`,
+`get_ui_selection`, `dump_presentation_properties`, `dump_diagram_properties`, `list_typed_diagrams`, `inspect_typed_diagram`,
+`verify_requirement_quality`, `verify_activity_flow_semantics`, `verify_port_boundary_consistency`,
+`verify_cross_diagram_traceability`, `get_traceability_graph`, `verify_diagram_visual`, `list_validation_suites`,
+`run_native_validation`, `get_validation_result`, `run_validation`, `get_validation_capabilities`,
+`detect_cross_diagram_inconsistencies`, `build_cross_diagram_remediation_plan`.
+
+Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in the options.
+
+**Left before release**
+
+- **Security, blocks 0.1:** settle D-061, whether stored text can be run through native validation, and close it.
+- Without Cameo: review the 52 probes that ran live; settle the Proposed decisions and the REF statements; build the fake
+  Cameo and the tests that need it.
+- With Cameo's libraries: the blind build of the Java plugin.
+- With a live Cameo: P-DGM-023, P-REL-008, P-PRJ-002, P-DGM-001 on a UML project; then the plugin against the whole suite.
+
+**Done when:** all 42 clauses are FROZEN and the end-to-end scenario of every phase passes on a live Cameo.
+
+## 0.2 Search and relationships
+
+**Covers:** `get_profile_capabilities`, `export_profile_summary`, `preview_profile_operation`.
+
+- Search the whole model or any subtree, by part of a name.
+- Relationships: Association, DirectedAssociation, Dependency, Include, Extend. A name of the client's choice; guards on flows.
+- Properties: visibility, direction, ordering, uniqueness, service and behavior ports, use case conditions (pre, post, goal,
+  assumption). A read of everything else Cameo shows, as text.
+- Which profiles and stereotypes exist, with their tags.
+- `preview_profile_operation` writes nothing. A general "check only" option on our write tools would serve the same purpose.
+
+**Done when:** a use case model with includes, extends and conditions is built, found again by search, and read back.
+
+## 0.3 Structure diagrams
+
+**Covers:** `reparent_shapes`.
+
+- Diagram types, in this order: Internal Block, Requirement, Parametric, Package, Class; then Component, Composite Structure,
+  Deployment, Object, Profile.
+- Shapes inside shapes, with a parent on every shape: parts in a block, ports on a border. This changes the shape object, so
+  it comes before any other diagram work.
+- Connector (with the part at each end), InformationFlow and ItemFlow (with what they convey).
+- Drawing the traces that 0.1 can already create.
+
+**Known already:** Cameo accepts 20 of the 21 type names tried, refuses an Internal Block or Parametric diagram under a use case,
+and creates a Class by itself when either is put under a package (P-DGM-017, -018, awaiting review).
+
+**Done when:** a block's inside is drawn with parts, ports, a connector and an item flow, and read back; a requirement diagram
+shows its satisfy and derive lines.
+
+## 0.4 Behavior diagrams
+
+**Covers:** `get_typed_diagram_capabilities`, `preview_typed_diagram_operation`.
+
+- Diagram types, in this order: Activity, State Machine, Use Case, Sequence; then Communication, Interaction Overview, Timing,
+  Content.
+- Swimlanes, composite states and their regions, system boundaries.
+- Sequence diagrams: lifelines, as in the reference. The reference only previews messages, so creating them goes beyond parity
+  and is optional.
+
+**Done when:** the 0.1 activity and state machine examples are drawn, laid out, exported and read back.
+
+## 0.5 Clean-up
+
+**Covers:** `set_transition_label_presentation`, `set_item_flow_label_presentation`, `set_allocation_compartment_presentation`,
+`normalize_compartment_presets`, `repair_hidden_labels`, `repair_label_positions`, `repair_conveyed_item_labels`,
+`prune_diagram_presentations`, `prune_path_decorations`, `proof_model_text`, `apply_proofing_patch_plan`.
+
+Every repair first reports what it would change. Proofing belongs in the Python server and needs no plugin route.
+
+**Done when:** for each tool, a diagram with one seeded defect is reported, repaired, and then reported clean.
+
+## 0.6 Data in and out
+
+**Covers:** `list_matrices`, `get_matrix`, `create_matrix`, `verify_matrix_consistency`, `list_matrix_kinds`,
+`list_generic_tables`, `get_generic_table`, `list_generic_table_columns`, `create_generic_table`, `export_requirements`,
+`export_requirements_preview`, `preview_requirements_import`, `import_requirements_preview`, `apply_requirements_import`,
+`get_requirements_capabilities`, `get_import_export_capabilities`, `list_report_templates`, `generate_report`,
+`generate_report_preview`, `get_report_job`, `get_report_capabilities`.
+
+Order: requirements exchange, tables, matrices, reports. Imports and reports are guarded (G-007). ReqIF import is not part of
+parity: the reference only previews or refuses it.
+
+**Done when:** requirements imported from CSV appear in a table and a matrix, export unchanged, and one report is generated.
+
+## 0.7 Relation Maps
+
+**Covers:** `list_relation_maps`, `get_relation_map`, `create_relation_map`, `configure_relation_map`, `render_relation_map`,
+`verify_relation_map`, `list_relation_map_criteria_templates`, `set_relation_map_criteria`, `refresh_relation_map`,
+`expand_relation_map`, `collapse_relation_map`, `list_relation_map_presentations`, `dump_relation_map_raw_settings`,
+`compare_relation_maps`, `get_criteria_capabilities`, `list_criteria_templates`, `build_criteria_expression`,
+`parse_criteria_expression`, `apply_criteria_template`, `capture_criteria_template_from_diff`, `create_snapshot`,
+`list_snapshots`, `get_snapshot`, `delete_snapshot`, `diff_snapshots`.
+
+Snapshots come first: the reference learned the map settings by comparing the model before and after a change in the UI. The
+Relation Map diagram type, the last of the 20, arrives here. A refresh of a large map can block Cameo, so it needs a size limit.
+
+**Done when:** a map over the 0.6 requirements has the expected nodes and lines, and matches one made by hand in Cameo.
+
+## 0.8 Methodology
+
+**Covers:** `list_methodology_packs`, `get_methodology_pack`, `get_methodology_guidance`, `execute_methodology_recipe`,
+`validate_methodology_recipe`, `generate_review_packet`, `compare_expected_artifact_list`, `validate_methodology_package`,
+`export_required_diagrams`, `assemble_ppt_pdf`.
+
+All of it is Python over earlier tools, with no new plugin route. Making PPT and PDF files with only the standard library
+(A-005) is an open question.
+
+**Done when:** one OOSEM recipe runs on an empty package, passes its own validation, and gives a review packet with its diagrams.
+
+## 0.9 Optional products
+
+**Covers:** `get_simulation_capabilities`, `list_simulation_configurations`, `run_simulation_preview`, `run_simulation`,
+`get_simulation_result`, `terminate_simulation`, `get_teamwork_capabilities`, `get_teamwork_project`,
+`preview_teamwork_commit`, `preview_teamwork_update`, `list_teamwork_descriptors`, `list_teamwork_branches`,
+`get_teamwork_history`, `get_teamwork_locks`, `get_datahub_capabilities`, `list_datahub_sources`, `preview_datahub_sync`,
+`get_variant_capabilities`, `analyze_variants_preview`, `install_variant_pattern_preview`, `export_variant_configuration`,
+`get_extension_capabilities`, `scan_extensions`, `list_extension_profiles`, `install_extension_pattern_preview`.
+
+The reference mostly reports whether a product is there, previews, and refuses the rest. Matching that needs little work and no
+license. Making it really run needs the product, and goes beyond parity. Running a simulation executes behavior text stored
+in the model, so it needs a security decision first (D-058, D-061).
+
+**Done when:** each family says correctly whether its product is present and refuses cleanly without it (G-009).
+
+## 1.0 Clone
+
+**Covers:** `execute_macro`, `list_probe_templates`, `execute_probe`, `reset_session`, `probe_bridge`, `refuse_compliance_claim`.
+
+| Tool | Proposal |
+| --- | --- |
+| `execute_macro` | **Not matched** (D-058): a security hole. The bridge never runs code from a client |
+| `list_probe_templates`, `execute_probe` | Fixed read-only probes only, never a script from the client (D-058) |
+| `reset_session` | Only ever closes a session the bridge opened (D-059) |
+| `probe_bridge` | Part of `status` |
+| `refuse_compliance_claim` | A fixed refusal text in the server |
+
+**Done when**
+
+- Every reference tool has a row naming our tool and a test for it, or a recorded decision not to match it.
+- Every difference that remains is listed under "Intended differences", with a Decided decision.
+- One acceptance model built with each bridge gives the same elements, relationships and diagrams.
+- Every clause is FROZEN after a blind build of both sides.
+
+## Changes to earlier decisions
+
+A functional clone reverses part of D-031, once agreed: methodology, proofing, snapshots, generic criteria and the preview tools
+were "not planned", and the optional products "on hold". Contract 5.1 still states the old plan.
