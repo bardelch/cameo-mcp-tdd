@@ -33,7 +33,7 @@ def st = { String n -> helper.getStereotype(project, n, "SysML") }
 # What a user sees of a drawing: places, lines, line style, contents.
 DRAWING_STATE = r"""
 def state = { Object s -> [places: s.dpe.getPresentationElements().findAll { !isLine(it) }.collect { [show(it), bounds(it)] }.sort { String.valueOf(it) },
-  lines: s.dpe.getPresentationElements().findAll { isLine(it) }.collect { [show(it), line(it), read { String.valueOf(setting(it, "LINK_LINE_STYLE").getValue()) }] }.sort { String.valueOf(it) }] }
+  lines: s.dpe.getPresentationElements().findAll { isLine(it) }.collect { l -> [show(l), line(l), read { String.valueOf(setting(l, "LINK_LINE_STYLE").getValue()) }] }.sort { String.valueOf(it) }] }
 def edits = { Object s -> [
   move: { pem.reshapeShapeElement(s.bottom, R(600, 300, 200, 90)) },
   route: { route(s.path, [P(300, 100), P(300, 350)]) },
@@ -55,6 +55,17 @@ def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe
                  precondition=NEEDS_SYSML if sysml else None,
                  setup=tuple(step(n, c) for n, c in setup), action=step("try", body),
                  observe=tuple(step(n, c) for n, c in observe), teardown=(CLEANUP,))
+
+
+def _suite(name):
+    return 'def suite = finder("' + name + '")\n' + r"""
+if (suite == null) { out.suite = "not in this project"; return __json(out) }
+def pkg = find("__probe_val004__"); def before = tree(pkg)
+def d = new com.nomagic.magicdraw.validation.ValidationRunData(suite, false, [pkg], null, true); d.setEnableSettingsDialog(false); d.setAddElementsRecursively(true)
+def res = com.nomagic.magicdraw.validation.ValidationHelper.validate(d, "probe P-VAL-004", null); out.count = res.size()
+out.first = res.collect { r -> [severity: read { r.getAnnotation().getSeverity().getName() }, rule: read { r.getRule().getName() }, message: read { r.getErrorMessage() ?: r.getAnnotation().getText() }, element: read { label(r.getElement()) }] }.sort { String.valueOf(it) }.take(12)
+if (!res.isEmpty()) { out.resultMethods = read { res.iterator().next().getClass().getMethods().collect { it.getName() }.findAll { n -> n.startsWith("get") }.unique().sort() } }
+out.modelUnchanged = tree(pkg) == before; out.sessionOpenAfter = sm.isSessionCreated(project)"""
 
 
 PROBES = (
@@ -167,7 +178,7 @@ sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm020__",
 def dpe = open(mem.createDiagram(BDD, pkg)); def s = pem.createShapeElement(b, dpe, true, P(100, 100)); sm.closeSession(project)
 out.fresh = bounds(s)
 out.tiny = [inSession { pem.reshapeShapeElement(s, R(100, 100, 5, 5)) }, bounds(s)]
-["SUPPRESS_CLASS_OPERATIONS", "SUPPRESS_CLASS_ATTRIBUTES"].each { out["show " + it] = [inSession { set(s, it, false) }, bounds(s)] }
+["SUPPRESS_CLASS_OPERATIONS", "SUPPRESS_CLASS_ATTRIBUTES"].each { n -> out["show " + n] = [read { setting(s, n) == null ? "no such setting" : "found" }, inSession { set(s, n, false) }, bounds(s)] }
 out.tinyWithMembers = [inSession { pem.reshapeShapeElement(s, R(100, 100, 5, 5)) }, bounds(s)]
 out.large = [inSession { pem.reshapeShapeElement(s, R(100, 100, 500, 400)) }, bounds(s)]
 out.autosize = [read { setting(s, "AUTOSIZE").getValue() }, inSession { set(s, "AUTOSIZE", true) }, bounds(s)]
@@ -295,7 +306,8 @@ out.interfaceBlockStereotypes = [inSession { helper.addStereotype(r, st("Interfa
            "Records which child elements Cameo adds by itself, for every type the bridge creates and for common edits, and that they "
            "are all tagged values or value specifications, so that one rule can leave them out of child lists.", r"""
 def pkg = package_("__probe_elm015__"); def inner = { e -> tree(e).drop(1) }
-def tv = read { java.lang.Class.forName("com.nomagic.uml2.ext.magicdraw.mdprofiles.TaggedValue", false, pem.getClass().getClassLoader()) }
+def sampleTagged = null; inSession { sampleTagged = makeClass("sample", pkg); helper.addStereotype(sampleTagged, st("Requirement")); helper.setStereotypePropertyValue(sampleTagged, st("Requirement"), "Text", "t") }
+def tv = read { def todo = [helper.getTaggedValue(sampleTagged, sampleTagged == null ? null : st("Requirement"), "Text").getClass()] as LinkedList; def hit = null; while (todo && hit == null) { def c = todo.poll(); if (c.getSimpleName() == "TaggedValue") { hit = c }; todo.addAll(c.getInterfaces() as List); if (c.getSuperclass() != null) { todo << c.getSuperclass() } }; hit }
 def vs = read { java.lang.Class.forName("com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification", false, pem.getClass().getClassLoader()) }
 out.classes = [String.valueOf(tv), String.valueOf(vs)]
 ["Package", "Profile", "Class", "Interface", "Activity", "UseCase", "Actor", "StateMachine", "DataType", "Signal", "Enumeration", "Component", "Comment", "Constraint"].each { t -> def e = null; out[t] = [inSession { e = add(t, "x", pkg) }, e == null ? null : inner(e)] }
@@ -307,7 +319,7 @@ def d = null; out.Diagram = [inSession { d = mem.createDiagram(BDD, pkg); d.setN
 def all = []; def walk; walk = { x -> x.getOwnedElement().each { all << it; walk(it) } }; walk(pkg)
 def odd = all.findAll { !named.isInstance(it) || !it.getName() }
 out.unnamedKinds = odd.collect { it.eClass().getName() }.unique().sort()
-out.unnamedOutsideTheRule = read { odd.findAll { !tv.isInstance(it) && !vs.isInstance(it) }.collect { it.eClass().getName() }.unique().sort() }"""),
+out.unnamedOutsideTheRule = read { odd.findAll { x -> !tv.isInstance(x) && !vs.isInstance(x) }.collect { it.eClass().getName() }.unique().sort() }"""),
     _probe("P-ELM-016", ("CL-ELM-001", "CL-SPC-002"),
            "The unnamed elements Cameo adds (tagged values, multiplicity bounds, flow weights) can be given a name and keep it.", r"""
 sm.createSession(project, "probe"); def pkg = add("Package", "__probe_elm016__", primaryModel); def c = makeClass("c", pkg); def p = add("Property", "p", c)
@@ -327,6 +339,35 @@ def parents = [Enumeration: add("Enumeration", "e", pkg), Signal: add("Signal", 
 sm.closeSession(project)
 def types = ["Package", "Class", "Property", "Port", "Operation", "Activity", "StateMachine", "Region", "State", "Pseudostate", "Comment", "Constraint", "OpaqueAction", "ActivityPartition", "InputPin", "OutputPin", "EnumerationLiteral"]
 parents.each { k, parent -> out[k] = types.findAll { t -> cancelled { add(t, "x", parent) } == "ok" } }"""),
+    _probe("P-ELM-019", ("CL-ELM-003", "CL-ELM-001", "CL-DGM-006"),
+           "Closing the session and undoing it restores the model AND the drawing exactly, IDs included, for a delete (a preview) and "
+           "for a write that failed half-way. Cancelling a delete loses the element's shapes (P-ELM-018).", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_elm019__", primaryModel)
+def engine = makeBlock("Engine", pkg); def car = makeBlock("Car", pkg); def fast = makeBlock("Fast", pkg); compose(car, engine, pkg); generalize(fast, engine); def spare = add("Property", "spare", fast); spare.setType(engine)
+def dpe = open(mem.createDiagram(BDD, pkg)); [[engine, 100, 80], [car, 400, 80], [fast, 100, 300]].each { e, x, y -> pem.createShapeElement(e, dpe, true, P(x, y)) }
+sm.closeSession(project)
+def ids; ids = { e -> def l = [e.getID() + label(e)]; e.getOwnedElement().each { l.addAll(ids(it)) }; return l }
+def shapes = { [dpe: dpe, x: 0].dpe.getPresentationElements().collect { [it.getID(), show(it), bounds(it), isLine(it) ? line(it) : null] }.sort { String.valueOf(it) } }
+def before = ids(pkg); def drawn = shapes(); def history = project.getCommandHistory()
+def same = { [model: ids(pkg) == before, modelUnordered: ids(pkg).sort() == new ArrayList(before).sort(), drawing: shapes() == drawn, type: read { label(spare.getType()) }, redoWaiting: read { history.getCommandForRedo() != null }] }
+out.delete = [inSession { mem.removeElement(engine) }, ids(pkg).size() - before.size(), shapes().size() - drawn.size()]
+out.afterUndo = [undo(), same()]
+sm.createSession(project, "probe failed write")
+try { car.setName("Changed"); makeBlock("New", pkg); pem.reshapeShapeElement(dpe.getPresentationElements().find { it.getElement() == car }, R(700, 300, 200, 90)); mem.removeElement(fast); throw new IllegalStateException("half-way") } catch (IllegalStateException e) { sm.closeSession(project) }
+out.failedWrite = [undo(), same(), car.getName()]
+// Undo after a session that changed nothing would undo the step before it, perhaps the user's own.
+def last = { read { history.getCommandForUndo() } }
+def step = { Closure work -> def a = last(); def x = inSession(work); [result: x, newUndoStep: !a.is(last())] }
+out.edit = step { car.setName("Later") }; out.redoGoneAfterEdit = read { history.getCommandForRedo() == null }
+out.emptySession = step { }
+out.sameValue = step { car.setName(car.getName()) }
+out.sameBounds = step { def v = dpe.getPresentationElements().find { it.getElement() == car }; pem.reshapeShapeElement(v, v.getBounds()) }
+out.moveOnly = step { pem.reshapeShapeElement(dpe.getPresentationElements().find { it.getElement() == car }, R(650, 300, 200, 90)) }
+def held = last(); out.cancelledSession = [cancelled { car.setName("Never") }, "new undo step", !held.is(last())]
+out.undoOfEmptyKeepsTheEditBefore = [inSession { car.setName("Kept") }, inSession { }, undo(), car.getName()]
+out.commandClass = read { last().getClass().getSimpleName() }
+out.historyMethods = read { history.getClass().getMethods().collect { it.getName() }.findAll { n -> ["undo", "redo", "clear", "remove"].any { w -> n.toLowerCase().contains(w) } }.unique().sort() }""",
+           observe=(("later", r"""out.shown = shown(open(find("__probe_elm019__").getOwnedElement().find { it.eClass().getName() == "Diagram" }))"""),)),
     _probe("P-ELM-018", ("CL-ELM-003", "CL-DGM-004"),
            "Deleting in a session that is then cancelled is a true preview: it lists what a real delete removes and leaves the model "
            "AND every diagram as they were. (The drawing half is doubtful, because a cancel does not restore moved shapes.)", r"""
@@ -416,24 +457,18 @@ out.stereotypes = found instanceof String ? found : found.collect { s -> [s.getN
 if (!(found instanceof String)) { out.packages = found.collectEntries { s -> [(path(s)): read { helper.getExtendedElements(s).collect { it.eClass().getName() + " " + path(it) }.sort().take(60) }] } }
 out.lookup = ["validationSuite", "ValidationSuite", "activeValidationSuite"].collectEntries { n -> [(n): read { def s = helper.getStereotype(project, n); s == null ? "null" : path(s) }] }""", sysml=False),
     _probe("P-VAL-004", ("CL-VAL-002",),
-           "A native suite reports real mistakes. Runs every suite found on a package with deliberate ones, and records severity, rule, "
-           "message and element of the first findings of each. Stops starting suites after 15 s and says which it left out.", r"""
-def pkg = find("__probe_val004__"); def known = read { finder("UML Standard Profile::Validation Profile::Active Validation::UML Correctness") }
-def found = read { helper.getAllStereotypes(project).findAll { it.getName() in ["validationSuite", "activeValidationSuite"] }.collectMany { helper.getExtendedElements(it) as List } }
-out.found = found instanceof String ? found : found.size()
-def suites = ((found instanceof String ? [] : found) + (known == null || known instanceof String ? [] : [known])).unique().sort { path(it) }
-long start = System.currentTimeMillis(); def before = tree(pkg); def skippedAny = false
-suites.each { suite -> if (System.currentTimeMillis() - start > 15000) { skippedAny = true; out[path(suite)] = "not run"; return }
-  out[path(suite)] = read { def d = new com.nomagic.magicdraw.validation.ValidationRunData(suite, false, [pkg], null, true); d.setEnableSettingsDialog(false); d.setAddElementsRecursively(true)
-    def res = com.nomagic.magicdraw.validation.ValidationHelper.validate(d, "probe P-VAL-004", null)
-    [count: res.size(), first: res.collect { r -> [read { r.getAnnotation().getSeverity().getName() }, read { r.getRule().getName() }, read { r.getRule().getID() != null }, read { r.getErrorMessage() ?: r.getAnnotation().getText() }, read { label(r.getElement()) }] }.sort { String.valueOf(it) }.take(8)] } }
-out.suiteCount = suites.size(); out.leftOut = skippedAny; out.modelUnchanged = tree(pkg) == before; out.sessionOpenAfter = sm.isSessionCreated(project)""", sysml=False,
+           "Native suites report real mistakes. Runs four suites, one per step, on a package with deliberate ones, and records severity, "
+           "rule, message and element of the first findings. timings_ms shows how long each takes (39 suites together passed 25 s).",
+           _suite("UML Standard Profile::Validation Profile::Active Validation::UML Correctness"), sysml=False,
            setup=(("mistakes", r"""
 sm.createSession(project, "probe"); def pkg = add("Package", "__probe_val004__", primaryModel); def a = makeClass("Same", pkg); makeClass("Same", pkg); makeClass("", pkg); def b = makeClass("B", pkg)
 generalize(a, b); generalize(b, a); add("Property", "", a); add("Property", "twice", b); add("Property", "twice", b); def m = add("StateMachine", "M", pkg)
 def region = m.getRegion().isEmpty() ? add("Region", "x", m) : m.getRegion().iterator().next(); def t = ef.createTransitionInstance(); t.setName("t"); mem.addElement(t, region); def s = add("State", "S", region); t.setSource(s); t.setTarget(s)
 if (st("Requirement") != null) { def r = makeClass("Empty requirement", pkg); helper.addStereotype(r, st("Requirement")) }
-sm.closeSession(project)"""),)),
+sm.closeSession(project)"""),),
+           observe=(("completeness", _suite("UML Standard Profile::Validation Profile::UML completeness constraints")),
+                    ("requirements", _suite("MD Customization for Requirements::Requirement constraints::ValSuite - Requirements")),
+                    ("sysml-blocks", _suite("MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks")))),
     # ---- the user interface, without needing the user ----
     _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
            "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "

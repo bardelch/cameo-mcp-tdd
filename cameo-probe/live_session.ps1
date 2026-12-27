@@ -38,7 +38,7 @@ $ErrorActionPreference = 'Continue'
 # Its first probe skips without SysML, which shows a wrong project at once. Probes that try wrong values, open
 # a window or may keep Cameo busy after their time limit come last.
 $QueuedProbes = @(
-    'P-DGM-010', 'P-DGM-009', 'P-DGM-011', 'P-ELM-018', 'P-STR-003',
+    'P-DGM-010', 'P-DGM-009', 'P-DGM-011', 'P-ELM-019', 'P-ELM-018', 'P-STR-003',
     'P-DGM-012', 'P-DGM-013', 'P-DGM-014', 'P-DGM-015', 'P-DGM-016', 'P-DGM-020',
     'P-ELM-015', 'P-ELM-016', 'P-ELM-017', 'P-STR-004', 'P-STR-005',
     'P-REL-005', 'P-REL-006', 'P-REL-007', 'P-STM-002',

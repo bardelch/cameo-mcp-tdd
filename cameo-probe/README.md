@@ -35,7 +35,7 @@ The shim is in `shim/` (see `shim/README.md`).
 
 ### All waiting probes in one go
 
-`live_session.ps1` runs the queue (the 30 follow-up probes, then P-GUI-001) in a safe order and zips the evidence;
+`live_session.ps1` runs the queue (the 31 follow-up probes, then P-GUI-001) in a safe order and zips the evidence;
 `-All` also repeats the 20 probes that already ran on 2026-12-27. Start
 `shim/probe_shim.groovy` in Cameo, have a disposable SysML project and a disposable UML project (no
 SysML) ready, then:
@@ -51,7 +51,7 @@ sent anywhere. After a crash, run what is left with `-Probe P-DGM-005,P-VAL-002`
 
 The script was tested with PowerShell 7 against the stub Cameo and checked for 5.1 with
 PSScriptAnalyzer. An earlier version ran on Windows on 2026-12-27; the
-queue has only run against the stub.
+follow-up probes ran live that day too, from another machine.
 
 ## How a probe works
 
@@ -108,9 +108,9 @@ The Phase 5 probes are `--family checks` (P-REL-003, P-REL-004, P-VAL-001, P-VAL
 needs SysML. P-VAL-002 runs every validation suite on a small package of its own, which may take a while.
 
 The follow-up probes are `--family followup` (`probes/followup.py`); all but P-VAL-003 and P-VAL-004 need SysML.
-Several call Cameo's undo, each time right after a session of their own (P-DGM-010, P-ELM-018, P-STR-003), so do not
+Several call Cameo's undo, each time right after a session of their own (P-DGM-010, P-ELM-018, P-ELM-019, P-STR-003), so do not
 edit the project while they run. P-GUI-002 opens a diagram of its own, closes it and reopens the one you had.
-P-THR-003 creates 2,000 elements; P-VAL-004 can run for 15 s or more.
+P-THR-003 creates 2,000 elements.
 
 P-THR-001 and P-THR-002 must run on the EDT, the default `--thread`. They start their own threads.
 
