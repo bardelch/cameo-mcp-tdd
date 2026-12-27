@@ -1,11 +1,12 @@
 # Release roadmap: 0.1 to 1.0 (authors only)
 
-**Proposed 2026-12-27.** Do not give this file to implementers (contract 2.4). Tool names are the reference's
+**Agreed 2026-12-27 (contract D-062).** Do not give this file to implementers (contract 2.4). Tool names are the reference's
 (github.com/ajhcs/cameo-mcp-bridge, commit `c00f0cf`, version 2.3.5), without the `cameo_` prefix. `TOOL-ROADMAP.md`
 has the older map by phase, with the reason for each folded or excluded tool; where they differ, this file is newer.
 
 - **0.1** is the small coherent set now in the contract: 40 tools, phases 1, 2, 3, 4a and 5.
-- **1.0** is a functional clone: whatever a user can get done with the reference's 162 tools can be done with ours.
+- **1.0** is a functional clone in what matters: whatever is useful in the reference can be done with ours, and every tool
+  left out has a recorded reason.
   Full compatibility is not a design constraint (D-057, Decided): tool names, routes, replies and behavior may differ, and
   several reference tools may become one of ours.
 
@@ -13,7 +14,7 @@ These numbers are releases of the bridge. The contract document has its own vers
 
 ## The map
 
-"Covers" counts reference tools. Every release adds a new `api_version`; nothing earlier breaks.
+"Covers" counts the reference tools each release accounts for, whether matched or left out for a stated reason. Every release adds a new `api_version`; nothing earlier breaks.
 
 | Release | Adds | Covers | Total | Needs | Live Cameo needed for |
 | --- | --- | --- | --- | --- | --- |
@@ -24,16 +25,21 @@ These numbers are releases of the bridge. The contract document has its own vers
 | 0.5 Clean-up | Label presets, repairs, text proofing | 11 | 75 | 0.3, 0.4 | Diagrams with real defects |
 | 0.6 Data in and out | Matrices, tables, requirements CSV and JSON, reports | 21 | 96 | 0.2 | Tables, matrices and report templates |
 | 0.7 Relation Maps | Relation Maps, criteria, snapshots | 25 | 121 | 0.2 | Almost all of it; can freeze Cameo on large maps |
-| 0.8 Methodology | OOSEM packs, recipes, review packets, PPT and PDF | 10 | 131 | 0.3, 0.4 | One end-to-end run |
-| 0.9 Optional products | Simulation, Teamwork, DataHub, variants, safety and cyber | 25 | 156 | 0.1 | The products and their licenses |
-| 1.0 Clone | Five special tools, `execute_macro` left out, a parity check, everything frozen | 6 | 162 | All | A full acceptance run |
+| 0.8 Methodology (optional) | OOSEM packs, recipes, review packets, PPT and PDF | 10 | 131 | 0.3, 0.4 | One end-to-end run |
+| 0.9 Optional products | One report of which products are present; 5 tools matched, 20 left out | 25 | 156 | 0.1 | A check with and without a product |
+| 1.0 Clone | Five special tools, `execute_macro` left out, a parity check, everything frozen | 6 | 162 | All but 0.8 | A full acceptance run |
 
 After 0.2, the diagram work (0.3 to 0.5) and the data work (0.6, 0.7) do not depend on each other and can swap places.
+
+Of the 162 tools, 131 are matched by 1.0, 10 more if 0.8 is built, and 21 are left out: `execute_macro` (D-058) and 20 of 0.9.
+
+**Security gate.** Report templates (0.6), Relation Map criteria (0.7) and simulations (0.9) may be able to run code. A probe
+settles that before their clauses are written; whatever can run code is not accepted from a client (D-058, G-019).
 
 ## Intended differences from the reference
 
 These stay different in 1.0 on purpose; they are not gaps. The reference column was checked in its source at `c00f0cf`, by
-reading, not by running it. "Proposed" and "Decided" are the status of the decision in the contract.
+reading, not by running it. The last column names the decision in the contract.
 
 **Safety**
 
@@ -44,10 +50,10 @@ reading, not by running it. "Proposed" and "Decided" are the status of the decis
 | A write that fails half-way | Always cancels, which does not restore moved or deleted drawings | Closes and undoes when cancelling is not safe | D-053 Decided |
 | A list with one bad item | Moves the good shapes, reports the bad one | Changes nothing | 5.6, shared rules |
 | A write that times out | "May still be running" | Cancels it if it has not started, and says which it was | D-027 Decided |
-| Request bodies | Any content type, so a web page could post to it | `application/json` only | D-011 Proposed |
+| Request bodies | Any content type, so a web page could post to it | `application/json` only | D-011 Decided |
 | Running code | `execute_macro` runs any script inside Cameo | Never, not even as an option | D-058 Decided |
 | Closing a stuck session | Cancels any open session, whoever opened it | Only one the bridge opened | D-059 Decided |
-| State machine tools | Send Groovy macros | Plugin routes of their own | D-036 Proposed |
+| State machine tools | Send Groovy macros | Plugin routes of their own | D-036 Decided |
 | Label and shape repairs (0.5) | Write unless `dry_run` is true | Report first, write only when told to | This roadmap, proposed |
 
 **What ends up in the model**
@@ -63,11 +69,11 @@ reading, not by running it. "Proposed" and "Decided" are the status of the decis
 
 | Subject | Reference | Ours | Decision |
 | --- | --- | --- | --- |
-| Tools | 162, many overlapping | Fewer; several of theirs become one of ours. Clients written for the reference need changes | D-057 Decided; D-036, D-039 Proposed |
-| Replies and errors | Plain objects; `error`, `code`, `message` | One envelope for all; fixed codes with testable `details` | D-003, D-006 Proposed |
+| Tools | 162, many overlapping | Fewer; several of theirs become one of ours. Clients written for the reference need changes | D-036, D-039, D-057 Decided |
+| Replies and errors | Plain objects; `error`, `code`, `message` | One envelope for all; fixed codes with testable `details` | D-003, D-006 Decided |
 | Images | PNG, JPEG or WebP, resized on request, as base64 in the reply | PNG only, as an MCP image; too large is refused, never shrunk | D-040, D-043 Decided |
-| Native validation | Keeps the last 50 results to fetch later | Findings in the reply, nothing kept | D-046 Proposed |
-| Python packages | `mcp`, `httpx`, `Pillow`, `python-pptx` | Standard library only | D-024 Proposed |
+| Native validation | Keeps the last 50 results to fetch later | Findings in the reply, nothing kept | D-046 Decided |
+| Python packages | `mcp`, `httpx`, `Pillow`, `python-pptx` | Standard library only | D-024 Decided |
 
 **Not settled:** making PPT and PDF files (0.8) may need an exception to "standard library only".
 
@@ -96,7 +102,7 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 - **Security, blocks 0.1:** D-061. The refusal is written (G-019); P-VAL-005 must still show on a live Cameo that there is no
   other way to get stored text run.
-- Without Cameo: review the 52 probes that ran live; settle the Proposed decisions and the REF statements; build the fake
+- Without Cameo: review the 52 probes that ran live; settle the REF statements; build the fake
   Cameo and the tests that need it.
 - With Cameo's libraries: the blind build of the Java plugin.
 - With a live Cameo: P-VAL-005, P-DGM-023, P-REL-008, P-PRJ-002, P-DGM-001 on a UML project; then the plugin against the whole suite.
@@ -182,7 +188,9 @@ Relation Map diagram type, the last of the 20, arrives here. A refresh of a larg
 
 **Done when:** a map over the 0.6 requirements has the expected nodes and lines, and matches one made by hand in Cameo.
 
-## 0.8 Methodology
+## 0.8 Methodology (optional)
+
+1.0 does not wait for this release (D-062).
 
 **Covers:** `list_methodology_packs`, `get_methodology_pack`, `get_methodology_guidance`, `execute_methodology_recipe`,
 `validate_methodology_recipe`, `generate_review_packet`, `compare_expected_artifact_list`, `validate_methodology_package`,
@@ -202,11 +210,13 @@ All of it is Python over earlier tools, with no new plugin route. Making PPT and
 `get_variant_capabilities`, `analyze_variants_preview`, `install_variant_pattern_preview`, `export_variant_configuration`,
 `get_extension_capabilities`, `scan_extensions`, `list_extension_profiles`, `install_extension_pattern_preview`.
 
-The reference mostly reports whether a product is there, previews, and refuses the rest. Matching that needs little work and no
-license. Making it really run needs the product, and goes beyond parity. Running a simulation executes behavior text stored
-in the model, so it needs a security decision first (D-058, D-061).
+**Matched:** the five `get_..._capabilities` tools, by one part of our capabilities reply that says which products are present.
 
-**Done when:** each family says correctly whether its product is present and refuses cleanly without it (G-009).
+**Left out (D-062):** the other 20. In the reference most of them preview or refuse, and compatibility is not a goal (D-057). A
+family is built for real only when its product is available and wanted. Simulation also needs a security decision first,
+because it runs behavior text stored in the model (D-058, D-061).
+
+**Done when:** the reply is right for each product, with and without it, and nothing fails when it is missing (G-009).
 
 ## 1.0 Clone
 
@@ -229,5 +239,6 @@ in the model, so it needs a security decision first (D-058, D-061).
 
 ## Changes to earlier decisions
 
-A functional clone reverses part of D-031, once agreed: methodology, proofing, snapshots, generic criteria and the preview tools
-were "not planned", and the optional products "on hold". Contract 5.1 still states the old plan.
+D-062 replaces the part of D-031 after phase 5. Phase 4b became 0.5, phase 6 became 0.6 and phase 7 became 0.7. Of what was
+"not planned", proofing went to 0.5, snapshots and generic criteria to 0.7, methodology to 0.8, and the preview tools to 0.2 and
+0.4. The optional products stay on hold, except for the report of 0.9.

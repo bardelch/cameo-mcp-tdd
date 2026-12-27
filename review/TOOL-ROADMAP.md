@@ -1,6 +1,6 @@
 # Tool roadmap (authors only)
 
-`RELEASE-ROADMAP.md` (proposed 2026-12-27) maps the same tools to releases 0.1 to 1.0 and is newer where the two differ.
+`RELEASE-ROADMAP.md` (agreed 2026-12-27, contract D-062) maps the same tools to releases 0.1 to 1.0 and is newer where the two differ.
 
 Maps every MCP tool in the reference repository (github.com/ajhcs/cameo-mcp-bridge, commit `c00f0cf`, version 2.3.5) to a delivery phase. **Agreed 2026-12-24 (contract D-031).** Do not give this file to implementers (contract 2.4). Tool names omit the `cameo_` prefix.
 
