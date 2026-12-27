@@ -99,6 +99,8 @@ class ConformanceHasTeeth(unittest.TestCase):
         "path_reversed": ("sysml-project", "t_dgm_003_01"),
         "path_without_shapes": ("sysml-project", "t_dgm_003_02"),
         "contents_omit_paths": ("sysml-project", "t_ph2_001"),
+        "preview_erases_shapes": ("sysml-project", "t_dgm_004_03"),
+        "delete_keeps_shapes": ("sysml-project", "t_dgm_004_04"),
     }
 
     def test_each_phase_2_fault_is_caught(self):
@@ -124,6 +126,9 @@ class ConformanceHasTeeth(unittest.TestCase):
         "behaviors_clear_unspecified": ("uml-project", "t_stm_002_01"),
         "tree_ignores_depth": ("uml-project", "t_tre_001_01"),
         "save_without_guard": ("uml-project", "t_prj_002_02"),
+        "new_requirement_loses_id": ("sysml-project", "t_str_001_08"),
+        "list_tagged_values": ("sysml-project", "t_str_001_09"),
+        "guard_left_behind": ("uml-project", "t_stm_001_06"),
     }
 
     def test_each_phase_3_fault_is_caught(self):
@@ -166,6 +171,7 @@ class ConformanceHasTeeth(unittest.TestCase):
         "validation_ignores_severity": ("uml-project", "t_val_002_01"),
         "validation_ignores_scope": ("uml-project", "t_val_002_01"),
         "validation_count_is_page": ("uml-project", "t_val_002_01"),
+        "hide_related_elsewhere": ("uml-project", "t_rel_004_03"),
     }
 
     def test_each_phase_5_fault_is_caught(self):

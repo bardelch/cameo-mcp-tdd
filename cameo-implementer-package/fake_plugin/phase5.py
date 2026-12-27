@@ -15,6 +15,7 @@ from .common import ApiError, _check_paging, _integer, _invalid, _json_object, _
 PHASE5_FAULTS = (
     "trace_backwards", "trace_without_profile", "trace_any_ends", "derive_cycle", "unnamed_trace", "flow_across_activities",
     "validation_ignores_severity", "validation_ignores_scope", "validation_count_is_page",
+    "hide_related_elsewhere",
 )
 Reply = Tuple[int, Dict[str, Any]]
 SUITES = [{"id": f"fake-suite-{n}", "name": name, "qualified_name": f"Fake Profile::{name}"}

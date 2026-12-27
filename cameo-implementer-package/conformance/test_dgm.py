@@ -23,6 +23,12 @@ class DiagramCase(ConformanceCase):
     def contents(self, diagram_id):
         return self.assert_ok(self.get_diagram(diagram_id))
 
+    def related(self):
+        pkg, dgm = self.bdd()
+        vehicle, car = self.blocks(pkg, "Vehicle", "Car")
+        gen = self.assert_ok(self.relate(type="Generalization", source_id=car, target_id=vehicle))["id"]
+        return dgm["id"], vehicle, car, gen
+
 
 class CreateDiagramTests(DiagramCase):
     @needs(SYSML, mutates=True, api=2)
@@ -62,6 +68,13 @@ class CreateDiagramTests(DiagramCase):
                      self.get_diagram("d"), self.add_shape("d", element_id="e", x=0, y=0),
                      self.add_path("d", relationship_id="r")):
             self.assert_error(resp, "NO_ACTIVE_PROJECT", details={})
+
+    @needs(SYSML, mutates=True, api=2)
+    def test_t_dgm_001_07_a_bdd_in_a_block(self):
+        block, = self.blocks(self.fresh_package("dgm"), "Vehicle")
+        dgm = self.assert_ok(self.post(DIAGRAMS, {"type": "BDD", "name": "Inside", "parent_id": block}))
+        self.assertEqual(dgm["parent_id"], block)
+        self.assertEqual([i["id"] for i in self.query_all(parent_id=block)], [dgm["id"]])
 
     @needs(SYSML, mutates=True, api=2)
     def test_t_dgm_001_06_list_diagrams(self):
@@ -142,12 +155,6 @@ class ShapeTests(DiagramCase):
 
 
 class PathTests(DiagramCase):
-    def related(self):
-        pkg, dgm = self.bdd()
-        vehicle, car = self.blocks(pkg, "Vehicle", "Car")
-        gen = self.assert_ok(self.relate(type="Generalization", source_id=car, target_id=vehicle))["id"]
-        return dgm["id"], vehicle, car, gen
-
     @needs(SYSML, mutates=True, api=2)
     def test_t_dgm_003_01_a_path_joins_the_shapes_of_its_ends(self):
         dgm, vehicle, car, gen = self.related()
@@ -213,6 +220,33 @@ class ReadBackTests(DiagramCase):
         self.assert_ok(self.delete(dgm["id"], {"allow_write": True}))
         self.assert_error(self.get_diagram(dgm["id"]), "DIAGRAM_NOT_FOUND", details={"id": dgm["id"]})
         self.assert_ok(self.get_element(block))
+
+    def shown_twice(self):
+        """Two diagrams, each showing <vehicle>, <car> and the Generalization between them."""
+        first, vehicle, car, gen = self.related()
+        second = self.assert_ok(self.post(DIAGRAMS, {"type": "BDD", "name": "Second", "parent_id": self.fresh_package("dgm")}))["id"]
+        for dgm in (first, second):
+            self.shape_ok(dgm, vehicle)
+            self.shape_ok(dgm, car, y=300)
+            self.assert_ok(self.add_path(dgm, relationship_id=gen))
+        return (first, second), vehicle, car, gen
+
+    @needs(SYSML, mutates=True, api=2)
+    def test_t_dgm_004_03_a_delete_preview_leaves_every_drawing_alone(self):
+        """In Cameo, deleting and then cancelling the session brings the element back but not its shapes."""
+        diagrams, vehicle, _, gen = self.shown_twice()
+        before = [self.contents(d) for d in diagrams]
+        preview = self.assert_ok(self.delete(vehicle))
+        self.assertEqual([w["id"] for w in preview["would_delete"]], [vehicle, gen], "shapes are not elements")
+        self.assertEqual([self.contents(d) for d in diagrams], before)
+
+    @needs(SYSML, mutates=True, api=2)
+    def test_t_dgm_004_04_deleting_a_shown_element_clears_it_from_every_diagram(self):
+        diagrams, vehicle, car, _ = self.shown_twice()
+        self.assert_ok(self.delete(vehicle, {"allow_write": True}))
+        for dgm in diagrams:
+            data = self.contents(dgm)
+            self.assertEqual(([s["element_id"] for s in data["shapes"]], data["paths"]), ([car], []))
 
 
 class PhaseTwoEndToEnd(DiagramCase):

@@ -21,6 +21,13 @@ class RelatedCase(ConformanceCase):
             self.assert_error(self.relate(type=type_, source_id=source, target_id=target), "INVALID_ENDPOINTS", details={
                 "type": type_, "source_type": source_type, "target_type": target_type, "reason": reason})
 
+    def goes_too(self, element_id, relationship_id):
+        """Deleting the element takes the relationship; the preview says so, and nothing else goes."""
+        preview = self.assert_ok(self.delete(element_id))
+        self.assertEqual([w["id"] for w in preview["would_delete"]], [element_id, relationship_id])
+        self.assertEqual(self.assert_ok(self.delete(element_id, {"allow_write": True}))["deleted_count"], 2)
+        self.assert_error(self.get_element(relationship_id), "ELEMENT_NOT_FOUND")
+
 
 class TraceTests(RelatedCase):
     @needs(SYSML, mutates=True, api=5)
@@ -72,6 +79,16 @@ class TraceTests(RelatedCase):
             self.assert_error(self.relate(type=kind, source_id=a, target_id=b), "REQUIRED_PROFILE_MISSING", details={"stereotype": kind})
         self.assertEqual(len(self.query_all(parent_id=pkg)), 2)
 
+    @needs(SYSML, mutates=True, api=5)
+    def test_t_rel_003_05_a_trace_goes_with_either_end(self):
+        pkg = self.fresh_package("trace")
+        for doomed in (0, 1):
+            with self.subTest(deleted=("source", "target")[doomed]):
+                ends = self.make(pkg, ("Block", "Engine"), ("Requirement", "Start"))
+                rel = self.related("Satisfy", *ends)["id"]
+                self.goes_too(ends[doomed], rel)
+                self.assert_ok(self.get_element(ends[1 - doomed]))
+
 
 class FlowTests(RelatedCase):
     @needs(*ANY, mutates=True, api=5)
@@ -98,6 +115,14 @@ class FlowTests(RelatedCase):
         self.refused("ControlFlow", end, act, "ActivityFinalNode", "OpaqueAction", "type")
         self.refused("ObjectFlow", act, end, "OpaqueAction", "ActivityFinalNode", "type")
         self.refused("ControlFlow", act, other, "OpaqueAction", "OpaqueAction", "activity")
+
+    @needs(*ANY, mutates=True, api=5)
+    def test_t_rel_004_03_flows_go_with_their_action(self):
+        activity = self.create_ok("Activity", "Drive", self.fresh_package("flow"))["id"]
+        start, act = self.make(activity, ("InitialNode", "start"), ("OpaqueAction", "read"))
+        rel = self.related("ControlFlow", start, act)["id"]
+        self.goes_too(act, rel)
+        self.assertEqual([i["id"] for i in self.query_all(parent_id=activity)], [start])
 
 
 class ValidationTests(RelatedCase):

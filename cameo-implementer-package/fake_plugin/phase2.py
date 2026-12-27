@@ -1,6 +1,6 @@
 """Phase 2 of the fake: relationships and BDDs (contract Section 5.4, api_version 2).
 
-What Cameo itself does here is still ASSUMED (P-REL-001 to -002, P-DGM-001 to -004). The fake follows the
+What Cameo itself does here was observed on 2026-12-27 but not reviewed yet (contract 2.1). The fake follows the
 contract's DECISIONs and answers 501 UNMODELED where only Cameo can say, such as deleting one end of a
 Composition. Its shape sizes are invented; no test may rely on them.
 """
@@ -23,6 +23,7 @@ PHASE2_FAULTS = (
     "any_endpoints", "allow_generalization_cycle", "composition_without_part", "blank_association_name",
     "reversed_directions", "hide_generalization_elsewhere", "bdd_without_profile", "ignore_position",
     "shape_twice", "any_element_on_bdd", "path_without_shapes", "path_reversed", "contents_omit_paths",
+    "preview_erases_shapes", "delete_keeps_shapes",
 )
 DEFAULT_SIZE = (120, 60)   # invented
 
@@ -196,18 +197,22 @@ class Phase2Mixin:
                 if not {rel_id, r["part_property_id"]} <= doomed:
                     raise _unmodeled("CL-ELM-003 B3")          # what else Cameo removes: P-REL-002
             elif r["type"] == "Transition" or r["type"] in RELATED_ENDS:
-                if rel_id not in doomed:
-                    raise _unmodeled("CL-ELM-003 B3")          # P-STM-001 (transitions), P-REL-003 (traces, flows)
+                if rel_id not in doomed and "hide_related_elsewhere" not in self.faults:
+                    extra.append(rel_id)
             elif rel_id not in doomed and "hide_generalization_elsewhere" not in self.faults:
                 extra.append(rel_id)
         doomed |= set(extra)
         if self._referenced(doomed):
-            raise _unmodeled("CL-ELM-003 B3")                  # properties and triggers pointing at a deleted element
-        for diagram_id, d in self.diagrams.items():
-            shown = {s["element_id"] for s in d["shapes"]} | {p["relationship_id"] for p in d["paths"]}
-            if diagram_id not in doomed and shown & doomed:
-                raise _unmodeled("CL-DGM-004 B4")              # shapes of a deleted element: P-DGM-004
+            raise _unmodeled("CL-ELM-003 B3")                  # triggers and other references to a deleted element
         return extra
+
+    def _erase(self, doomed: List[str]) -> None:
+        """CL-DGM-004 B4: the shapes of deleted elements, and the paths attached to them, go from every diagram."""
+        for d in self.diagrams.values():
+            d["shapes"] = [s for s in d["shapes"] if s["element_id"] not in doomed]
+            left = {s["id"] for s in d["shapes"]}
+            d["paths"] = [p for p in d["paths"] if p["relationship_id"] not in doomed
+                          and {p["source_shape_id"], p["target_shape_id"]} <= left | {None}]
 
     # -- CL-DGM-001
     def _diagram(self, diagram_id: str) -> Dict[str, Any]:

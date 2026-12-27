@@ -2,7 +2,7 @@
 api_version 4).
 
 As in phase2.py, this follows the contract's DECISIONs. The display settings below, the layout and the look
-of the image are invented: no test may rely on them. An empty diagram's image is 501 UNMODELED.
+of the image are invented: no test may rely on them.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from contract_constants import (COLOR_RE, COORDINATE_MAX, DISPLAY_QUERY_FIELDS, 
                                 IMAGE_SCALE_MIN, ITEMS_MAX, MOVE_FIELDS, MOVE_REQUEST_FIELDS, POINT_FIELDS, POINTS_MAX,
                                 REMOVE_REQUEST_FIELDS, ROUTE_FIELDS, ROUTE_REQUEST_FIELDS, SIZE_MAX)
 
-from .common import ApiError, _integer, _invalid, _json_object, _ok, _optional_string, _unmodeled
+from .common import ApiError, _integer, _invalid, _json_object, _ok, _optional_string
 
 PHASE4_FAULTS = (
     "partial_move", "move_resets_size", "move_skips_paths", "route_ignores_points", "remove_deletes_element",
@@ -241,9 +241,8 @@ class Phase4Mixin:
         scale = body.get("scale", IMAGE_SCALE_DEFAULT)
         with self.lock:
             diagram = self._editable(diagram_id)
-            if not diagram["shapes"]:
-                raise _unmodeled("CL-DGM-005 B5")
-            shapes = [dict(s) for s in diagram["shapes"]]
+            # An empty diagram has a picture too, of its frame (B5).
+            shapes = [dict(s) for s in diagram["shapes"]] or [{"x": 0, "y": 0, "width": 260, "height": 40}]
             if "stale_image" in self.faults:
                 shapes = diagram.setdefault("rendered", shapes)
         left, top = min(s["x"] for s in shapes), min(s["y"] for s in shapes)

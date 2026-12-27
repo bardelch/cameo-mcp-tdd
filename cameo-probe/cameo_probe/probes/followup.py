@@ -170,6 +170,20 @@ def s = sceneWithExtra("__probe_dgm016__"); inSession { pem.createShapeElement(s
 def before = shown(s.dpe); def places = state(s).places
 out.first = inSession { out.returned = s.dpe.layout(true) }; out.contents = diff(before, shown(s.dpe)); out.places = [places, state(s).places]
 def once = state(s); out.second = inSession { s.dpe.layout(true) }; out.secondChangesNothing = state(s) == once"""),
+    _probe("P-DGM-023", ("CL-DGM-002", "CL-DGM-003", "CL-DGM-007"),
+           "Working as the plugin does, one session per request: the first shape on a new diagram lands exactly; createShapeElement "
+           "with false draws no line of any relationship kind; and an oblique line keeps every bend, unless bends are close together.", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm023__", primaryModel); def a = makeBlock("A", pkg); def b = makeBlock("B", pkg); def r = makeClass("R", pkg); helper.addStereotype(r, st("Requirement"))
+compose(a, b, pkg); generalize(b, a); def t = ef.createAbstractionInstance(); t.setName("t"); t.getClient().add(a); t.getSupplier().add(r); mem.addElement(t, pkg); helper.addStereotype(t, st("Satisfy")); sm.closeSession(project)
+def d = null; inSession { d = mem.createDiagram(BDD, pkg); d.setName("D") }; def dpe = open(d); def v = [:]
+[[a, 100, 50], [b, 400, 300], [r, 700, 50]].each { e, x, y -> out["place " + e.getName()] = [inSession { v[e] = pem.createShapeElement(e, dpe, false, P(x, y)) }, bounds(v[e])] }
+out.firstAgain = bounds(v[a]); out.shown = shown(dpe)
+def p = null; out.path = [inSession { p = pem.createPathElement(b.getGeneralization().iterator().next(), v[b], v[a]) }, shown(dpe)]
+out.oblique = inSession { set(p, "LINK_LINE_STYLE", "OBLIQUE") }
+[wideZigzag: (1..20).collect { P(200 + 60 * it, it % 2 == 0 ? 500 : 800) }, narrowZigzag: (1..20).collect { P(200 + 20 * it, it % 2 == 0 ? 150 : 250) }, stairs: (1..20).collect { P(200 + 50 * (int) (it / 2), 400 + 50 * (int) ((it + 1) / 2)) },
+ straightRow: (1..5).collect { P(200 + 50 * it, 600) }, closeTogether: [P(300, 600), P(303, 603), P(306, 600)], samePoint: [P(300, 600), P(300, 600)], hundred: (1..100).collect { P(200 + 40 * it, it % 2 == 0 ? 1000 : 1400) }].each { n, via ->
+  def x = inSession { route(p, via) }; def now = line(p); def want = via.collect { [it.x as int, it.y as int] }
+  def kept = now instanceof List ? now.subList(1, now.size() - 1) : []; out[n] = [x, want.size() + " asked", kept.size() + " kept", kept == want ? "exact" : [missing: diff(want, kept).gone.take(12), added: diff(want, kept).added.take(6)]] }"""),
     _probe("P-DGM-020", ("CL-DGM-002", "CL-DGM-006", "CL-DSP-002"),
            "Records the smallest size of a block with properties and operations, before and after its compartments are shown, and what "
            "the setting AUTOSIZE does to a requested size.", r"""
@@ -416,6 +430,23 @@ out.owner = read { label(k.getOwner()) }; out.roles = read { k.getEnd().collect 
 def dpe = null; out.diagram = inSession { dpe = open(mem.createDiagram("SysML Internal Block Diagram", sys)); pem.createShapeElement(parts[0], dpe, true, P(80, 80)); pem.createShapeElement(parts[1], dpe, true, P(400, 80)) }
 out.shown = dpe == null ? null : shown(dpe)
 out.deletePart = [cancelled { mem.removeElement(parts[0]); out.treeAfterDelete = tree(sys) }, tree(sys).size()]"""),
+    _probe("P-REL-008", ("CL-ELM-003", "CL-REL-001"),
+           "Records what goes with each piece of a Composition: between plain Classes and between Blocks, shown on a diagram or not, "
+           "while the session is open and after it closes. P-REL-002 (Classes) and P-ELM-018 (Blocks) disagreed about the part property.", r"""
+[[false, false], [true, false], [false, true], [true, true]].each { blocks, drawn ->
+  def n = (blocks ? "Blocks" : "Classes") + (drawn ? " drawn" : ""); def r = [:]
+  ["part", "whole", "association", "part property"].each { piece ->
+    def pkg = null; def c = null; def e = [:]
+    inSession { pkg = add("Package", "__probe_rel008__", primaryModel); e.whole = blocks ? makeBlock("Whole", pkg) : makeClass("Whole", pkg); e.part = blocks ? makeBlock("Part", pkg) : makeClass("Part", pkg); c = compose(e.whole, e.part, pkg) }
+    e.association = c.association; e["part property"] = c.partEnd
+    if (drawn) { inSession { def dpe = open(mem.createDiagram(BDD, pkg)); pem.createShapeElement(e.whole, dpe, true, P(100, 50)); pem.createShapeElement(e.part, dpe, true, P(100, 300)) } }
+    def before = tree(pkg); def during = null
+    def x = inSession { mem.removeElement(e[piece]); during = diff(before, tree(pkg)).gone }
+    r[piece] = [result: x, during: during, after: diff(before, tree(pkg)).gone, partPropertyType: read { label(c.partEnd.getType()) }, undo: undo(), restored: tree(pkg) == before]
+    inSession { mem.removeElement(pkg) }
+  }
+  out[n] = r
+}"""),
     # ---- state machines ----
     _probe("P-STM-002", ("CL-STM-001", "CL-STM-002"),
            "Removing a trigger removes its event, but not one that another trigger uses. Setting a guard, effect or state behaviour to "

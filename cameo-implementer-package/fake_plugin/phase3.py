@@ -23,6 +23,7 @@ PHASE3_FAULTS = (
     "omit_unset_properties", "apply_wrong_stereotype", "ignore_unknown_tag", "stereotype_keeps_type",
     "transition_across_regions", "unnamed_transition", "triggers_append", "behaviors_clear_unspecified",
     "tree_ignores_depth", "save_without_guard",
+    "new_requirement_loses_id", "list_tagged_values", "guard_left_behind",
 )
 Reply = Tuple[int, Dict[str, Any]]
 DEFAULTS = {"aggregation": "none", "lower": 1, "upper": 1, "is_abstract": False, "is_conjugated": False,
@@ -164,11 +165,16 @@ def _not_applicable(element: Dict[str, Any], name: str) -> ApiError:
 class Phase3Mixin:
     """Mixed into FakeModel, which owns properties, documentation, tags, transitions and behaviors."""
 
+    def _number(self, element_id: str) -> None:
+        """CL-STR-001 B6: Cameo gives a new Requirement an Id of its own."""
+        self.numbered = getattr(self, "numbered", 0) + 1
+        self.tags.setdefault(element_id, {}).setdefault("Requirement", {})["Id"] = str(self.numbered)
+
     def _referenced(self, doomed: Set[str]) -> bool:
         """Does an element that stays refer to one of these?"""
         for owner, values in self.properties.items():
             for name, value in values.items():
-                if owner not in doomed and name.endswith(("_id", "_ids")):
+                if owner not in doomed and name != "type_id" and name.endswith(("_id", "_ids")):
                     if doomed & set(value if isinstance(value, list) else [value]):
                         return True
         return any(t["signal_id"] in doomed for i, x in self.transitions.items() if i not in doomed for t in x["triggers"])
@@ -275,11 +281,18 @@ class Phase3Mixin:
             values = body.get("values", {})
             for tag in sorted(values):
                 self._check_tag(name, tag, values[tag])
-            if name not in element["stereotypes"]:
+            new = name not in element["stereotypes"]
+            if new:
                 element["stereotypes"].append(name)
+                if name == "Requirement":
+                    self._number(element_id)
                 if "stereotype_keeps_type" not in self.faults:
                     element["type"] = name                                 # CL-ELM-002 B5
+            if new and "new_requirement_loses_id" in self.faults:
+                values = {t: v for t, v in values.items() if t != "Id"}
             self.tags.setdefault(element_id, {}).setdefault(name, {}).update(values)
+            if values and "list_tagged_values" in self.faults:
+                self._add("StringTaggedValue", None, element_id)
             return _ok(self._specification(element_id))
 
     # -- CL-STR-002
@@ -346,6 +359,8 @@ class Phase3Mixin:
                                  "expression": t.get("expression")})
             if "triggers" in body:
                 transition["triggers"] = (transition["triggers"] if "triggers_append" in self.faults else []) + triggers
+            if "guard" in body and transition["guard"] is not None and "guard_left_behind" in self.faults:
+                self._add("Constraint", "old guard", element_id)
             for field in ("guard", "effect"):
                 if field in body:
                     transition[field] = body[field]

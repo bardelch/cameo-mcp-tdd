@@ -102,7 +102,7 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
         # Phase 5, written 2026-12-24.
         "P-REL-003": "CL-REL-003", "P-REL-004": "CL-REL-004", "P-VAL-001": "CL-VAL-001", "P-VAL-002": "CL-VAL-002",
         # Follow-up probes, written 2026-12-27.
-        "P-ELM-019": "CL-ELM-003",
+        "P-ELM-019": "CL-ELM-003", "P-DGM-023": "CL-DGM-002", "P-REL-008": "CL-ELM-003",
         "P-DGM-009": "CL-DGM-006", "P-DGM-010": "CL-DGM-006", "P-DGM-011": "CL-DGM-006", "P-DGM-012": "CL-DGM-007",
         "P-DGM-013": "CL-DGM-002", "P-DGM-014": "CL-DGM-003", "P-DGM-015": "CL-DGM-002", "P-DGM-016": "CL-DGM-009",
         "P-DGM-020": "CL-DGM-002", "P-DGM-017": "CL-DGM-001", "P-DGM-018": "CL-DGM-001", "P-DGM-019": "CL-DGM-002",

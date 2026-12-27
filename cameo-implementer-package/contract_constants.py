@@ -139,7 +139,8 @@ DIAGRAM_TYPES = {"BDD": "SysML Block Definition Diagram"}                       
 DIAGRAM_REQUEST_FIELDS = ("type", "name", "parent_id")
 DIAGRAM_FIELDS = ("id", "type", "name", "parent_id")
 DIAGRAM_QUERY_FIELDS = ("type", "limit", "cursor")
-DIAGRAM_PARENT_KINDS = frozenset({"Model", "Package"})  # accepted by the fake; others wait on P-DGM-001
+DIAGRAM_PARENT_KINDS = frozenset({"Model", "Package", "Class", "Block", "Interface", "Activity",
+                                  "StateMachine"})  # accepted in P-DGM-001; the fake answers 501 for others
 SHAPE_REQUEST_FIELDS = ("element_id", "x", "y", "width", "height")                          # CL-DGM-002
 SHAPE_FIELDS = ("id", "element_id", "x", "y", "width", "height")
 DIAGRAM_ELEMENT_TYPES = {"BDD": frozenset({"Block", "InterfaceBlock", "ConstraintBlock", "ValueType"})}

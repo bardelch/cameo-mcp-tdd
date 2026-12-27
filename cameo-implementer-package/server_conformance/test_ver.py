@@ -39,9 +39,8 @@ class CheckCase(ServerCase):
 
     def requirement(self, name, number=None, text=None, parent=None):
         made = self.make("Requirement", name, parent)
-        values = {k: v for k, v in (("Id", number), ("Text", text)) if v is not None}
-        if values:
-            self.tag(made, "Requirement", **values)
+        # A new Requirement already has an Id from Cameo (CL-STR-001 B6), so having none means clearing it.
+        self.tag(made, "Requirement", Id=number, **({} if text is None else {"Text": text}))
         return made
 
     def check(self, name, **args):
@@ -355,7 +354,7 @@ class CommonTests(CheckCase):
         for i in range(520):
             self.make("Requirement", f"r{i}", inner)
         result = self.check("requirements", root_id=self.pkg)
-        self.assertEqual((result["complete"], result["checked_count"], result["finding_count"]), (True, 520, 1040))
+        self.assertEqual((result["complete"], result["checked_count"], result["finding_count"]), (True, 520, 520))     # each without text; Cameo gave each an Id
         self.assertEqual(len(result["findings"]), CHECK_FINDINGS_MAX)
 
     @needs_api(5)

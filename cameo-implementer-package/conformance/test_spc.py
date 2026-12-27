@@ -193,6 +193,26 @@ class StereotypeTests(ConformanceCase):
         self.assert_error(self.stereotype(cls, stereotype="Block", profile="NoSuchProfile"), "STEREOTYPE_NOT_FOUND",
                           details={"stereotype": "Block", "profile": "NoSuchProfile"})
 
+    @needs(SYSML, mutates=True, api=3)
+    def test_t_str_001_08_an_id_given_with_the_stereotype_is_kept(self):
+        """Cameo numbers a new Requirement when the session that made it one closes, over any Id set in that session."""
+        cls = self.create_ok("Class", "Stop", self.fresh_package("str"))["id"]
+        spec = self.assert_ok(self.stereotype(cls, stereotype="Requirement", values={"Id": "R-1", "Text": "It shall stop."}))
+        got = self.values(spec, "Requirement")
+        self.assertEqual((got["Id"], got["Text"]), ("R-1", "It shall stop."))
+        self.assertEqual(self.specification(cls), spec)
+
+    @needs(SYSML, mutates=True, api=3)
+    def test_t_str_001_09_tagged_values_are_not_child_elements(self):
+        pkg = self.fresh_package("str")
+        req = self.create_ok("Requirement", "Stop", pkg)["id"]
+        self.assert_ok(self.stereotype(req, stereotype="Requirement", values={"Id": "R-1", "Text": "It shall stop."}))
+        self.assertEqual(self.query_all(parent_id=req), [])
+        self.assertEqual([i["child_count"] for i in self.query_all(parent_id=pkg)], [0])
+        self.assertEqual([i["id"] for i in self.assert_ok(self.post("/api/v1/elements/tree", {"root_id": pkg}))["items"]], [pkg, req])
+        self.assertEqual(self.assert_ok(self.delete(req))["count"], 1)
+        self.assertEqual(self.assert_ok(self.delete(req, {"allow_write": True}))["deleted_count"], 1)
+
     @needs("uml-project", mutates=True, api=3)
     def test_t_str_001_06_block_without_sysml(self):
         cls = self.create_ok("Class", "C", self.fresh_package("str"))["id"]

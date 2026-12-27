@@ -206,6 +206,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
                 "children": [],
             }
             parent["children"].append(new_id)
+            if "Requirement" in self.elements[new_id]["stereotypes"]:
+                self._number(new_id)
             if body.get("metaclasses"):
                 self.properties[new_id] = {"metaclasses": sorted(set(body["metaclasses"]))}
             if kind == "StateMachine" and "no_default_region" not in self.faults:
@@ -284,6 +286,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
             doomed += self._doomed_elsewhere(doomed)                  # B3, B9: outside the tree, after it
             if allow_write or "preview_commits" in self.faults:
                 self._remove(element_id, doomed)
+            elif "preview_erases_shapes" in self.faults:              # what cancelling a real deletion does
+                self._erase(doomed)
             if not allow_write:                                       # B1: preview by default
                 listed = [{"id": i, "type": self.elements[i]["type"] if i in self.elements else "?",
                            "name": self.elements[i]["name"] if i in self.elements else None}
@@ -302,8 +306,13 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
             if gone and gone["parent_id"] in self.elements and i in self.elements[gone["parent_id"]]["children"]:
                 self.elements[gone["parent_id"]]["children"].remove(i)   # owned by a surviving element
             self.relationships.pop(i, None)
+            for values in self.properties.values():                      # CL-ELM-003 B3: what it typed has no type now
+                if values.get("type_id") == i:
+                    values["type_id"] = None
             for table in (self.diagrams, self.properties, self.documentation, self.tags, self.transitions, self.behaviors):
                 table.pop(i, None)
+        if "delete_keeps_shapes" not in self.faults:
+            self._erase(doomed)
 
 
 # ---------------------------------------------------------------- routing (G-011)

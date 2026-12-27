@@ -77,6 +77,15 @@ class TransitionTests(MachineCase):
         self.assertEqual((cleared["triggers"], cleared["guard"], cleared["effect"]), ([], None, None))
 
     @needs(*OPEN, mutates=True, api=3)
+    def test_t_stm_001_06_an_old_guard_is_deleted(self):
+        pkg, _, _, _, idle, running = self.machine()
+        rel = self.transition(idle, running)["id"]
+        for guard, most in (("a > 0", 1), ("b > 0", 1), (None, 0)):
+            self.assert_ok(self.set_transition(rel, guard=guard))
+            items = self.assert_ok(self.post("/api/v1/elements/tree", {"root_id": pkg, "depth": 10}))["items"]
+            self.assertLessEqual(sum(i["type"] == "Constraint" for i in items), most, f"after setting the guard to {guard!r}")
+
+    @needs(*OPEN, mutates=True, api=3)
     def test_t_stm_001_04_refused_changes(self):
         pkg, _, _, _, idle, running = self.machine()
         rel = self.transition(idle, running)["id"]

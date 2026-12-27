@@ -76,6 +76,12 @@ class ImageTests(DrawingCase):
         self.edited(dgm, "shapes/move", shapes=[{"id": self.bottom["id"], "x": 90000, "y": 90000}])
         self.assert_error(self.edit(dgm, "image"), "IMAGE_TOO_LARGE", details={"reason": "pixels", "limit": IMAGE_PIXELS_MAX})
 
+    @needs(SYSML, mutates=True, api=4)
+    def test_t_dgm_005_05_an_empty_diagram_has_a_picture(self):
+        _, dgm = self.bdd()
+        data = self.picture(dgm["id"])
+        self.assertGreater(min(data["width"], data["height"]), 0)
+
     @needs(api=4)
     def test_t_dgm_005_04_invalid_requests(self):
         for body, field, reason in (({"format": "png"}, "format", "unknown"), ({"scale": "100"}, "scale", "wrong_type"),
