@@ -12,9 +12,12 @@ def main() -> None:
     parser.add_argument("--scenario", choices=SCENARIOS, default="sysml-project")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
     parser.add_argument("--api", type=int, choices=(1, 2, 3, 4, 5), default=1, help="api_version: 1 is Phase 1, 2 adds Phase 2, 3 adds Phase 3, 4 adds Phase 4a, 5 adds Phase 5")
+    parser.add_argument("--with-suite", action="store_true", help="put a hand-made validation suite in the model and print its ID (contract G-019)")
     args = parser.parse_args()
-    fake = FakePlugin(args.scenario, port=args.port, api_version=args.api).start()
+    fake = FakePlugin(args.scenario, port=args.port, api_version=args.api, with_suite=args.with_suite).start()
     print(f"fake plugin ({args.scenario}, api {args.api}) listening on {fake.url}  (Ctrl+C to stop)")
+    if fake.model.suite_id:
+        print(f"validation suite: {fake.model.suite_id}")
     try:
         while True:
             time.sleep(3600)

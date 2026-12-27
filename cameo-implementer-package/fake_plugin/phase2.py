@@ -20,6 +20,7 @@ from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _i
                      _optional_string, _required_string, _unmodeled)
 
 PHASE2_FAULTS = (
+    "relate_in_suite",
     "any_endpoints", "allow_generalization_cycle", "composition_without_part", "blank_association_name",
     "reversed_directions", "hide_generalization_elsewhere", "bdd_without_profile", "ignore_position",
     "shape_twice", "any_element_on_bdd", "path_without_shapes", "path_reversed", "contents_omit_paths",
@@ -146,6 +147,8 @@ class Phase2Mixin:
             if kind not in RELATIONSHIP_TYPES_BY_API[self.api_version]:
                 raise ApiError("UNSUPPORTED_TYPE", f"unsupported relationship type {kind!r}", {"type": kind})
             source, target = self._find(source_id), self._find(target_id)
+            if "relate_in_suite" not in self.faults:
+                self._refuse_protected(source_id)                                          # G-019
             details = {"type": kind, "source_type": source["type"], "target_type": target["type"]}
             if kind == "Transition":                                                       # Phase 3, CL-STM-001 B1
                 return _ok(self._relationship(self._create_transition(source_id, target_id, details)))
@@ -234,6 +237,7 @@ class Phase2Mixin:
                 raise ApiError("UNSUPPORTED_TYPE", f"unsupported diagram type {kind!r}", {"type": kind})
             if parent_id not in self.elements:
                 raise ApiError("PARENT_NOT_FOUND", "parent not found", {"parent_id": parent_id})
+            self._refuse_protected(parent_id)                                              # G-019
             if not self.sysml and "bdd_without_profile" not in self.faults:
                 raise ApiError("REQUIRED_PROFILE_MISSING", "a BDD needs the SysML profile", {"diagram_type": kind})
             if self.elements[parent_id]["type"] not in DIAGRAM_PARENT_KINDS:

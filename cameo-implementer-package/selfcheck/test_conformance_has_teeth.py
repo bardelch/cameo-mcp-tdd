@@ -50,6 +50,9 @@ class ConformanceHasTeeth(unittest.TestCase):
     def test_trimming_names_is_caught(self):
         self.assert_detected("trim_names", "sysml-project", "t_elm_001_01b")
 
+    def test_creating_inside_a_validation_suite_is_caught(self):
+        self.assert_detected("create_in_suite", "uml-project", "t_glb_002_02", api=1)
+
     # ---- v0.4: capabilities, get and query, guarded delete
     def test_a_wrong_child_count_is_caught(self):
         self.assert_detected("child_count_zero", "uml-project", "t_elm_002_10")
@@ -86,6 +89,7 @@ class ConformanceHasTeeth(unittest.TestCase):
 
     # ---- Phase 2 (api_version 2)
     PHASE2 = {
+        "relate_in_suite": ("uml-project", "t_glb_002_03"),
         "any_endpoints": ("uml-project", "t_rel_001_03"),
         "allow_generalization_cycle": ("uml-project", "t_rel_001_04"),
         "composition_without_part": ("uml-project", "t_rel_001_02"),
@@ -129,6 +133,8 @@ class ConformanceHasTeeth(unittest.TestCase):
         "new_requirement_loses_id": ("sysml-project", "t_str_001_08"),
         "list_tagged_values": ("sysml-project", "t_str_001_09"),
         "guard_left_behind": ("uml-project", "t_stm_001_06"),
+        "apply_protected_stereotype": ("uml-project", "t_glb_002_01"),
+        "edit_rules": ("uml-project", "t_glb_002_04"),
     }
 
     def test_each_phase_3_fault_is_caught(self):

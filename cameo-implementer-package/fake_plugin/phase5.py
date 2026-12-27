@@ -80,12 +80,18 @@ class Phase5Mixin:
         return rel_id
 
     # -- CL-VAL-001
+    def _suites(self) -> List[Dict[str, Any]]:
+        own = [] if self.suite_id not in self.elements else [
+            {"id": self.suite_id, "name": self.elements[self.suite_id]["name"],
+             "qualified_name": self.elements[self.suite_id]["name"]}]
+        return [dict(s) for s in SUITES] + own
+
     def query_suites(self, raw: bytes) -> Reply:
         body = _json_object(raw, SUITE_QUERY_FIELDS)
         _check_paging(body)
         with self.lock:
             self._require_project()
-            return self._paged([dict(s) for s in SUITES], body, "suites")
+            return self._paged(self._suites(), body, "suites")
 
     # -- CL-VAL-002
     def _native_findings(self, scope: List[str]) -> List[Dict[str, Any]]:
@@ -105,7 +111,7 @@ class Phase5Mixin:
         body = validate_run(raw)
         with self.lock:
             self._require_project()
-            if body["suite_id"] not in {s["id"] for s in SUITES}:
+            if body["suite_id"] not in {s["id"] for s in self._suites()}:
                 raise ApiError("SUITE_NOT_FOUND", "no such suite", {"suite_id": body["suite_id"]})
             scope_id = body.get("scope_id", self.root_id)
             self._find(scope_id)

@@ -94,11 +94,12 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 **Left before release**
 
-- **Security, blocks 0.1:** settle D-061, whether stored text can be run through native validation, and close it.
+- **Security, blocks 0.1:** D-061. The refusal is written (G-019); P-VAL-005 must still show on a live Cameo that there is no
+  other way to get stored text run.
 - Without Cameo: review the 52 probes that ran live; settle the Proposed decisions and the REF statements; build the fake
   Cameo and the tests that need it.
 - With Cameo's libraries: the blind build of the Java plugin.
-- With a live Cameo: P-DGM-023, P-REL-008, P-PRJ-002, P-DGM-001 on a UML project; then the plugin against the whole suite.
+- With a live Cameo: P-VAL-005, P-DGM-023, P-REL-008, P-PRJ-002, P-DGM-001 on a UML project; then the plugin against the whole suite.
 
 **Done when:** all 42 clauses are FROZEN and the end-to-end scenario of every phase passes on a live Cameo.
 

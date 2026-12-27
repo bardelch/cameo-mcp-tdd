@@ -28,6 +28,9 @@ def diff = { List a, List b -> def x = new ArrayList(a); b.each { x.remove((Obje
 def cancelled = { Closure work -> sm.createSession(project, "probe cancelled"); try { return attempt(work) } finally { sm.cancelSession(project) } }
 def undo = { read { project.getCommandHistory().undo(); "ok" } }
 def st = { String n -> helper.getStereotype(project, n, "SysML") }
+// The cases of P-VAL-005: a suite each, and the marker its script sets.
+def SCRIPTS = ["groovy", "rhino", "nashorn", "javascript", "beanshell", "jython", "noLanguage", "literal", "noTarget", "noStereotype"]
+def ran = { String n -> System.getProperty("cameo.probe.val005." + n) != null }
 """
 
 # What a user sees of a drawing: places, lines, line style, contents.
@@ -500,6 +503,60 @@ sm.closeSession(project)"""),),
            observe=(("completeness", _suite("UML Standard Profile::Validation Profile::UML completeness constraints")),
                     ("requirements", _suite("MD Customization for Requirements::Requirement constraints::ValSuite - Requirements")),
                     ("sysml-blocks", _suite("MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks")))),
+    _probe("P-VAL-005", ("CL-VAL-002", "CL-STR-001", "CL-SPC-002"),
+           "Cameo runs script text in a validation rule when its suite runs (contract G-019, D-061). Each script only sets a Java system "
+           "property as a marker. Records per language whether it ran on creation, in a run, without validationRule, or in plain text.", r"""
+out.onCreation = SCRIPTS.findAll { ran(it) }
+def run = { Object suite, Object scope -> read { def d = new com.nomagic.magicdraw.validation.ValidationRunData(suite, false, [scope], null, true); d.setEnableSettingsDialog(false); d.setAddElementsRecursively(true); com.nomagic.magicdraw.validation.ValidationHelper.validate(d, "probe P-VAL-005", null).size() } }
+def pkg = find("__probe_val005__"); def target = pkg.getOwnedElement().find { named.isInstance(it) && it.getName() == "target" }
+def before = tree(pkg)
+out.cases = SCRIPTS.collectEntries { n -> def suite = pkg.getOwnedElement().find { named.isInstance(it) && it.getName() == n }
+  [(n): suite == null ? "not made" : [findings: run(suite, target), ran: ran(n)]] }
+def native_ = read { finder("UML Standard Profile::Validation Profile::Active Validation::UML Correctness") }
+SCRIPTS.each { System.clearProperty("cameo.probe.val005." + it) }
+out.builtInSuite = native_ == null || native_ instanceof String ? "not found: " + native_ : [findings: run(native_, pkg), ran: SCRIPTS.findAll { ran(it) }]
+out.modelUnchanged = tree(pkg) == before; out.sessionOpenAfter = sm.isSessionCreated(project)""", sysml=False,
+           setup=(("rules", r"""
+def groovy_ = { String n -> 'System.setProperty("cameo.probe.val005.' + n + '", "ran"); return true' }
+def java_ = { String n -> 'java.lang.System.setProperty("cameo.probe.val005.' + n + '", "ran"); true;' }
+def jython_ = { String n -> 'from java.lang import System\nSystem.setProperty("cameo.probe.val005.' + n + '", "ran")' }
+SCRIPTS.each { System.clearProperty("cameo.probe.val005." + it) }
+def suiteType = helper.getStereotype(project, "validationSuite"); def ruleType = helper.getStereotype(project, "validationRule")
+if (suiteType == null || ruleType == null) { out.ok = false; out.error = "no validation stereotypes"; return __json(out) }
+def meta = read { helper.getMetaClassByName(project, "Class") }
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_val005__", primaryModel); makeClass("target", pkg)
+def one = { String n, String language, String body, boolean rule, boolean constrained ->
+  def suite = add("Package", n, pkg); helper.addStereotype(suite, suiteType)
+  def k = add("Constraint", n + " rule", suite)
+  if (language == null) { def l = ef.createLiteralStringInstance(); l.setValue(body); k.setSpecification(l) }
+  else { def x = ef.createOpaqueExpressionInstance(); if (language != "") { x.getLanguage().add(language) }; x.getBody().add(body); k.setSpecification(x) }
+  if (constrained && meta != null && !(meta instanceof String)) { k.getConstrainedElement().add(meta) }
+  if (rule) { helper.addStereotype(k, ruleType) }
+}
+out.made = [
+  groovy: attempt { one("groovy", "Groovy", groovy_("groovy"), true, true) },
+  rhino: attempt { one("rhino", "JavaScript Rhino", java_("rhino"), true, true) },
+  nashorn: attempt { one("nashorn", "JavaScript Nashorn", java_("nashorn"), true, true) },
+  javascript: attempt { one("javascript", "JavaScript", java_("javascript"), true, true) },
+  beanshell: attempt { one("beanshell", "BeanShell", java_("beanshell"), true, true) },
+  jython: attempt { one("jython", "Jython", jython_("jython"), true, true) },
+  noLanguage: attempt { one("noLanguage", "", groovy_("noLanguage"), true, true) },
+  literal: attempt { one("literal", null, groovy_("literal"), true, true) },
+  noTarget: attempt { one("noTarget", "Groovy", groovy_("noTarget"), true, false) },
+  noStereotype: attempt { one("noStereotype", "Groovy", groovy_("noStereotype"), false, true) }]
+sm.closeSession(project); out.metaclass = meta == null ? "null" : meta instanceof String ? meta : meta.getName()"""),),
+           observe=(("later", r"""
+out.ranLater = SCRIPTS.findAll { ran(it) }; SCRIPTS.each { System.clearProperty("cameo.probe.val005." + it) }"""),
+                    ("inventory", r"""
+def all = read { helper.getAllStereotypes(project) }
+def roots = ["UML Standard Profile::Validation Profile::", "UML Standard Profile::MagicDraw Profile::DSL Customization::"]
+def guarded = { Object s -> def todo = [s]; def seen = []; while (!todo.isEmpty()) { def x = todo.remove(0); if (seen.contains(x)) { continue }; seen << x; if (roots.any { path(x).startsWith(it) }) { return true }; todo.addAll(x.getGeneral()) }; return false }
+if (all instanceof String) { out.stereotypes = all } else {
+  out.guarded = read { all.findAll { guarded(it) }.collect { path(it) }.sort() }
+  out.codeTagsElsewhere = read { all.findAll { !guarded(it) }.collectMany { s -> s.getOwnedAttribute().findAll { t -> def n = String.valueOf(t.getName()).toLowerCase(); ["script", "expression", "language", "implementation", "body", "code", "macro"].any { n.contains(it) } }.collect { path(s) + " / " + it.getName() } }.sort() }
+  def rule = helper.getStereotype(project, "validationRule")
+  out.ruleLanguages = read { helper.getExtendedElements(rule).findAll { !path(it).contains("__probe_") }.collectMany { k -> def x = k.getSpecification(); x == null ? ["no text"] : x.eClass().getName() == "OpaqueExpression" ? x.getLanguage().collect { String.valueOf(it) } : [x.eClass().getName()] }.countBy { it }.sort() }
+}"""))),
     # ---- the user interface, without needing the user ----
     _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
            "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "

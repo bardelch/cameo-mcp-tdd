@@ -14,7 +14,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
 from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_5, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES,
-                                MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, QUERY_FIELDS, QUERY_LIMIT_DEFAULT,
+                                MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT,
                                 PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
                                 SUPPORTED_TYPES, SYSML_TYPES)
 
@@ -36,7 +36,7 @@ FAULTS = (
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     "any_content_type",
     # v0.5
-    "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
+    "create_in_suite", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
 ) + PHASE2_FAULTS + PHASE3_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
 
 # Only used by the type_filter_follows_subtyping fault.
@@ -85,7 +85,7 @@ def validate_delete(raw: bytes, faults: frozenset) -> bool:
 
 class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
     def __init__(self, scenario: str, faults: Iterable[str] = (), api_version: int = API_VERSION,
-                 file_path: Optional[str] = None) -> None:
+                 file_path: Optional[str] = None, with_suite: bool = False) -> None:
         if scenario not in SCENARIOS:
             raise ValueError(f"unknown scenario {scenario!r}; expected one of {SCENARIOS}")
         self.faults = frozenset(faults)
@@ -116,8 +116,24 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
             self.root_id = _new_id()
             self.elements[self.root_id] = {"type": ROOT_TYPE, "name": "Model", "parent_id": None,
                                            "stereotypes": [], "children": []}
+        self.suite_id: Optional[str] = None                  # G-019: a suite somebody made by hand in Cameo
+        if self.project_open and with_suite:
+            self.suite_id = self._add("Package", "House rules", self.root_id)
+            self.elements[self.suite_id]["stereotypes"] = ["validationSuite"]
+            rule_id = self._add("Constraint", "Has an owner", self.suite_id)
+            self.elements[rule_id]["stereotypes"] = ["validationRule"]
 
     # -- helpers
+    def _refuse_protected(self, element_id: str) -> None:
+        """G-019: nothing may change an element that has a protected stereotype, or anything inside one."""
+        current: Optional[str] = element_id
+        while current is not None:
+            held = sorted(set(self.elements[current]["stereotypes"]) & set(PROTECTED_EXAMPLES))
+            if held:
+                raise ApiError("PROTECTED_STEREOTYPE", "part of a validation rule, a suite or a customization",
+                               {"stereotype": held[0], "id": current})
+            current = self.elements[current]["parent_id"]
+
     def _require_project(self) -> None:
         if not self.project_open:
             raise ApiError("NO_ACTIVE_PROJECT", "no project is open")
@@ -180,6 +196,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
             order = (check_parent, check_type) if "check_parent_before_type" in self.faults else (check_type, check_parent)
             for check in order:
                 check()
+            if "create_in_suite" not in self.faults:
+                self._refuse_protected(parent_id)         # G-019
             if kind in SYSML_TYPES and not self.sysml and "sysml_without_profile_ok" not in self.faults:
                 # B1 / B11 step 5: never fall back to a plain UML element.
                 raise ApiError("REQUIRED_PROFILE_MISSING", f"profile for {kind} is not available",
@@ -419,8 +437,8 @@ class _Handler(BaseHTTPRequestHandler):
 
 class FakePlugin:
     def __init__(self, scenario: str = "sysml-project", port: int = 0, faults: Iterable[str] = (),
-                 api_version: int = API_VERSION, file_path: Optional[str] = None) -> None:
-        self.model = FakeModel(scenario, faults, api_version, file_path)
+                 api_version: int = API_VERSION, file_path: Optional[str] = None, with_suite: bool = False) -> None:
+        self.model = FakeModel(scenario, faults, api_version, file_path, with_suite)
         host = "0.0.0.0" if "bind_all_interfaces" in self.model.faults else "127.0.0.1"  # A-004
         self._server = ThreadingHTTPServer((host, port), _Handler)
         self._server.model = self.model

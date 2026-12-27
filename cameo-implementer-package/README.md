@@ -81,6 +81,12 @@ Run it once per scenario: tests that need another scenario are skipped, never fa
 project, and remove the variable afterwards so a later run in the same window cannot write to a
 real one.
 
+Three of the G-019 tests (`test_glb_002.py`) check that nobody can write to a validation suite. The bridge
+cannot make one, so make it by hand in the disposable project: a package with the stereotype
+`validationSuite`, holding a Constraint with `validationRule`. Put the ID of the package in
+`$env:CAMEO_CONFORMANCE_SUITE_ID`; without it those tests are skipped. The fake makes one, and prints its
+ID, with `--with-suite`.
+
 ## Check this package
 
 ```powershell

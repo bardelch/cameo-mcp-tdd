@@ -200,6 +200,12 @@ AGGREGATIONS = ("none", "shared", "composite")
 STEREOTYPE_REQUEST_FIELDS = ("stereotype", "profile", "values")                              # CL-STR-001
 STEREOTYPE_FIELDS = ("name", "profile", "values")
 # The SysML tags the tests use (ASSUMED names, P-STR-001): "string", "boolean", or a tuple of literals.
+# G-019 (D-061): stereotypes that can make Cameo run the text of an element. Every stereotype in these packages (at any
+# depth) is protected, and so is every one that specializes such a stereotype. The names are examples seen live.
+PROTECTED_PACKAGES = ("UML Standard Profile::Validation Profile",
+                      "UML Standard Profile::MagicDraw Profile::DSL Customization")
+PROTECTED_EXAMPLES = ("validationRule", "validationSuite", "activeValidationSuite", "systemValidationSuite",
+                      "ValidationBasedMetricDefinition")
 SYSML_TAGS = {"Requirement": {"Id": "string", "Text": "string"}, "Block": {"isEncapsulated": "boolean"},
               "FlowProperty": {"direction": ("in", "out", "inout")}}
 PROFILE_REQUEST_FIELDS = ("profile_id",)                                                     # CL-STR-002
@@ -311,7 +317,7 @@ GRAPH_FIELDS = ("root_id", "nodes", "edges", "truncated")                       
 GRAPH_NODE_FIELDS = ("id", "type", "name", "distance")
 GRAPH_DEPTH_DEFAULT, GRAPH_DEPTH_MAX = 2, 5
 
-# G-002, G-012, G-015 to G-018
+# G-002, G-012, G-015 to G-019
 ERROR_STATUS = {
     "INVALID_REQUEST": 400,
     "UNSUPPORTED_TYPE": 400,
@@ -335,6 +341,7 @@ ERROR_STATUS = {
     "PROJECT_NOT_SAVABLE": 409,
     "NOT_APPLICABLE": 422,
     "INVALID_VALUE": 422,
+    "PROTECTED_STEREOTYPE": 422,               # G-019, from Phase 1 on
     "PRESENTATION_NOT_FOUND": 404,             # Phase 4a (G-017)
     "IMAGE_TOO_LARGE": 422,
     "SUITE_NOT_FOUND": 404,                    # Phase 5 (G-018)

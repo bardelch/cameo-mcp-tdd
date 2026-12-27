@@ -35,7 +35,7 @@ param(
 $ErrorActionPreference = 'Continue'
 
 # What the live runs of 2026-12-27 left open. The first probe skips without SysML, which shows a wrong project at once.
-$QueuedProbes = @('P-DGM-023', 'P-REL-008')
+$QueuedProbes = @('P-DGM-023', 'P-REL-008', 'P-VAL-005')
 # Already run on 2026-12-27 (all stable) and waiting for review; repeated only with -All.
 $SysmlProbes = @(
     'P-DGM-002', 'P-DGM-001', 'P-DGM-003', 'P-DGM-004',

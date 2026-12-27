@@ -35,7 +35,7 @@ The shim is in `shim/` (see `shim/README.md`).
 
 ### All waiting probes in one go
 
-`live_session.ps1` runs the queue (P-DGM-023 and P-REL-008, then P-GUI-001) in a safe order and zips the evidence;
+`live_session.ps1` runs the queue (P-DGM-023, P-REL-008 and P-VAL-005, then P-GUI-001) in a safe order and zips the evidence;
 `-All` also repeats the 51 probes that already ran on 2026-12-27. Start
 `shim/probe_shim.groovy` in Cameo, have a disposable SysML project and a disposable UML project (no
 SysML) ready, then:
@@ -107,7 +107,7 @@ types and counts of what is selected, no names.
 The Phase 5 probes are `--family checks` (P-REL-003, P-REL-004, P-VAL-001, P-VAL-002); only P-REL-003
 needs SysML. P-VAL-002 runs every validation suite on a small package of its own, which may take a while.
 
-The follow-up probes are `--family followup` (`probes/followup.py`); all but P-VAL-003 and P-VAL-004 need SysML.
+The follow-up probes are `--family followup` (`probes/followup.py`); all but P-VAL-003, P-VAL-004 and P-VAL-005 need SysML.
 Several call Cameo's undo, each time right after a session of their own (P-DGM-010, P-ELM-018, P-ELM-019, P-STR-003), so do not
 edit the project while they run. P-GUI-002 opens a diagram of its own, closes it and reopens the one you had.
 P-THR-003 creates 2,000 elements.

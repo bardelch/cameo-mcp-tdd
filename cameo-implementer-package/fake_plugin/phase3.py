@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES,
+from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES, PROTECTED_EXAMPLES,
                                 PROFILE_REQUEST_FIELDS, PROPERTIES, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
                                 REFERENCE_TYPES, SAVE_REQUEST_FIELDS, SPECIFICATION_REQUEST_FIELDS,
                                 STEREOTYPE_REQUEST_FIELDS, SYSML_TAGS, SYSML_TYPES, TRANSITION_NAME,
@@ -24,6 +24,7 @@ PHASE3_FAULTS = (
     "transition_across_regions", "unnamed_transition", "triggers_append", "behaviors_clear_unspecified",
     "tree_ignores_depth", "save_without_guard",
     "new_requirement_loses_id", "list_tagged_values", "guard_left_behind",
+    "apply_protected_stereotype", "edit_rules",
 )
 Reply = Tuple[int, Dict[str, Any]]
 DEFAULTS = {"aggregation": "none", "lower": 1, "upper": 1, "is_abstract": False, "is_conjugated": False,
@@ -188,7 +189,7 @@ class Phase3Mixin:
         if "omit_unset_properties" in self.faults:
             properties = {n: v for n, v in properties.items() if n in values}
         tags = self.tags.get(element_id, {})
-        stereotypes = [{"name": s, "profile": "SysML",
+        stereotypes = [{"name": s, "profile": "Validation Profile" if s in PROTECTED_EXAMPLES else "SysML",
                         "values": {t: tags.get(s, {}).get(t) for t in SYSML_TAGS.get(s, {})}}
                        for s in sorted(e["stereotypes"])]
         return {"id": element_id, "type": e["type"], "name": e["name"],
@@ -217,6 +218,8 @@ class Phase3Mixin:
         with self.lock:
             self._require_project()
             element = self._find(element_id)
+            if "edit_rules" not in self.faults:
+                self._refuse_protected(element_id)                         # G-019
             wanted = {k: v for k, v in body.get("properties", {}).items() if k in PROPERTIES}
             if "partial_specification" in self.faults and "name" in body:
                 element["name"] = body["name"]                             # written before everything is checked
@@ -273,6 +276,13 @@ class Phase3Mixin:
             element, name = self._find(element_id), body["stereotype"]
             if any(e["type"] == "Stereotype" and e["name"] == name for e in self.elements.values()):
                 raise _unmodeled("CL-STR-001 B3")                          # a stereotype defined in the model
+            self._refuse_protected(element_id)                             # G-019
+            if name in PROTECTED_EXAMPLES and "profile" not in body:
+                if "apply_protected_stereotype" not in self.faults:
+                    raise ApiError("PROTECTED_STEREOTYPE", "it could make Cameo run text from the model",
+                                   {"stereotype": name, "id": None})
+                element["stereotypes"].append(name)
+                return _ok(self._specification(element_id))
             if not self.sysml or name not in SYSML_TYPES or body.get("profile", "SysML") != "SysML":
                 raise ApiError("STEREOTYPE_NOT_FOUND", "no such stereotype",
                                {"stereotype": name, "profile": body.get("profile")})
@@ -302,6 +312,7 @@ class Phase3Mixin:
         with self.lock:
             self._require_project()
             element = self._find(element_id)
+            self._refuse_protected(element_id)                             # G-019
             if element["type"] not in ("Model", "Package", "Profile"):
                 raise _not_applicable(element, "profile_id")
             profile = self.elements.get(body["profile_id"])
@@ -348,6 +359,8 @@ class Phase3Mixin:
         body = validate_transition(raw)
         with self.lock:
             self._require_project()
+            self._find(element_id)
+            self._refuse_protected(element_id)                             # G-019
             transition = self._find_transition(element_id)
             triggers = []
             for i, t in enumerate(body.get("triggers", [])):
@@ -386,6 +399,8 @@ class Phase3Mixin:
         body = validate_behaviors(raw)
         with self.lock:
             self._require_project()
+            self._find(element_id)
+            self._refuse_protected(element_id)                             # G-019
             behaviors, state = self._behaviors(element_id), self.elements[element_id]["name"]
             for slot in BEHAVIOR_SLOTS:
                 if slot in body or "behaviors_clear_unspecified" in self.faults:
