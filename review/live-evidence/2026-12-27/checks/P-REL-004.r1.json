@@ -1,0 +1,293 @@
+{
+  "clauses": [
+    "CL-REL-004",
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "04d003048c2c1c7c",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "checks",
+  "hypothesis": "A ControlFlow joins actions and control nodes and an ObjectFlow joins pins; both are owned by the Activity. Records whether Cameo refuses flows that UML forbids, what it reports as owner, and what deleting an action does to its flows (CL-REL-004, CL-ELM-003 B3).",
+  "probe_id": "P-REL-004",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "flows",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "control": "ok",
+            "object": "ok",
+            "odd": {
+              "acrossActivities": "ok",
+              "intoInitial": "ok",
+              "objectWithoutPin": "ok",
+              "outOfFinal": "ok"
+            },
+            "ok": true,
+            "outgoing": [
+              1,
+              1,
+              1
+            ],
+            "owners": [
+              "Activity:Drive",
+              "Activity:Drive"
+            ],
+            "tree": [
+              "Activity:Drive",
+              "ControlFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "ControlFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "ObjectFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "InitialNode:start",
+              "OpaqueAction:read",
+              "OutputPin:data out",
+              "OpaqueAction:write",
+              "InputPin:data in",
+              "ActivityFinalNode:end"
+            ],
+            "treeAfterDeletingRead": [
+              "Activity:Drive",
+              "ControlFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "InitialNode:start",
+              "OpaqueAction:write",
+              "InputPin:data in",
+              "ActivityFinalNode:end"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "flows",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "control": "ok",
+            "object": "ok",
+            "odd": {
+              "acrossActivities": "ok",
+              "intoInitial": "ok",
+              "objectWithoutPin": "ok",
+              "outOfFinal": "ok"
+            },
+            "ok": true,
+            "outgoing": [
+              1,
+              1,
+              1
+            ],
+            "owners": [
+              "Activity:Drive",
+              "Activity:Drive"
+            ],
+            "tree": [
+              "Activity:Drive",
+              "ControlFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "ControlFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "ObjectFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "InitialNode:start",
+              "OpaqueAction:read",
+              "OutputPin:data out",
+              "OpaqueAction:write",
+              "InputPin:data in",
+              "ActivityFinalNode:end"
+            ],
+            "treeAfterDeletingRead": [
+              "Activity:Drive",
+              "ControlFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "InitialNode:start",
+              "OpaqueAction:write",
+              "InputPin:data in",
+              "ActivityFinalNode:end"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "flows",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "control": "ok",
+            "object": "ok",
+            "odd": {
+              "acrossActivities": "ok",
+              "intoInitial": "ok",
+              "objectWithoutPin": "ok",
+              "outOfFinal": "ok"
+            },
+            "ok": true,
+            "outgoing": [
+              1,
+              1,
+              1
+            ],
+            "owners": [
+              "Activity:Drive",
+              "Activity:Drive"
+            ],
+            "tree": [
+              "Activity:Drive",
+              "ControlFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "ControlFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "ObjectFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "InitialNode:start",
+              "OpaqueAction:read",
+              "OutputPin:data out",
+              "OpaqueAction:write",
+              "InputPin:data in",
+              "ActivityFinalNode:end"
+            ],
+            "treeAfterDeletingRead": [
+              "Activity:Drive",
+              "ControlFlow:flow",
+              "LiteralUnlimitedNatural:",
+              "InitialNode:start",
+              "OpaqueAction:write",
+              "InputPin:data in",
+              "ActivityFinalNode:end"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel004__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:flows": [
+      110.1,
+      117.7,
+      223.5
+    ],
+    "teardown:cleanup-probe-elements": [
+      59.0,
+      62.8,
+      82.3
+    ]
+  }
+}

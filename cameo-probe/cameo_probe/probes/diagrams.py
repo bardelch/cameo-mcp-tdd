@@ -66,6 +66,7 @@ PROBES = (
     Probe(
         id="P-REL-001",
         family="diagrams",
+        status="reviewed",
         hypothesis=("A Generalization is owned by its specific end, and Cameo accepts or refuses self, cyclic, "
                     "duplicate and cross-metaclass ones. A Composition built with a part property owned by the "
                     "whole keeps its names, ownership and composite aggregation after the session closes "
@@ -124,6 +125,7 @@ return __json(out)
     Probe(
         id="P-REL-002",
         family="diagrams",
+        status="reviewed",
         hypothesis=("Records what else Cameo removes when one piece of a Composition is deleted: the part's class, "
                     "the whole's class, the association, or the part property (CL-ELM-003 B3). Each deletion runs "
                     "in its own session, which is then cancelled."),
@@ -296,6 +298,7 @@ return __json(out)
     Probe(
         id="P-DGM-004",
         family="diagrams",
+        status="reviewed",
         hypothesis=("Deleting an element removes its shapes, and the paths attached to them, from every diagram; "
                     "deleting a diagram leaves the model elements it shows (CL-DGM-004 B4, CL-ELM-003 B3)."),
         clauses=("CL-DGM-004", "CL-ELM-003"),

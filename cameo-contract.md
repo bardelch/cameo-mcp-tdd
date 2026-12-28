@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and 17 of the 18 Phase 1 probes are reviewed, all on Cameo 2024x Refresh 3 HF3; P-ELM-014 (state machine structure, for B12) has run live and awaits review. Of the 51 later probes that ran on 2026-12-27, 8 are reviewed and 43 await review. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Their probes ran in Cameo on 2026-12-27, except P-PRJ-002, P-DGM-023, P-REL-008 and P-VAL-005; most await review.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and 17 of the 18 Phase 1 probes are reviewed, all on Cameo 2024x Refresh 3 HF3; P-ELM-014 (state machine structure, for B12) has run live and awaits review. Of the 51 later probes that ran on 2026-12-27, 17 are reviewed and 34 await review. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Their probes ran in Cameo on 2026-12-27, except P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009 and P-VAL-005; many await review.
 
 ## 2. How to read this contract
 
@@ -309,7 +309,7 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, PROTECTED\_E
 
 - **B1 Preview by default.** (DECISION) Without `allow_write` true nothing changes, in the model or on any diagram, and a preview opens no write session. In particular it must not delete and then cancel: that loses shapes (G-006).
 - **B2 Ownership.** (REF) Owned elements are deleted with their owner.
-- **B3 References owned elsewhere.** (LIVE for Generalizations, P-ELM-020, 2026-12-23, Cameo 2024x Refresh 3 HF3) Deleting a class also removes a Generalization owned by another class that points at it, leaving nothing dangling. (OBSERVED) So do traces when either end goes (P-REL-003), flows when their action or pin goes (P-REL-004), Transitions, with their triggers and those triggers' events, when a State goes (P-STM-001), and shapes and paths (CL-DGM-004 B4). An element typed by a deleted one stays and has no type (LIVE, P-ELM-018); a trigger stays when its Signal goes (P-STM-001). (DECISION) Whatever Cameo removes, the preview must list, except shapes, paths and the parts named in CL-ELM-002 B13. OPEN (P-REL-008): the pieces of a Composition. Between plain Classes, deleting the part's class took the part property with it (P-REL-002); between Blocks the property stayed, without a type (P-ELM-018). The fake answers 501.
+- **B3 References owned elsewhere.** (LIVE for Generalizations, P-ELM-020, 2026-12-23, Cameo 2024x Refresh 3 HF3) Deleting a class also removes a Generalization owned by another class that points at it, leaving nothing dangling. (OBSERVED) So do traces when either end goes (P-REL-003), flows when their action goes (P-REL-004), Connectors when a part they join goes (P-REL-007), and Transitions, with their triggers and those triggers' events, when a State goes (P-STM-001). These four were seen only in sessions that were then cancelled, and a real delete can differ from that (P-ELM-018); P-REL-009 repeats the first three with real deletes. Shapes and paths go too (CL-DGM-004 B4). An element typed by a deleted one stays and has no type (LIVE, P-ELM-018); a trigger stays when its Signal goes (P-STM-001). (DECISION) Whatever Cameo removes, the preview must list, except shapes, paths and the parts named in CL-ELM-002 B13. OPEN (P-REL-008): the pieces of a Composition. Between plain Classes, in a cancelled session, deleting the part's class, the Association or the part property took all the other pieces except the whole's class and the part's class (P-REL-002); between Blocks the property stayed, without a type (P-ELM-018). The fake answers 501.
 - **B4 Protected root.** (DECISION) The root model returns 422 PROTECTED\_ELEMENT with `details` `{"id": ...}`, for a preview as well as a commit, so a preview never promises what a commit would refuse.
 - **B5 Atomic.** (DECISION; G-006) A commit deletes everything or nothing, in one session, which Cameo records as one undo step (LIVE, P-SES-002, see CL-ELM-001 B3).
 - **B6 Unknown ID.** (DECISION) 404 ELEMENT\_NOT\_FOUND with `details` `{"id": ...}`; deleting the same element again gives the same error.
@@ -535,10 +535,10 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, UNSUPPORTED\_TYPE, ELEMENT\_NOT\_
 **T3 Behavior.**
 
 - **B1 It is an element.** (DECISION) A relationship can be read and deleted by its ID through CL-ELM-002 and CL-ELM-003. There its `type` is the UML metaclass: Generalization, or Association for a Composition.
-- **B2 Generalization.** (DECISION; OBSERVED that Cameo keeps it so, P-REL-001) It is owned by the specific element. UML gives it no name, so `name` is null.
-- **B3 Composition.** (DECISION, D-033; OBSERVED, P-REL-001) One request creates, in one session: a Property owned by the whole, typed by the part, with composite aggregation and the name `part_name` (`part_property_id`); an Association owned by the nearest Package, Profile or Model that contains the whole; and, owned by the Association, the opposite end, typed by the whole. Nothing is left unnamed: the opposite end takes the whole's name with its first letter in lower case, and the Association is named `A_<opposite end>_<part_name>`, UML's own convention. A Vehicle with a part `engine` gives the Association `A_vehicle_engine`.
+- **B2 Generalization.** (DECISION; Cameo keeps it so: LIVE, P-REL-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) It is owned by the specific element. UML gives it no name, so `name` is null.
+- **B3 Composition.** (DECISION, D-033; Cameo keeps it so: LIVE, P-REL-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) One request creates, in one session: a Property owned by the whole, typed by the part, with composite aggregation and the name `part_name` (`part_property_id`); an Association owned by the nearest Package, Profile or Model that contains the whole; and, owned by the Association, the opposite end, typed by the whole. Nothing is left unnamed: the opposite end takes the whole's name with its first letter in lower case, and the Association is named `A_<opposite end>_<part_name>`, UML's own convention. A Vehicle with a part `engine` gives the Association `A_vehicle_engine`. (LIVE, P-REL-005, 2026-12-27, Cameo 2024x Refresh 3 HF3) Between Blocks, Cameo itself gives the part property the stereotype `PartProperty` when the session closes, not before.
 - **B4 Ends.** (DECISION) Both ends must report the same type. For a Generalization it is one of Class, Block, Interface, InterfaceBlock, ConstraintBlock, DataType, ValueType, Signal, UseCase, Actor, Component; for a Composition, Class or Block. Anything else returns INVALID\_ENDPOINTS with `details` `{"type", "source_type", "target_type", "reason": "type"}`.
-- **B5 No cycles.** (DECISION) A Generalization that would make an element its own ancestor, itself included, returns the same error with `reason` "cycle", whatever Cameo would allow.
+- **B5 No cycles.** (DECISION) A Generalization that would make an element its own ancestor, itself included, returns the same error with `reason` "cycle". (LIVE, P-REL-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo itself refuses neither, at least until the session closes, so the plugin must check.
 - **B6 Not idempotent.** (DECISION) Repeating a request creates another relationship, as for elements (CL-ELM-001 B7).
 - **B7 Validation.** (DECISION) (1) not a JSON object; (2) an unknown field; (3) `type`, `source_id`, `target_id`: missing, `wrong_type`, `blank`; (4) `part_name`: for `type` Composition, missing, `wrong_type` or `blank`; for any other `type`, `not_allowed` when present.
 - **B8 Precedence.** (DECISION) INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, UNSUPPORTED\_TYPE, ELEMENT\_NOT\_FOUND for the source and then the target, INVALID\_ENDPOINTS for type and then cycle, ELEMENT\_READ\_ONLY.
@@ -568,7 +568,7 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND.
 **T3 Behavior.**
 
 - **B1 Direction.** (DECISION) `out` gives relationships whose `source_id` is the element, `in` those whose `target_id` is.
-- **B2 Scope.** (DECISION) Only the CL-REL-001 kinds are reported, whoever created them. An Association counts as a Composition when it has two ends and exactly one is composite; that end is the part. Any other relationship is left out.
+- **B2 Scope.** (DECISION) Only the CL-REL-001 kinds are reported, whoever created them. An Association counts as a Composition when it has two ends and exactly one is composite; that end is the part. Any other relationship is left out. (LIVE, P-REL-006, 2026-12-27, Cameo 2024x Refresh 3 HF3) `get_relationshipOfRelatedElement()` finds Generalizations, Associations and traces from either end, but not Transitions; a State's `getOutgoing()` and `getIncoming()` find those.
 - **B3 Filter.** (DECISION) `type` matches exactly; an unknown one matches nothing. Cursors are bound to `element_id`, `direction` and `type`.
 - **B4 Validation and precedence.** (DECISION) Not an object; unknown field; `element_id`; `direction` (`wrong_type`, or `not_allowed` for another string); `type`; `limit`; `cursor`. Then NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, an invalid cursor.
 
@@ -668,8 +668,8 @@ If an element already has several shapes on a diagram, because a person drew the
 
 - **B1 Complete.** (DECISION) All shapes and paths directly on the diagram, each sorted by ID, in one reply. Compartments, labels and other parts of a shape are left out, and so are the diagram's own frame (`DiagramFrameView`) and the `TreeView` that an automatic layout adds (OBSERVED, P-DGM-013, P-DGM-016). In a drawing made by hand, a shape or path that stands for no model element has a null `element_id` or `relationship_id`, and a path whose end is not a listed shape has a null `source_shape_id` or `target_shape_id`.
 - **B2 Same as the write.** (DECISION) A shape or path reads back exactly as the request that made it replied.
-- **B3 Deleting the diagram.** (DECISION; OBSERVED, P-DGM-004) CL-ELM-003 on the diagram's ID removes it and leaves the model elements it shows. Shapes and paths are not elements, so a delete preview never lists or counts them.
-- **B4 Deleting a shown element.** (DECISION; OBSERVED, P-DGM-004) Its shapes, and the paths attached to them, go from every diagram when the session closes.
+- **B3 Deleting the diagram.** (DECISION; LIVE, P-DGM-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) CL-ELM-003 on the diagram's ID removes it and leaves the model elements it shows. Shapes and paths are not elements, so a delete preview never lists or counts them.
+- **B4 Deleting a shown element.** (DECISION) Its shapes, and the paths attached to them, go from every diagram when the session closes. (LIVE, P-DGM-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo does so by itself on one diagram. OPEN (P-REL-009): an element shown on several.
 
 | Test | Layer | Asserts | Backed by |
 | --- | --- | --- | --- |
@@ -721,6 +721,7 @@ The suite tests a version 1 server unless `CAMEO_SERVER_API=2` is set; the tests
 
 - What else Cameo removes with a piece of a Composition (CL-ELM-003 B3, P-REL-008). The fake answers 501.
 - The first shape on a new diagram, and paths of other kinds drawn by Cameo (P-DGM-023).
+- What a real delete takes with a trace end, an action, a pin or a connected part, and an element shown on two diagrams (P-REL-009).
 - P-DGM-001 on a UML project, and the review of every OBSERVED statement in 5.4.
 
 ### 5.5 Phase 3 clauses: full model editing
@@ -876,7 +877,7 @@ A reply always has all four fields, with null for the one that does not apply.
 
 - **B1 Creation.** (DECISION; OBSERVED, P-STM-001) The Transition is owned by the Region of its ends and named `<source> to <target>`, for example "Idle to Running". The source is a State or the initial Pseudostate and the target a State; otherwise INVALID\_ENDPOINTS with `reason` "type". Ends in different Regions give `reason` "region". A state may have a transition to itself. `part_name` is not allowed and `part_property_id` is null.
 - **B2 Triggers replace.** (DECISION) `triggers` replaces the whole list, in the order given; `[]` removes all. A replaced trigger's event goes with it unless something else uses that event.
-- **B3 Events.** (DECISION; OBSERVED, P-STM-001) The plugin creates each trigger's event in the Package nearest to the state machine, named like the trigger. A guard is a Constraint, and an effect an OpaqueBehavior, named `<transition> guard` and `<transition> effect`. (OBSERVED, P-STM-002) Cameo deletes a trigger's event with its last trigger, and the old effect or state behavior when it is replaced or cleared, but **not** an old guard: the Constraint stays in the model. (DECISION) The plugin deletes it itself. These are ordinary elements and appear in child lists; the fake does not model them.
+- **B3 Events.** (DECISION; OBSERVED, P-STM-001) The plugin creates each trigger's event in the Package nearest to the state machine, named like the trigger. A guard is a Constraint, and an effect an OpaqueBehavior, named `<transition> guard` and `<transition> effect`. (LIVE, P-STM-002, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo deletes a trigger's event with its last trigger, and the old effect or entry behavior when it is replaced or cleared, but **not** an old guard: the Constraint stays in the model. (ASSUMED) `do` and `exit` behaviors go like `entry`. (DECISION) The plugin deletes it itself. These are ordinary elements and appear in child lists; the fake does not model them.
 - **B4 Errors.** (DECISION) An element that is not a Transition is NOT\_APPLICABLE with `name` "transition". A `signal_id` that is unknown or not a Signal is INVALID\_VALUE for `triggers[i].signal_id`.
 - **B5 Validation.** (DECISION) Triggers in order, each: not an object (`wrong_type`), unknown field, `kind`, the field the kind needs, `name`, then a field that belongs to another kind (`not_allowed`). Then `guard`, then `effect`, whose `language` and `body` are both required and non-blank.
 
@@ -1170,7 +1171,7 @@ These clauses let a client ask whether a model is any good. There are two kinds 
 
 **T3 Behavior.**
 
-- **B1 What is made.** (DECISION; OBSERVED, P-REL-003) One Abstraction with the SysML stereotype of that name, its client the source and its supplier the target. CL-ELM-002 reports it with type "Abstraction".
+- **B1 What is made.** (DECISION) One Abstraction with the SysML stereotype of that name, its client the source and its supplier the target. (LIVE, P-REL-003, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo keeps all six so. OPEN (P-REL-009): which profile each stereotype comes from; Cameo displays a Trace as "Abstraction", unlike the other five. CL-ELM-002 reports it with type "Abstraction".
 - **B2 Name and owner.** (DECISION) It is named "<source> to <target>", like a Transition, so nothing is unnamed. It is owned by the nearest Package, Profile or Model that contains the source.
 - **B3 Ends.** (DECISION) Ends outside the table return INVALID\_ENDPOINTS with `reason` "type"; an element related to itself, or a DeriveReqt that would close a circle, with `reason` "cycle".
 - **B4 SysML.** (DECISION) Without the SysML profile, REQUIRED\_PROFILE\_MISSING with `details` `{"stereotype": <type>}`, after ELEMENT\_NOT\_FOUND and before INVALID\_ENDPOINTS.
@@ -1181,7 +1182,7 @@ Tests (P): T-REL-003-01 (each type, its element and its query), -02 (ends that m
 
 **T2 Interface.** CL-REL-001 with `type` ControlFlow or ObjectFlow.
 
-- **B1 What is made.** (DECISION; OBSERVED, P-REL-004) One flow of that metaclass, owned by the Activity and named "<source> to <target>".
+- **B1 What is made.** (DECISION; owner LIVE, P-REL-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) One flow of that metaclass, owned by the Activity and named "<source> to <target>".
 - **B2 Ends.** (DECISION) Otherwise INVALID\_ENDPOINTS, `reason` "type". "Control nodes" are DecisionNode, MergeNode, ForkNode and JoinNode; "actions" are CallBehaviorAction and OpaqueAction.
 
 | Type | Source | Target |
@@ -1191,7 +1192,7 @@ Tests (P): T-REL-003-01 (each type, its element and its query), -02 (ends that m
 
 - **B3 One activity.** (DECISION) Ends in different Activities return the same error with `reason` "activity".
 
-Guards on flows are out of scope. No profile is needed. Tests (P): T-REL-004-01 (both kinds), -02 (what UML forbids), -03 (deleting an action takes its flows, CL-ELM-003 B3). (OBSERVED, P-REL-004) Cameo itself accepts every flow that B2 and B3 refuse, so the plugin must check.
+Guards on flows are out of scope. No profile is needed. Tests (P): T-REL-004-01 (both kinds), -02 (what UML forbids), -03 (deleting an action takes its flows, CL-ELM-003 B3). (LIVE, P-REL-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo itself refused none of the four forbidden flows tried (into an InitialNode, out of an ActivityFinalNode, an ObjectFlow without pins, across two Activities), at least until the session closes, so the plugin must check.
 
 #### 5.7.3 CL-VAL-001 List suites and CL-VAL-002 run one
 
@@ -1530,12 +1531,12 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-ELM-010 | (type, parent type) compatibility matrix | CL-ELM-001 B6 | 1 | **Reviewed** (r1 and r2, LIVE 2026-12-23): 32 tokens × 11 parent kinds; refusals are `IllegalArgumentException` (D-029) |
 | P-ELM-011 | Unnamed and blank-name creation by type | CL-ELM-001 B8 | 1 | **Reviewed** (r1 and r2, LIVE 2026-12-23): all 31 named types accept any name; unset and null stored as "" |
 | P-ELM-014 | How Cameo builds state machines: Regions from the factory, a Region in a StateMachine and in a State, nested States, the initial pseudostate kind, an initial pseudostate under a StateMachine | CL-ELM-001 B12 | 1 | Ran live (2026-12-27), stable; awaits review |
-| P-REL-001 | How Generalizations and Compositions are owned, named and navigated; odd Generalizations | CL-REL-001 B2 to B5, CL-REL-002 | 2 | Ran live (2026-12-27), stable; awaits review |
-| P-REL-002 | What else goes when one piece of a Composition is deleted | CL-ELM-003 B3 | 2 | As P-REL-001 |
+| P-REL-001 | How Generalizations and Compositions are owned, named and navigated; odd Generalizations | CL-REL-001 B2 to B5, CL-REL-002 | 2 | Reviewed (2026-12-27) |
+| P-REL-002 | What else goes when one piece of a Composition is deleted | CL-ELM-003 B3 | 2 | Reviewed in part (2026-12-27): plain Classes, cancelled deletes only; the rest is open (P-REL-008) |
 | P-DGM-001 | Creating a BDD: type name, parents, no SysML, cancel, the active diagram | CL-DGM-001 | 2 | Ran live (2026-12-27) on a SysML project, stable; awaits review, and a run on a UML project |
 | P-DGM-002 | Shape position, size, IDs, a second shape for one element | CL-DGM-002 | 2 | Reviewed (2026-12-27) |
 | P-DGM-003 | Path ends and order, automatic paths, a second path | CL-DGM-003 | 2 | Ran live (2026-12-27), stable; awaits review; needs SysML |
-| P-DGM-004 | Deleting a shown element, and a diagram | CL-DGM-004 B3, B4 | 2 | Ran live (2026-12-27), stable; awaits review; needs SysML |
+| P-DGM-004 | Deleting a shown element, and a diagram | CL-DGM-004 B3, B4 | 2 | Reviewed in part (2026-12-27): one diagram; several are open (P-REL-009); needs SysML |
 | P-SPC-001 | Property defaults, multiplicity, documentation versus ordinary comments, subjects, constraint text | CL-SPC-001, CL-SPC-002 | 3 | Ran live (2026-12-27), stable; awaits review |
 | P-STR-001 | SysML tags and their types, inherited tags, writing and clearing them, stereotypes that do not fit | CL-STR-001, CL-SPC-001 B4 | 3 | As P-SPC-001; needs SysML |
 | P-STR-002 | A profile and stereotype defined in the model | CL-STR-002, CL-STR-001 B3 | 3 | As P-SPC-001 |
@@ -1547,10 +1548,10 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-DGM-008 | Automatic layout: return value, overlap, cancel, an empty diagram | CL-DGM-009 | 4a | As P-DGM-005 |
 | P-DSP-001 | Every display property of a shape, a path and a diagram: IDs, value types, setting them | CL-DSP-001, CL-DSP-002 | 4a | As P-DGM-005 |
 | P-GUI-001 | Reading the active diagram and both selections; edits leave them alone | CL-GUI-001 | 4a | Ran live (2026-12-27) with nothing open; P-GUI-002 covers the rest |
-| P-REL-003 | How the six trace types are built, found and owned; deleting an end | CL-REL-003, CL-ELM-003 B3 | 5 | Ran live (2026-12-27), stable; awaits review |
-| P-REL-004 | Control and object flows: owner, forbidden ends, deleting an action | CL-REL-004, CL-ELM-003 B3 | 5 | As P-REL-003, on any project |
-| P-VAL-001 | Validation suites found by stereotype, and which there are | CL-VAL-001 | 5 | As P-REL-004 |
-| P-VAL-002 | Running each suite on a small package: findings, severities, scope, no side effects | CL-VAL-002 | 5 | As P-REL-004 |
+| P-REL-003 | How the six trace types are built, found and owned; deleting an end | CL-REL-003, CL-ELM-003 B3 | 5 | Reviewed in part (2026-12-27): how traces are built; real deletes and the profiles are open (P-REL-009) |
+| P-REL-004 | Control and object flows: owner, forbidden ends, deleting an action | CL-REL-004, CL-ELM-003 B3 | 5 | Reviewed in part (2026-12-27): owner and forbidden ends; real deletes are open (P-REL-009) |
+| P-VAL-001 | Validation suites found by stereotype, and which there are | CL-VAL-001 | 5 | Ran live (2026-12-27), stable; awaits review |
+| P-VAL-002 | Running each suite on a small package: findings, severities, scope, no side effects | CL-VAL-002 | 5 | Ran live (2026-12-27), stable; awaits review |
 | P-DGM-009 | Which drawing edits a cancelled session restores (8 kinds) | CL-DGM-006, CL-DGM-007, CL-DGM-008, CL-DGM-009, CL-DSP-002 | Follow-up | Reviewed (2026-12-27) |
 | P-DGM-010 | Whether committing and then undoing restores each of them | CL-DGM-006, CL-DGM-007, CL-DGM-008, CL-DGM-009, CL-DSP-002 | Follow-up | Reviewed (2026-12-27) |
 | P-DGM-011 | Whether the plugin can put a drawing back itself | CL-DGM-006, CL-DGM-007 | Follow-up | Reviewed (2026-12-27) |
@@ -1574,16 +1575,17 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-ELM-017 | What twelve more parent types accept | CL-ELM-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
 | P-ELM-019 | Whether committing and then undoing restores model and drawing, for a preview and a failed write | CL-ELM-003, CL-ELM-001, CL-DGM-006 | Follow-up | Reviewed (2026-12-27) |
 | P-ELM-018 | Whether a cancelled delete is a true preview, drawings included | CL-ELM-003, CL-DGM-004 | Follow-up | Reviewed in part (2026-12-27): lost shapes and types accepted; what a real delete removes beyond the preview is open (P-REL-008) |
-| P-REL-005 | Stereotypes Cameo adds to a Composition's part | CL-REL-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
-| P-REL-006 | Which calls find each relationship from either end | CL-REL-002 | Follow-up | Ran live (2026-12-27), stable; awaits review |
-| P-REL-007 | Connectors between parts, and their drawing | CL-REL-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
-| P-STM-002 | Shared events, and orphans after replacing guards, effects and behaviors | CL-STM-001, CL-STM-002 | Follow-up | Ran live (2026-12-27), stable; awaits review |
+| P-REL-005 | Stereotypes Cameo adds to a Composition's part | CL-REL-001 | Follow-up | Reviewed (2026-12-27) |
+| P-REL-006 | Which calls find each relationship from either end | CL-REL-002 | Follow-up | Reviewed (2026-12-27) |
+| P-REL-007 | Connectors between parts, and their drawing | CL-REL-001 | Follow-up | Reviewed in part (2026-12-27): owner, ends and drawing; a real delete is open (P-REL-009) |
+| P-STM-002 | Shared events, and orphans after replacing guards, effects and behaviors | CL-STM-001, CL-STM-002 | Follow-up | Reviewed (2026-12-27); `do` and `exit` were not tried |
 | P-THR-003 | Speed of reading 2,000 elements, their IDs and tags | CL-ELM-002, CL-TRE-001, CL-VER-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
 | P-VAL-003 | The stereotypes that mark validation suites | CL-VAL-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
 | P-VAL-004 | What native suites report about deliberate mistakes | CL-VAL-002 | Follow-up | Ran live (2026-12-27), stable; awaits review |
 | P-GUI-002 | Active diagram and selection, opened and selected by the probe | CL-GUI-001, CL-DGM-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
 | P-DGM-023 | One session per request, as the plugin works: where the first shape lands, paths of other kinds, many bends | CL-DGM-002, CL-DGM-003, CL-DGM-007 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
 | P-REL-008 | What goes with each piece of a Composition, for Classes and Blocks, during the session and after it | CL-ELM-003 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-REL-009 | What a real delete takes with a trace end, an action, a pin or a connected part; an element on two diagrams; the profile of each trace stereotype | CL-ELM-003, CL-DGM-004, CL-REL-003, CL-REL-004 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
 | P-VAL-005 | Whether Cameo runs script text in a validation rule, in a plain Constraint, or on creation; which stereotypes have tags for code | G-019, CL-VAL-002, CL-STR-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
 
 The draft probes use Cameo API names written from general knowledge. They are unverified until a human reviews them against a live run.
@@ -1756,7 +1758,7 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 | Fault injection | Implementer | 84 deliberate defects in the fake, each breaking one rule | All 84 caught by the intended test |
 | Server conformance suite | Implementer | 72 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and twenty-three (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 54 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 73 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 34 follow-up probes at the end of section 8 | 25 probes reviewed against live evidence, P-ELM-018 in part; 44 more ran live on 2026-12-27 and await review; P-PRJ-002, P-DGM-023, P-REL-008 and P-VAL-005 await a live run; 96 harness tests pass |
+| Probe harness | Authors | 74 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 35 follow-up probes at the end of section 8 | 34 probes reviewed against live evidence, six of them in part; 35 more ran live on 2026-12-27 and await review; P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009 and P-VAL-005 await a live run; 96 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07, T-ELM-001-13 to -15, T-HSK-001-03 and T-HSK-001-07, and the clauses still marked Outline.

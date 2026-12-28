@@ -1,0 +1,640 @@
+{
+  "clauses": [
+    "CL-REL-003",
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "82773e6926c16020",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "checks",
+  "hypothesis": "Satisfy, Verify, DeriveReqt, Refine, Trace and Allocate are stereotyped Abstractions: the client is the source, the supplier the target, and they can be owned by a package and named. Records which stereotypes resolve in which profile, on which metaclass they fit, and what deleting one end does (CL-REL-003, CL-ELM-003 B3).",
+  "probe_id": "P-REL-003",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "traces",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "after": {
+              "Allocate": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Allocate",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Allocate"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "DeriveReqt": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "DeriveReqt",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "DeriveReqt"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Refine": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Refine",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Refine"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Satisfy": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Satisfy",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Satisfy"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Trace": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Abstraction",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Trace"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Verify": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Verify",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Verify"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              }
+            },
+            "fromTheBlock": 6,
+            "fromTheRequirement": 6,
+            "lookup": {
+              "Allocate": "Allocate",
+              "DeriveReqt": "DeriveReqt",
+              "Refine": "Refine",
+              "Satisfy": "Satisfy",
+              "Trace": "Trace",
+              "Verify": "Verify"
+            },
+            "made": {
+              "Allocate": "ok",
+              "DeriveReqt": "ok",
+              "Refine": "ok",
+              "Satisfy": "ok",
+              "Trace": "ok",
+              "Verify": "ok"
+            },
+            "metaclasses": {
+              "Allocate": [
+                "Abstraction"
+              ],
+              "DeriveReqt": [
+                "Abstraction"
+              ],
+              "Refine": [
+                "Abstraction"
+              ],
+              "Satisfy": [
+                "Abstraction"
+              ],
+              "Trace": [
+                "Abstraction"
+              ],
+              "Verify": [
+                "Abstraction"
+              ]
+            },
+            "ok": true,
+            "profiles": {
+              "Allocate": "threw groovy.lang.MissingMethodException",
+              "DeriveReqt": "threw groovy.lang.MissingMethodException",
+              "Refine": "threw groovy.lang.MissingMethodException",
+              "Satisfy": "threw groovy.lang.MissingMethodException",
+              "Trace": "threw groovy.lang.MissingMethodException",
+              "Verify": "threw groovy.lang.MissingMethodException"
+            },
+            "treeAfterDeletingEngine": [
+              "Package:__probe_rel003__",
+              "Class:Start",
+              "ElementTaggedValue:",
+              "ElementTaggedValue:",
+              "ElementTaggedValue:",
+              "ElementTaggedValue:",
+              "StringTaggedValue:"
+            ],
+            "treeAfterDeletingStart": [
+              "Package:__probe_rel003__",
+              "Class:Engine"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "traces",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "after": {
+              "Allocate": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Allocate",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Allocate"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "DeriveReqt": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "DeriveReqt",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "DeriveReqt"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Refine": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Refine",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Refine"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Satisfy": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Satisfy",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Satisfy"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Trace": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Abstraction",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Trace"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Verify": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Verify",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Verify"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              }
+            },
+            "fromTheBlock": 6,
+            "fromTheRequirement": 6,
+            "lookup": {
+              "Allocate": "Allocate",
+              "DeriveReqt": "DeriveReqt",
+              "Refine": "Refine",
+              "Satisfy": "Satisfy",
+              "Trace": "Trace",
+              "Verify": "Verify"
+            },
+            "made": {
+              "Allocate": "ok",
+              "DeriveReqt": "ok",
+              "Refine": "ok",
+              "Satisfy": "ok",
+              "Trace": "ok",
+              "Verify": "ok"
+            },
+            "metaclasses": {
+              "Allocate": [
+                "Abstraction"
+              ],
+              "DeriveReqt": [
+                "Abstraction"
+              ],
+              "Refine": [
+                "Abstraction"
+              ],
+              "Satisfy": [
+                "Abstraction"
+              ],
+              "Trace": [
+                "Abstraction"
+              ],
+              "Verify": [
+                "Abstraction"
+              ]
+            },
+            "ok": true,
+            "profiles": {
+              "Allocate": "threw groovy.lang.MissingMethodException",
+              "DeriveReqt": "threw groovy.lang.MissingMethodException",
+              "Refine": "threw groovy.lang.MissingMethodException",
+              "Satisfy": "threw groovy.lang.MissingMethodException",
+              "Trace": "threw groovy.lang.MissingMethodException",
+              "Verify": "threw groovy.lang.MissingMethodException"
+            },
+            "treeAfterDeletingEngine": [
+              "Package:__probe_rel003__",
+              "Class:Start",
+              "ElementTaggedValue:",
+              "ElementTaggedValue:",
+              "ElementTaggedValue:",
+              "ElementTaggedValue:",
+              "StringTaggedValue:"
+            ],
+            "treeAfterDeletingStart": [
+              "Package:__probe_rel003__",
+              "Class:Engine"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "traces",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "after": {
+              "Allocate": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Allocate",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Allocate"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "DeriveReqt": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "DeriveReqt",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "DeriveReqt"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Refine": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Refine",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Refine"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Satisfy": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Satisfy",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Satisfy"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Trace": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Abstraction",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Trace"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              },
+              "Verify": {
+                "client": [
+                  "Class:Engine"
+                ],
+                "human": "Verify",
+                "metaclass": "Abstraction",
+                "owner": "Package:__probe_rel003__",
+                "stereotypes": [
+                  "Verify"
+                ],
+                "supplier": [
+                  "Class:Start"
+                ]
+              }
+            },
+            "fromTheBlock": 6,
+            "fromTheRequirement": 6,
+            "lookup": {
+              "Allocate": "Allocate",
+              "DeriveReqt": "DeriveReqt",
+              "Refine": "Refine",
+              "Satisfy": "Satisfy",
+              "Trace": "Trace",
+              "Verify": "Verify"
+            },
+            "made": {
+              "Allocate": "ok",
+              "DeriveReqt": "ok",
+              "Refine": "ok",
+              "Satisfy": "ok",
+              "Trace": "ok",
+              "Verify": "ok"
+            },
+            "metaclasses": {
+              "Allocate": [
+                "Abstraction"
+              ],
+              "DeriveReqt": [
+                "Abstraction"
+              ],
+              "Refine": [
+                "Abstraction"
+              ],
+              "Satisfy": [
+                "Abstraction"
+              ],
+              "Trace": [
+                "Abstraction"
+              ],
+              "Verify": [
+                "Abstraction"
+              ]
+            },
+            "ok": true,
+            "profiles": {
+              "Allocate": "threw groovy.lang.MissingMethodException",
+              "DeriveReqt": "threw groovy.lang.MissingMethodException",
+              "Refine": "threw groovy.lang.MissingMethodException",
+              "Satisfy": "threw groovy.lang.MissingMethodException",
+              "Trace": "threw groovy.lang.MissingMethodException",
+              "Verify": "threw groovy.lang.MissingMethodException"
+            },
+            "treeAfterDeletingEngine": [
+              "Package:__probe_rel003__",
+              "Class:Start",
+              "ElementTaggedValue:",
+              "ElementTaggedValue:",
+              "ElementTaggedValue:",
+              "ElementTaggedValue:",
+              "StringTaggedValue:"
+            ],
+            "treeAfterDeletingStart": [
+              "Package:__probe_rel003__",
+              "Class:Engine"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel003__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:traces": [
+      123.9,
+      152.4,
+      186.3
+    ],
+    "precondition:sysml-present": [
+      37.1,
+      49.4,
+      61.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      71.9,
+      75.0,
+      80.9
+    ]
+  }
+}

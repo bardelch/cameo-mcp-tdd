@@ -16,6 +16,7 @@ PROBES = (
     Probe(
         id="P-REL-003",
         family="checks",
+        status="reviewed",
         hypothesis=("Satisfy, Verify, DeriveReqt, Refine, Trace and Allocate are stereotyped Abstractions: the client is the source, "
                     "the supplier the target, and they can be owned by a package and named. Records which stereotypes resolve in "
                     "which profile, on which metaclass they fit, and what deleting one end does (CL-REL-003, CL-ELM-003 B3)."),
@@ -55,6 +56,7 @@ return __json(out)
     Probe(
         id="P-REL-004",
         family="checks",
+        status="reviewed",
         hypothesis=("A ControlFlow joins actions and control nodes and an ObjectFlow joins pins; both are owned by the Activity. Records "
                     "whether Cameo refuses flows that UML forbids, what it reports as owner, and what deleting an action does to its "
                     "flows (CL-REL-004, CL-ELM-003 B3)."),

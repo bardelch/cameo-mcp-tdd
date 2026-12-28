@@ -1,0 +1,331 @@
+{
+  "clauses": [
+    "CL-REL-001",
+    "CL-REL-002"
+  ],
+  "differing_steps": [],
+  "digest": "3642b3e6916b63b7",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "diagrams",
+  "hypothesis": "A Generalization is owned by its specific end, and Cameo accepts or refuses self, cyclic, duplicate and cross-metaclass ones. A Composition built with a part property owned by the whole keeps its names, ownership and composite aggregation after the session closes (CL-REL-001 B2 to B5).",
+  "probe_id": "P-REL-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-relationships",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "aggregation": {
+              "part": "composite",
+              "whole": "none"
+            },
+            "associationOwner": "Package:__probe_rel001__",
+            "compose": "ok",
+            "endsFromFactory": 2,
+            "generalizationOwner": "Class:Car",
+            "generalizationsOfCar": 1,
+            "memberEnds": [
+              "Property:vehicle",
+              "Property:engine"
+            ],
+            "navigable": {
+              "part": true,
+              "whole": true
+            },
+            "ok": true,
+            "ownedEnds": [
+              "Property:vehicle"
+            ],
+            "partOwner": "Class:Vehicle",
+            "partStereotypes": [],
+            "specializationsOfVehicle": 1,
+            "tree": [
+              "Package:__probe_rel001__",
+              "Class:Vehicle",
+              "Property:engine",
+              "Class:Car",
+              "Generalization:",
+              "Class:Engine",
+              "Interface:I",
+              "Association:A_vehicle_engine",
+              "Property:vehicle"
+            ],
+            "typedByEngine": [
+              "Property:engine"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "odd-generalizations",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "classToInterface": "ok",
+            "cycle": "ok",
+            "duplicate": "ok",
+            "generalizationsOfCarAfter": 1,
+            "ok": true,
+            "self": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-relationships",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "aggregation": {
+              "part": "composite",
+              "whole": "none"
+            },
+            "associationOwner": "Package:__probe_rel001__",
+            "compose": "ok",
+            "endsFromFactory": 2,
+            "generalizationOwner": "Class:Car",
+            "generalizationsOfCar": 1,
+            "memberEnds": [
+              "Property:vehicle",
+              "Property:engine"
+            ],
+            "navigable": {
+              "part": true,
+              "whole": true
+            },
+            "ok": true,
+            "ownedEnds": [
+              "Property:vehicle"
+            ],
+            "partOwner": "Class:Vehicle",
+            "partStereotypes": [],
+            "specializationsOfVehicle": 1,
+            "tree": [
+              "Package:__probe_rel001__",
+              "Class:Vehicle",
+              "Property:engine",
+              "Class:Car",
+              "Generalization:",
+              "Class:Engine",
+              "Interface:I",
+              "Association:A_vehicle_engine",
+              "Property:vehicle"
+            ],
+            "typedByEngine": [
+              "Property:engine"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "odd-generalizations",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "classToInterface": "ok",
+            "cycle": "ok",
+            "duplicate": "ok",
+            "generalizationsOfCarAfter": 1,
+            "ok": true,
+            "self": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build-relationships",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "aggregation": {
+              "part": "composite",
+              "whole": "none"
+            },
+            "associationOwner": "Package:__probe_rel001__",
+            "compose": "ok",
+            "endsFromFactory": 2,
+            "generalizationOwner": "Class:Car",
+            "generalizationsOfCar": 1,
+            "memberEnds": [
+              "Property:vehicle",
+              "Property:engine"
+            ],
+            "navigable": {
+              "part": true,
+              "whole": true
+            },
+            "ok": true,
+            "ownedEnds": [
+              "Property:vehicle"
+            ],
+            "partOwner": "Class:Vehicle",
+            "partStereotypes": [],
+            "specializationsOfVehicle": 1,
+            "tree": [
+              "Package:__probe_rel001__",
+              "Class:Vehicle",
+              "Property:engine",
+              "Class:Car",
+              "Generalization:",
+              "Class:Engine",
+              "Interface:I",
+              "Association:A_vehicle_engine",
+              "Property:vehicle"
+            ],
+            "typedByEngine": [
+              "Property:engine"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "odd-generalizations",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "classToInterface": "ok",
+            "cycle": "ok",
+            "duplicate": "ok",
+            "generalizationsOfCarAfter": 1,
+            "ok": true,
+            "self": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel001__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:build-relationships": [
+      116.6,
+      122.8,
+      127.0
+    ],
+    "observe:odd-generalizations": [
+      92.7,
+      92.8,
+      112.9
+    ],
+    "teardown:cleanup-probe-elements": [
+      64.4,
+      69.6,
+      80.7
+    ]
+  }
+}
