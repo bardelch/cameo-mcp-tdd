@@ -11,6 +11,7 @@ PROBES = (
     Probe(
         id="P-SPC-001",
         family="editing",
+        status="reviewed",
         hypothesis=("Records the default property values of new elements, how Cameo stores documentation (which "
                     "comment, whether it shows among the owned elements, and whether an ordinary comment is mistaken "
                     "for it), and how multiplicity, type and aggregation are set and read (CL-SPC-001, CL-SPC-002)."),
@@ -57,6 +58,7 @@ return __json(out)
     Probe(
         id="P-STR-001",
         family="editing",
+        status="reviewed",
         hypothesis=("Records the tags of the SysML type stereotypes, inherited ones included (Requirement's Id and Text), "
                     "their types, the value a new Requirement gets, how strings, booleans and enumeration literals are "
                     "written and read, and what applying a stereotype to the wrong metaclass or a second SysML type "
@@ -105,6 +107,7 @@ return __json(out)
     Probe(
         id="P-STR-002",
         family="editing",
+        status="reviewed",
         hypothesis=("A Profile made in the model can be applied to a Package, and a Stereotype's metaclasses can be set by "
                     "name; a stereotype defined that way can then be applied (CL-STR-002, CL-SPC-002 metaclasses, "
                     "CL-STR-001 B3)."),
@@ -139,6 +142,7 @@ return __json(out)
     Probe(
         id="P-STM-001",
         family="editing",
+        status="reviewed",
         hypothesis=("A Transition is owned by its Region and takes a name, signal, change and time triggers, a guard and an "
                     "opaque effect; a State takes opaque entry, do and exit behaviours. Records who owns the events and "
                     "behaviours, what removing a trigger leaves behind, and what deleting a State does to its transitions "

@@ -20,7 +20,7 @@ from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _
 
 PHASE3_FAULTS = (
     "ignore_unknown_property", "partial_specification", "rename_follows", "lower_above_upper", "any_reference",
-    "omit_unset_properties", "apply_wrong_stereotype", "ignore_unknown_tag", "stereotype_keeps_type",
+    "omit_unset_properties", "apply_wrong_stereotype", "cameo_decides_the_fit", "ignore_unknown_tag", "stereotype_keeps_type",
     "transition_across_regions", "unnamed_transition", "triggers_append", "behaviors_clear_unspecified",
     "tree_ignores_depth", "save_without_guard",
     "new_requirement_loses_id", "list_tagged_values", "guard_left_behind",
@@ -286,7 +286,10 @@ class Phase3Mixin:
             if not self.sysml or name not in SYSML_TYPES or body.get("profile", "SysML") != "SysML":
                 raise ApiError("STEREOTYPE_NOT_FOUND", "no such stereotype",
                                {"stereotype": name, "profile": body.get("profile")})
-            if element["type"] not in (name, BASE_METACLASS[name]) and "apply_wrong_stereotype" not in self.faults:
+            fits = element["type"] in (name, BASE_METACLASS[name])         # CL-STR-001 B3: narrower than Cameo's own check
+            if "cameo_decides_the_fit" in self.faults:
+                fits = fits or (BASE_METACLASS[name], element["type"]) in {("Class", "Activity"), ("DataType", "Enumeration"), ("Property", "Port")}
+            if not fits and "apply_wrong_stereotype" not in self.faults:
                 raise _not_applicable(element, name)
             values = body.get("values", {})
             for tag in sorted(values):

@@ -1,0 +1,429 @@
+{
+  "clauses": [
+    "CL-STM-001",
+    "CL-STM-002",
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "95441c47225b7bc3",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "editing",
+  "hypothesis": "A Transition is owned by its Region and takes a name, signal, change and time triggers, a guard and an opaque effect; a State takes opaque entry, do and exit behaviours. Records who owns the events and behaviours, what removing a trigger leaves behind, and what deleting a State does to its transitions (CL-STM-001, CL-STM-002, CL-ELM-003 B3).",
+  "probe_id": "P-STM-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "state-machine-detail",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterDeletingOn": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "State:Off",
+              "Signal:Go"
+            ],
+            "afterDeletingSignal": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "Transition:Off to On",
+              "Constraint:Off to On guard",
+              "LiteralString:",
+              "Trigger:Go",
+              "Trigger:key",
+              "Trigger:after 5 s",
+              "OpaqueBehavior:Off to On effect",
+              "State:Off",
+              "State:On",
+              "OpaqueBehavior:On entry",
+              "OpaqueBehavior:On exit",
+              "OpaqueBehavior:On do",
+              "SignalEvent:Go event",
+              "ChangeEvent:key event",
+              "LiteralString:",
+              "TimeEvent:time event",
+              "TimeExpression:",
+              "LiteralString:"
+            ],
+            "afterRemovingATrigger": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "Transition:Off to On",
+              "Constraint:Off to On guard",
+              "LiteralString:",
+              "Trigger:key",
+              "Trigger:after 5 s",
+              "OpaqueBehavior:Off to On effect",
+              "State:Off",
+              "State:On",
+              "OpaqueBehavior:On entry",
+              "OpaqueBehavior:On exit",
+              "OpaqueBehavior:On do",
+              "Signal:Go",
+              "ChangeEvent:key event",
+              "LiteralString:",
+              "TimeEvent:time event",
+              "TimeExpression:",
+              "LiteralString:"
+            ],
+            "changeTrigger": "ok",
+            "doActivity": "ok",
+            "effect": "ok",
+            "entry": "ok",
+            "exit": "ok",
+            "guard": "ok",
+            "ok": true,
+            "signalTrigger": "ok",
+            "timeTrigger": "ok",
+            "transition": "ok",
+            "transitionOwner": "Region:M region",
+            "tree": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "Transition:Off to On",
+              "Constraint:Off to On guard",
+              "LiteralString:",
+              "Trigger:Go",
+              "Trigger:key",
+              "Trigger:after 5 s",
+              "OpaqueBehavior:Off to On effect",
+              "State:Off",
+              "State:On",
+              "OpaqueBehavior:On entry",
+              "OpaqueBehavior:On exit",
+              "OpaqueBehavior:On do",
+              "Signal:Go",
+              "SignalEvent:Go event",
+              "ChangeEvent:key event",
+              "LiteralString:",
+              "TimeEvent:time event",
+              "TimeExpression:",
+              "LiteralString:"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_stm001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "state-machine-detail",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterDeletingOn": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "State:Off",
+              "Signal:Go"
+            ],
+            "afterDeletingSignal": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "Transition:Off to On",
+              "Constraint:Off to On guard",
+              "LiteralString:",
+              "Trigger:Go",
+              "Trigger:key",
+              "Trigger:after 5 s",
+              "OpaqueBehavior:Off to On effect",
+              "State:Off",
+              "State:On",
+              "OpaqueBehavior:On entry",
+              "OpaqueBehavior:On exit",
+              "OpaqueBehavior:On do",
+              "SignalEvent:Go event",
+              "ChangeEvent:key event",
+              "LiteralString:",
+              "TimeEvent:time event",
+              "TimeExpression:",
+              "LiteralString:"
+            ],
+            "afterRemovingATrigger": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "Transition:Off to On",
+              "Constraint:Off to On guard",
+              "LiteralString:",
+              "Trigger:key",
+              "Trigger:after 5 s",
+              "OpaqueBehavior:Off to On effect",
+              "State:Off",
+              "State:On",
+              "OpaqueBehavior:On entry",
+              "OpaqueBehavior:On exit",
+              "OpaqueBehavior:On do",
+              "Signal:Go",
+              "ChangeEvent:key event",
+              "LiteralString:",
+              "TimeEvent:time event",
+              "TimeExpression:",
+              "LiteralString:"
+            ],
+            "changeTrigger": "ok",
+            "doActivity": "ok",
+            "effect": "ok",
+            "entry": "ok",
+            "exit": "ok",
+            "guard": "ok",
+            "ok": true,
+            "signalTrigger": "ok",
+            "timeTrigger": "ok",
+            "transition": "ok",
+            "transitionOwner": "Region:M region",
+            "tree": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "Transition:Off to On",
+              "Constraint:Off to On guard",
+              "LiteralString:",
+              "Trigger:Go",
+              "Trigger:key",
+              "Trigger:after 5 s",
+              "OpaqueBehavior:Off to On effect",
+              "State:Off",
+              "State:On",
+              "OpaqueBehavior:On entry",
+              "OpaqueBehavior:On exit",
+              "OpaqueBehavior:On do",
+              "Signal:Go",
+              "SignalEvent:Go event",
+              "ChangeEvent:key event",
+              "LiteralString:",
+              "TimeEvent:time event",
+              "TimeExpression:",
+              "LiteralString:"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_stm001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "state-machine-detail",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterDeletingOn": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "State:Off",
+              "Signal:Go"
+            ],
+            "afterDeletingSignal": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "Transition:Off to On",
+              "Constraint:Off to On guard",
+              "LiteralString:",
+              "Trigger:Go",
+              "Trigger:key",
+              "Trigger:after 5 s",
+              "OpaqueBehavior:Off to On effect",
+              "State:Off",
+              "State:On",
+              "OpaqueBehavior:On entry",
+              "OpaqueBehavior:On exit",
+              "OpaqueBehavior:On do",
+              "SignalEvent:Go event",
+              "ChangeEvent:key event",
+              "LiteralString:",
+              "TimeEvent:time event",
+              "TimeExpression:",
+              "LiteralString:"
+            ],
+            "afterRemovingATrigger": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "Transition:Off to On",
+              "Constraint:Off to On guard",
+              "LiteralString:",
+              "Trigger:key",
+              "Trigger:after 5 s",
+              "OpaqueBehavior:Off to On effect",
+              "State:Off",
+              "State:On",
+              "OpaqueBehavior:On entry",
+              "OpaqueBehavior:On exit",
+              "OpaqueBehavior:On do",
+              "Signal:Go",
+              "ChangeEvent:key event",
+              "LiteralString:",
+              "TimeEvent:time event",
+              "TimeExpression:",
+              "LiteralString:"
+            ],
+            "changeTrigger": "ok",
+            "doActivity": "ok",
+            "effect": "ok",
+            "entry": "ok",
+            "exit": "ok",
+            "guard": "ok",
+            "ok": true,
+            "signalTrigger": "ok",
+            "timeTrigger": "ok",
+            "transition": "ok",
+            "transitionOwner": "Region:M region",
+            "tree": [
+              "Package:__probe_stm001__",
+              "StateMachine:M",
+              "Region:M region",
+              "Transition:Off to On",
+              "Constraint:Off to On guard",
+              "LiteralString:",
+              "Trigger:Go",
+              "Trigger:key",
+              "Trigger:after 5 s",
+              "OpaqueBehavior:Off to On effect",
+              "State:Off",
+              "State:On",
+              "OpaqueBehavior:On entry",
+              "OpaqueBehavior:On exit",
+              "OpaqueBehavior:On do",
+              "Signal:Go",
+              "SignalEvent:Go event",
+              "ChangeEvent:key event",
+              "LiteralString:",
+              "TimeEvent:time event",
+              "TimeExpression:",
+              "LiteralString:"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_stm001__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:state-machine-detail": [
+      139.4,
+      140.9,
+      251.0
+    ],
+    "teardown:cleanup-probe-elements": [
+      68.5,
+      76.3,
+      142.9
+    ]
+  }
+}

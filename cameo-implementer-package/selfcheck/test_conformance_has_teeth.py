@@ -123,6 +123,7 @@ class ConformanceHasTeeth(unittest.TestCase):
         "any_reference": ("uml-project", "t_spc_002_03"),
         "apply_wrong_stereotype": ("sysml-project", "t_str_001_03"),
         "ignore_unknown_tag": ("sysml-project", "t_str_001_04"),
+        "cameo_decides_the_fit": ("sysml-project", "t_str_001_10"),
         "stereotype_keeps_type": ("sysml-project", "t_str_001_01"),
         "transition_across_regions": ("uml-project", "t_stm_001_02"),
         "unnamed_transition": ("uml-project", "t_stm_001_01"),

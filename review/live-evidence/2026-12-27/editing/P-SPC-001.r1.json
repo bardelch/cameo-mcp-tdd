@@ -1,0 +1,416 @@
+{
+  "clauses": [
+    "CL-SPC-001",
+    "CL-SPC-002"
+  ],
+  "differing_steps": [],
+  "digest": "7422d78bb214cfab",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "editing",
+  "hypothesis": "Records the default property values of new elements, how Cameo stores documentation (which comment, whether it shows among the owned elements, and whether an ordinary comment is mistaken for it), and how multiplicity, type and aggregation are set and read (CL-SPC-001, CL-SPC-002).",
+  "probe_id": "P-SPC-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "specification",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "abstractDefault": false,
+            "addSubject": "ok",
+            "afterNumbers": {
+              "aggregation": "none",
+              "derived": false,
+              "lower": 2,
+              "owned": [
+                "LiteralInteger:",
+                "LiteralInteger:"
+              ],
+              "readOnly": false,
+              "type": "Class:D",
+              "upper": 5
+            },
+            "afterText": {
+              "aggregation": "none",
+              "derived": false,
+              "lower": 0,
+              "owned": [
+                "LiteralInteger:",
+                "LiteralUnlimitedNatural:"
+              ],
+              "readOnly": false,
+              "type": "Class:D",
+              "upper": -1
+            },
+            "clearDoc": "ok",
+            "comments": [
+              "the documentation",
+              "ordinary note"
+            ],
+            "commentsAfterClear": [
+              "ordinary note"
+            ],
+            "constraintOwned": [
+              "LiteralString:"
+            ],
+            "constraintText": "ok",
+            "defaults": {
+              "aggregation": "none",
+              "derived": false,
+              "lower": 1,
+              "owned": [],
+              "readOnly": false,
+              "type": null,
+              "upper": 1
+            },
+            "docAfter": {
+              "coreHelper": "the documentation",
+              "modelHelper": "the documentation"
+            },
+            "docBefore": {
+              "coreHelper": "",
+              "modelHelper": ""
+            },
+            "ok": true,
+            "ownedAfterDoc": [
+              "Comment:",
+              "Comment:",
+              "Property:p"
+            ],
+            "setDoc": {
+              "coreHelper": "ok",
+              "modelHelper": "ok"
+            },
+            "setMultiplicityNumbers": "ok",
+            "setMultiplicityText": "ok",
+            "setType": "ok",
+            "subjects": [
+              "Class:C"
+            ],
+            "tree": [
+              "Package:__probe_spc001__",
+              "Class:C",
+              "Comment:",
+              "Property:p",
+              "LiteralInteger:",
+              "LiteralInteger:",
+              "Constraint:K",
+              "LiteralString:",
+              "Class:D",
+              "UseCase:U"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_spc001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "specification",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "abstractDefault": false,
+            "addSubject": "ok",
+            "afterNumbers": {
+              "aggregation": "none",
+              "derived": false,
+              "lower": 2,
+              "owned": [
+                "LiteralInteger:",
+                "LiteralInteger:"
+              ],
+              "readOnly": false,
+              "type": "Class:D",
+              "upper": 5
+            },
+            "afterText": {
+              "aggregation": "none",
+              "derived": false,
+              "lower": 0,
+              "owned": [
+                "LiteralInteger:",
+                "LiteralUnlimitedNatural:"
+              ],
+              "readOnly": false,
+              "type": "Class:D",
+              "upper": -1
+            },
+            "clearDoc": "ok",
+            "comments": [
+              "the documentation",
+              "ordinary note"
+            ],
+            "commentsAfterClear": [
+              "ordinary note"
+            ],
+            "constraintOwned": [
+              "LiteralString:"
+            ],
+            "constraintText": "ok",
+            "defaults": {
+              "aggregation": "none",
+              "derived": false,
+              "lower": 1,
+              "owned": [],
+              "readOnly": false,
+              "type": null,
+              "upper": 1
+            },
+            "docAfter": {
+              "coreHelper": "the documentation",
+              "modelHelper": "the documentation"
+            },
+            "docBefore": {
+              "coreHelper": "",
+              "modelHelper": ""
+            },
+            "ok": true,
+            "ownedAfterDoc": [
+              "Comment:",
+              "Comment:",
+              "Property:p"
+            ],
+            "setDoc": {
+              "coreHelper": "ok",
+              "modelHelper": "ok"
+            },
+            "setMultiplicityNumbers": "ok",
+            "setMultiplicityText": "ok",
+            "setType": "ok",
+            "subjects": [
+              "Class:C"
+            ],
+            "tree": [
+              "Package:__probe_spc001__",
+              "Class:C",
+              "Comment:",
+              "Property:p",
+              "LiteralInteger:",
+              "LiteralInteger:",
+              "Constraint:K",
+              "LiteralString:",
+              "Class:D",
+              "UseCase:U"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_spc001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "specification",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "abstractDefault": false,
+            "addSubject": "ok",
+            "afterNumbers": {
+              "aggregation": "none",
+              "derived": false,
+              "lower": 2,
+              "owned": [
+                "LiteralInteger:",
+                "LiteralInteger:"
+              ],
+              "readOnly": false,
+              "type": "Class:D",
+              "upper": 5
+            },
+            "afterText": {
+              "aggregation": "none",
+              "derived": false,
+              "lower": 0,
+              "owned": [
+                "LiteralInteger:",
+                "LiteralUnlimitedNatural:"
+              ],
+              "readOnly": false,
+              "type": "Class:D",
+              "upper": -1
+            },
+            "clearDoc": "ok",
+            "comments": [
+              "the documentation",
+              "ordinary note"
+            ],
+            "commentsAfterClear": [
+              "ordinary note"
+            ],
+            "constraintOwned": [
+              "LiteralString:"
+            ],
+            "constraintText": "ok",
+            "defaults": {
+              "aggregation": "none",
+              "derived": false,
+              "lower": 1,
+              "owned": [],
+              "readOnly": false,
+              "type": null,
+              "upper": 1
+            },
+            "docAfter": {
+              "coreHelper": "the documentation",
+              "modelHelper": "the documentation"
+            },
+            "docBefore": {
+              "coreHelper": "",
+              "modelHelper": ""
+            },
+            "ok": true,
+            "ownedAfterDoc": [
+              "Comment:",
+              "Comment:",
+              "Property:p"
+            ],
+            "setDoc": {
+              "coreHelper": "ok",
+              "modelHelper": "ok"
+            },
+            "setMultiplicityNumbers": "ok",
+            "setMultiplicityText": "ok",
+            "setType": "ok",
+            "subjects": [
+              "Class:C"
+            ],
+            "tree": [
+              "Package:__probe_spc001__",
+              "Class:C",
+              "Comment:",
+              "Property:p",
+              "LiteralInteger:",
+              "LiteralInteger:",
+              "Constraint:K",
+              "LiteralString:",
+              "Class:D",
+              "UseCase:U"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_spc001__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:specification": [
+      129.4,
+      139.7,
+      196.0
+    ],
+    "teardown:cleanup-probe-elements": [
+      64.1,
+      65.5,
+      83.8
+    ]
+  }
+}

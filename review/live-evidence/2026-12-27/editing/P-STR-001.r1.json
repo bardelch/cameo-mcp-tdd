@@ -1,0 +1,589 @@
+{
+  "clauses": [
+    "CL-STR-001",
+    "CL-SPC-001"
+  ],
+  "differing_steps": [],
+  "digest": "5ed11e5405c197f9",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "editing",
+  "hypothesis": "Records the tags of the SysML type stereotypes, inherited ones included (Requirement's Id and Text), their types, the value a new Requirement gets, how strings, booleans and enumeration literals are written and read, and what applying a stereotype to the wrong metaclass or a second SysML type does (CL-STR-001).",
+  "probe_id": "P-STR-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "stereotypes-and-tags",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterSet": {
+              "Id": [
+                "R-1"
+              ],
+              "Text": [
+                "It shall start."
+              ]
+            },
+            "applyRequirement": "ok",
+            "blockOnPackage": "ok",
+            "canApplyBlockToPackage": false,
+            "clearText": "ok",
+            "directionAfterText": [
+              "EnumerationLiteral:out"
+            ],
+            "directionAsText": "ok",
+            "directionDefault": [],
+            "humanTypeOfBoth": "Block",
+            "humanTypes": {
+              "block": "Block",
+              "flow": "Flow Property"
+            },
+            "newRequirement": {
+              "Id": [],
+              "Text": []
+            },
+            "numberForText": "ok",
+            "ok": true,
+            "secondSysmlType": "ok",
+            "setId": "ok",
+            "setText": "ok",
+            "stereotypesOfBoth": [
+              "Block",
+              "Requirement"
+            ],
+            "tags": {
+              "Block": {
+                "all": [
+                  "base_Class",
+                  "isEncapsulated"
+                ],
+                "own": [
+                  "base_Class:Class:Class",
+                  "isEncapsulated:PrimitiveType:Boolean"
+                ],
+                "parents": []
+              },
+              "ConstraintBlock": {
+                "all": [
+                  "base_Class",
+                  "base_Class",
+                  "isEncapsulated"
+                ],
+                "own": [
+                  "base_Class:Class:Class"
+                ],
+                "parents": [
+                  "Stereotype:Block"
+                ]
+              },
+              "FlowProperty": {
+                "all": [
+                  "base_Property",
+                  "direction"
+                ],
+                "own": [
+                  "base_Property:Class:Property",
+                  "direction:Enumeration:FlowDirectionKind"
+                ],
+                "parents": []
+              },
+              "InterfaceBlock": {
+                "all": [
+                  "base_Class",
+                  "isEncapsulated"
+                ],
+                "own": [],
+                "parents": [
+                  "Stereotype:Block"
+                ]
+              },
+              "Requirement": {
+                "all": [
+                  "Derived",
+                  "DerivedFrom",
+                  "Id",
+                  "Master",
+                  "RefinedBy",
+                  "SatisfiedBy",
+                  "Text",
+                  "TracedTo",
+                  "VerifiedBy",
+                  "base_Class",
+                  "base_NamedElement"
+                ],
+                "own": [
+                  "base_Class:Class:Class"
+                ],
+                "parents": [
+                  "Stereotype:AbstractRequirement"
+                ]
+              },
+              "ValueType": {
+                "all": [
+                  "base_DataType",
+                  "quantityKind",
+                  "unit"
+                ],
+                "own": [
+                  "base_DataType:Class:DataType",
+                  "quantityKind:Class:InstanceSpecification",
+                  "unit:Class:InstanceSpecification"
+                ],
+                "parents": []
+              }
+            },
+            "textAfterClear": [],
+            "textAfterNumber": [
+              "5"
+            ],
+            "treeAfterClose": [
+              "Package:__probe_str001__",
+              "Class:R",
+              "StringTaggedValue:",
+              "Class:B",
+              "Property:f",
+              "ElementTaggedValue:"
+            ],
+            "unknownTag": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_str001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "stereotypes-and-tags",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterSet": {
+              "Id": [
+                "R-1"
+              ],
+              "Text": [
+                "It shall start."
+              ]
+            },
+            "applyRequirement": "ok",
+            "blockOnPackage": "ok",
+            "canApplyBlockToPackage": false,
+            "clearText": "ok",
+            "directionAfterText": [
+              "EnumerationLiteral:out"
+            ],
+            "directionAsText": "ok",
+            "directionDefault": [],
+            "humanTypeOfBoth": "Block",
+            "humanTypes": {
+              "block": "Block",
+              "flow": "Flow Property"
+            },
+            "newRequirement": {
+              "Id": [],
+              "Text": []
+            },
+            "numberForText": "ok",
+            "ok": true,
+            "secondSysmlType": "ok",
+            "setId": "ok",
+            "setText": "ok",
+            "stereotypesOfBoth": [
+              "Block",
+              "Requirement"
+            ],
+            "tags": {
+              "Block": {
+                "all": [
+                  "base_Class",
+                  "isEncapsulated"
+                ],
+                "own": [
+                  "base_Class:Class:Class",
+                  "isEncapsulated:PrimitiveType:Boolean"
+                ],
+                "parents": []
+              },
+              "ConstraintBlock": {
+                "all": [
+                  "base_Class",
+                  "base_Class",
+                  "isEncapsulated"
+                ],
+                "own": [
+                  "base_Class:Class:Class"
+                ],
+                "parents": [
+                  "Stereotype:Block"
+                ]
+              },
+              "FlowProperty": {
+                "all": [
+                  "base_Property",
+                  "direction"
+                ],
+                "own": [
+                  "base_Property:Class:Property",
+                  "direction:Enumeration:FlowDirectionKind"
+                ],
+                "parents": []
+              },
+              "InterfaceBlock": {
+                "all": [
+                  "base_Class",
+                  "isEncapsulated"
+                ],
+                "own": [],
+                "parents": [
+                  "Stereotype:Block"
+                ]
+              },
+              "Requirement": {
+                "all": [
+                  "Derived",
+                  "DerivedFrom",
+                  "Id",
+                  "Master",
+                  "RefinedBy",
+                  "SatisfiedBy",
+                  "Text",
+                  "TracedTo",
+                  "VerifiedBy",
+                  "base_Class",
+                  "base_NamedElement"
+                ],
+                "own": [
+                  "base_Class:Class:Class"
+                ],
+                "parents": [
+                  "Stereotype:AbstractRequirement"
+                ]
+              },
+              "ValueType": {
+                "all": [
+                  "base_DataType",
+                  "quantityKind",
+                  "unit"
+                ],
+                "own": [
+                  "base_DataType:Class:DataType",
+                  "quantityKind:Class:InstanceSpecification",
+                  "unit:Class:InstanceSpecification"
+                ],
+                "parents": []
+              }
+            },
+            "textAfterClear": [],
+            "textAfterNumber": [
+              "5"
+            ],
+            "treeAfterClose": [
+              "Package:__probe_str001__",
+              "Class:R",
+              "StringTaggedValue:",
+              "Class:B",
+              "Property:f",
+              "ElementTaggedValue:"
+            ],
+            "unknownTag": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_str001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "stereotypes-and-tags",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterSet": {
+              "Id": [
+                "R-1"
+              ],
+              "Text": [
+                "It shall start."
+              ]
+            },
+            "applyRequirement": "ok",
+            "blockOnPackage": "ok",
+            "canApplyBlockToPackage": false,
+            "clearText": "ok",
+            "directionAfterText": [
+              "EnumerationLiteral:out"
+            ],
+            "directionAsText": "ok",
+            "directionDefault": [],
+            "humanTypeOfBoth": "Block",
+            "humanTypes": {
+              "block": "Block",
+              "flow": "Flow Property"
+            },
+            "newRequirement": {
+              "Id": [],
+              "Text": []
+            },
+            "numberForText": "ok",
+            "ok": true,
+            "secondSysmlType": "ok",
+            "setId": "ok",
+            "setText": "ok",
+            "stereotypesOfBoth": [
+              "Block",
+              "Requirement"
+            ],
+            "tags": {
+              "Block": {
+                "all": [
+                  "base_Class",
+                  "isEncapsulated"
+                ],
+                "own": [
+                  "base_Class:Class:Class",
+                  "isEncapsulated:PrimitiveType:Boolean"
+                ],
+                "parents": []
+              },
+              "ConstraintBlock": {
+                "all": [
+                  "base_Class",
+                  "base_Class",
+                  "isEncapsulated"
+                ],
+                "own": [
+                  "base_Class:Class:Class"
+                ],
+                "parents": [
+                  "Stereotype:Block"
+                ]
+              },
+              "FlowProperty": {
+                "all": [
+                  "base_Property",
+                  "direction"
+                ],
+                "own": [
+                  "base_Property:Class:Property",
+                  "direction:Enumeration:FlowDirectionKind"
+                ],
+                "parents": []
+              },
+              "InterfaceBlock": {
+                "all": [
+                  "base_Class",
+                  "isEncapsulated"
+                ],
+                "own": [],
+                "parents": [
+                  "Stereotype:Block"
+                ]
+              },
+              "Requirement": {
+                "all": [
+                  "Derived",
+                  "DerivedFrom",
+                  "Id",
+                  "Master",
+                  "RefinedBy",
+                  "SatisfiedBy",
+                  "Text",
+                  "TracedTo",
+                  "VerifiedBy",
+                  "base_Class",
+                  "base_NamedElement"
+                ],
+                "own": [
+                  "base_Class:Class:Class"
+                ],
+                "parents": [
+                  "Stereotype:AbstractRequirement"
+                ]
+              },
+              "ValueType": {
+                "all": [
+                  "base_DataType",
+                  "quantityKind",
+                  "unit"
+                ],
+                "own": [
+                  "base_DataType:Class:DataType",
+                  "quantityKind:Class:InstanceSpecification",
+                  "unit:Class:InstanceSpecification"
+                ],
+                "parents": []
+              }
+            },
+            "textAfterClear": [],
+            "textAfterNumber": [
+              "5"
+            ],
+            "treeAfterClose": [
+              "Package:__probe_str001__",
+              "Class:R",
+              "StringTaggedValue:",
+              "Class:B",
+              "Property:f",
+              "ElementTaggedValue:"
+            ],
+            "unknownTag": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_str001__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:stereotypes-and-tags": [
+      133.5,
+      155.5,
+      156.2
+    ],
+    "precondition:sysml-present": [
+      39.7,
+      40.1,
+      61.0
+    ],
+    "teardown:cleanup-probe-elements": [
+      61.7,
+      69.3,
+      69.9
+    ]
+  }
+}

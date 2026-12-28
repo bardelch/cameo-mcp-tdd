@@ -52,7 +52,7 @@ def sceneWithExtra = { String n -> def s = scene(n); inSession { s.extra = makeB
 
 # Reviewed against live evidence (review/live-evidence/README.md); P-ELM-018 and P-REL-007 in part.
 REVIEWED = ("P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-ELM-019", "P-STR-003",
-            "P-REL-005", "P-REL-006", "P-REL-007", "P-STM-002")
+            "P-REL-005", "P-REL-006", "P-REL-007", "P-STM-002", "P-STR-004", "P-STR-005")
 
 
 def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe=()):
@@ -455,9 +455,9 @@ out.deletePart = [cancelled { mem.removeElement(parts[0]); out.treeAfterDelete =
   }
   out[n] = r
 }"""),
-    _probe("P-REL-009", ("CL-ELM-003", "CL-DGM-004", "CL-REL-003", "CL-REL-004"),
-           "A real delete takes the same elements as the cancelled deletes of P-REL-003, P-REL-004 and P-REL-007 showed: the traces of either "
-           "end, the flows of an action or a pin, the Connector of a part. An element shown on two diagrams goes from both. Records what is "
+    _probe("P-REL-009", ("CL-ELM-003", "CL-DGM-004", "CL-REL-003", "CL-REL-004", "CL-STM-001"),
+           "A real delete takes the same elements as the cancelled deletes of P-REL-003, P-REL-004, P-REL-007 and P-STM-001 showed: the traces "
+           "of either end, the flows of an action or a pin, the Connector of a part, the Transitions of a State; a Signal's trigger stays. An element shown on two diagrams goes from both. Records what is "
            "gone during the session and after it, and which profile each trace stereotype comes from.", r"""
 def kinds = ["Satisfy", "Verify", "DeriveReqt", "Refine", "Trace", "Allocate"]
 out.stereotypes = kinds.collectEntries { k -> [(k): read { def any = helper.getStereotype(project, k); def sys = st(k); def none = helper.getStereotype(project, k, "No Such Profile")
@@ -490,6 +490,13 @@ out.connectedPart = real { pkg, views -> def sys = makeBlock("Sys", pkg); def t 
   def parts = ["left", "right"].collect { n -> def p = add("Property", n, sys); p.setType(t); p.setAggregation(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum.COMPOSITE); return p }
   def k = ef.createConnectorInstance(); k.setName("link"); mem.addElement(k, sys); def ends = k.getEnd(); while (ends.size() < 2) { ends.add(ef.createConnectorEndInstance()) }; ends[0].setRole(parts[0]); ends[1].setRole(parts[1])
   return parts[0] }
+def machine = { pkg -> def m = add("StateMachine", "M", pkg); def r = m.getRegion().isEmpty() ? add("Region", "M region", m) : m.getRegion().iterator().next(); r.setName("M region")
+  def a = add("State", "Off", r); def b = add("State", "On", r); def sig = add("Signal", "Go", pkg)
+  def t = ef.createTransitionInstance(); t.setName("Off to On"); mem.addElement(t, r); t.setSource(a); t.setTarget(b)
+  def e = add("SignalEvent", "Go event", pkg); e.setSignal(sig); def g = ef.createTriggerInstance(); g.setName("Go"); g.setEvent(e); mem.addElement(g, t)
+  return [state: b, signal: sig] }
+out.stateOfTransition = real { pkg, views -> machine(pkg).state }
+out.signalOfTrigger = real { pkg, views -> machine(pkg).signal }
 out.onTwoDiagrams = real { pkg, views -> def a = makeBlock("Vehicle", pkg); def b = makeBlock("Car", pkg); generalize(b, a)
   ["D1", "D2"].each { n -> def d = mem.createDiagram(BDD, pkg); d.setName(n); def dpe = open(d); views << dpe
     pem.createShapeElement(a, dpe, true, P(100, 50)); pem.createShapeElement(b, dpe, true, P(100, 300)) }

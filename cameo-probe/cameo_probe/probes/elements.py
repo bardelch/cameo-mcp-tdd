@@ -564,6 +564,7 @@ return __json(out)
     Probe(
         id="P-ELM-014",
         family="elements",
+        status="reviewed",
         hypothesis=("Records how Cameo builds state machines (CL-ELM-001 B12): how many Regions a StateMachine "
                     "has straight from the factory, whether a Region can be owned by a StateMachine and by a "
                     "State, whether a State goes into a nested Region, the default kind of a new Pseudostate, "

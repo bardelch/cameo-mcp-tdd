@@ -1,0 +1,622 @@
+{
+  "clauses": [
+    "CL-STR-001",
+    "CL-SPC-001"
+  ],
+  "differing_steps": [],
+  "digest": "4537d00c8eb7c4fd",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Records how to tell a stereotype's real tags from Cameo's internal ones (base_Class) and its computed ones (SatisfiedBy), and how boolean, number, element and many-valued tags are written and read back.",
+  "probe_id": "P-STR-004",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "children": [
+              "StringTaggedValue:",
+              "IntegerTaggedValue:",
+              "BooleanTaggedValue:",
+              "RealTaggedValue:",
+              "StringTaggedValue:",
+              "ElementTaggedValue:"
+            ],
+            "manySetup": "ok",
+            "ok": true,
+            "tagBoolean": [
+              "ok",
+              [
+                "Boolean:true"
+              ]
+            ],
+            "tagElement": [
+              "ok",
+              [
+                "ClassImpl:Other"
+              ]
+            ],
+            "tagInteger": [
+              "ok",
+              [
+                "Integer:7"
+              ]
+            ],
+            "tagMany": [
+              "ok",
+              [
+                "String:a",
+                "String:b"
+              ]
+            ],
+            "tagReal": [
+              "ok",
+              [
+                "Double:1.5"
+              ]
+            ],
+            "tagString": [
+              "ok",
+              [
+                "String:text"
+              ]
+            ],
+            "tagsOf": {
+              "Block": [
+                [
+                  "base_Class",
+                  "derived false",
+                  "extension end true"
+                ],
+                [
+                  "isEncapsulated",
+                  "derived false",
+                  "extension end false"
+                ]
+              ],
+              "FlowProperty": [
+                [
+                  "base_Property",
+                  "derived false",
+                  "extension end true"
+                ],
+                [
+                  "direction",
+                  "derived false",
+                  "extension end false"
+                ]
+              ],
+              "Requirement": [
+                [
+                  "Derived",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "DerivedFrom",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "Id",
+                  "derived false",
+                  "extension end false"
+                ],
+                [
+                  "Master",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "RefinedBy",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "SatisfiedBy",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "Text",
+                  "derived false",
+                  "extension end false"
+                ],
+                [
+                  "TracedTo",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "VerifiedBy",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "base_Class",
+                  "derived false",
+                  "extension end true"
+                ],
+                [
+                  "base_NamedElement",
+                  "derived false",
+                  "extension end true"
+                ]
+              ]
+            },
+            "type Boolean": "PrimitiveType:Boolean",
+            "type Integer": "PrimitiveType:Integer",
+            "type Real": "PrimitiveType:Real",
+            "type String": "PrimitiveType:String",
+            "wrong": [
+              "threw java.lang.IllegalArgumentException",
+              [
+                "Integer:7"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_str004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "children": [
+              "StringTaggedValue:",
+              "IntegerTaggedValue:",
+              "BooleanTaggedValue:",
+              "RealTaggedValue:",
+              "StringTaggedValue:",
+              "ElementTaggedValue:"
+            ],
+            "manySetup": "ok",
+            "ok": true,
+            "tagBoolean": [
+              "ok",
+              [
+                "Boolean:true"
+              ]
+            ],
+            "tagElement": [
+              "ok",
+              [
+                "ClassImpl:Other"
+              ]
+            ],
+            "tagInteger": [
+              "ok",
+              [
+                "Integer:7"
+              ]
+            ],
+            "tagMany": [
+              "ok",
+              [
+                "String:a",
+                "String:b"
+              ]
+            ],
+            "tagReal": [
+              "ok",
+              [
+                "Double:1.5"
+              ]
+            ],
+            "tagString": [
+              "ok",
+              [
+                "String:text"
+              ]
+            ],
+            "tagsOf": {
+              "Block": [
+                [
+                  "base_Class",
+                  "derived false",
+                  "extension end true"
+                ],
+                [
+                  "isEncapsulated",
+                  "derived false",
+                  "extension end false"
+                ]
+              ],
+              "FlowProperty": [
+                [
+                  "base_Property",
+                  "derived false",
+                  "extension end true"
+                ],
+                [
+                  "direction",
+                  "derived false",
+                  "extension end false"
+                ]
+              ],
+              "Requirement": [
+                [
+                  "Derived",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "DerivedFrom",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "Id",
+                  "derived false",
+                  "extension end false"
+                ],
+                [
+                  "Master",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "RefinedBy",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "SatisfiedBy",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "Text",
+                  "derived false",
+                  "extension end false"
+                ],
+                [
+                  "TracedTo",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "VerifiedBy",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "base_Class",
+                  "derived false",
+                  "extension end true"
+                ],
+                [
+                  "base_NamedElement",
+                  "derived false",
+                  "extension end true"
+                ]
+              ]
+            },
+            "type Boolean": "PrimitiveType:Boolean",
+            "type Integer": "PrimitiveType:Integer",
+            "type Real": "PrimitiveType:Real",
+            "type String": "PrimitiveType:String",
+            "wrong": [
+              "threw java.lang.IllegalArgumentException",
+              [
+                "Integer:7"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_str004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "children": [
+              "StringTaggedValue:",
+              "IntegerTaggedValue:",
+              "BooleanTaggedValue:",
+              "RealTaggedValue:",
+              "StringTaggedValue:",
+              "ElementTaggedValue:"
+            ],
+            "manySetup": "ok",
+            "ok": true,
+            "tagBoolean": [
+              "ok",
+              [
+                "Boolean:true"
+              ]
+            ],
+            "tagElement": [
+              "ok",
+              [
+                "ClassImpl:Other"
+              ]
+            ],
+            "tagInteger": [
+              "ok",
+              [
+                "Integer:7"
+              ]
+            ],
+            "tagMany": [
+              "ok",
+              [
+                "String:a",
+                "String:b"
+              ]
+            ],
+            "tagReal": [
+              "ok",
+              [
+                "Double:1.5"
+              ]
+            ],
+            "tagString": [
+              "ok",
+              [
+                "String:text"
+              ]
+            ],
+            "tagsOf": {
+              "Block": [
+                [
+                  "base_Class",
+                  "derived false",
+                  "extension end true"
+                ],
+                [
+                  "isEncapsulated",
+                  "derived false",
+                  "extension end false"
+                ]
+              ],
+              "FlowProperty": [
+                [
+                  "base_Property",
+                  "derived false",
+                  "extension end true"
+                ],
+                [
+                  "direction",
+                  "derived false",
+                  "extension end false"
+                ]
+              ],
+              "Requirement": [
+                [
+                  "Derived",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "DerivedFrom",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "Id",
+                  "derived false",
+                  "extension end false"
+                ],
+                [
+                  "Master",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "RefinedBy",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "SatisfiedBy",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "Text",
+                  "derived false",
+                  "extension end false"
+                ],
+                [
+                  "TracedTo",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "VerifiedBy",
+                  "derived true",
+                  "extension end false"
+                ],
+                [
+                  "base_Class",
+                  "derived false",
+                  "extension end true"
+                ],
+                [
+                  "base_NamedElement",
+                  "derived false",
+                  "extension end true"
+                ]
+              ]
+            },
+            "type Boolean": "PrimitiveType:Boolean",
+            "type Integer": "PrimitiveType:Integer",
+            "type Real": "PrimitiveType:Real",
+            "type String": "PrimitiveType:String",
+            "wrong": [
+              "threw java.lang.IllegalArgumentException",
+              [
+                "Integer:7"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_str004__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      477.9,
+      628.5,
+      685.3
+    ],
+    "precondition:sysml-present": [
+      52.5,
+      88.7,
+      98.5
+    ],
+    "teardown:cleanup-probe-elements": [
+      142.8,
+      167.7,
+      271.3
+    ]
+  }
+}

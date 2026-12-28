@@ -1,0 +1,238 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "0bc0641a58c9cc19",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "elements",
+  "hypothesis": "Records how Cameo builds state machines (CL-ELM-001 B12): how many Regions a StateMachine has straight from the factory, whether a Region can be owned by a StateMachine and by a State, whether a State goes into a nested Region, the default kind of a new Pseudostate, and whether an initial pseudostate is accepted directly under a StateMachine. Everything runs in one cancelled session.",
+  "probe_id": "P-ELM-014",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "state-machine-structure",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "initialInMachine": "ok",
+            "initialInMachineIsConnectionPoint": true,
+            "initialInRegion": "ok",
+            "ok": true,
+            "pseudostateDefaultKind": "exitPoint",
+            "region": {
+              "eClass": "Region",
+              "humanType": "Region",
+              "name": ""
+            },
+            "regionInMachine": "ok",
+            "regionInState": "ok",
+            "regionUnderPackage": "threw java.lang.IllegalArgumentException",
+            "regionsAfterAdd": 1,
+            "regionsAfterRegionAdded": 2,
+            "regionsFromFactory": 1,
+            "regionsOfNewState": 0,
+            "sessionOpenAfter": false,
+            "setInitialKind": "ok",
+            "state": {
+              "eClass": "State",
+              "humanType": "State",
+              "name": "S"
+            },
+            "stateInNestedRegion": "ok",
+            "stateInRegion": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "state-machine-structure",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "initialInMachine": "ok",
+            "initialInMachineIsConnectionPoint": true,
+            "initialInRegion": "ok",
+            "ok": true,
+            "pseudostateDefaultKind": "exitPoint",
+            "region": {
+              "eClass": "Region",
+              "humanType": "Region",
+              "name": ""
+            },
+            "regionInMachine": "ok",
+            "regionInState": "ok",
+            "regionUnderPackage": "threw java.lang.IllegalArgumentException",
+            "regionsAfterAdd": 1,
+            "regionsAfterRegionAdded": 2,
+            "regionsFromFactory": 1,
+            "regionsOfNewState": 0,
+            "sessionOpenAfter": false,
+            "setInitialKind": "ok",
+            "state": {
+              "eClass": "State",
+              "humanType": "State",
+              "name": "S"
+            },
+            "stateInNestedRegion": "ok",
+            "stateInRegion": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "state-machine-structure",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "initialInMachine": "ok",
+            "initialInMachineIsConnectionPoint": true,
+            "initialInRegion": "ok",
+            "ok": true,
+            "pseudostateDefaultKind": "exitPoint",
+            "region": {
+              "eClass": "Region",
+              "humanType": "Region",
+              "name": ""
+            },
+            "regionInMachine": "ok",
+            "regionInState": "ok",
+            "regionUnderPackage": "threw java.lang.IllegalArgumentException",
+            "regionsAfterAdd": 1,
+            "regionsAfterRegionAdded": 2,
+            "regionsFromFactory": 1,
+            "regionsOfNewState": 0,
+            "sessionOpenAfter": false,
+            "setInitialKind": "ok",
+            "state": {
+              "eClass": "State",
+              "humanType": "State",
+              "name": "S"
+            },
+            "stateInNestedRegion": "ok",
+            "stateInRegion": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:state-machine-structure": [
+      90.9,
+      105.5,
+      117.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      57.2,
+      68.6,
+      72.6
+    ]
+  }
+}

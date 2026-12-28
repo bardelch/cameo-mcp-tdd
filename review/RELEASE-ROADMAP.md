@@ -102,7 +102,7 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 - **Security, blocks 0.1:** D-061. The refusal is written (G-019); P-VAL-005 must still show on a live Cameo that there is no
   other way to get stored text run.
-- Without Cameo: review the 35 probes that ran live and are not reviewed yet; settle the REF statements; build the fake
+- Without Cameo: review the 28 probes that ran live and are not reviewed yet; settle the REF statements; build the fake
   Cameo and the tests that need it.
 - With Cameo's libraries: the blind build of the Java plugin.
 - With a live Cameo: P-VAL-005, P-DGM-023, P-REL-008, P-REL-009, P-PRJ-002, P-DGM-001 on a UML project; then the plugin against the whole suite.

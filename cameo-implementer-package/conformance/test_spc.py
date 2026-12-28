@@ -213,6 +213,20 @@ class StereotypeTests(ConformanceCase):
         self.assertEqual(self.assert_ok(self.delete(req))["count"], 1)
         self.assertEqual(self.assert_ok(self.delete(req, {"allow_write": True}))["deleted_count"], 1)
 
+    @needs(SYSML, mutates=True, api=3)
+    def test_t_str_001_10_a_sysml_type_needs_its_own_base_type(self):
+        """Cameo itself would accept all of these; the element would then lose the type it reports."""
+        pkg = self.fresh_package("str")
+        cls = self.create_ok("Class", "C", pkg)["id"]
+        for type_, parent, names in (("Activity", pkg, ("Block", "Requirement", "InterfaceBlock", "ConstraintBlock")),
+                                     ("Enumeration", pkg, ("ValueType",)), ("Port", cls, ("FlowProperty",))):
+            element_id = self.create_ok(type_, "x " + type_, parent)["id"]
+            before = self.specification(element_id)
+            for name in names:
+                with self.subTest(type=type_, name=name):
+                    self.assert_error(self.stereotype(element_id, stereotype=name), "NOT_APPLICABLE", details={"type": type_, "name": name})
+                    self.assertEqual(self.specification(element_id), before)
+
     @needs("uml-project", mutates=True, api=3)
     def test_t_str_001_06_block_without_sysml(self):
         cls = self.create_ok("Class", "C", self.fresh_package("str"))["id"]
