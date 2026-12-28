@@ -12,3 +12,7 @@ Each server is kept as it was built, before those fixes, so neither is the versi
 
 The second fails 7 of today's 72 tests, all on rules that its notes led to: T-MCP-001-07 and T-VER-007-06 (the time limit
 for a check), T-VER-002-03, T-VER-003-04, T-VER-007-02, T-VER-007-05 and T-VER-007-07.
+
+The next one is the Phase 1 Java plugin. `python3 review/make_handoff.py OUT` makes its folder, outside this repository, and
+refuses if anything in it names the authors' side. Run the build in a new session started in that folder, ideally on a computer
+or account without this repository.

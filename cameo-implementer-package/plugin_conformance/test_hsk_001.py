@@ -1,10 +1,21 @@
 """CL-HSK-001 Status, where only control of Cameo can show it."""
 import os
 import shutil
+import socket
 import tempfile
 import time
 
+from contract_constants import DEFAULT_PORT
+
 from .base import PluginCase, cameo_jar
+
+
+def answers(port):
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=5).close()
+        return True
+    except OSError:
+        return False
 
 
 class StatusTests(PluginCase):
@@ -46,3 +57,33 @@ class StatusTests(PluginCase):
             self.assertIsNone(self.version(boot=True))
         with self.subTest("the lookup throws"):
             self.assertIsNone(self.version(jvm_args=["-Djava.security.manager=fakecameo.DenyCodeSource"]))
+
+    def starts(self, **launch):
+        try:
+            return self.launch("no-project", **launch)
+        except RuntimeError as exc:
+            self.fail(f"Cameo could not start the plugin: {exc}")
+
+    def test_t_hsk_001_08_a_port_it_cannot_use_does_not_disturb_cameo(self):
+        """A-006: init() returns normally, and nobody is told another port."""
+        with self.subTest("taken"), socket.socket() as other:
+            other.bind(("127.0.0.1", 0))
+            other.listen()
+            cameo = self.starts(port=other.getsockname()[1])
+            self.assertEqual(cameo.state()["sessions"], [])
+            self.doCleanups()
+        busy = answers(DEFAULT_PORT)               # by something else on this machine
+        for value in ("abc", "0", "-1", "65536", "18740.5", ""):
+            with self.subTest(port=value):
+                cameo = self.starts(jvm_args=[f"-Dcameo.mcp.port={value}"])     # the later one counts
+                self.assertEqual(cameo.state()["sessions"], [])
+                if not busy:
+                    self.assertFalse(answers(DEFAULT_PORT), "a bad value must not mean the default port")
+                self.doCleanups()
+
+    def test_t_hsk_001_09_closing_frees_the_port(self):
+        """A-006"""
+        cameo = self.launch("no-project")
+        self.assert_ok(self.get("/api/v1/status"))
+        cameo.command("close-plugin")
+        self.assertFalse(answers(cameo.port))

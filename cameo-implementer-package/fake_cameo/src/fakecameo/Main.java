@@ -21,13 +21,13 @@ import javax.swing.SwingUtilities;
  */
 public final class Main {
     private static final PrintStream OUT = System.out;
+    private static Plugin plugin;
 
     private Main() {
     }
 
     public static void main(String[] args) throws Exception {
         System.setOut(System.err);
-        Plugin plugin;
         Map<String, Object> hello = new LinkedHashMap<>();
         try {
             plugin = (Plugin) Class.forName(args[0], true, ClassLoader.getSystemClassLoader()).getDeclaredConstructor().newInstance();
@@ -61,7 +61,6 @@ public final class Main {
             }
             answer(reply);
         }
-        plugin.close();
         System.exit(0);
     }
 
@@ -97,6 +96,11 @@ public final class Main {
                 break;
             case "own-stereotype":                       // the user's own, with the name of one of SysML's
                 SwingUtilities.invokeAndWait(() -> World.plantStereotype(command[1]));
+                break;
+            case "close-plugin":                         // what Cameo does when it exits
+                if (!plugin.close()) {
+                    throw new IllegalStateException("the plugin's close() returned false");
+                }
                 break;
             case "undo":
                 SwingUtilities.invokeAndWait(World::undo);

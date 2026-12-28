@@ -38,11 +38,23 @@ public final class TestPlugin extends Plugin {
 
     @Override
     public void init() {
-        port = Integer.getInteger("cameo.mcp.port", 18740);
         try {
+            String wanted = System.getProperty("cameo.mcp.port", "18740");
+            if (Faults.on("bad_port_means_default")) {
+                port = Integer.getInteger("cameo.mcp.port", 18740);
+            } else {
+                port = Integer.parseInt(wanted);
+                if (port < 1 || port > 65535) {
+                    throw new IllegalArgumentException("not a port: " + wanted);
+                }
+            }
             server = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 0);
-        } catch (java.io.IOException e) {
-            throw new IllegalStateException(e);
+        } catch (java.io.IOException | RuntimeException e) {
+            if (Faults.on("init_throws")) {
+                throw new IllegalStateException(e);
+            }
+            System.err.println("The bridge is not running: " + e);
+            return;
         }
         threads = Executors.newCachedThreadPool();
         server.setExecutor(threads);
@@ -52,8 +64,10 @@ public final class TestPlugin extends Plugin {
 
     @Override
     public boolean close() {
-        server.stop(0);
-        threads.shutdownNow();
+        if (server != null && !Faults.on("close_keeps_serving")) {
+            server.stop(0);
+            threads.shutdownNow();
+        }
         return true;
     }
 

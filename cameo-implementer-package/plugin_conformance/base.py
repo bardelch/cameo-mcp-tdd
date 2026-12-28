@@ -85,10 +85,11 @@ class PluginCase(ConformanceCase):
         if not plugin_class():
             self.skipTest("set CAMEO_PLUGIN_CLASS and CAMEO_PLUGIN_CLASSPATH (see README)")
 
-    def launch(self, scenario: str = "sysml-project", jar: Optional[str] = None, jvm_args=(), boot: bool = False) -> FakeCameo:
+    def launch(self, scenario: str = "sysml-project", jar: Optional[str] = None, jvm_args=(), boot: bool = False,
+               port: Optional[int] = None) -> FakeCameo:
         extra = os.environ.get("CAMEO_PLUGIN_JVM_ARGS", "").split()
         self.cameo = cameo = FakeCameo(jar or cameo_jar(), plugin_class(), os.environ.get("CAMEO_PLUGIN_CLASSPATH", ""),
-                                       free_port(), scenario, suite=True, jvm_args=[*extra, *jvm_args], boot=boot)
+                                       port or free_port(), scenario, suite=True, jvm_args=[*extra, *jvm_args], boot=boot)
         self.addCleanup(cameo.stop)
         self.addCleanup(self._nothing_unmodeled, cameo)
         self.addCleanup(cameo.command, "release")

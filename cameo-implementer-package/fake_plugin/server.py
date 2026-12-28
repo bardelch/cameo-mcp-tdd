@@ -29,7 +29,7 @@ from .phase5 import PHASE5_FAULTS, PHASE5_ROUTES, Phase5Mixin
 FAULTS = (
     # v0.2
     "accept_any_type", "sysml_without_profile_ok", "check_parent_before_type",
-    "html_404", "trim_names", "bind_all_interfaces",
+    "html_404", "ignore_metaclasses", "bind_unknown_metaclass", "trim_names", "bind_all_interfaces",
     # v0.4
     "capabilities_missing_route", "decode_before_split", "template_shadows_literal",
     "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
@@ -43,7 +43,7 @@ FAULTS = (
 _CLASS_SUBTYPES = {"Block", "ConstraintBlock", "InterfaceBlock", "Requirement"}
 
 
-def validate_create(raw: bytes) -> Dict[str, Any]:
+def validate_create(raw: bytes, api_version: int = 1, faults: frozenset = frozenset()) -> Dict[str, Any]:
     """CL-ELM-001 B10: object, unknown field, then type/name/parent_id (missing, wrong_type, blank),
     then metaclasses."""
     body = _json_object(raw, REQUEST_FIELDS)
@@ -55,6 +55,8 @@ def validate_create(raw: bytes) -> Dict[str, Any]:
         value = body["metaclasses"]
         if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
             raise _invalid("wrong_type", "metaclasses")
+        if value and api_version < 3 and "ignore_metaclasses" not in faults:
+            raise _invalid("not_supported", "metaclasses")             # B13 (D-067)
     return body
 
 
@@ -180,7 +182,7 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
 
     # -- CL-ELM-001
     def create_element(self, raw: bytes) -> Tuple[int, Dict[str, Any]]:
-        body = validate_create(raw)                       # B10, and B11 step 1
+        body = validate_create(raw, self.api_version, self.faults)                       # B10, and B11 step 1
         with self.lock:                                   # B9: writes are serialized
             self._require_project()                       # B11 step 2
             kind, name, parent_id = body["type"], body["name"], body["parent_id"]
@@ -202,6 +204,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
                 # B1 / B11 step 5: never fall back to a plain UML element.
                 raise ApiError("REQUIRED_PROFILE_MISSING", f"profile for {kind} is not available",
                                {"stereotype": kind})
+            if not set(body.get("metaclasses", [])) <= set(PARENT_RULES) and "bind_unknown_metaclass" not in self.faults:
+                raise ApiError("INVALID_VALUE", "no such metaclass", {"name": "metaclasses", "reason": "not_found"})   # B13
             parent = self.elements[parent_id]
             child_meta = BASE_METACLASS.get(kind, kind)               # B6: SysML tokens use their base row
             parent_meta = BASE_METACLASS.get(parent["type"], parent["type"])

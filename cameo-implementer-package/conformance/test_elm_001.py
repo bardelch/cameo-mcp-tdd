@@ -9,7 +9,7 @@ import uuid
 
 from contract_constants import ELEMENT_FIELDS, SUPPORTED_TYPES, SYSML_TYPES
 
-from .base import ConformanceCase, declared_scenario, needs
+from .base import ConformanceCase, declared_api, declared_scenario, needs
 
 PATH = "/api/v1/elements"
 
@@ -38,6 +38,23 @@ class CreateElementTests(ConformanceCase):
         name = f"  \u00e9 {unique()}  "
         data = self.assert_ok(self.create(type="Class", name=name, parent_id=self.root_id()))
         self.assertEqual(data["name"], name)
+
+    @needs("uml-project", "sysml-project", mutates=True)
+    def test_t_elm_001_19_metaclasses_are_bound_or_refused(self):
+        """B13: never silently dropped."""
+        pkg = self.assert_ok(self.create(type="Package", name=unique(), parent_id=self.root_id()))["id"]
+        self.assert_ok(self.create(type="Stereotype", name="None", parent_id=pkg, metaclasses=[]))
+        if declared_api() < 3:
+            self.assert_error(self.create(type="Stereotype", name="S", parent_id=pkg, metaclasses=["Class"]),
+                              "INVALID_REQUEST", details={"field": "metaclasses", "reason": "not_supported"})
+        else:
+            made = self.assert_ok(self.create(type="Stereotype", name="S", parent_id=pkg, metaclasses=["Property", "Class", "Class"]))
+            spec = self.assert_ok(self.get(f"/api/v1/elements/{made['id']}/specification"))
+            self.assertEqual(spec["properties"], {"metaclasses": ["Class", "Property"]})
+            self.assert_error(self.create(type="Stereotype", name="T", parent_id=pkg, metaclasses=["Class", "Gadget"]),
+                              "INVALID_VALUE", details={"name": "metaclasses", "reason": "not_found"})
+        items = self.assert_ok(self.post("/api/v1/elements/query", {"parent_id": pkg}))["items"]
+        self.assertEqual([i["name"] for i in items], ["None"] if declared_api() < 3 else ["None", "S"])
 
     @needs("uml-project", "sysml-project", mutates=True)
     def test_t_elm_001_11_siblings_may_share_a_name(self):

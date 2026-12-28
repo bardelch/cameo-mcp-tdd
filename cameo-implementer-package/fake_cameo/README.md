@@ -34,11 +34,11 @@ The fake's types, methods, super types and checked exceptions were compared with
 ## Assumed, not seen on a live Cameo
 
 - The used profiles hold only a few stereotypes here; the real ones hold hundreds.
-- `init()` is called before a project is open.
+- `init()` is called once, before a project is open (contract A-006).
 
 ## Commands for tests
 
 `FakeCameo` in `cameo.py` starts it. It takes one command per line on stdin and answers with its state as JSON on
 stdout; it opens no port of its own. Commands: `state`, `hold-edt`, `hold-edit` (the next change of the model),
 `release`, `fail-edit N` (the N-th change from now throws), `sync`, `open-session` and `close-session` (somebody
-else's), `own-stereotype NAME` (one the user made, in a profile of their own), `undo`.
+else's), `own-stereotype NAME` (one the user made, in a profile of their own), `close-plugin` (calls the plugin's `close()`), `undo`.

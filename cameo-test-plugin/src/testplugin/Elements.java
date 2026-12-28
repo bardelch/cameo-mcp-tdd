@@ -231,7 +231,7 @@ final class Elements {
                 throw ApiError.invalid("wrong_type", "metaclasses");
             }
             if (!((List<?>) list).isEmpty()) {
-                throw new ApiError(501, "UNMODELED", "open_item", "metaclasses");       // OPEN in the contract
+                throw ApiError.invalid("not_supported", "metaclasses");                 // B13 (D-067)
             }
         }
         Project project = openProject();

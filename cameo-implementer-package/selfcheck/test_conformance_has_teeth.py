@@ -47,6 +47,10 @@ class ConformanceHasTeeth(unittest.TestCase):
     def test_rejecting_duplicate_sibling_names_is_caught(self):
         self.assert_detected("reject_duplicate_names", "uml-project", "t_elm_001_11")
 
+    def test_losing_metaclasses_is_caught(self):
+        self.assert_detected("ignore_metaclasses", "uml-project", "t_elm_001_19")
+        self.assert_detected("bind_unknown_metaclass", "uml-project", "t_elm_001_19", api=3)
+
     def test_trimming_names_is_caught(self):
         self.assert_detected("trim_names", "sysml-project", "t_elm_001_01b")
 
