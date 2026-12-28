@@ -17,12 +17,12 @@ class FakeHonesty(unittest.TestCase):
         return client.request(self.fake.url, "GET", "/api/v1/project").body["data"]["root_model_id"]
 
     def test_unprobed_parent_pairs_are_unmodeled_b6(self):
-        # B6 is LIVE for every token under the 11 probed parent kinds; an unprobed parent kind
-        # (here an Enumeration) still answers 501.
+        # B6 is LIVE for every token under the 11 probed parent kinds, and for 16 tokens under
+        # 12 more; a pair that was not tried (here a UseCase in an Enumeration) still answers 501.
         root = self.root()
         enum = self.create(type="Enumeration", name="e", parent_id=root)
         self.assertEqual(enum.status, 200)
-        resp = self.create(type="Class", name="c", parent_id=enum.body["data"]["id"])
+        resp = self.create(type="UseCase", name="c", parent_id=enum.body["data"]["id"])
         self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "B6"}))
 
     def test_what_else_a_composition_end_takes_with_it_is_unmodeled(self):

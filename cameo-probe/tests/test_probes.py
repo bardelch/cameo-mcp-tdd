@@ -102,7 +102,7 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
         # Phase 5, written 2026-12-24.
         "P-REL-003": "CL-REL-003", "P-REL-004": "CL-REL-004", "P-VAL-001": "CL-VAL-001", "P-VAL-002": "CL-VAL-002",
         # Follow-up probes, written 2026-12-27.
-        "P-ELM-019": "CL-ELM-003", "P-DGM-023": "CL-DGM-002", "P-REL-008": "CL-ELM-003", "P-REL-009": "CL-ELM-003",
+        "P-ELM-019": "CL-ELM-003", "P-DGM-023": "CL-DGM-002", "P-REL-008": "CL-ELM-003", "P-REL-009": "CL-ELM-003", "P-ELM-022": "CL-ELM-002",
         "P-VAL-005": "CL-VAL-002",
         "P-DGM-009": "CL-DGM-006", "P-DGM-010": "CL-DGM-006", "P-DGM-011": "CL-DGM-006", "P-DGM-012": "CL-DGM-007",
         "P-DGM-013": "CL-DGM-002", "P-DGM-014": "CL-DGM-003", "P-DGM-015": "CL-DGM-002", "P-DGM-016": "CL-DGM-009",
@@ -131,7 +131,9 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
                 # 2026-12-27, group 2; P-REL-002, -003, -004, -007 and P-DGM-004 in part.
                 "P-REL-001", "P-REL-002", "P-REL-003", "P-REL-004", "P-REL-005", "P-REL-006", "P-REL-007", "P-DGM-004", "P-STM-002",
                 # 2026-12-27, group 3; P-STM-001 in part.
-                "P-ELM-014", "P-STM-001", "P-SPC-001", "P-STR-001", "P-STR-002", "P-STR-004", "P-STR-005"}
+                "P-ELM-014", "P-STM-001", "P-SPC-001", "P-STR-001", "P-STR-002", "P-STR-004", "P-STR-005",
+                # 2026-12-27, group 4.
+                "P-ELM-015", "P-ELM-016", "P-ELM-017"}
 
     def test_reviewed_status_matches_the_review_record(self):
         reviewed = {p.id for p in builtin().all() if p.status == "reviewed"}

@@ -1,0 +1,393 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "fe796b5f405c1e05",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Records what Cameo accepts under the parents not probed so far (Enumeration, Signal, DataType, Actor, Property, actions, State).",
+  "probe_id": "P-ELM-017",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ActivityPartition": [
+              "Comment",
+              "ActivityPartition"
+            ],
+            "Actor": [
+              "Activity",
+              "StateMachine",
+              "Comment",
+              "Constraint"
+            ],
+            "CallBehaviorAction": [
+              "Comment",
+              "Constraint",
+              "InputPin",
+              "OutputPin"
+            ],
+            "Comment": [
+              "Comment"
+            ],
+            "Constraint": [
+              "Comment"
+            ],
+            "DataType": [
+              "Property",
+              "Port",
+              "Operation",
+              "Comment",
+              "Constraint"
+            ],
+            "Diagram": [
+              "Comment"
+            ],
+            "Enumeration": [
+              "Property",
+              "Port",
+              "Operation",
+              "Comment",
+              "Constraint",
+              "EnumerationLiteral"
+            ],
+            "Operation": [
+              "Comment",
+              "Constraint"
+            ],
+            "Property": [
+              "Property",
+              "Port",
+              "Comment"
+            ],
+            "Signal": [
+              "Property",
+              "Port",
+              "Comment",
+              "Constraint"
+            ],
+            "State": [
+              "Activity",
+              "StateMachine",
+              "Region",
+              "Pseudostate",
+              "Comment",
+              "Constraint"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm017__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ActivityPartition": [
+              "Comment",
+              "ActivityPartition"
+            ],
+            "Actor": [
+              "Activity",
+              "StateMachine",
+              "Comment",
+              "Constraint"
+            ],
+            "CallBehaviorAction": [
+              "Comment",
+              "Constraint",
+              "InputPin",
+              "OutputPin"
+            ],
+            "Comment": [
+              "Comment"
+            ],
+            "Constraint": [
+              "Comment"
+            ],
+            "DataType": [
+              "Property",
+              "Port",
+              "Operation",
+              "Comment",
+              "Constraint"
+            ],
+            "Diagram": [
+              "Comment"
+            ],
+            "Enumeration": [
+              "Property",
+              "Port",
+              "Operation",
+              "Comment",
+              "Constraint",
+              "EnumerationLiteral"
+            ],
+            "Operation": [
+              "Comment",
+              "Constraint"
+            ],
+            "Property": [
+              "Property",
+              "Port",
+              "Comment"
+            ],
+            "Signal": [
+              "Property",
+              "Port",
+              "Comment",
+              "Constraint"
+            ],
+            "State": [
+              "Activity",
+              "StateMachine",
+              "Region",
+              "Pseudostate",
+              "Comment",
+              "Constraint"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm017__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ActivityPartition": [
+              "Comment",
+              "ActivityPartition"
+            ],
+            "Actor": [
+              "Activity",
+              "StateMachine",
+              "Comment",
+              "Constraint"
+            ],
+            "CallBehaviorAction": [
+              "Comment",
+              "Constraint",
+              "InputPin",
+              "OutputPin"
+            ],
+            "Comment": [
+              "Comment"
+            ],
+            "Constraint": [
+              "Comment"
+            ],
+            "DataType": [
+              "Property",
+              "Port",
+              "Operation",
+              "Comment",
+              "Constraint"
+            ],
+            "Diagram": [
+              "Comment"
+            ],
+            "Enumeration": [
+              "Property",
+              "Port",
+              "Operation",
+              "Comment",
+              "Constraint",
+              "EnumerationLiteral"
+            ],
+            "Operation": [
+              "Comment",
+              "Constraint"
+            ],
+            "Property": [
+              "Property",
+              "Port",
+              "Comment"
+            ],
+            "Signal": [
+              "Property",
+              "Port",
+              "Comment",
+              "Constraint"
+            ],
+            "State": [
+              "Activity",
+              "StateMachine",
+              "Region",
+              "Pseudostate",
+              "Comment",
+              "Constraint"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm017__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1213.9,
+      1312.9,
+      1862.8
+    ],
+    "precondition:sysml-present": [
+      45.7,
+      87.2,
+      94.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      123.8,
+      155.0,
+      487.7
+    ]
+  }
+}

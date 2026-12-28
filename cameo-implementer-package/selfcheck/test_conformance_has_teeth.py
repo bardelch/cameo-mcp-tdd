@@ -133,6 +133,8 @@ class ConformanceHasTeeth(unittest.TestCase):
         "save_without_guard": ("uml-project", "t_prj_002_02"),
         "new_requirement_loses_id": ("sysml-project", "t_str_001_08"),
         "list_tagged_values": ("sysml-project", "t_str_001_09"),
+        "list_documentation": ("uml-project", "t_spc_002_08"),
+        "list_profile_bookkeeping": ("uml-project", "t_str_002_02"),
         "guard_left_behind": ("uml-project", "t_stm_001_06"),
         "apply_protected_stereotype": ("uml-project", "t_glb_002_01"),
         "edit_rules": ("uml-project", "t_glb_002_04"),

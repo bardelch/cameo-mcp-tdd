@@ -52,7 +52,8 @@ def sceneWithExtra = { String n -> def s = scene(n); inSession { s.extra = makeB
 
 # Reviewed against live evidence (review/live-evidence/README.md); P-ELM-018 and P-REL-007 in part.
 REVIEWED = ("P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-ELM-019", "P-STR-003",
-            "P-REL-005", "P-REL-006", "P-REL-007", "P-STM-002", "P-STR-004", "P-STR-005")
+            "P-REL-005", "P-REL-006", "P-REL-007", "P-STM-002", "P-STR-004", "P-STR-005",
+            "P-ELM-015", "P-ELM-016", "P-ELM-017")
 
 
 def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe=()):
@@ -361,6 +362,29 @@ def parents = [Enumeration: add("Enumeration", "e", pkg), Signal: add("Signal", 
 sm.closeSession(project)
 def types = ["Package", "Class", "Property", "Port", "Operation", "Activity", "StateMachine", "Region", "State", "Pseudostate", "Comment", "Constraint", "OpaqueAction", "ActivityPartition", "InputPin", "OutputPin", "EnumerationLiteral"]
 parents.each { k, parent -> out[k] = types.findAll { t -> cancelled { add(t, "x", parent) } == "ok" } }"""),
+    _probe("P-ELM-022", ("CL-ELM-002", "CL-SPC-001"),
+           "The comment that holds an element's documentation can be told from an ordinary one with the same text, and the other elements "
+           "CL-ELM-002 B13 hides can be recognized by their metaclass. Records how, and which unnamed elements are left.", r"""
+def ch = com.nomagic.uml2.ext.jmi.helpers.CoreHelper; def mh = com.nomagic.uml2.ext.jmi.helpers.ModelHelper; def pkg = package_("__probe_elm022__")
+def noteOn = { c, String body, boolean annotates -> def n = ef.createCommentInstance(); n.setBody(body); mem.addElement(n, c); if (annotates) { n.getAnnotatedElement().add(c) }; return n }
+def look = { c, note -> read { c.getOwnedComment().collect { k -> [ordinary: k.is(note), body: read { k.getBody() }, annotatesOwner: read { k.getAnnotatedElement().any { it.is(c) } }, stereotypes: read { helper.getStereotypes(k).collect { it.getName() } }] } } }
+// The same text twice, the documentation written through CoreHelper alone; clearing it shows which comment it was.
+["note first": [true, false], "note last": [false, false], "note annotates owner": [true, true]].each { k, v -> def c = null; def note = null; def r = [:]
+  inSession { c = makeClass(k, pkg); if (v[0]) { note = noteOn(c, "same", v[1]) } }; r.documentationBefore = read { ch.getComment(c) }
+  r.set = inSession { ch.setComment(c, "same") }; if (!v[0]) { inSession { note = noteOn(c, "same", v[1]) } }; r.comments = look(c, note)
+  r.clear = inSession { ch.setComment(c, null) }; r.left = look(c, note); r.documentationAfter = read { ch.getComment(c) }; out[k] = r }
+out.helperMethods = [CoreHelper: ch, ModelHelper: mh].collectEntries { n, h -> [(n): read { h.getMethods().collect { it.getName() }.findAll { it =~ /(?i)comment|documentation/ }.unique().sort() }] }
+// One of each hidden kind, and ordinary neighbours that must stay visible.
+def profile = null; def s = null; def ext = null
+out.build = inSession { profile = add("Profile", "P", pkg); s = add("Stereotype", "S", profile); add("Property", "tag", s); helper.setBaseClasses(s, [helper.getMetaClassByName(project, "Class")])
+  def user = add("Package", "User", pkg); def pa = ef.createProfileApplicationInstance(); pa.setAppliedProfile(profile); pa.setApplyingPackage(user); mem.addElement(pa, user)
+  def sys = makeClass("Sys", user); def t = makeClass("T", user); generalize(sys, t); compose(sys, t, user); def parts = ["left", "right"].collect { n -> def p = add("Property", n, sys); p.setType(t); return p }
+  def k = ef.createConnectorInstance(); k.setName("link"); mem.addElement(k, sys); def ends = k.getEnd(); while (ends.size() < 2) { ends.add(ef.createConnectorEndInstance()) }; ends[0].setRole(parts[0]); ends[1].setRole(parts[1]) }
+def KINDS = ["Extension", "ExtensionEnd", "PackageImport", "ProfileApplication", "ConnectorEnd"]
+def hiddenByRule = { x -> x.eClass().getName() in KINDS || (x.eClass().getName() == "Property" && read { x.getAssociation() != null && x.getAssociation().eClass().getName() == "Extension" } == true) }
+def all = []; def walk; walk = { x -> x.getOwnedElement().each { all << it; walk(it) } }; [profile, pkg.getOwnedElement().find { named.isInstance(it) && it.getName() == "User" }].each { if (it != null) { walk(it) } }
+out.hidden = all.findAll { hiddenByRule(it) }.collect { label(it) }.sort(); out.visible = all.findAll { !hiddenByRule(it) }.collect { label(it) }.sort()
+out.unnamedVisible = all.findAll { !hiddenByRule(it) && (!named.isInstance(it) || !it.getName()) }.collect { it.eClass().getName() }.unique().sort()"""),
     _probe("P-ELM-019", ("CL-ELM-003", "CL-ELM-001", "CL-DGM-006"),
            "Closing the session and undoing it restores the model AND the drawing exactly, IDs included, for a delete (a preview) and "
            "for a write that failed half-way. Cancelling a delete loses the element's shapes (P-ELM-018).", r"""

@@ -49,6 +49,20 @@ class SpecificationTests(ConformanceCase):
         self.assertEqual((cleared["name"], cleared["properties"]["upper"]), ("speed", "*"), "absent fields must not change")
 
     @needs(*OPEN, mutates=True, api=3)
+    def test_t_spc_002_08_the_documentation_is_not_a_child(self):
+        """Cameo keeps it in a Comment of its own; an ordinary Comment, even with the same text, stays a child."""
+        pkg, cls, prop = self.attribute()
+        note = self.create_ok("Comment", "n", cls)["id"]
+        self.assert_ok(self.set_spec(note, properties={"body": "Same text."}))
+        self.assertIsNone(self.specification(cls)["documentation"])
+        self.assertEqual(self.assert_ok(self.set_spec(cls, documentation="Same text."))["documentation"], "Same text.")
+        self.assertEqual({i["id"] for i in self.query_all(parent_id=cls)}, {prop, note})
+        self.assertEqual([i["child_count"] for i in self.query_all(parent_id=pkg)], [2])
+        self.assertEqual(self.assert_ok(self.delete(cls))["count"], 3)
+        self.assertEqual(self.assert_ok(self.delete(note, {"allow_write": True}))["deleted_count"], 1)
+        self.assertEqual(self.specification(cls)["documentation"], "Same text.")
+
+    @needs(*OPEN, mutates=True, api=3)
     def test_t_spc_002_02_a_rename_changes_nothing_else(self):
         machine = self.create_ok("StateMachine", "M", self.fresh_package("spc"))["id"]
         (region,) = self.query_all(parent_id=machine)
@@ -254,6 +268,22 @@ class StereotypeTests(ConformanceCase):
         for bad, reason in (("nope", "not_found"), (cls, "wrong_element_type")):
             self.assert_error(self.post(path.format(self.quoted(user)), {"profile_id": bad}), "INVALID_VALUE",
                               details={"name": "profile_id", "reason": reason})
+
+
+    @needs(*OPEN, mutates=True, api=3)
+    def test_t_str_002_02_what_cameo_adds_to_a_profile_is_not_a_child(self):
+        """A PackageImport in the profile, an Extension and base_Class in the stereotype, a ProfileApplication in the package."""
+        pkg = self.fresh_package("prf")
+        profile = self.create_ok("Profile", "P", pkg)["id"]
+        stereotype = self.create_ok("Stereotype", "S", profile)["id"]
+        self.assert_ok(self.set_spec(stereotype, properties={"metaclasses": ["Class"]}))
+        user = self.create_ok("Package", "User", pkg)["id"]
+        self.assert_ok(self.post(f"/api/v1/elements/{self.quoted(user)}/profiles", {"profile_id": profile}))
+        self.assertEqual([i["id"] for i in self.query_all(parent_id=profile)], [stereotype])
+        self.assertEqual((self.query_all(parent_id=stereotype), self.query_all(parent_id=user)), ([], []))
+        tree = self.assert_ok(self.post("/api/v1/elements/tree", {"root_id": pkg, "depth": 5}))["items"]
+        self.assertEqual({i["id"]: i["child_count"] for i in tree}, {pkg: 2, profile: 1, stereotype: 0, user: 0})
+        self.assertEqual(self.assert_ok(self.delete(pkg))["count"], 4)
 
 
 class CatalogueTests(ConformanceCase):

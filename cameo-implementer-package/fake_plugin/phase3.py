@@ -23,7 +23,7 @@ PHASE3_FAULTS = (
     "omit_unset_properties", "apply_wrong_stereotype", "cameo_decides_the_fit", "ignore_unknown_tag", "stereotype_keeps_type",
     "transition_across_regions", "unnamed_transition", "triggers_append", "behaviors_clear_unspecified",
     "tree_ignores_depth", "save_without_guard",
-    "new_requirement_loses_id", "list_tagged_values", "guard_left_behind",
+    "new_requirement_loses_id", "list_tagged_values", "guard_left_behind", "list_documentation", "list_profile_bookkeeping",
     "apply_protected_stereotype", "edit_rules",
 )
 Reply = Tuple[int, Dict[str, Any]]
@@ -247,8 +247,12 @@ class Phase3Mixin:
                 self.documentation.pop(element_id, None)
                 if body["documentation"] is not None:
                     self.documentation[element_id] = body["documentation"]
+                    if "list_documentation" in self.faults:
+                        self._add("Comment", None, element_id)             # CL-ELM-002 B13 keeps it out
             if "metaclasses" in wanted:
                 wanted["metaclasses"] = sorted(set(wanted["metaclasses"]))
+                if "list_profile_bookkeeping" in self.faults:
+                    self._add("Extension", "", element_id)
             if "subject_ids" in wanted:
                 wanted["subject_ids"] = sorted(set(wanted["subject_ids"]))
             if wanted:

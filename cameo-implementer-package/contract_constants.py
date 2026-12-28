@@ -77,10 +77,28 @@ PARENT_RULES = {
     "Region": frozenset({"StateMachine"}),
 }
 PARENT_RULES_PARTIAL = frozenset({"Region"})
+# Twelve more parent kinds, tried with these 16 tokens only (P-ELM-017): what each accepts. Any other token
+# under them was not probed.
+MORE_PARENTS_TRIED = frozenset({"Package", "Class", "Property", "Port", "Operation", "Activity", "StateMachine", "Region", "State",
+                                "Pseudostate", "Comment", "Constraint", "OpaqueAction", "ActivityPartition", "InputPin", "OutputPin"})
+MORE_PARENTS = {
+    "ActivityPartition": frozenset({"ActivityPartition", "Comment"}),
+    "Actor": frozenset({"Activity", "Comment", "Constraint", "StateMachine"}),
+    "CallBehaviorAction": frozenset({"Comment", "Constraint", "InputPin", "OutputPin"}),
+    "Comment": frozenset({"Comment"}),
+    "Constraint": frozenset({"Comment"}),
+    "DataType": frozenset({"Comment", "Constraint", "Operation", "Port", "Property"}),
+    "Diagram": frozenset({"Comment"}),
+    "Enumeration": frozenset({"Comment", "Constraint", "Operation", "Port", "Property"}),
+    "Operation": frozenset({"Comment", "Constraint"}),
+    "Property": frozenset({"Comment", "Port", "Property"}),
+    "Signal": frozenset({"Comment", "Constraint", "Port", "Property"}),
+    "State": frozenset({"Activity", "Comment", "Constraint", "Pseudostate", "Region", "StateMachine"}),
+}
 # CL-ELM-001 B12 (DECISION, D-030): pairs Cameo accepts but the bridge refuses. An initial pseudostate
-# directly under a StateMachine would become a connection point, which UML allows only for entry and exit
+# directly under a StateMachine or a State would become a connection point, which UML allows only for entry and exit
 # points; it belongs in a Region.
-BRIDGE_REFUSED_PAIRS = frozenset({("Pseudostate", "StateMachine")})
+BRIDGE_REFUSED_PAIRS = frozenset({("Pseudostate", "StateMachine"), ("Pseudostate", "State")})
 # CL-ELM-001 B12: creating a StateMachine also creates this one Region inside it, in the same session.
 # Its name is the machine's name plus " region" (machine "M" gives "M region"); non-blank because the
 # machine's name is (B8, B10). Use DEFAULT_REGION_NAME.format(machine=name).

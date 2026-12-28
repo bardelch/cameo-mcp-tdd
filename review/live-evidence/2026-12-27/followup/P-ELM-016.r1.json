@@ -1,0 +1,307 @@
+{
+  "clauses": [
+    "CL-ELM-001",
+    "CL-SPC-002"
+  ],
+  "differing_steps": [],
+  "digest": "afcb0ea96f0d1e76",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "The unnamed elements Cameo adds (tagged values, multiplicity bounds, flow weights) can be given a name and keep it.",
+  "probe_id": "P-ELM-016",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "bound 0": [
+              "LiteralInteger",
+              "ok",
+              "bound 0"
+            ],
+            "bound 1": [
+              "LiteralUnlimitedNatural",
+              "ok",
+              "bound 1"
+            ],
+            "flow part 0": [
+              "LiteralUnlimitedNatural",
+              "ok",
+              "flow part 0"
+            ],
+            "ok": true,
+            "stillWorks": [
+              [
+                2,
+                5
+              ],
+              [
+                "t"
+              ]
+            ],
+            "tag 0": [
+              "StringTaggedValue",
+              "threw groovy.lang.MissingMethodException",
+              "threw groovy.lang.MissingMethodException"
+            ],
+            "tag 1": [
+              "StringTaggedValue",
+              "threw groovy.lang.MissingMethodException",
+              "threw groovy.lang.MissingMethodException"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm016__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "bound 0": [
+              "LiteralInteger",
+              "ok",
+              "bound 0"
+            ],
+            "bound 1": [
+              "LiteralUnlimitedNatural",
+              "ok",
+              "bound 1"
+            ],
+            "flow part 0": [
+              "LiteralUnlimitedNatural",
+              "ok",
+              "flow part 0"
+            ],
+            "ok": true,
+            "stillWorks": [
+              [
+                2,
+                5
+              ],
+              [
+                "t"
+              ]
+            ],
+            "tag 0": [
+              "StringTaggedValue",
+              "threw groovy.lang.MissingMethodException",
+              "threw groovy.lang.MissingMethodException"
+            ],
+            "tag 1": [
+              "StringTaggedValue",
+              "threw groovy.lang.MissingMethodException",
+              "threw groovy.lang.MissingMethodException"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm016__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "bound 0": [
+              "LiteralInteger",
+              "ok",
+              "bound 0"
+            ],
+            "bound 1": [
+              "LiteralUnlimitedNatural",
+              "ok",
+              "bound 1"
+            ],
+            "flow part 0": [
+              "LiteralUnlimitedNatural",
+              "ok",
+              "flow part 0"
+            ],
+            "ok": true,
+            "stillWorks": [
+              [
+                2,
+                5
+              ],
+              [
+                "t"
+              ]
+            ],
+            "tag 0": [
+              "StringTaggedValue",
+              "threw groovy.lang.MissingMethodException",
+              "threw groovy.lang.MissingMethodException"
+            ],
+            "tag 1": [
+              "StringTaggedValue",
+              "threw groovy.lang.MissingMethodException",
+              "threw groovy.lang.MissingMethodException"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm016__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      148.9,
+      154.1,
+      159.0
+    ],
+    "precondition:sysml-present": [
+      44.0,
+      49.3,
+      53.7
+    ],
+    "teardown:cleanup-probe-elements": [
+      63.0,
+      64.4,
+      65.6
+    ]
+  }
+}

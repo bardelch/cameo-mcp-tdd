@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlparse
 
 from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_5, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT,
-                                PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
+                                MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
                                 SUPPORTED_TYPES, SYSML_TYPES)
 
 from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
@@ -205,12 +205,14 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
             parent = self.elements[parent_id]
             child_meta = BASE_METACLASS.get(kind, kind)               # B6: SysML tokens use their base row
             parent_meta = BASE_METACLASS.get(parent["type"], parent["type"])
-            if child_meta not in PARENT_RULES or parent_meta not in PARENT_KINDS_PROBED:
+            more = parent_meta in MORE_PARENTS and child_meta in MORE_PARENTS_TRIED
+            if child_meta not in PARENT_RULES or (parent_meta not in PARENT_KINDS_PROBED and not more):
                 raise _unmodeled("B6")                    # this pair has not been probed
-            if child_meta in PARENT_RULES_PARTIAL and parent_meta not in PARENT_RULES[child_meta]:
+            if not more and child_meta in PARENT_RULES_PARTIAL and parent_meta not in PARENT_RULES[child_meta]:
                 raise _unmodeled("B6")                    # row only partly probed (P-ELM-014)
             refused = (child_meta, parent_meta) in BRIDGE_REFUSED_PAIRS and "initial_state_in_machine" not in self.faults
-            if (parent_meta not in PARENT_RULES[child_meta] or refused) and "accept_any_parent" not in self.faults:
+            accepted = child_meta in MORE_PARENTS[parent_meta] if more else parent_meta in PARENT_RULES[child_meta]
+            if (not accepted or refused) and "accept_any_parent" not in self.faults:
                 raise ApiError("INVALID_PARENT_FOR_TYPE", f"a {kind} cannot be owned by a {parent['type']}",
                                {"type": kind, "parent_type": parent["type"]})
             if "reject_duplicate_names" in self.faults and any(self.elements[c]["name"] == name for c in parent["children"]):

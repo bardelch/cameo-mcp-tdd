@@ -105,6 +105,22 @@ class CreateElementTests(ConformanceCase):
                 resp = self.create(type=token, name=unique(), parent_id=root)
                 self.assert_error(resp, "REQUIRED_PROFILE_MISSING", details={"stereotype": token})
 
+    @needs("uml-project", "sysml-project", mutates=True)
+    def test_t_elm_001_17_parents_beyond_the_first_eleven(self):
+        pkg = self.fresh_package("par")
+        enum = self.create_ok("Enumeration", "E", pkg)["id"]
+        self.create_ok("Property", "p", enum)
+        machine = self.create_ok("StateMachine", "M", pkg)["id"]
+        (region,) = self.query_all(parent_id=machine)
+        state = self.create_ok("State", "S", region["id"])["id"]
+        inner = self.create_ok("Region", "inner", state)["id"]
+        self.create_ok("State", "N", inner)
+        self.create_ok("Pseudostate", "start", inner)
+        for type_, parent, parent_type in (("Class", enum, "Enumeration"), ("State", state, "State"), ("Pseudostate", state, "State")):
+            with self.subTest(type=type_, parent=parent_type):
+                self.assert_error(self.create(type=type_, name=unique(), parent_id=parent), "INVALID_PARENT_FOR_TYPE",
+                                  details={"type": type_, "parent_type": parent_type})
+
     @needs("uml-project", "sysml-project")
     def test_t_elm_001_04_unknown_parent(self):
         missing = "no-such-element-" + uuid.uuid4().hex
