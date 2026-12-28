@@ -1,0 +1,142 @@
+package fakecameo;
+
+import com.nomagic.magicdraw.openapi.uml.SessionManager;
+import com.nomagic.magicdraw.plugins.Plugin;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import javax.swing.SwingUtilities;
+
+/**
+ * Starts the fake Cameo with one plugin: Main PLUGIN_CLASS SCENARIO PROJECT_FILE [suite]
+ *
+ * It calls the plugin's init() first and opens the project afterwards, because Cameo starts its plugins before anyone
+ * opens a project. Then it reads one command per line from stdin and answers each with one line of JSON on stdout.
+ * It stops when stdin ends. What the plugin prints goes to stderr.
+ */
+public final class Main {
+    private static final PrintStream OUT = System.out;
+
+    private Main() {
+    }
+
+    public static void main(String[] args) throws Exception {
+        System.setOut(System.err);
+        Plugin plugin;
+        Map<String, Object> hello = new LinkedHashMap<>();
+        try {
+            plugin = (Plugin) Class.forName(args[0], true, ClassLoader.getSystemClassLoader()).getDeclaredConstructor().newInstance();
+            if (!plugin.isSupported()) {
+                throw new IllegalStateException("the plugin's isSupported() returned false");
+            }
+            plugin.init();
+        } catch (Throwable t) {
+            t.printStackTrace();
+            hello.put("error", "the plugin did not start: " + t);
+            answer(hello);
+            System.exit(1);
+            return;
+        }
+        if (!args[1].equals("no-project")) {
+            SwingUtilities.invokeAndWait(() -> World.openProject(args[1].equals("sysml-project"), args[2]));
+            hello.put("root_id", World.root().getID());
+            hello.put("read_only_id", World.anAttachedElement());
+            hello.put("suite_id", args.length > 3 ? World.plantSuite() : null);
+        }
+        hello.put("ready", true);
+        answer(hello);
+        BufferedReader in = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        for (String line = in.readLine(); line != null; line = in.readLine()) {
+            Map<String, Object> reply = new LinkedHashMap<>();
+            try {
+                run(line.trim().split(" "));
+                reply.putAll(World.state());
+            } catch (Throwable t) {
+                reply.put("error", String.valueOf(t));
+            }
+            answer(reply);
+        }
+        plugin.close();
+        System.exit(0);
+    }
+
+    private static void run(String[] command) throws Exception {
+        switch (command[0]) {
+            case "state":
+                break;
+            case "hold-edt":
+                World.holdEdt();
+                break;
+            case "hold-edit":
+                World.holdEdit();
+                break;
+            case "release":
+                World.release();
+                break;
+            case "fail-edit":
+                World.failEdit(Integer.parseInt(command[1]));
+                break;
+            case "sync":                                 // returns once everything queued on the user interface thread ran
+                SwingUtilities.invokeAndWait(() -> { });
+                break;
+            case "open-session":                         // somebody else's session, with one change in it
+                SwingUtilities.invokeAndWait(() -> {
+                    SessionManager.getInstance().createSession(World.project(), "somebody else");
+                    Element theirs = World.create(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package.class);
+                    World.setName(FakeElement.of(theirs), "Theirs");
+                    World.addElement(theirs, World.root());
+                });
+                break;
+            case "close-session":
+                SwingUtilities.invokeAndWait(() -> SessionManager.getInstance().closeSession(World.project()));
+                break;
+            case "undo":
+                SwingUtilities.invokeAndWait(World::undo);
+                break;
+            default:
+                throw new IllegalArgumentException("unknown command " + command[0]);
+        }
+    }
+
+    private static void answer(Map<String, Object> reply) {
+        StringBuilder line = new StringBuilder();
+        write(reply, line);
+        OUT.println(line);
+        OUT.flush();
+    }
+
+    private static void write(Object value, StringBuilder out) {
+        if (value instanceof Map) {
+            String separator = "{";
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) value).entrySet()) {
+                out.append(separator);
+                write(e.getKey(), out);
+                out.append(':');
+                write(e.getValue(), out);
+                separator = ",";
+            }
+            out.append(separator.equals("{") ? "{}" : "}");
+        } else if (value instanceof List) {
+            String separator = "[";
+            for (Object item : (List<?>) value) {
+                out.append(separator);
+                write(item, out);
+                separator = ",";
+            }
+            out.append(separator.equals("[") ? "[]" : "]");
+        } else if (value instanceof String) {
+            out.append('"');
+            for (char c : ((String) value).toCharArray()) {
+                out.append(c < 32 || c > 126 || c == '"' || c == '\\' ? String.format("\\u%04x", (int) c) : String.valueOf(c));
+            }
+            out.append('"');
+        } else {
+            out.append(value);
+        }
+    }
+}

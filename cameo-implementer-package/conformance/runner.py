@@ -1,0 +1,31 @@
+"""Run the whole black-box suite inside another test run. Used by selfcheck/ and plugin_conformance/."""
+import io
+import os
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+class Recorder(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.passed = []
+
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.passed.append(test.id())
+
+
+def discover():
+    return unittest.defaultTestLoader.discover(
+        os.path.join(ROOT, "conformance"), pattern="test_*.py", top_level_dir=ROOT)
+
+
+def run_against(url, scenario, api=1, suite_id=None):
+    """Every test of the suite against a disposable target; returns the Recorder."""
+    env = {"CAMEO_CONFORMANCE_URL": url, "CAMEO_CONFORMANCE_SCENARIO": scenario,
+           "CAMEO_CONFORMANCE_DISPOSABLE": "yes", "CAMEO_CONFORMANCE_API": str(api),
+           "CAMEO_CONFORMANCE_SUITE_ID": suite_id or ""}
+    with mock.patch.dict(os.environ, env):
+        return unittest.TextTestRunner(stream=io.StringIO(), resultclass=Recorder, verbosity=0).run(discover())

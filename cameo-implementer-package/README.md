@@ -12,10 +12,12 @@ you must not look for them.
 | `conformance/` | (Phase 1; Phase 2 adds `test_rel.py` and `test_dgm.py`, Phase 3 `test_spc.py` and `test_stm.py`, Phase 4a `test_drawing.py`, Phase 5 `test_trace.py`, see below) Black-box tests for the plugin's HTTP boundary: every Phase 1 clause (CL-GLB-001, CL-HSK-001, CL-HSK-002, CL-PRJ-001, CL-ELM-001, CL-ELM-002, CL-ELM-003) plus the Phase 1 end-to-end scenario T-PH1-001. Test names carry the contract test IDs. |
 | `server_conformance/` | Layer-C tests of your Python MCP server (contract Section 5.3: CL-MCP-001 to -003, plus T-HSK-001-04 and T-HSK-002-05; for version 5 servers also CL-VER-001 to -006). They launch your server over stdio and point it at the fake plugin or a scripted stub plugin. |
 | `fake_plugin/` | A contract-derived fake of the plugin, for building the Python MCP server without Cameo. |
+| `fake_cameo/` | A stand-in for the parts of Cameo a Phase 1 plugin uses, so that your Java plugin runs without Cameo. Its own `README.md` lists what it does and on what evidence. Needs a JDK 17 or later. |
+| `plugin_conformance/` | Layer-J tests of your plugin inside the fake Cameo: sessions, threads, time limits, failures midway and read-only elements, and then the whole black-box suite in each scenario. |
 | `fixtures/` | Request/response pairs per clause (illustrative until replaced by live captures). |
 | `selfcheck/` | Tests of this package itself: the fake passes the suite in every scenario, every test runs in at least one scenario, the suite catches every injected fault, fixtures match the fake. |
 
-Python 3.10+, standard library only.
+Python 3.10+, standard library only. The fake Cameo also needs a JDK 17 or later, and nothing else.
 
 Commands are shown for Windows PowerShell, run from this folder. `py` is the Windows Python
 launcher; use `python` if PowerShell does not find it. An `$env:` variable lasts for that
@@ -62,6 +64,29 @@ its own server process with `CAMEO_BRIDGE_PORT` and the timeout variables set, a
 a free port, so nothing needs to be running first. The suite takes about a minute for a version 1
 server and three to four minutes for a version 5 server.
 
+## Check your plugin without Cameo
+
+Compile the fake Cameo, and then your plugin against the jar it prints:
+
+```powershell
+py -m fake_cameo build --out C:\work\fake-cameo
+```
+
+Then run the layer-J tests:
+
+```powershell
+$env:CAMEO_PLUGIN_CLASS = "your.package.YourPlugin"
+$env:CAMEO_PLUGIN_CLASSPATH = "C:\work\your-plugin\classes"
+py -m unittest discover -s plugin_conformance -t . -v
+Remove-Item Env:CAMEO_PLUGIN_CLASS, Env:CAMEO_PLUGIN_CLASSPATH
+```
+
+Set `$env:CAMEO_JAVA_HOME` if the JDK is neither in `JAVA_HOME` nor on the path. Each test starts its own fake
+Cameo, so nothing needs to run first. The tests cover api_version 1 and take one to two minutes; two of them wait
+out the 25 s limit of G-008. To try the plugin by hand, use `py -m fake_cameo run --help`.
+
+Passing here is not proof that the plugin works in Cameo: that takes the black-box suite against a live one.
+
 ## Check a plugin against the contract
 
 ```powershell
@@ -97,16 +122,14 @@ py -m unittest discover -s selfcheck -t .
 
 - Never edit a conformance test to make it pass. A test you believe is wrong is a contract
   defect: write it down (contract section 11) and ask.
-- The fake answers `501 UNMODELED` where the contract still lists behaviour as OPEN
+- The fake plugin answers `501 UNMODELED` where the contract still lists behaviour as OPEN
   (duplicate sibling names, parent/type compatibility). Do not rely on or reproduce it.
-- The fake never models read-only elements (CL-ELM-003 B8) or references owned elsewhere
-  (B3); both wait on probes.
+- The fake plugin never models read-only elements (CL-ELM-003 B8) or references owned elsewhere
+  (B3). The fake Cameo has read-only elements.
 - Error `message` text is informative; tests assert `code` and `details` only.
 
 ## Not in this package yet
 
-- The fake Cameo executor (test layer J). It must be built from probe evidence, and no live
-  probe has run yet.
-- Tests that need control of Cameo internals: T-ELM-001-05 (atomic failure), -06 (one session
-  per request), -07 (serialization), T-HSK-001-03 (answers while the EDT is busy).
+- The fake Cameo beyond Phase 1: diagrams, relationships, specifications, saving and validation. Layer-J tests of
+  those phases, such as CL-DGM-002 B7, wait for it.
 - Phases 4b, 6 and 7 (contract 5.1).

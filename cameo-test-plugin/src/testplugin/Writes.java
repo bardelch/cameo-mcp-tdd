@@ -1,0 +1,70 @@
+package testplugin;
+
+import com.nomagic.magicdraw.core.Project;
+import com.nomagic.magicdraw.openapi.uml.SessionManager;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import javax.swing.SwingUtilities;
+
+/** One write: one session on the user interface thread, at most 25 s of waiting (G-004, G-006, G-008). */
+final class Writes {
+    private static final long LIMIT_S = 25;
+
+    private Writes() {
+    }
+
+    static <T> T run(Project project, Callable<T> work) throws Exception {
+        if (Faults.on("write_off_edt")) {
+            return inSession(project, work);
+        }
+        AtomicBoolean claimed = new AtomicBoolean();            // whoever claims first decides: the write or the time limit
+        CountDownLatch done = new CountDownLatch(1);
+        FutureTask<T> task = new FutureTask<>(() -> inSession(project, work));
+        SwingUtilities.invokeLater(() -> {
+            if (claimed.compareAndSet(false, true) || Faults.on("late_write_still_runs")) {
+                task.run();
+            }
+            done.countDown();
+        });
+        if (!done.await(Faults.on("waits_too_long") ? LIMIT_S + 10 : LIMIT_S, TimeUnit.SECONDS)) {
+            boolean started = !claimed.compareAndSet(false, true);
+            throw new ApiError(504, "TIMEOUT", "started", started && !Faults.on("overrun_says_not_started"));
+        }
+        try {
+            return task.get();
+        } catch (ExecutionException e) {
+            throw e.getCause() instanceof Exception ? (Exception) e.getCause() : e;
+        }
+    }
+
+    private static <T> T inSession(Project project, Callable<T> work) throws Exception {
+        SessionManager sessions = SessionManager.getInstance();
+        if (sessions.isSessionCreated(project)) {
+            if (Faults.on("cancels_their_session")) {
+                sessions.cancelSession(project);
+            } else if (Faults.on("joins_their_session")) {
+                return work.call();
+            } else if (!Faults.on("conflict_is_internal_error")) {
+                throw new ApiError(409, "SESSION_CONFLICT");
+            }
+        }
+        sessions.createSession(project, "Cameo MCP Bridge");
+        boolean finished = false;
+        try {
+            T result = work.call();
+            sessions.closeSession(project);
+            finished = true;
+            return result;
+        } finally {
+            if (!finished && Faults.on("failure_is_committed")) {
+                sessions.closeSession(project);
+            } else if (!finished && !Faults.on("failure_leaves_session_open")) {
+                sessions.cancelSession(project);
+            }
+        }
+    }
+}

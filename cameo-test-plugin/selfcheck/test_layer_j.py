@@ -1,0 +1,53 @@
+"""The test plugin passes layer J, and every deliberate mistake is caught by the test meant for it."""
+import unittest
+
+from .helpers import problems, run_layer_j
+
+HSK, ELM1, ELM2, ELM3 = ("test_hsk_001.StatusTests.", "test_elm_001.CreateTests.", "test_elm_002.ReadTests.", "test_elm_003.DeleteTests.")
+# fault in src/testplugin -> the layer-J test that must fail
+FAULTS = {
+    "status_on_edt": HSK + "test_t_hsk_001_03_status_answers_while_the_edt_is_blocked",
+    "version_from_path": HSK + "test_t_hsk_001_07_version_comes_from_the_jar_name",
+    "version_from_part_of_name": HSK + "test_t_hsk_001_07_version_comes_from_the_jar_name",
+    "version_error_escapes": HSK + "test_t_hsk_001_07b_no_version_when_the_jar_cannot_be_found",
+    "falls_back_to_plain_uml": ELM1 + "test_t_elm_001_03_a_refused_create_does_nothing",
+    "failure_leaves_session_open": ELM1 + "test_t_elm_001_05_a_failure_midway_leaves_nothing",
+    "failure_is_committed": ELM1 + "test_t_elm_001_05_a_failure_midway_leaves_nothing",
+    "region_in_a_second_session": ELM1 + "test_t_elm_001_06_one_session_per_request",
+    "write_off_edt": ELM1 + "test_t_elm_001_06_one_session_per_request",
+    "late_write_still_runs": ELM1 + "test_t_elm_001_13_a_write_that_cannot_start_never_runs",
+    "waits_too_long": ELM1 + "test_t_elm_001_13_a_write_that_cannot_start_never_runs",
+    "overrun_says_not_started": ELM1 + "test_t_elm_001_14_a_write_that_overruns_says_it_started",
+    "cancels_their_session": ELM1 + "test_t_elm_001_15_somebody_elses_session_is_left_alone",
+    "joins_their_session": ELM1 + "test_t_elm_001_15_somebody_elses_session_is_left_alone",
+    "conflict_is_internal_error": ELM1 + "test_t_elm_001_15_somebody_elses_session_is_left_alone",
+    "reads_on_edt": ELM2 + "test_t_elm_002_11_reads_do_not_wait_for_the_edt",
+    "preview_deletes_and_cancels": ELM3 + "test_t_elm_003_09_a_preview_opens_no_session",
+    "read_only_is_internal_error": ELM3 + "test_t_elm_003_10_an_element_of_a_used_profile_is_read_only",
+    "preview_ignores_read_only": ELM3 + "test_t_elm_003_10_an_element_of_a_used_profile_is_read_only",
+    "delete_in_many_sessions": ELM3 + "test_t_elm_003_11_a_delete_is_one_session_or_nothing",
+}
+
+
+class LayerJTests(unittest.TestCase):
+    def test_the_test_plugin_passes(self):
+        result = run_layer_j()
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertGreater(len(result.passed), 0)
+
+    def test_every_mistake_is_caught(self):
+        for fault, test in FAULTS.items():
+            with self.subTest(fault=fault):
+                result = run_layer_j(test, faults=fault)
+                self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")
+                self.assertEqual(result.errors, [], problems(result))
+
+    def test_writes_that_do_not_take_turns_are_caught(self):
+        """A plugin that writes on its request threads: the second create meets the first one's session."""
+        result = run_layer_j(ELM1 + "test_t_elm_001_07_two_writes_take_turns", faults="write_off_edt")
+        self.assertTrue(result.failures, problems(result))
+
+
+if __name__ == "__main__":
+    unittest.main()

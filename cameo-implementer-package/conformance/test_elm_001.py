@@ -1,7 +1,8 @@
 """CL-ELM-001 Create element (HTTP-observable behaviour only).
 
-Not covered here because they need control of Cameo internals (layer J, fake Cameo
-executor): T-ELM-001-05 atomic failure, -06 one session per request, -07 serialization.
+Not covered here because they need control of Cameo: atomic failure, one session per request,
+serialization, time limits and session conflicts (T-ELM-001-05 to -07 and -13 to -15). They are in
+plugin_conformance/ (layer J).
 "A request that fails creates nothing" is checked through CL-ELM-002 (T-ELM-002-06).
 """
 import uuid

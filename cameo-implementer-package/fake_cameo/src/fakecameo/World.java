@@ -1,0 +1,531 @@
+package fakecameo;
+
+import com.nomagic.magicdraw.core.Project;
+import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
+import com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.Model;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import javax.swing.SwingUtilities;
+
+/**
+ * All state of the fake Cameo: the project, its model, the session, the undo history, and the switches that tests use.
+ * Each behaviour names the probe or contract clause it comes from; anything else throws NotModeled.
+ */
+public final class World {
+    static final Object LOCK = new Object();
+    private static final long HOLD_LIMIT_S = 120;
+
+    private static Project project;
+    private static FakeElement root;
+    private static final Map<String, FakeElement> BY_ID = new HashMap<>();
+    private static final Map<String, Boolean> PARENT_RULES = loadRules();
+    private static int nextId = 1;
+
+    private static Session session;
+    private static final List<Session> SESSIONS = new ArrayList<>();
+    private static final Deque<List<Runnable>> HISTORY = new ArrayDeque<>();
+    private static final List<String> NOT_MODELED = new ArrayList<>();
+
+    private static int failAt;                   // the n-th edit from now throws; 0 is off
+    private static boolean holdNextEdit;
+    private static String held;                  // "edt" or "edit" while something is held, else null
+    private static CountDownLatch release = new CountDownLatch(0);
+
+    private World() {
+    }
+
+    /** One session, as the tests see it afterwards. */
+    private static final class Session {
+        final String name;
+        final boolean openedOnEdt = SwingUtilities.isEventDispatchThread();
+        final List<Runnable> undo = new ArrayList<>();
+        int edits;
+        int editsOffEdt;
+        String outcome = "open";
+        boolean endedOnEdt;
+
+        Session(String name) {
+            this.name = name;
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ the project
+
+    static void openProject(boolean sysml, String fileName) {
+        synchronized (LOCK) {
+            root = new FakeElement(Model.class, "eee_1045467100313_135436_1");                    // G-003
+            root.name = "Model";
+            BY_ID.put(root.id, root);
+            FakeElement standard = attach(Profile.class, "UML Standard Profile", root);
+            FakeElement validation = attach(Profile.class, "Validation Profile", standard);        // P-VAL-003
+            for (String name : new String[] {"validationSuite", "activeValidationSuite", "systemValidationSuite", "validationRule"}) {
+                attach(Stereotype.class, name, validation);
+            }
+            if (sysml) {                                                                          // P-ELM-004
+                FakeElement profile = attach(Profile.class, "SysML", root);
+                String[][] owned = {{"Blocks", "Block", "ValueType"}, {"ConstraintBlocks", "ConstraintBlock"},
+                                    {"Ports&Flows", "InterfaceBlock", "FlowProperty"}, {"Requirements", "Requirement"}};
+                for (String[] names : owned) {
+                    FakeElement pkg = attach(Package.class, names[0], profile);
+                    for (int i = 1; i < names.length; i++) {
+                        attach(Stereotype.class, names[i], pkg);
+                    }
+                }
+            }
+            project = new Project(sysml ? "sysml-project" : "uml-project", fileName);
+        }
+    }
+
+    private static FakeElement attach(Class<? extends Element> type, String name, FakeElement owner) {
+        FakeElement e = plant(type, name, owner);
+        e.attached = true;
+        return e;
+    }
+
+    private static FakeElement plant(Class<? extends Element> type, String name, FakeElement owner) {
+        FakeElement e = newElement(type);
+        e.name = name;
+        e.owner = owner;
+        owner.children.add(e);
+        return e;
+    }
+
+    /** A validation suite as somebody could make it by hand in Cameo (G-019). Returns its ID. */
+    static String plantSuite() {
+        synchronized (LOCK) {
+            FakeElement suite = plant(Package.class, "House rules", root);
+            suite.stereotypes.add(find("validationSuite", "UML Standard Profile"));
+            FakeElement rule = plant(Constraint.class, "Has an owner", suite);
+            rule.stereotypes.add(find("validationRule", "UML Standard Profile"));
+            return suite.id;
+        }
+    }
+
+    static String anAttachedElement() {
+        synchronized (LOCK) {
+            return find("validationRule", "UML Standard Profile").id;
+        }
+    }
+
+    public static Project project() {
+        synchronized (LOCK) {
+            return project;
+        }
+    }
+
+    public static Package root() {
+        return (Package) root.self;
+    }
+
+    public static Element byId(String id) {
+        synchronized (LOCK) {
+            FakeElement e = BY_ID.get(id);
+            return e != null && inModel(e) ? e.self : null;
+        }
+    }
+
+    public static boolean isAttached(Element element) {
+        return FakeElement.of(element).attached;
+    }
+
+    private static boolean inModel(FakeElement e) {
+        while (e.owner != null) {
+            e = e.owner;
+        }
+        return e == root;
+    }
+
+    // ------------------------------------------------------------------------------------------------ sessions
+
+    /** P-SES-003: a second session throws. */
+    public static void createSession(Project of, String name) {
+        synchronized (LOCK) {
+            mustBeOpen(of);
+            if (session != null) {
+                throw new IllegalStateException("Session is already created. Close it in order to create another one!");
+            }
+            session = new Session(name);
+            SESSIONS.add(session);
+        }
+    }
+
+    /** P-SES-002, P-ELM-019: every closed session is one undo step, also one that changed nothing. */
+    public static void closeSession(Project of) {
+        synchronized (LOCK) {
+            HISTORY.push(end(of, "closed").undo);
+        }
+    }
+
+    /** P-SES-001: takes back what the session did and adds no undo step. */
+    public static void cancelSession(Project of) {
+        synchronized (LOCK) {
+            revert(end(of, "cancelled").undo);
+        }
+    }
+
+    private static Session end(Project of, String outcome) {
+        mustBeOpen(of);
+        if (session == null) {
+            throw new IllegalStateException("Session is not created!");                           // P-SES-003
+        }
+        Session ended = session;
+        ended.outcome = outcome;
+        ended.endedOnEdt = SwingUtilities.isEventDispatchThread();
+        session = null;
+        return ended;
+    }
+
+    public static boolean isSessionCreated(Project of) {
+        synchronized (LOCK) {
+            mustBeOpen(of);
+            return session != null;
+        }
+    }
+
+    /** P-SES-002: takes back the whole last session. */
+    public static void undo() {
+        synchronized (LOCK) {
+            if (session != null) {
+                throw notModeled("undo while a session is open");
+            }
+            if (HISTORY.isEmpty()) {
+                throw notModeled("undo with nothing to undo");
+            }
+            revert(HISTORY.pop());
+        }
+    }
+
+    private static void revert(List<Runnable> undo) {
+        for (int i = undo.size() - 1; i >= 0; i--) {
+            undo.get(i).run();
+        }
+    }
+
+    private static void mustBeOpen(Project of) {
+        if (of == null || of != project) {
+            throw notModeled("a session call for a project that is not the open one");
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ edits
+
+    /** Every change of the model comes through here first: it is counted, and it is where a test can hold or break it. */
+    private static void beforeEdit(String what) {
+        CountDownLatch wait = null;
+        synchronized (LOCK) {
+            if (session == null) {
+                throw notModeled(what + " outside a session");
+            }
+            session.edits++;
+            if (!SwingUtilities.isEventDispatchThread()) {
+                session.editsOffEdt++;
+            }
+            if (failAt > 0 && --failAt == 0) {
+                throw new IllegalStateException("forced failure at " + what + " (a test asked for it)");
+            }
+            if (holdNextEdit) {
+                holdNextEdit = false;
+                wait = hold("edit");
+            }
+        }
+        if (wait != null) {
+            await(wait);                          // outside the lock: reads go on (P-THR-001)
+        }
+    }
+
+    private static void did(Runnable undo) {
+        session.undo.add(undo);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <T extends Element> T create(Class<T> type) {
+        synchronized (LOCK) {
+            FakeElement e = newElement(type);
+            switch (e.kind) {                                             // P-ELM-014, P-ELM-015: what comes with it
+                case "StateMachine":
+                    plant(Region.class, "", e);
+                    break;
+                case "Profile":
+                    plant(PackageImport.class, "", e);
+                    break;
+                case "Constraint":
+                    plant(OpaqueExpression.class, "", e);
+                    break;
+                default:
+            }
+            return (T) e.self;
+        }
+    }
+
+    private static FakeElement newElement(Class<? extends Element> type) {
+        String id = String.format("_2024x_2_fa4e001_%d_%06d_%04d", System.currentTimeMillis(), nextId * 7 % 1000000, nextId);
+        nextId++;
+        FakeElement e = new FakeElement(type, id);
+        BY_ID.put(id, e);
+        return e;
+    }
+
+    static void setName(FakeElement e, String name) {
+        beforeEdit("setName");
+        synchronized (LOCK) {
+            mustBeOurs(e, "setName");
+            String before = e.name;
+            e.name = name == null ? "" : name;                            // P-ELM-011
+            did(() -> e.name = before);
+        }
+    }
+
+    static void setKind(FakeElement e, PseudostateKindEnum kind) {
+        beforeEdit("setKind");
+        synchronized (LOCK) {
+            mustBeOurs(e, "setKind");
+            PseudostateKindEnum before = e.pseudostateKind;
+            e.pseudostateKind = kind;
+            did(() -> e.pseudostateKind = before);
+        }
+    }
+
+    public static Element addElement(Element element, Element parent) {
+        beforeEdit("addElement");
+        synchronized (LOCK) {
+            FakeElement e = FakeElement.of(element);
+            FakeElement p = FakeElement.of(parent);
+            if (e == null || p == null || e.owner != null || !inModel(p)) {
+                throw notModeled("addElement with a null, with an element that has an owner, or under a parent outside the model");
+            }
+            mustBeOurs(p, "addElement under a parent");
+            Boolean accepted = PARENT_RULES.get(e.kind + " " + p.kind);
+            if (accepted == null) {
+                throw notModeled("a " + e.kind + " under a " + p.kind + " (this pair was not probed)");
+            }
+            if (!accepted) {
+                throw new IllegalArgumentException();                     // CL-ELM-001 B6
+            }
+            e.owner = p;
+            p.children.add(e);
+            did(() -> {
+                p.children.remove(e);
+                e.owner = null;                                           // P-SES-001: no owner after a cancel
+            });
+            return element;
+        }
+    }
+
+    public static void removeElement(Element element) throws ReadOnlyElementException {
+        beforeEdit("removeElement");
+        synchronized (LOCK) {
+            FakeElement e = FakeElement.of(element);
+            if (e == null || e.owner == null || !inModel(e)) {
+                throw notModeled("removeElement of a null, of the root, or of an element outside the model");
+            }
+            if (e.attached) {
+                throw new ReadOnlyElementException();                     // P-ELM-021
+            }
+            FakeElement p = e.owner;
+            int at = p.children.indexOf(e);
+            p.children.remove(at);
+            e.owner = null;
+            did(() -> {
+                p.children.add(at, e);
+                e.owner = p;
+            });
+        }
+    }
+
+    private static void mustBeOurs(FakeElement e, String what) {
+        if (e.attached) {
+            throw notModeled(what + " of a used profile");
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ stereotypes
+
+    public static Stereotype stereotype(Project of, String name, String profileName) {
+        synchronized (LOCK) {
+            mustBeOpen(of);
+            FakeElement found = find(name, profileName);
+            return found == null ? null : (Stereotype) found.self;
+        }
+    }
+
+    private static FakeElement find(String name, String profileName) {
+        return find(root, name, profileName, false);
+    }
+
+    private static FakeElement find(FakeElement in, String name, String profileName, boolean inside) {
+        for (FakeElement c : in.children) {
+            if (inside && c.kind.equals("Stereotype") && c.name.equals(name)) {
+                return c;
+            }
+            FakeElement found = find(c, name, profileName, inside || c.kind.equals("Profile") && c.name.equals(profileName));
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    public static void addStereotype(Element element, Stereotype stereotype) {
+        if (stereotype == null) {
+            throw new IllegalArgumentException();                         // P-ELM-002
+        }
+        beforeEdit("addStereotype");
+        synchronized (LOCK) {
+            FakeElement e = FakeElement.of(element);
+            FakeElement s = FakeElement.of(stereotype);
+            mustBeOurs(e, "addStereotype to an element");
+            if (e.stereotypes.contains(s)) {
+                throw notModeled("applying a stereotype twice");
+            }
+            e.stereotypes.add(s);
+            FakeElement tag = s.name.equals("Requirement") ? plant(StringTaggedValue.class, "", e) : null;   // P-ELM-015
+            did(() -> {
+                e.stereotypes.remove(s);
+                e.children.remove(tag);
+            });
+        }
+    }
+
+    public static List<Stereotype> stereotypesOf(Element element) {
+        synchronized (LOCK) {
+            List<Stereotype> applied = new ArrayList<>();
+            FakeElement.of(element).stereotypes.forEach(s -> applied.add((Stereotype) s.self));
+            return applied;
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ for the tests
+
+    static NotModeled notModeled(String what) {
+        synchronized (LOCK) {
+            NOT_MODELED.add(what);
+        }
+        return new NotModeled(what);
+    }
+
+    static void failEdit(int n) {
+        synchronized (LOCK) {
+            failAt = n;
+        }
+    }
+
+    static void holdEdit() {
+        synchronized (LOCK) {
+            holdNextEdit = true;
+        }
+    }
+
+    /** Keeps the user interface thread busy, as a slow dialog or refresh does, until release(). */
+    static void holdEdt() {
+        SwingUtilities.invokeLater(() -> {
+            CountDownLatch wait;
+            synchronized (LOCK) {
+                wait = hold("edt");
+            }
+            await(wait);
+        });
+    }
+
+    private static CountDownLatch hold(String what) {
+        held = what;
+        release = new CountDownLatch(1);
+        return release;
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            latch.await(HOLD_LIMIT_S, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    static void release() {
+        synchronized (LOCK) {
+            holdNextEdit = false;
+            held = null;
+            release.countDown();
+        }
+    }
+
+    static Map<String, Object> state() {
+        synchronized (LOCK) {
+            Map<String, Object> state = new LinkedHashMap<>();
+            state.put("session_open", session != null);
+            state.put("undo_steps", HISTORY.size());
+            state.put("held", held);
+            state.put("fail_pending", failAt > 0);
+            state.put("not_modeled", new ArrayList<>(NOT_MODELED));
+            List<Object> sessions = new ArrayList<>();
+            for (Session s : SESSIONS) {
+                Map<String, Object> one = new LinkedHashMap<>();
+                one.put("name", s.name);
+                one.put("outcome", s.outcome);
+                one.put("edits", s.edits);
+                one.put("all_on_edt", s.openedOnEdt && s.editsOffEdt == 0 && (s.outcome.equals("open") || s.endedOnEdt));
+                sessions.add(one);
+            }
+            state.put("sessions", sessions);
+            List<Object> elements = new ArrayList<>();
+            if (root != null) {
+                list(root, elements);
+            }
+            state.put("elements", elements);
+            return state;
+        }
+    }
+
+    private static void list(FakeElement e, List<Object> into) {
+        if (e.attached) {
+            return;
+        }
+        Map<String, Object> one = new LinkedHashMap<>();
+        one.put("id", e.id);
+        one.put("kind", e.kind);
+        one.put("name", e.name);
+        one.put("owner", e.owner == null ? null : e.owner.id);
+        List<Object> stereotypes = new ArrayList<>();
+        e.stereotypes.forEach(s -> stereotypes.add(s.name));
+        one.put("stereotypes", stereotypes);
+        if (e.kind.equals("Pseudostate")) {
+            one.put("pseudostate_kind", e.pseudostateKind.name());
+        }
+        into.add(one);
+        e.children.forEach(c -> list(c, into));
+    }
+
+    /** "child parent yes|no" for every probed pair, written by build.py from contract_constants.py. */
+    private static Map<String, Boolean> loadRules() {
+        Map<String, Boolean> rules = new HashMap<>();
+        try (BufferedReader in = new BufferedReader(new InputStreamReader(
+                World.class.getResourceAsStream("/fakecameo/parent_rules.txt"), StandardCharsets.UTF_8))) {
+            for (String line = in.readLine(); line != null; line = in.readLine()) {
+                int cut = line.lastIndexOf(' ');
+                rules.put(line.substring(0, cut), line.endsWith("yes"));
+            }
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        return rules;
+    }
+}

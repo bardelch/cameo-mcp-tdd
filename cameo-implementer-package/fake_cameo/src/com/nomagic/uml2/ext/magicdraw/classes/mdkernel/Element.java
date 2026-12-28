@@ -1,0 +1,14 @@
+package com.nomagic.uml2.ext.magicdraw.classes.mdkernel;
+
+/** What the fake answers for every element. See fakecameo.FakeElement for the behaviour and its evidence. */
+public interface Element {
+    String getID();
+
+    Element getOwner();
+
+    java.util.Collection<Element> getOwnedElement();
+
+    org.eclipse.emf.ecore.EClass eClass();
+
+    boolean isEditable();
+}

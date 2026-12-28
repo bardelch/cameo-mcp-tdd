@@ -1,0 +1,372 @@
+package testplugin;
+
+import com.nomagic.magicdraw.core.Application;
+import com.nomagic.magicdraw.core.Project;
+import com.nomagic.magicdraw.openapi.uml.ModelElementsManager;
+import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
+import com.nomagic.magicdraw.openapi.uml.SessionManager;
+import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine;
+import com.nomagic.uml2.impl.ElementsFactory;
+import java.math.BigInteger;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+
+/** CL-PRJ-001 and CL-ELM-001 to CL-ELM-003. */
+final class Elements {
+    static final String[] TYPES = {
+        "Package", "Profile", "Stereotype", "Class", "Block", "Property", "FlowProperty", "Port", "Interface", "Activity",
+        "UseCase", "Actor", "StateMachine", "Region", "State", "Pseudostate", "InitialState", "Requirement", "InterfaceBlock",
+        "ConstraintBlock", "ValueType", "DataType", "Signal", "Enumeration", "Component", "Comment", "Constraint",
+        "CallBehaviorAction", "OpaqueAction", "ActivityPartition", "InitialNode", "ActivityFinalNode", "FlowFinalNode",
+        "DecisionNode", "MergeNode", "ForkNode", "JoinNode", "InputPin", "OutputPin", "Operation",
+    };
+    private static final Map<String, String> SYSML = Map.of("Block", "Class", "Requirement", "Class", "InterfaceBlock", "Class",
+            "ConstraintBlock", "Class", "ValueType", "DataType", "FlowProperty", "Property");
+    private static final List<String> PROTECTED = List.of("UML Standard Profile::Validation Profile::",
+            "UML Standard Profile::MagicDraw Profile::DSL Customization::");
+    private static final int PREVIEW_LIMIT = 500;
+
+    private static final class Request {
+        final Map<String, Object> body;
+
+        /** G-014: an object, and no field but these; the alphabetically first unknown one is reported. */
+        Request(byte[] raw, String... allowed) {
+            Object parsed;
+            try {
+                parsed = Json.parse(StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString());
+            } catch (IllegalArgumentException | java.nio.charset.CharacterCodingException e) {
+                throw ApiError.invalid("not_a_json_object");
+            }
+            if (!(parsed instanceof Map)) {
+                throw ApiError.invalid("not_a_json_object");
+            }
+            body = new LinkedHashMap<>();
+            ((Map<?, ?>) parsed).forEach((k, v) -> body.put((String) k, v));
+            TreeSet<String> unknown = new TreeSet<>(body.keySet());
+            unknown.removeAll(Arrays.asList(allowed));
+            if (!unknown.isEmpty()) {
+                throw ApiError.invalid("unknown", unknown.first());
+            }
+        }
+
+        String text(String field, boolean required) {
+            if (!body.containsKey(field)) {
+                if (required) {
+                    throw ApiError.invalid("missing", field);
+                }
+                return null;
+            }
+            if (!(body.get(field) instanceof String)) {
+                throw ApiError.invalid("wrong_type", field);
+            }
+            String value = (String) body.get(field);
+            if (value.isBlank()) {
+                throw ApiError.invalid("blank", field);
+            }
+            return value;
+        }
+    }
+
+    // ---- reading
+    private static Project openProject() {
+        Project project = Application.getInstance().getProject();
+        if (project == null) {
+            throw new ApiError(409, "NO_ACTIVE_PROJECT");
+        }
+        return project;
+    }
+
+    Object project() {
+        Project project = openProject();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("name", project.getName());
+        data.put("file_path", project.getFileName());
+        data.put("root_model_id", project.getPrimaryModel().getID());
+        return data;
+    }
+
+    /** CL-ELM-002 B13: Cameo's own bookkeeping, as far as Phase 1 can meet it. */
+    private static boolean isBookkeeping(Element e) {
+        return e instanceof TaggedValue || e instanceof ValueSpecification || e instanceof PackageImport;
+    }
+
+    private static Element find(Project project, String id) {
+        Element e = project.getElementByID(id);
+        return e == null || isBookkeeping(e) ? null : e;
+    }
+
+    private static Element mustFind(Project project, String id) {
+        Element e = find(project, id);
+        if (e == null) {
+            throw new ApiError(404, "ELEMENT_NOT_FOUND", "id", id);
+        }
+        return e;
+    }
+
+    private static List<Element> children(Element e) {
+        List<Element> out = new ArrayList<>(e.getOwnedElement());
+        out.removeIf(Elements::isBookkeeping);
+        return out;
+    }
+
+    private static List<String> stereotypes(Element e) {
+        List<String> names = new ArrayList<>();
+        StereotypesHelper.getStereotypes(e).forEach(s -> names.add(s.getName()));
+        names.sort(null);
+        return names;
+    }
+
+    private static String typeOf(Element e) {
+        String kind = e.eClass().getName();
+        for (String name : stereotypes(e)) {
+            if (kind.equals(SYSML.get(name))) {
+                return name;
+            }
+        }
+        return kind;
+    }
+
+    private static String nameOf(Element e) {
+        return e instanceof NamedElement ? ((NamedElement) e).getName() : null;
+    }
+
+    private static Map<String, Object> describe(Element e) {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("id", e.getID());
+        data.put("type", typeOf(e));
+        data.put("name", nameOf(e));
+        data.put("parent_id", e.getOwner() == null ? null : e.getOwner().getID());
+        data.put("applied_stereotypes", stereotypes(e));
+        return data;
+    }
+
+    Object get(String id) {
+        return describe(mustFind(openProject(), id));
+    }
+
+    Object query(byte[] raw) {
+        Request request = new Request(raw, "parent_id", "type", "name", "stereotype", "limit", "cursor");
+        String parentId = request.text("parent_id", true);
+        String type = request.text("type", false);
+        String name = request.text("name", false);
+        String stereotype = request.text("stereotype", false);
+        int limit = 100;
+        if (request.body.containsKey("limit")) {
+            if (!(request.body.get("limit") instanceof BigInteger)) {
+                throw ApiError.invalid("wrong_type", "limit");
+            }
+            BigInteger asked = (BigInteger) request.body.get("limit");
+            if (asked.signum() <= 0 || asked.compareTo(BigInteger.valueOf(500)) > 0) {
+                throw ApiError.invalid("out_of_range", "limit");
+            }
+            limit = asked.intValue();
+        }
+        Object cursor = request.body.get("cursor");
+        if (cursor != null && !(cursor instanceof String)) {
+            throw ApiError.invalid("wrong_type", "cursor");
+        }
+        Element parent = find(openProject(), parentId);
+        if (parent == null) {
+            throw new ApiError(404, "PARENT_NOT_FOUND", "parent_id", parentId);
+        }
+        String key = Json.write(Arrays.asList(parentId, type, name, stereotype));
+        int from = cursor == null ? 0 : offset((String) cursor, key);
+        List<Element> hits = children(parent);
+        hits.removeIf(e -> type != null && !type.equals(typeOf(e)) || name != null && !name.equals(nameOf(e))
+                || stereotype != null && !stereotypes(e).contains(stereotype));
+        List<Object> items = new ArrayList<>();
+        for (Element e : hits.subList(Math.min(from, hits.size()), Math.min(from + limit, hits.size()))) {
+            Map<String, Object> item = describe(e);
+            item.put("child_count", children(e).size());
+            items.add(item);
+        }
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("items", items);
+        data.put("next_cursor", from + limit < hits.size() ? Base64.getUrlEncoder().encodeToString(
+                (from + limit + " " + key).getBytes(StandardCharsets.UTF_8)) : null);
+        return data;
+    }
+
+    private static int offset(String cursor, String key) {
+        try {
+            String[] parts = new String(Base64.getUrlDecoder().decode(cursor), StandardCharsets.UTF_8).split(" ", 2);
+            if (parts[1].equals(key)) {
+                return Integer.parseInt(parts[0]);
+            }
+        } catch (RuntimeException e) {
+            // not one of ours
+        }
+        throw ApiError.invalid("invalid", "cursor");
+    }
+
+    // ---- creating
+    Object create(byte[] raw) throws Exception {
+        Request request = new Request(raw, "type", "name", "parent_id", "metaclasses");
+        String type = request.text("type", true);
+        String name = request.text("name", true);
+        String parentId = request.text("parent_id", true);
+        if (request.body.containsKey("metaclasses")) {
+            if (!type.equals("Stereotype")) {
+                throw ApiError.invalid("not_allowed", "metaclasses");
+            }
+            Object list = request.body.get("metaclasses");
+            if (!(list instanceof List) || !((List<?>) list).stream().allMatch(String.class::isInstance)) {
+                throw ApiError.invalid("wrong_type", "metaclasses");
+            }
+            if (!((List<?>) list).isEmpty()) {
+                throw new ApiError(501, "UNMODELED", "open_item", "metaclasses");       // OPEN in the contract
+            }
+        }
+        Project project = openProject();
+        if (!Arrays.asList(TYPES).contains(type)) {
+            throw new ApiError(400, "UNSUPPORTED_TYPE", "type", type);
+        }
+        Element parent = find(project, parentId);
+        if (parent == null) {
+            throw new ApiError(404, "PARENT_NOT_FOUND", "parent_id", parentId);
+        }
+        refuseProtected(parent);
+        Stereotype stereotype = SYSML.containsKey(type) ? StereotypesHelper.getStereotype(project, type, "SysML") : null;
+        if (SYSML.containsKey(type) && stereotype == null && !Faults.on("falls_back_to_plain_uml")) {
+            throw new ApiError(422, "REQUIRED_PROFILE_MISSING", "stereotype", type);
+        }
+        boolean initial = type.equals("Pseudostate") || type.equals("InitialState");
+        if (initial && !(parent instanceof Region)) {                                   // CL-ELM-001 B12
+            throw wrongParent(type, parent);
+        }
+        Element created = Writes.run(project, () -> {
+            Element e = make(project.getElementsFactory(), initial ? "Pseudostate" : SYSML.getOrDefault(type, type));
+            if (e instanceof NamedElement) {
+                ((NamedElement) e).setName(name);
+            }
+            if (initial) {
+                ((Pseudostate) e).setKind(PseudostateKindEnum.INITIAL);
+            }
+            try {
+                ModelElementsManager.getInstance().addElement(e, parent);
+            } catch (IllegalArgumentException refused) {
+                throw wrongParent(type, parent);
+            }
+            if (stereotype != null) {
+                StereotypesHelper.addStereotype(e, stereotype);
+            }
+            if (e instanceof StateMachine && !Faults.on("region_in_a_second_session")) {
+                nameRegion((StateMachine) e, name);
+            }
+            return e;
+        });
+        if (created instanceof StateMachine && Faults.on("region_in_a_second_session")) {
+            Writes.run(project, () -> nameRegion((StateMachine) created, name));
+        }
+        return describe(created);
+    }
+
+    private static Object nameRegion(StateMachine machine, String name) {
+        machine.getRegion().iterator().next().setName(name + " region");
+        return null;
+    }
+
+    private static Element make(ElementsFactory factory, String kind) throws Exception {
+        return (Element) ElementsFactory.class.getMethod("create" + kind + "Instance").invoke(factory);
+    }
+
+    private static ApiError wrongParent(String type, Element parent) {
+        return new ApiError(422, "INVALID_PARENT_FOR_TYPE", "type", type, "parent_type", typeOf(parent));
+    }
+
+    /** G-019: goes by where the stereotype is, not by its name. A specializing stereotype is not looked for here. */
+    private static void refuseProtected(Element element) {
+        for (Element e = element; e != null; e = e.getOwner()) {
+            for (String name : new TreeSet<>(stereotypes(e))) {
+                boolean held = StereotypesHelper.getStereotypes(e).stream().anyMatch(s -> s.getName().equals(name)
+                        && PROTECTED.stream().anyMatch(s.getQualifiedName()::startsWith));
+                if (held) {
+                    throw new ApiError(422, "PROTECTED_STEREOTYPE", "stereotype", name, "id", e.getID());
+                }
+            }
+        }
+    }
+
+    // ---- deleting
+    Object delete(String id, byte[] raw) throws Exception {
+        Request request = new Request(raw, "allow_write");
+        Object allow = request.body.getOrDefault("allow_write", false);
+        if (!(allow instanceof Boolean)) {
+            throw ApiError.invalid("wrong_type", "allow_write");
+        }
+        Project project = openProject();
+        Element target = mustFind(project, id);
+        if (target == project.getPrimaryModel()) {
+            throw new ApiError(422, "PROTECTED_ELEMENT", "id", id);
+        }
+        boolean commit = (Boolean) allow;
+        if (!target.isEditable() && !Faults.on("read_only_is_internal_error") && (commit || !Faults.on("preview_ignores_read_only"))) {
+            throw new ApiError(422, "ELEMENT_READ_ONLY", "id", id);
+        }
+        List<Object> doomed = new ArrayList<>();
+        list(target, doomed);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("preview", !commit);
+        if (!commit) {
+            if (Faults.on("preview_deletes_and_cancels")) {
+                previewByDeleting(project, target);
+            }
+            data.put("would_delete", doomed.subList(0, Math.min(PREVIEW_LIMIT, doomed.size())));
+            data.put("count", doomed.size());
+            data.put("truncated", doomed.size() > PREVIEW_LIMIT);
+            return data;
+        }
+        if (Faults.on("delete_in_many_sessions")) {
+            for (Element child : children(target)) {
+                Writes.run(project, () -> remove(child));
+            }
+        }
+        Writes.run(project, () -> remove(target));
+        data.put("deleted_count", doomed.size());
+        return data;
+    }
+
+    private static Object remove(Element e) throws ReadOnlyElementException {
+        ModelElementsManager.getInstance().removeElement(e);
+        return null;
+    }
+
+    private static void list(Element e, List<Object> into) {
+        Map<String, Object> one = new LinkedHashMap<>();
+        one.put("id", e.getID());
+        one.put("type", typeOf(e));
+        one.put("name", nameOf(e));
+        into.add(one);
+        children(e).forEach(c -> list(c, into));
+    }
+
+    private static void previewByDeleting(Project project, Element target) throws Exception {
+        javax.swing.SwingUtilities.invokeAndWait(() -> {
+            SessionManager.getInstance().createSession(project, "preview");
+            try {
+                remove(target);
+            } catch (ReadOnlyElementException e) {
+                throw new IllegalStateException(e);
+            } finally {
+                SessionManager.getInstance().cancelSession(project);
+            }
+        });
+    }
+}

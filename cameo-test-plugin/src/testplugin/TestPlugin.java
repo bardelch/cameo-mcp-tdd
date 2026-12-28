@@ -1,0 +1,191 @@
+package testplugin;
+
+import com.nomagic.magicdraw.core.Application;
+import com.nomagic.magicdraw.plugins.Plugin;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import javax.swing.SwingUtilities;
+
+/** The authors' Phase 1 plugin: HTTP, routes and status. It exists to test the layer-J suite, not to be shipped. */
+public final class TestPlugin extends Plugin {
+    static final String[][] ROUTES = {
+        {"GET", "/api/v1/status"}, {"GET", "/api/v1/capabilities"}, {"GET", "/api/v1/project"}, {"POST", "/api/v1/elements"},
+        {"POST", "/api/v1/elements/query"}, {"GET", "/api/v1/elements/{id}"}, {"POST", "/api/v1/elements/{id}/delete"},
+    };
+    private static final Pattern JAR = Pattern.compile("core-(\\d+(?:\\.\\d+)*)-(\\d+)-[0-9a-f]+\\.jar");
+    private final Elements elements = new Elements();
+    private HttpServer server;
+    private ExecutorService threads;
+    private int port;
+
+    @Override
+    public boolean isSupported() {
+        return true;
+    }
+
+    @Override
+    public void init() {
+        port = Integer.getInteger("cameo.mcp.port", 18740);
+        try {
+            server = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 0);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        threads = Executors.newCachedThreadPool();
+        server.setExecutor(threads);
+        server.createContext("/", this::handle);
+        server.start();
+    }
+
+    @Override
+    public boolean close() {
+        server.stop(0);
+        threads.shutdownNow();
+        return true;
+    }
+
+    private void handle(HttpExchange exchange) throws java.io.IOException {
+        Map<String, Object> reply = new LinkedHashMap<>();
+        int status = 200;
+        try {
+            byte[] body = exchange.getRequestBody().readAllBytes();
+            Object data = route(exchange, body);
+            reply.put("ok", true);
+            reply.put("data", data);
+        } catch (Throwable t) {
+            ApiError error = t instanceof ApiError ? (ApiError) t : new ApiError(500, "INTERNAL_ERROR");
+            if (t != error) {
+                t.printStackTrace();
+            }
+            status = error.status;
+            Map<String, Object> inner = new LinkedHashMap<>();
+            inner.put("code", error.code);
+            inner.put("message", error.code);
+            inner.put("details", error.details);
+            reply.put("ok", false);
+            reply.put("error", inner);
+        }
+        byte[] bytes = Json.write(reply).getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().set("Content-Type", "application/json");
+        exchange.sendResponseHeaders(status, bytes.length);
+        exchange.getResponseBody().write(bytes);
+        exchange.close();
+    }
+
+    /** G-011: the raw path is split first and decoded afterwards; a literal route wins over one with an ID. */
+    private Object route(HttpExchange exchange, byte[] body) throws Exception {
+        String[] segments = exchange.getRequestURI().getRawPath().split("/", -1);
+        for (int i = 0; i < segments.length; i++) {
+            segments[i] = URLDecoder.decode(segments[i].replace("+", "%2B"), StandardCharsets.UTF_8);
+        }
+        String template = null;
+        for (String[] route : ROUTES) {
+            String[] parts = route[1].split("/");
+            boolean same = parts.length == segments.length;
+            for (int i = 0; same && i < parts.length; i++) {
+                same = parts[i].equals("{id}") ? !segments[i].isEmpty() : parts[i].equals(segments[i]);
+            }
+            if (same) {
+                template = route[1];
+                if (!route[0].equals(exchange.getRequestMethod())) {
+                    throw new ApiError(405, "METHOD_NOT_ALLOWED");
+                }
+                break;
+            }
+        }
+        if (template == null) {
+            throw new ApiError(404, "ROUTE_NOT_FOUND");
+        }
+        String type = exchange.getRequestHeaders().getFirst("Content-Type");
+        if (body.length > 0 && !(type == null ? "" : type).split(";")[0].trim().equalsIgnoreCase("application/json")) {
+            throw ApiError.invalid("content_type");
+        }
+        switch (template) {
+            case "/api/v1/status":
+                return status();
+            case "/api/v1/capabilities":
+                return capabilities();
+            case "/api/v1/project":
+                return read(elements::project);
+            case "/api/v1/elements":
+                return elements.create(body);
+            case "/api/v1/elements/query":
+                return read(() -> elements.query(body));
+            case "/api/v1/elements/{id}":
+                return read(() -> elements.get(segments[4]));
+            default:
+                return elements.delete(segments[4], body);
+        }
+    }
+
+    private static Object read(java.util.concurrent.Callable<Object> work) throws Exception {
+        if (!Faults.on("reads_on_edt")) {
+            return work.call();
+        }
+        java.util.concurrent.FutureTask<Object> task = new java.util.concurrent.FutureTask<>(work);
+        SwingUtilities.invokeLater(task);
+        try {
+            return task.get();
+        } catch (java.util.concurrent.ExecutionException e) {
+            throw e.getCause() instanceof Exception ? (Exception) e.getCause() : e;
+        }
+    }
+
+    private Map<String, Object> status() throws Exception {
+        if (Faults.on("status_on_edt")) {
+            SwingUtilities.invokeAndWait(() -> { });
+        }
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("plugin_version", "test-0.1.0");
+        data.put("api_version", 1);
+        data.put("cameo_version", cameoVersion());
+        data.put("project_open", Application.getInstance().getProject() != null);
+        data.put("port", port);
+        return data;
+    }
+
+    /** CL-HSK-001 B6: from the name of the jar that holds Application, or null. */
+    private static String cameoVersion() {
+        try {
+            String path = Paths.get(Application.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toString();
+            Matcher m = JAR.matcher(Faults.on("version_from_path") ? path : Paths.get(path).getFileName().toString());
+            boolean found = Faults.on("version_from_path") || Faults.on("version_from_part_of_name") ? m.find() : m.matches();
+            return found ? m.group(1) + "-" + m.group(2) : null;
+        } catch (Exception e) {
+            if (Faults.on("version_error_escapes")) {
+                throw new IllegalStateException(e);
+            }
+            return null;
+        }
+    }
+
+    private static Map<String, Object> capabilities() {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("plugin_version", "test-0.1.0");
+        data.put("api_version", 1);
+        data.put("min_client_api_version", 1);
+        List<Object> routes = new java.util.ArrayList<>();
+        for (String[] route : ROUTES) {
+            Map<String, Object> one = new LinkedHashMap<>();
+            one.put("method", route[0]);
+            one.put("path", route[1]);
+            routes.add(one);
+        }
+        data.put("routes", routes);
+        data.put("element_types", Arrays.asList(Elements.TYPES));
+        return data;
+    }
+}

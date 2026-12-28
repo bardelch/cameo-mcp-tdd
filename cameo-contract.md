@@ -42,7 +42,7 @@ Every clause has five tiers. A clause is not done until each tier exists and eac
 
 - **Authors** read the reference, run the probes against a live Cameo and write the contract.
 - **Implementers** (the AI) receive only this contract, the fixtures, the fake Cameo executor and the conformance tests.
-- **Never given to implementers:** the reference source, the probe harness and its shim, and the author-side reference MCP server (it is the implementer's own deliverable).
+- **Never given to implementers:** the reference source, the probe harness and its shim, and the author-side reference MCP server and test plugin (they are the implementer's own deliverables).
 - Cameo's own vendor API documentation is permitted to both roles.
 
 ## 3. Architecture contract
@@ -289,6 +289,7 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND (get), PARENT
 | T-ELM-002-09 | P | Sixteen invalid bodies, each with its exact details | B10, G-014 |
 | T-ELM-002-09b | P | A null cursor and the maximum limit are accepted | B9, B10 |
 | T-ELM-002-10 | P | `child_count` counts direct children only, with and without filters | T2 |
+| T-ELM-002-11 | J | Capabilities, project, get and query answer while the EDT is busy and while a write is under way, and open no session | G-005 |
 
 #### CL-ELM-003 Delete element, guarded
 
@@ -335,6 +336,9 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, PROTECTED\_E
 | T-ELM-003-06b | P | 502 elements: the preview lists 500 and is truncated; the commit deletes all 502 | B7 |
 | T-ELM-003-07 | P | Six invalid bodies, including non-boolean values that must not commit | B10 |
 | T-ELM-003-08 | P | No project open | B11 |
+| T-ELM-003-09 | J | A preview opens no session | B1 |
+| T-ELM-003-10 | J | An element of a used profile is ELEMENT\_READ\_ONLY in preview and commit, and nothing changes | B8 |
+| T-ELM-003-11 | J | A commit is one session and one undo step; a commit that fails midway changes nothing | B5 |
 | T-PH1-001 | P | The Phase 1 exit scenario in 5.1, end to end through every Phase 1 route | 5.1 |
 
 ### 5.3 Phase 1 clauses: the Python MCP server
@@ -1769,10 +1773,13 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 | Fixtures | Implementer | 52 request and response pairs for 30 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
 | Fault injection | Implementer | 87 deliberate defects in the fake, each breaking one rule | All 87 caught by the intended test |
 | Server conformance suite | Implementer | 72 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and twenty-three (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
+| Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a Phase 1 plugin uses: project, sessions, undo, the Swing thread, elements, stereotypes and used profiles. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning |
+| Plugin conformance suite | Implementer | 17 layer-J test methods, for api_version 1: CL-HSK-001 (3), CL-ELM-001 (7), CL-ELM-002 (1), CL-ELM-003 (3), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin |
+| Test plugin | Authors | A Phase 1 plugin used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 20 deliberate mistakes, each caught by the intended test |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 54 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
 | Probe harness | Authors | 75 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 36 follow-up probes at the end of section 8 | 64 probes reviewed against live evidence, ten of them in part; P-GUI-001 ran live on 2026-12-27 with nothing open and is run again; P-DGM-001 (r2), P-DGM-018 (r2), P-GUI-002 (r2), P-VAL-002 (r2), P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022 and P-VAL-005 await a live run; 96 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
-Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07, T-ELM-001-13 to -15, T-HSK-001-03 and T-HSK-001-07, and the clauses still marked Outline.
+Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo beyond Phase 1 (diagrams, relationships, specifications, saving, validation) with its layer-J tests, such as the one for CL-DGM-002 B7, and the clauses still marked Outline.
 
 
