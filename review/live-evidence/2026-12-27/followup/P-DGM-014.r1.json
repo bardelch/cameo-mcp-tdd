@@ -1,0 +1,279 @@
+{
+  "clauses": [
+    "CL-DGM-003"
+  ],
+  "differing_steps": [],
+  "digest": "d4b6625611898def",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Records which end Cameo calls client and supplier on the line of a Composition, and in which order createPathElement accepts them.",
+  "probe_id": "P-DGM-014",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "automatic": [
+              {
+                "client": "Class:Part",
+                "supplier": "Class:Whole"
+              }
+            ],
+            "cleared": "ok",
+            "cleared2": "ok",
+            "memberEnds": [
+              "Property:vehicle",
+              "Property:engine"
+            ],
+            "ok": true,
+            "partToWhole": [
+              "ok",
+              [
+                {
+                  "client": "Class:Part",
+                  "supplier": "Class:Whole"
+                }
+              ]
+            ],
+            "wholeToPart": [
+              "threw java.lang.IllegalArgumentException",
+              []
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm014__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "automatic": [
+              {
+                "client": "Class:Part",
+                "supplier": "Class:Whole"
+              }
+            ],
+            "cleared": "ok",
+            "cleared2": "ok",
+            "memberEnds": [
+              "Property:vehicle",
+              "Property:engine"
+            ],
+            "ok": true,
+            "partToWhole": [
+              "ok",
+              [
+                {
+                  "client": "Class:Part",
+                  "supplier": "Class:Whole"
+                }
+              ]
+            ],
+            "wholeToPart": [
+              "threw java.lang.IllegalArgumentException",
+              []
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm014__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "automatic": [
+              {
+                "client": "Class:Part",
+                "supplier": "Class:Whole"
+              }
+            ],
+            "cleared": "ok",
+            "cleared2": "ok",
+            "memberEnds": [
+              "Property:vehicle",
+              "Property:engine"
+            ],
+            "ok": true,
+            "partToWhole": [
+              "ok",
+              [
+                {
+                  "client": "Class:Part",
+                  "supplier": "Class:Whole"
+                }
+              ]
+            ],
+            "wholeToPart": [
+              "threw java.lang.IllegalArgumentException",
+              []
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm014__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      177.7,
+      184.7,
+      191.5
+    ],
+    "precondition:sysml-present": [
+      52.4,
+      85.6,
+      89.7
+    ],
+    "teardown:cleanup-probe-elements": [
+      59.8,
+      66.2,
+      68.2
+    ]
+  }
+}

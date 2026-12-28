@@ -39,6 +39,7 @@ PROBES = (
     Probe(
         id="P-DGM-005",
         family="drawing",
+        status="reviewed",
         hypothesis=("ImageExporter.export(diagram, false, scale) renders a diagram that is not open, opens nothing, needs no "
                     "session and does not mark the project changed. The image is cropped to its content, and its sides grow "
                     "with the scale. Records an empty diagram's image and whether the size is known before rendering "
@@ -70,6 +71,7 @@ return __json(out)
     Probe(
         id="P-DGM-006",
         family="drawing",
+        status="reviewed",
         hypothesis=("reshapeShapeElement moves a shape exactly and leaves the other shapes alone; with the shape's present size it "
                     "keeps that size. Records what happens to an attached path, to a shape dropped on another, and to a size "
                     "below the minimum, and whether a cancelled session restores the drawing (CL-DGM-006)."),
@@ -101,6 +103,7 @@ return __json(out)
     Probe(
         id="P-DGM-007",
         family="drawing",
+        status="reviewed",
         hypothesis=("changePathBreakPoints sets a path's bend points and Cameo keeps them after the session closes. Records in "
                     "which order they are, whether reading them includes the ends, and the path style. "
                     "deletePresentationElement on a shape also removes its paths, and never deletes model elements "
@@ -132,6 +135,7 @@ return __json(out)
     Probe(
         id="P-DGM-008",
         family="drawing",
+        status="reviewed",
         hypothesis=("layout(true) inside a session arranges a diagram that is not open: overlapping shapes come apart, nothing is "
                     "added or removed, and a cancelled session restores the drawing. Records its return value, also for an empty "
                     "diagram (CL-DGM-009)."),

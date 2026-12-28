@@ -1,0 +1,312 @@
+{
+  "clauses": [
+    "CL-DGM-005"
+  ],
+  "differing_steps": [],
+  "digest": "74ca5f88a539ab28",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "drawing",
+  "hypothesis": "ImageExporter.export(diagram, false, scale) renders a diagram that is not open, opens nothing, needs no session and does not mark the project changed. The image is cropped to its content, and its sides grow with the scale. Records an empty diagram's image and whether the size is known before rendering (CL-DGM-005).",
+  "probe_id": "P-DGM-005",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "export",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "diagramBounds": [
+              5,
+              5,
+              273,
+              453
+            ],
+            "dirtyUnchanged": true,
+            "empty": [
+              305,
+              78
+            ],
+            "move": "ok",
+            "ok": true,
+            "sessionOpenAfter": false,
+            "size": {
+              "100": [
+                283,
+                463
+              ],
+              "200": [
+                566,
+                926
+              ],
+              "25": [
+                71,
+                116
+              ],
+              "400": [
+                1132,
+                1852
+              ]
+            },
+            "sizeAfterMove": [
+              1645,
+              485
+            ],
+            "unopened": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm005__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "export",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "diagramBounds": [
+              5,
+              5,
+              273,
+              453
+            ],
+            "dirtyUnchanged": true,
+            "empty": [
+              305,
+              78
+            ],
+            "move": "ok",
+            "ok": true,
+            "sessionOpenAfter": false,
+            "size": {
+              "100": [
+                283,
+                463
+              ],
+              "200": [
+                566,
+                926
+              ],
+              "25": [
+                71,
+                116
+              ],
+              "400": [
+                1132,
+                1852
+              ]
+            },
+            "sizeAfterMove": [
+              1645,
+              485
+            ],
+            "unopened": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm005__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "export",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "diagramBounds": [
+              5,
+              5,
+              273,
+              453
+            ],
+            "dirtyUnchanged": true,
+            "empty": [
+              305,
+              78
+            ],
+            "move": "ok",
+            "ok": true,
+            "sessionOpenAfter": false,
+            "size": {
+              "100": [
+                283,
+                463
+              ],
+              "200": [
+                566,
+                926
+              ],
+              "25": [
+                71,
+                116
+              ],
+              "400": [
+                1132,
+                1852
+              ]
+            },
+            "sizeAfterMove": [
+              1645,
+              485
+            ],
+            "unopened": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm005__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:export": [
+      183.7,
+      184.3,
+      420.3
+    ],
+    "precondition:sysml-present": [
+      43.6,
+      56.4,
+      60.5
+    ],
+    "teardown:cleanup-probe-elements": [
+      75.5,
+      91.5,
+      123.5
+    ]
+  }
+}

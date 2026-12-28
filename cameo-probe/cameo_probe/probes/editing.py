@@ -192,8 +192,9 @@ return __json(out)
         family="saving",
         hypothesis=("isDirty tells whether there are unsaved changes; saveProject(descriptor, true) writes the project to its "
                     "own file without a dialog, on the EDT and outside a session. THIS PROBE SAVES THE OPEN PROJECT: use a "
-                    "disposable one that already has a file (CL-PRJ-002)."),
-        clauses=("CL-PRJ-002",),
+                    "disposable one that already has a file. Right after the save, exporting an image leaves the project "
+                    "without unsaved changes and the active diagram as it was (CL-PRJ-002, CL-DGM-005 B4)."),
+        clauses=("CL-PRJ-002", "CL-DGM-005"),
         precondition=Step("project-has-a-local-file", r"""
 if (project.isRemote()) { return __json([ok: false, reason: "remote project"]) }
 def f = project.getFileName()
@@ -205,7 +206,9 @@ def dirty = { read { project.isDirty() } }
 def descriptor = { com.nomagic.magicdraw.core.project.ProjectDescriptorsFactory.getDescriptorForProject(project) }
 try {
   sm.createSession(project, "probe P-PRJ-002")
-  makeClass("__probe_prj002__", primaryModel)
+  def pkg = ef.createPackageInstance(); pkg.setName("__probe_prj002__"); mem.addElement(pkg, primaryModel)
+  makeClass("C", pkg)
+  def d = mem.createDiagram("Class Diagram", pkg); d.setName("D")
   sm.closeSession(project)
   out.dirtyAfterChange = dirty()
   out.descriptor = read { descriptor() == null ? "null" : "found" }
@@ -215,6 +218,13 @@ try {
   out.dirtyAfterSave = dirty()
   out.fileWritten = file.lastModified() > stamp
   out.sessionOpenAfter = sm.isSessionCreated(project)
+  // Loading the diagram and exporting it are told apart: either could mark the project as changed.
+  def active = read { project.getActiveDiagram() }; def dpe = null
+  out.load = attempt { dpe = project.getDiagram(d); dpe.ensureLoaded() }
+  out.dirtyAfterLoad = dirty()
+  out.export = read { def i = com.nomagic.magicdraw.export.image.ImageExporter.export(dpe, false, 100); i == null ? "null" : "an image" }
+  out.dirtyAfterExport = dirty()
+  out.activeDiagramUnchanged = read { project.getActiveDiagram() }.is(active)
 } catch (Throwable t) { return fail(t) }
 return __json(out)
 """),

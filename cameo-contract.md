@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 51 later probes that ran on 2026-12-27, 26 are reviewed and 25 await review. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Their probes ran in Cameo on 2026-12-27, except P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022 and P-VAL-005; many await review.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 51 later probes that ran on 2026-12-27, 36 are reviewed and 15 await review. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Their probes ran in Cameo on 2026-12-27, except P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022 and P-VAL-005; many await review.
 
 ## 2. How to read this contract
 
@@ -591,10 +591,10 @@ Errors (create): INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, UNSUPPORTED\_TYPE, PAREN
 
 **T3 Behavior.**
 
-- **B1 It is an element.** (DECISION; OBSERVED, P-DGM-001) The `id` is the Diagram element's ID, owned by the parent. CL-ELM-002 reports it with type "Diagram", and CL-ELM-003 deletes it.
+- **B1 It is an element.** (DECISION; LIVE, P-DGM-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) The `id` is the Diagram element's ID, owned by the parent. CL-ELM-002 reports it with type "Diagram", and CL-ELM-003 deletes it.
 - **B2 SysML.** (DECISION) A BDD in a project without the SysML profile returns REQUIRED\_PROFILE\_MISSING with `details` `{"diagram_type": "BDD"}` and creates nothing.
-- **B3 Parents.** (DECISION) As in D-029, Cameo decides; a refusal is INVALID\_PARENT\_FOR\_TYPE with `details` `{"type", "parent_type"}`. (OBSERVED, P-DGM-001) A Package, the root model, a Class, a Block, an Interface, an Activity and a StateMachine accept a BDD; the fake answers 501 for other parents. Test T-DGM-001-07.
-- **B4 The user's screen.** (DECISION; OBSERVED possible, P-DGM-001) Creating, filling or reading a diagram does not open it or change the active diagram.
+- **B3 Parents.** (DECISION) As in D-029, Cameo decides; a refusal is INVALID\_PARENT\_FOR\_TYPE with `details` `{"type", "parent_type"}`. (LIVE, P-DGM-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) A Package accepts a BDD and owns it. (OBSERVED, P-DGM-001) So do the root model, a Class, a Block, an Interface, an Activity and a StateMachine, but only in a cancelled session and without a look at the owner. OPEN (P-DGM-001 r2): whether each of them owns its diagram after the close. The fake answers 501 for other parents. Test T-DGM-001-07.
+- **B4 The user's screen.** (DECISION; ASSUMED possible, P-DGM-001 r2, P-GUI-001) Creating, filling or reading a diagram does not open it or change the active diagram.
 - **B5 Listing.** (DECISION) The query lists every diagram in the project. `type` is the token when there is one and Cameo's own type name otherwise, and the filter matches that value exactly.
 
 **T4 Examples.** F-DGM-001-a, and -b (no SysML).
@@ -635,10 +635,10 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, DIAGRAM\_NOT\_FOUND, ELEMENT\_NOT
 
 **T3 Behavior (CL-DGM-003, paths).**
 
-- **B1 Ends.** (OBSERVED, P-DGM-014) `createPathElement` takes the shape of the client first: for a Composition that is the part, for a Generalization the specific element; the other order throws `IllegalArgumentException`. (DECISION) Both ends of the relationship must already have a shape. Otherwise ENDPOINT\_NOT\_ON\_DIAGRAM, with `details` `{"element_id"}` for the source if it is missing, else the target. The path joins the source's shape to the target's.
+- **B1 Ends.** (LIVE, P-DGM-003, P-DGM-014, 2026-12-27, Cameo 2024x Refresh 3 HF3) `createPathElement` takes the shape of the client first: for a Generalization the specific element, for a Composition built as in CL-REL-001 B3 the part; the other order throws `IllegalArgumentException`. OPEN (P-DGM-023): the client of a trace, and of a Composition whose part end is the first member end, as one drawn by hand may be. (DECISION) Both ends of the relationship must already have a shape. Otherwise ENDPOINT\_NOT\_ON\_DIAGRAM, with `details` `{"element_id"}` for the source if it is missing, else the target. The path joins the source's shape to the target's.
 - **B2 Kinds.** (DECISION) `relationship_id` must be a relationship CL-REL-002 reports; another element returns ELEMENT\_NOT\_ALLOWED\_ON\_DIAGRAM. A relationship is likewise refused as a shape.
 - **B3 Once per diagram.** (DECISION, D-034) As for shapes, with the relationship's ID as `element_id`.
-- **B4 Nothing automatic.** (DECISION) Adding shapes draws no paths. (OBSERVED, P-DGM-013) `createShapeElement` with `true` as its third argument also draws the relationships to the shapes already there; with `false` it draws none (seen for Generalizations; other kinds ASSUMED, P-DGM-023). A path drawn both ways is there twice.
+- **B4 Nothing automatic.** (DECISION) Adding shapes draws no paths. (LIVE, P-DGM-003, P-DGM-013, 2026-12-27, Cameo 2024x Refresh 3 HF3) `createShapeElement` with `true` as its third argument also draws the relationships to the shapes already there (seen for a Generalization and a Composition); with `false` it draws none (seen for a Generalization; other kinds ASSUMED, P-DGM-023). A path drawn both ways is there twice. Cameo does not draw a relationship made after its shapes, and does not bring back a removed path when another shape is added.
 
 If an element already has several shapes on a diagram, because a person drew them, the first by ID is the one reported and joined.
 
@@ -666,7 +666,7 @@ If an element already has several shapes on a diagram, because a person drew the
 
 **T3 Behavior.**
 
-- **B1 Complete.** (DECISION) All shapes and paths directly on the diagram, each sorted by ID, in one reply. Compartments, labels and other parts of a shape are left out, and so are the diagram's own frame (`DiagramFrameView`) and the `TreeView` that an automatic layout adds (OBSERVED, P-DGM-013, P-DGM-016). In a drawing made by hand, a shape or path that stands for no model element has a null `element_id` or `relationship_id`, and a path whose end is not a listed shape has a null `source_shape_id` or `target_shape_id`.
+- **B1 Complete.** (DECISION) All shapes and paths directly on the diagram, each sorted by ID, in one reply. Compartments, labels and other parts of a shape are left out, and so are the diagram's own frame (`DiagramFrameView`) and the `TreeView` that an automatic layout adds (LIVE, P-DGM-013, P-DGM-016, 2026-12-27, Cameo 2024x Refresh 3 HF3). In a drawing made by hand, a shape or path that stands for no model element has a null `element_id` or `relationship_id`, and a path whose end is not a listed shape has a null `source_shape_id` or `target_shape_id`.
 - **B2 Same as the write.** (DECISION) A shape or path reads back exactly as the request that made it replied.
 - **B3 Deleting the diagram.** (DECISION; LIVE, P-DGM-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) CL-ELM-003 on the diagram's ID removes it and leaves the model elements it shows. Shapes and paths are not elements, so a delete preview never lists or counts them.
 - **B4 Deleting a shown element.** (DECISION) Its shapes, and the paths attached to them, go from every diagram when the session closes. (LIVE, P-DGM-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo does so by itself on one diagram. OPEN (P-REL-009): an element shown on several.
@@ -720,7 +720,8 @@ The suite tests a version 1 server unless `CAMEO_SERVER_API=2` is set; the tests
 #### 5.4.7 Still open in Phase 2
 
 - What else Cameo removes with a piece of a Composition (CL-ELM-003 B3, P-REL-008). The fake answers 501.
-- The first shape on a new diagram, and paths of other kinds drawn by Cameo (P-DGM-023).
+- The first shape on a new diagram, paths of other kinds drawn by Cameo, and which end the path of a trace or of a Composition drawn by hand starts at (P-DGM-023).
+- Whether each parent of a BDD owns it after the close, and whether creating one leaves the active diagram alone (P-DGM-001 r2).
 - What a real delete takes with a trace end, an action, a pin or a connected part, and an element shown on two diagrams (P-REL-009).
 - P-DGM-001 on a UML project, and the review of every OBSERVED statement in 5.4.
 
@@ -994,11 +995,11 @@ Not in this phase (D-044): moving a shape into another shape. A BDD here has no 
 
 **T3 Behavior.**
 
-- **B1 Current.** (DECISION; OBSERVED, P-DGM-005) The image shows the diagram as it is now, saved or not, open or not, cropped to its content. The diagram's frame, when shown, is content.
-- **B2 Scale.** (DECISION; OBSERVED, P-DGM-005) Width and height grow in proportion to `scale`.
+- **B1 Current.** (DECISION) The image shows the diagram as it is now, saved or not, open or not, cropped to its content. (LIVE, P-DGM-005, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo renders a diagram that was never opened or saved, and the image follows a shape that moves. The diagram's frame, when shown, is content.
+- **B2 Scale.** (DECISION; LIVE, P-DGM-005, 2026-12-27, Cameo 2024x Refresh 3 HF3) Width and height grow in proportion to `scale`.
 - **B3 Limits.** (DECISION, D-040) At most 25,000,000 pixels, checked before rendering from the diagram's bounds, whose width and height Cameo makes 10 larger before scaling (OBSERVED, P-DGM-005, P-DGM-021), so that a huge diagram cannot exhaust Cameo's memory, and at most 3,500,000 bytes of PNG, so that its base64 stays under 5 MB. Otherwise IMAGE\_TOO\_LARGE with `details` `{"reason": "pixels" or "bytes", "limit": n}`; a smaller `scale` may help.
-- **B4 A read.** (DECISION; OBSERVED, P-DGM-005) It opens no session and does not mark the project as changed. It runs on the EDT, an exception to G-005, within G-008's 25 s.
-- **B5 Empty diagrams.** (DECISION; OBSERVED, P-DGM-005) An empty diagram has a picture like any other, of its frame.
+- **B4 A read.** (DECISION) It opens no session and does not mark the project as changed. (LIVE, P-DGM-005, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo needs no session to export and leaves none open. OPEN (P-PRJ-002): that a project without unsaved changes stays so; in P-DGM-005 it already had some. It runs on the EDT, an exception to G-005, within G-008's 25 s.
+- **B5 Empty diagrams.** (DECISION; LIVE, P-DGM-005, 2026-12-27, Cameo 2024x Refresh 3 HF3) An empty diagram has a picture like any other, of its frame.
 
 | Test | Layer | Asserts | Backed by |
 | --- | --- | --- | --- |
@@ -1014,9 +1015,9 @@ Not in this phase (D-044): moving a shape into another shape. A BDD here has no 
 
 **T3 Behavior.**
 
-- **B1 Geometry.** (DECISION; OBSERVED, P-DGM-006) A shape lands exactly at `x`, `y`. Without a size it keeps its size; a requested size is a minimum, as in CL-DGM-002 B2.
-- **B2 Others stay.** (DECISION; OBSERVED, P-DGM-006) Shapes not in the request keep their bounds, and shapes may overlap. Attached paths stay attached; Cameo may choose new `points` for them.
-- **B3 Still the same place in the drawing.** (DECISION; OBSERVED, P-DGM-006) Putting a shape on top of another never nests it there and never changes its element's owner.
+- **B1 Geometry.** (DECISION; LIVE, P-DGM-006, 2026-12-27, Cameo 2024x Refresh 3 HF3) A shape lands exactly at `x`, `y`. Without a size it keeps its size; a requested size is a minimum, as in CL-DGM-002 B2.
+- **B2 Others stay.** (DECISION; LIVE, P-DGM-006, 2026-12-27, Cameo 2024x Refresh 3 HF3) Shapes not in the request keep their bounds, and shapes may overlap. Attached paths stay attached; Cameo may choose new `points` for them.
+- **B3 Still the same place in the drawing.** (DECISION; LIVE, P-DGM-006, 2026-12-27, Cameo 2024x Refresh 3 HF3) Putting a shape on top of another never nests it there and never changes its element's owner.
 - **B4 Paths.** (DECISION) A path returns NOT\_APPLICABLE with `details` `{"type": "path", "name": "bounds"}`.
 
 | Test | Layer | Asserts | Backed by |
@@ -1033,7 +1034,7 @@ Not in this phase (D-044): moving a shape into another shape. A BDD here has no 
 
 **T3 Behavior.**
 
-- **B1 Points.** (DECISION) The path's bend points become exactly these, and an empty list makes it straight. If the path's line style would move them, the plugin gives the path a style that keeps them. (OBSERVED, P-DGM-007, P-DGM-012) `getBreakPoints` gives the bends, `getAllBreakPoints` the ends as well, from the supplier to the client. `changePathBreakPoints` must be given that whole line, `getSupplierPoint()`, the bends, `getClientPoint()`: it drops the first and last point it gets, so bends alone are lost, and the wrong order bends the line elsewhere. `points` run from source to target; Cameo's client is the source, except for a Composition, where it is the part, so for the other kinds the plugin reverses them. The style OBLIQUE (`LINK_LINE_STYLE`) keeps bends where they are; RECTILINEAR, the default, moves them. (ASSUMED, P-DGM-023) Up to 100 bends are kept; in one run, 20 close ones came back as 11. If any is missing after closing, the plugin undoes the write and returns INTERNAL\_ERROR.
+- **B1 Points.** (DECISION) The path's bend points become exactly these, and an empty list makes it straight. If the path's line style would move them, the plugin gives the path a style that keeps them. (LIVE, P-DGM-007, P-DGM-012, 2026-12-27, Cameo 2024x Refresh 3 HF3) `getBreakPoints` gives the bends, `getAllBreakPoints` the ends as well, from the supplier to the client. `changePathBreakPoints` must be given that whole line, `getSupplierPoint()`, the bends, `getClientPoint()`: it drops the first and last point it gets, so bends alone are lost, and the wrong order bends the line elsewhere. The styles OBLIQUE and BEZIER (`LINK_LINE_STYLE`) keep two bends exactly where they are; RECTILINEAR, the default, moves them. (DECISION) `points` run from source to target. Cameo's client is the source for a Generalization and the part for a Composition (CL-DGM-003 B1), so the plugin compares the path's client with the relationship's source and reverses the points when they are the same. (ASSUMED, P-DGM-023) Up to 100 bends are kept; in one run, 20 close ones came back as 11. If any is missing after closing, the plugin undoes the write and returns INTERNAL\_ERROR.
 - **B2 Ends.** (DECISION) A path stays attached to its two shapes. Where on their borders it ends is Cameo's choice and is not reported.
 - **B3 Shapes.** (DECISION) A shape returns NOT\_APPLICABLE with `details` `{"type": "shape", "name": "points"}`.
 
@@ -1047,7 +1048,7 @@ Tests: T-DGM-007-01 (bend, then straighten; shapes untouched), -02 (B3), -03 (in
 
 **T3 Behavior.**
 
-- **B1 Paths go too.** (DECISION; OBSERVED, P-DGM-007) Removing a shape removes the paths attached to it. `removed_ids` lists everything that went, asked for or not, sorted.
+- **B1 Paths go too.** (DECISION; LIVE, P-DGM-007, 2026-12-27, Cameo 2024x Refresh 3 HF3) Removing a shape removes the paths attached to it. `removed_ids` lists everything that went, asked for or not, sorted.
 - **B2 Not guarded.** (DECISION, D-041) There is no preview: no model element is lost, the reply names what went, the user can undo it as one step, and the element can be shown again.
 
 Tests: T-DGM-008-01 (a shape and its path; element and relationship remain, and can be drawn again), -02 (a path alone), -03 (one bad ID removes nothing), -04 (invalid bodies).
@@ -1058,7 +1059,7 @@ Tests: T-DGM-008-01 (a shape and its path; element and relationship remain, and 
 
 **T3 Behavior.**
 
-- **B1 Cameo's layout.** (DECISION; OBSERVED, P-DGM-008, P-DGM-016) It applies the layout Cameo uses for that diagram type to the whole diagram. The same shapes and paths remain, and no two shapes on a BDD overlap afterwards. The exact positions are Cameo's, and it may enlarge shapes.
+- **B1 Cameo's layout.** (DECISION; LIVE, P-DGM-008, P-DGM-016, 2026-12-27, Cameo 2024x Refresh 3 HF3) It applies the layout Cameo uses for that diagram type to the whole diagram. The same shapes and paths remain, and no two shapes on a BDD overlap afterwards. The exact positions are Cameo's, and it may enlarge shapes.
 - **B2 Failure.** (DECISION) If Cameo reports that it did not lay the diagram out, the plugin closes the session, undoes it (G-006) and replies INTERNAL\_ERROR. A diagram with nothing on it succeeds unchanged.
 
 It replaces positions a person may have chosen, as one undo step. Tests: T-DGM-009-01 (overlapping shapes come apart), -02 (invalid body).
@@ -1137,6 +1138,7 @@ The tests of 5.3 to 5.5.8 run at version 4 too (`CAMEO_SERVER_API=4`).
 
 #### 5.6.9 Still open in Phase 4a
 
+- That exporting an image leaves a saved project without unsaved changes (CL-DGM-005 B4, P-PRJ-002).
 - Why a path given 20 close bends kept only 11 of them (CL-DGM-007 B1, P-DGM-023).
 - The review of every OBSERVED statement above.
 
@@ -1536,20 +1538,20 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-ELM-014 | How Cameo builds state machines: Regions from the factory, a Region in a StateMachine and in a State, nested States, the initial pseudostate kind, an initial pseudostate under a StateMachine | CL-ELM-001 B12 | 1 | Reviewed (2026-12-27) |
 | P-REL-001 | How Generalizations and Compositions are owned, named and navigated; odd Generalizations | CL-REL-001 B2 to B5, CL-REL-002 | 2 | Reviewed (2026-12-27) |
 | P-REL-002 | What else goes when one piece of a Composition is deleted | CL-ELM-003 B3 | 2 | Reviewed in part (2026-12-27): plain Classes, cancelled deletes only; the rest is open (P-REL-008) |
-| P-DGM-001 | Creating a BDD: type name, parents, no SysML, cancel, the active diagram | CL-DGM-001 | 2 | Ran live (2026-12-27) on a SysML project, stable; awaits review, and a run on a UML project |
+| P-DGM-001 | Creating a BDD: type name, parents, no SysML, cancel, the active diagram | CL-DGM-001 | 2 | r1 reviewed in part (2026-12-28). r2, which makes a diagram under each parent for real and compares the active diagram, passes on the testbed; live run pending, on a SysML and on a UML project |
 | P-DGM-002 | Shape position, size, IDs, a second shape for one element | CL-DGM-002 | 2 | Reviewed (2026-12-27) |
-| P-DGM-003 | Path ends and order, automatic paths, a second path | CL-DGM-003 | 2 | Ran live (2026-12-27), stable; awaits review; needs SysML |
+| P-DGM-003 | Path ends and order, automatic paths, a second path | CL-DGM-003 | 2 | Reviewed (2026-12-28); needs SysML |
 | P-DGM-004 | Deleting a shown element, and a diagram | CL-DGM-004 B3, B4 | 2 | Reviewed in part (2026-12-27): one diagram; several are open (P-REL-009); needs SysML |
 | P-SPC-001 | Property defaults, multiplicity, documentation versus ordinary comments, subjects, constraint text | CL-SPC-001, CL-SPC-002 | 3 | Reviewed (2026-12-27) |
 | P-STR-001 | SysML tags and their types, inherited tags, writing and clearing them, stereotypes that do not fit | CL-STR-001, CL-SPC-001 B4 | 3 | Reviewed (2026-12-27); needs SysML |
 | P-STR-002 | A profile and stereotype defined in the model | CL-STR-002, CL-STR-001 B3 | 3 | Reviewed (2026-12-27) |
 | P-STM-001 | Transitions, triggers, events, guards, effects, state behaviors, and deleting around them | CL-STM-001, CL-STM-002, CL-ELM-003 B3 | 3 | Reviewed in part (2026-12-27): what is made and who owns it; real deletes are open (P-REL-009) |
-| P-PRJ-002 | Saving: unsaved changes, no dialog, no session. **Saves the open project** | CL-PRJ-002 | 3 | Written (2026-12-24); testbed passes; live run pending; needs a disposable project that has a file |
-| P-DGM-005 | Exporting an image: scale, cropping, an unopened and an empty diagram, no session, no unsaved change | CL-DGM-005 | 4a | Ran live (2026-12-27), stable; awaits review |
-| P-DGM-006 | Moving and resizing: exact place, minimum size, attached paths, dropping on another shape, cancel | CL-DGM-006 | 4a | As P-DGM-005 |
-| P-DGM-007 | Bend points: order, ends, line style; what goes with a removed shape | CL-DGM-007, CL-DGM-008 | 4a | As P-DGM-005 |
-| P-DGM-008 | Automatic layout: return value, overlap, cancel, an empty diagram | CL-DGM-009 | 4a | As P-DGM-005 |
-| P-DSP-001 | Every display property of a shape, a path and a diagram: IDs, value types, setting them | CL-DSP-001, CL-DSP-002 | 4a | As P-DGM-005 |
+| P-PRJ-002 | Saving: unsaved changes, no dialog, no session; an image exported right after it. **Saves the open project** | CL-PRJ-002, CL-DGM-005 | 3 | Written (2026-12-24); testbed passes; live run pending; needs a disposable project that has a file |
+| P-DGM-005 | Exporting an image: scale, cropping, an unopened and an empty diagram, no session, no unsaved change | CL-DGM-005 | 4a | Reviewed in part (2026-12-28): unsaved changes are left to P-PRJ-002 |
+| P-DGM-006 | Moving and resizing: exact place, minimum size, attached paths, dropping on another shape, cancel | CL-DGM-006 | 4a | Reviewed (2026-12-28) |
+| P-DGM-007 | Bend points: order, ends, line style; what goes with a removed shape | CL-DGM-007, CL-DGM-008 | 4a | Reviewed (2026-12-28) |
+| P-DGM-008 | Automatic layout: return value, overlap, cancel, an empty diagram | CL-DGM-009 | 4a | Reviewed (2026-12-28) |
+| P-DSP-001 | Every display property of a shape, a path and a diagram: IDs, value types, setting them | CL-DSP-001, CL-DSP-002 | 4a | Ran live (2026-12-27), stable; awaits review |
 | P-GUI-001 | Reading the active diagram and both selections; edits leave them alone | CL-GUI-001 | 4a | Ran live (2026-12-27) with nothing open; P-GUI-002 covers the rest |
 | P-REL-003 | How the six trace types are built, found and owned; deleting an end | CL-REL-003, CL-ELM-003 B3 | 5 | Reviewed in part (2026-12-27): how traces are built; real deletes and the profiles are open (P-REL-009) |
 | P-REL-004 | Control and object flows: owner, forbidden ends, deleting an action | CL-REL-004, CL-ELM-003 B3 | 5 | Reviewed in part (2026-12-27): owner and forbidden ends; real deletes are open (P-REL-009) |
@@ -1558,11 +1560,11 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-DGM-009 | Which drawing edits a cancelled session restores (8 kinds) | CL-DGM-006, CL-DGM-007, CL-DGM-008, CL-DGM-009, CL-DSP-002 | Follow-up | Reviewed (2026-12-27) |
 | P-DGM-010 | Whether committing and then undoing restores each of them | CL-DGM-006, CL-DGM-007, CL-DGM-008, CL-DGM-009, CL-DSP-002 | Follow-up | Reviewed (2026-12-27) |
 | P-DGM-011 | Whether the plugin can put a drawing back itself | CL-DGM-006, CL-DGM-007 | Follow-up | Reviewed (2026-12-27) |
-| P-DGM-012 | Bend points in every line style; order, ends, many bends | CL-DGM-007 | Follow-up | Ran live (2026-12-27), stable; awaits review |
-| P-DGM-013 | When Cameo draws relationships by itself, and whether a removed line returns | CL-DGM-002, CL-DGM-003 | Follow-up | Ran live (2026-12-27), stable; awaits review |
-| P-DGM-014 | Client and supplier end of a Composition's line | CL-DGM-003 | Follow-up | Ran live (2026-12-27), stable; awaits review |
+| P-DGM-012 | Bend points in every line style; order, ends, many bends | CL-DGM-007 | Follow-up | Reviewed (2026-12-28) |
+| P-DGM-013 | When Cameo draws relationships by itself, and whether a removed line returns | CL-DGM-002, CL-DGM-003 | Follow-up | Reviewed (2026-12-28) |
+| P-DGM-014 | Client and supplier end of a Composition's line | CL-DGM-003 | Follow-up | Reviewed in part (2026-12-28): the other order of member ends is left to P-DGM-023 |
 | P-DGM-015 | When new shapes shift by 5 | CL-DGM-002, CL-DGM-006 | Follow-up | Reviewed (2026-12-27) |
-| P-DGM-016 | What automatic layout adds, removes and resizes | CL-DGM-009 | Follow-up | Ran live (2026-12-27), stable; awaits review |
+| P-DGM-016 | What automatic layout adds, removes and resizes | CL-DGM-009 | Follow-up | Reviewed (2026-12-28) |
 | P-DGM-020 | Smallest sizes, compartments and AUTOSIZE | CL-DGM-002, CL-DGM-006, CL-DSP-002 | Follow-up | Ran live (2026-12-27), stable; awaits review |
 | P-DGM-017 | Exact type names of 21 kinds of diagram | CL-DGM-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
 | P-DGM-018 | Which owners each SysML diagram accepts | CL-DGM-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
@@ -1586,7 +1588,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-VAL-003 | The stereotypes that mark validation suites | CL-VAL-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
 | P-VAL-004 | What native suites report about deliberate mistakes | CL-VAL-002 | Follow-up | Ran live (2026-12-27), stable; awaits review |
 | P-GUI-002 | Active diagram and selection, opened and selected by the probe | CL-GUI-001, CL-DGM-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
-| P-DGM-023 | One session per request, as the plugin works: where the first shape lands, paths of other kinds, many bends | CL-DGM-002, CL-DGM-003, CL-DGM-007 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
+| P-DGM-023 | One session per request, as the plugin works: where the first shape lands, paths of other kinds and which end they start at, many bends | CL-DGM-002, CL-DGM-003, CL-DGM-007 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
 | P-REL-008 | What goes with each piece of a Composition, for Classes and Blocks, during the session and after it | CL-ELM-003 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
 | P-REL-009 | What a real delete takes with a trace end, an action, a pin, a connected part, a State or a Signal; an element on two diagrams; the profile of each trace stereotype | CL-ELM-003, CL-DGM-004, CL-REL-003, CL-REL-004, CL-STM-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
 | P-ELM-022 | How to tell the documentation's Comment from an ordinary one; recognizing the other elements B13 hides | CL-ELM-002, CL-SPC-001 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
@@ -1764,7 +1766,7 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 | Fault injection | Implementer | 87 deliberate defects in the fake, each breaking one rule | All 87 caught by the intended test |
 | Server conformance suite | Implementer | 72 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and twenty-three (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 54 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 75 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 36 follow-up probes at the end of section 8 | 44 probes reviewed against live evidence, seven of them in part; 25 more ran live on 2026-12-27 and await review; P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022 and P-VAL-005 await a live run; 96 harness tests pass |
+| Probe harness | Authors | 75 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 36 follow-up probes at the end of section 8 | 53 probes reviewed against live evidence, nine of them in part; 15 more ran live on 2026-12-27 and await review; P-DGM-001 (r2), P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022 and P-VAL-005 await a live run; 96 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07, T-ELM-001-13 to -15, T-HSK-001-03 and T-HSK-001-07, and the clauses still marked Outline.

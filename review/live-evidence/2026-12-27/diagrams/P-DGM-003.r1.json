@@ -1,0 +1,330 @@
+{
+  "clauses": [
+    "CL-DGM-003"
+  ],
+  "differing_steps": [],
+  "digest": "6eeae5f722e9c98b",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "diagrams",
+  "hypothesis": "Adding shapes draws no path by itself. createPathElement(relationship, source, target) joins the two shapes. Records which end Cameo calls client and supplier when the ends are given in either order, for a Generalization and a Composition, and what drawing the same one twice does (CL-DGM-003).",
+  "probe_id": "P-DGM-003",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "draw-paths",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterShapesOnly": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Car",
+              "ClassView Class:Engine",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:"
+            ],
+            "all": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Car",
+              "ClassView Class:Engine",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:",
+              "GeneralizationView Generalization:"
+            ],
+            "allAfterSecond": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Car",
+              "ClassView Class:Engine",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:",
+              "GeneralizationView Generalization:"
+            ],
+            "composition": {
+              "path": null,
+              "result": "threw java.lang.IllegalArgumentException"
+            },
+            "generalization": {
+              "ends": {
+                "client": "Class:Car",
+                "supplier": "Class:Vehicle"
+              },
+              "path": "GeneralizationView Generalization:",
+              "result": "ok"
+            },
+            "generalizationAgainSwapped": {
+              "path": null,
+              "result": "threw java.lang.IllegalArgumentException"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "draw-paths",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterShapesOnly": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Car",
+              "ClassView Class:Engine",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:"
+            ],
+            "all": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Car",
+              "ClassView Class:Engine",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:",
+              "GeneralizationView Generalization:"
+            ],
+            "allAfterSecond": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Car",
+              "ClassView Class:Engine",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:",
+              "GeneralizationView Generalization:"
+            ],
+            "composition": {
+              "path": null,
+              "result": "threw java.lang.IllegalArgumentException"
+            },
+            "generalization": {
+              "ends": {
+                "client": "Class:Car",
+                "supplier": "Class:Vehicle"
+              },
+              "path": "GeneralizationView Generalization:",
+              "result": "ok"
+            },
+            "generalizationAgainSwapped": {
+              "path": null,
+              "result": "threw java.lang.IllegalArgumentException"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "draw-paths",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterShapesOnly": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Car",
+              "ClassView Class:Engine",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:"
+            ],
+            "all": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Car",
+              "ClassView Class:Engine",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:",
+              "GeneralizationView Generalization:"
+            ],
+            "allAfterSecond": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Car",
+              "ClassView Class:Engine",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:",
+              "GeneralizationView Generalization:"
+            ],
+            "composition": {
+              "path": null,
+              "result": "threw java.lang.IllegalArgumentException"
+            },
+            "generalization": {
+              "ends": {
+                "client": "Class:Car",
+                "supplier": "Class:Vehicle"
+              },
+              "path": "GeneralizationView Generalization:",
+              "result": "ok"
+            },
+            "generalizationAgainSwapped": {
+              "path": null,
+              "result": "threw java.lang.IllegalArgumentException"
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm003__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:draw-paths": [
+      201.4,
+      218.4,
+      410.8
+    ],
+    "precondition:sysml-present": [
+      41.6,
+      42.9,
+      67.9
+    ],
+    "teardown:cleanup-probe-elements": [
+      81.7,
+      98.1,
+      103.1
+    ]
+  }
+}

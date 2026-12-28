@@ -1,0 +1,441 @@
+{
+  "clauses": [
+    "CL-DGM-002",
+    "CL-DGM-003"
+  ],
+  "differing_steps": [],
+  "digest": "d469bfc3b0f9ab71",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Records when Cameo draws relationships by itself (in the session or at its close), whether the third argument of createShapeElement prevents it, whether a removed line comes back, and whether a relationship added later is drawn.",
+  "probe_id": "P-DGM-013",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "explicitAndAuto": [
+              "ClassView Class:Car",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:",
+              "GeneralizationView Generalization:"
+            ],
+            "flagFalse": {
+              "afterClose": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D"
+              ],
+              "inSession": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D"
+              ]
+            },
+            "flagTrue": {
+              "afterClose": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D",
+                "GeneralizationView Generalization:"
+              ],
+              "inSession": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D",
+                "GeneralizationView Generalization:"
+              ]
+            },
+            "laterRelationship": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "ClassView Class:C",
+                "DiagramFrameView Diagram:D"
+              ]
+            ],
+            "ok": true,
+            "removeLine": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D"
+              ]
+            ],
+            "thirdShape": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "ClassView Class:C",
+                "DiagramFrameView Diagram:D"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "later": [
+              "ClassView Class:A",
+              "ClassView Class:B",
+              "ClassView Class:C",
+              "DiagramFrameView Diagram:D"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm013_true__",
+              "__probe_dgm013_false__",
+              "__probe_dgm013_both__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "explicitAndAuto": [
+              "ClassView Class:Car",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:",
+              "GeneralizationView Generalization:"
+            ],
+            "flagFalse": {
+              "afterClose": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D"
+              ],
+              "inSession": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D"
+              ]
+            },
+            "flagTrue": {
+              "afterClose": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D",
+                "GeneralizationView Generalization:"
+              ],
+              "inSession": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D",
+                "GeneralizationView Generalization:"
+              ]
+            },
+            "laterRelationship": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "ClassView Class:C",
+                "DiagramFrameView Diagram:D"
+              ]
+            ],
+            "ok": true,
+            "removeLine": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D"
+              ]
+            ],
+            "thirdShape": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "ClassView Class:C",
+                "DiagramFrameView Diagram:D"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "later": [
+              "ClassView Class:A",
+              "ClassView Class:B",
+              "ClassView Class:C",
+              "DiagramFrameView Diagram:D"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm013_true__",
+              "__probe_dgm013_false__",
+              "__probe_dgm013_both__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "explicitAndAuto": [
+              "ClassView Class:Car",
+              "ClassView Class:Vehicle",
+              "DiagramFrameView Diagram:D",
+              "GeneralizationView Generalization:",
+              "GeneralizationView Generalization:"
+            ],
+            "flagFalse": {
+              "afterClose": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D"
+              ],
+              "inSession": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D"
+              ]
+            },
+            "flagTrue": {
+              "afterClose": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D",
+                "GeneralizationView Generalization:"
+              ],
+              "inSession": [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D",
+                "GeneralizationView Generalization:"
+              ]
+            },
+            "laterRelationship": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "ClassView Class:C",
+                "DiagramFrameView Diagram:D"
+              ]
+            ],
+            "ok": true,
+            "removeLine": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "DiagramFrameView Diagram:D"
+              ]
+            ],
+            "thirdShape": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "ClassView Class:C",
+                "DiagramFrameView Diagram:D"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "later": [
+              "ClassView Class:A",
+              "ClassView Class:B",
+              "ClassView Class:C",
+              "DiagramFrameView Diagram:D"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm013_true__",
+              "__probe_dgm013_false__",
+              "__probe_dgm013_both__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      215.2,
+      226.1,
+      387.6
+    ],
+    "observe:later": [
+      127.4,
+      137.9,
+      145.3
+    ],
+    "precondition:sysml-present": [
+      45.6,
+      47.0,
+      86.2
+    ],
+    "teardown:cleanup-probe-elements": [
+      64.5,
+      76.7,
+      107.7
+    ]
+  }
+}

@@ -133,7 +133,9 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
                 # 2026-12-27, group 3; P-STM-001 in part.
                 "P-ELM-014", "P-STM-001", "P-SPC-001", "P-STR-001", "P-STR-002", "P-STR-004", "P-STR-005",
                 # 2026-12-27, group 4.
-                "P-ELM-015", "P-ELM-016", "P-ELM-017"}
+                "P-ELM-015", "P-ELM-016", "P-ELM-017",
+                # 2026-12-28, group 5; P-DGM-005 and -014 in part. P-DGM-001 r1 is too, but r2 has not run live.
+                "P-DGM-003", "P-DGM-005", "P-DGM-006", "P-DGM-007", "P-DGM-008", "P-DGM-012", "P-DGM-013", "P-DGM-014", "P-DGM-016"}
 
     def test_reviewed_status_matches_the_review_record(self):
         reviewed = {p.id for p in builtin().all() if p.status == "reviewed"}

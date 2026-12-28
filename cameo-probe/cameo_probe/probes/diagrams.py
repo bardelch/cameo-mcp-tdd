@@ -166,14 +166,16 @@ return __json(out)
         hypothesis=("createDiagram makes a BDD without opening it: the Diagram is an element owned by its parent, "
                     "and getDiagramType gives 'SysML Block Definition Diagram'. Records which parents accept one, "
                     "what an unknown type and a project without SysML do, and whether a cancelled session leaves "
-                    "the diagram behind (CL-DGM-001). Run it on a UML and on a SysML project."),
+                    "the diagram behind (CL-DGM-001). Since r2 the other parents are tried in closed sessions, with the owner "
+                    "the diagram gets, and the active diagram itself is compared. Run it on a UML and on a SysML project."),
         clauses=("CL-DGM-001",),
         action=Step("create-diagrams", HELPERS + DRAW + r"""
 def count = { read { project.getDiagrams().size() } }
-def active = { read { project.getActiveDiagram() == null ? "none" : "some" } }
+def active = { read { project.getActiveDiagram() } }
 try {
   out.sysml = helper.getStereotype(project, "Block", "SysML") != null
   def countBefore = count(); def activeBefore = active()
+  out.activeDiagramBefore = activeBefore == null ? "none" : activeBefore instanceof String ? activeBefore : "some"
   sm.createSession(project, "probe P-DGM-001")
   def pkg = ef.createPackageInstance(); pkg.setName("__probe_dgm001__"); mem.addElement(pkg, primaryModel)
   def d = null
@@ -186,10 +188,9 @@ try {
     out.foundById = read { project.getElementByID(d.getID()) == d }
     out.packageTree = tree(pkg)
   }
-  out.activeDiagramUnchanged = active() == activeBefore
   def countAfter = count()
   out.added = read { countAfter - countBefore }
-  // Everything below runs in one cancelled session.
+  // Everything here runs in one cancelled session.
   sm.createSession(project, "probe P-DGM-001 variants")
   def cls = makeClass("C", pkg)
   def iface = ef.createInterfaceInstance(); iface.setName("I"); mem.addElement(iface, pkg)
@@ -202,6 +203,22 @@ try {
   out.unknownType = read { def x = mem.createDiagram("No Such Diagram", pkg); x == null ? "null" : "made one" }
   sm.cancelSession(project)
   out.countAfterCancelUnchanged = count() == countAfter
+  // The same parents for real, a session each. The names let the cleanup find the diagram in the root model.
+  def owners = [Model: primaryModel]
+  sm.createSession(project, "probe P-DGM-001 parents")
+  owners.Class = makeClass("C", pkg)
+  [Interface: "I", Activity: "Act", StateMachine: "SM"].each { type, n -> def e = ef."create${type}Instance"(); e.setName(n); mem.addElement(e, pkg); owners[type] = e }
+  if (out.sysml) { owners.Block = makeBlock("B", pkg) }
+  sm.closeSession(project)
+  out.closedParents = owners.collectEntries { k, o ->
+    def made = null
+    sm.createSession(project, "probe P-DGM-001 parent")
+    def r = attempt { made = mem.createDiagram(BDD, o); made.setName("__probe_dgm001_diagram__") }
+    if (r != "ok") { sm.cancelSession(project); return [(k): r] }
+    sm.closeSession(project)
+    return [(k): [owner: read { made.getOwner().is(o) ? "the parent" : label(made.getOwner()) }, type: read { project.getDiagram(made).getDiagramType().getType() }]]
+  }
+  out.activeDiagramUnchanged = active().is(activeBefore)
 } catch (Throwable t) { return fail(t) }
 return __json(out)
 """),
@@ -258,6 +275,7 @@ return __json(out)
     Probe(
         id="P-DGM-003",
         family="diagrams",
+        status="reviewed",
         hypothesis=("Adding shapes draws no path by itself. createPathElement(relationship, source, target) joins the "
                     "two shapes. Records which end Cameo calls client and supplier when the ends are given in either "
                     "order, for a Generalization and a Composition, and what drawing the same one twice does "

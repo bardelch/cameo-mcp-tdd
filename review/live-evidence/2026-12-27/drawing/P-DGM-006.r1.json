@@ -1,0 +1,915 @@
+{
+  "clauses": [
+    "CL-DGM-006"
+  ],
+  "differing_steps": [],
+  "digest": "cfcc1bed4ec272ac",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "drawing",
+  "hypothesis": "reshapeShapeElement moves a shape exactly and leaves the other shapes alone; with the shape's present size it keeps that size. Records what happens to an attached path, to a shape dropped on another, and to a size below the minimum, and whether a cancelled session restores the drawing (CL-DGM-006).",
+  "probe_id": "P-DGM-006",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "move",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "cancelRestores": false,
+            "moved": [
+              "ok",
+              {
+                "bottom": [
+                  700,
+                  90,
+                  44,
+                  33
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      722,
+                      88
+                    ],
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getBreakPoints": [
+                    [
+                      722,
+                      88
+                    ]
+                  ],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ],
+            "ok": true,
+            "ontoTheOther": [
+              "ok",
+              {
+                "bottom": [
+                  110,
+                  60,
+                  44,
+                  33
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      154,
+                      88
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      154,
+                      88
+                    ]
+                  ],
+                  "getBreakPoints": [],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ],
+            "ownerAfterDrop": "Package:__probe_dgm006__",
+            "parentAfterDrop": true,
+            "resized": [
+              "ok",
+              {
+                "bottom": [
+                  700,
+                  90,
+                  420,
+                  310
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      722,
+                      88
+                    ],
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getBreakPoints": [
+                    [
+                      722,
+                      88
+                    ]
+                  ],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ],
+            "start": {
+              "bottom": [
+                105,
+                405,
+                44,
+                33
+              ],
+              "path": {
+                "clientPoint": [
+                  [
+                    127,
+                    405
+                  ]
+                ],
+                "getAllBreakPoints": [
+                  [
+                    127,
+                    88
+                  ],
+                  [
+                    127,
+                    405
+                  ]
+                ],
+                "getBreakPoints": [],
+                "supplierPoint": [
+                  [
+                    127,
+                    88
+                  ]
+                ]
+              },
+              "top": [
+                105,
+                55,
+                48,
+                33
+              ]
+            },
+            "tiny": [
+              "ok",
+              {
+                "bottom": [
+                  700,
+                  90,
+                  44,
+                  33
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      722,
+                      88
+                    ],
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getBreakPoints": [
+                    [
+                      722,
+                      88
+                    ]
+                  ],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm006__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "move",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "cancelRestores": false,
+            "moved": [
+              "ok",
+              {
+                "bottom": [
+                  700,
+                  90,
+                  44,
+                  33
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      722,
+                      88
+                    ],
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getBreakPoints": [
+                    [
+                      722,
+                      88
+                    ]
+                  ],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ],
+            "ok": true,
+            "ontoTheOther": [
+              "ok",
+              {
+                "bottom": [
+                  110,
+                  60,
+                  44,
+                  33
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      154,
+                      88
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      154,
+                      88
+                    ]
+                  ],
+                  "getBreakPoints": [],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ],
+            "ownerAfterDrop": "Package:__probe_dgm006__",
+            "parentAfterDrop": true,
+            "resized": [
+              "ok",
+              {
+                "bottom": [
+                  700,
+                  90,
+                  420,
+                  310
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      722,
+                      88
+                    ],
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getBreakPoints": [
+                    [
+                      722,
+                      88
+                    ]
+                  ],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ],
+            "start": {
+              "bottom": [
+                105,
+                405,
+                44,
+                33
+              ],
+              "path": {
+                "clientPoint": [
+                  [
+                    127,
+                    405
+                  ]
+                ],
+                "getAllBreakPoints": [
+                  [
+                    127,
+                    88
+                  ],
+                  [
+                    127,
+                    405
+                  ]
+                ],
+                "getBreakPoints": [],
+                "supplierPoint": [
+                  [
+                    127,
+                    88
+                  ]
+                ]
+              },
+              "top": [
+                105,
+                55,
+                48,
+                33
+              ]
+            },
+            "tiny": [
+              "ok",
+              {
+                "bottom": [
+                  700,
+                  90,
+                  44,
+                  33
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      722,
+                      88
+                    ],
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getBreakPoints": [
+                    [
+                      722,
+                      88
+                    ]
+                  ],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm006__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "move",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "cancelRestores": false,
+            "moved": [
+              "ok",
+              {
+                "bottom": [
+                  700,
+                  90,
+                  44,
+                  33
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      722,
+                      88
+                    ],
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getBreakPoints": [
+                    [
+                      722,
+                      88
+                    ]
+                  ],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ],
+            "ok": true,
+            "ontoTheOther": [
+              "ok",
+              {
+                "bottom": [
+                  110,
+                  60,
+                  44,
+                  33
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      154,
+                      88
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      154,
+                      88
+                    ]
+                  ],
+                  "getBreakPoints": [],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ],
+            "ownerAfterDrop": "Package:__probe_dgm006__",
+            "parentAfterDrop": true,
+            "resized": [
+              "ok",
+              {
+                "bottom": [
+                  700,
+                  90,
+                  420,
+                  310
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      722,
+                      88
+                    ],
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getBreakPoints": [
+                    [
+                      722,
+                      88
+                    ]
+                  ],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ],
+            "start": {
+              "bottom": [
+                105,
+                405,
+                44,
+                33
+              ],
+              "path": {
+                "clientPoint": [
+                  [
+                    127,
+                    405
+                  ]
+                ],
+                "getAllBreakPoints": [
+                  [
+                    127,
+                    88
+                  ],
+                  [
+                    127,
+                    405
+                  ]
+                ],
+                "getBreakPoints": [],
+                "supplierPoint": [
+                  [
+                    127,
+                    88
+                  ]
+                ]
+              },
+              "top": [
+                105,
+                55,
+                48,
+                33
+              ]
+            },
+            "tiny": [
+              "ok",
+              {
+                "bottom": [
+                  700,
+                  90,
+                  44,
+                  33
+                ],
+                "path": {
+                  "clientPoint": [
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getAllBreakPoints": [
+                    [
+                      153,
+                      88
+                    ],
+                    [
+                      722,
+                      88
+                    ],
+                    [
+                      722,
+                      90
+                    ]
+                  ],
+                  "getBreakPoints": [
+                    [
+                      722,
+                      88
+                    ]
+                  ],
+                  "supplierPoint": [
+                    [
+                      153,
+                      88
+                    ]
+                  ]
+                },
+                "top": [
+                  105,
+                  55,
+                  48,
+                  33
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm006__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:move": [
+      155.6,
+      166.0,
+      167.4
+    ],
+    "precondition:sysml-present": [
+      44.4,
+      49.7,
+      55.5
+    ],
+    "teardown:cleanup-probe-elements": [
+      71.3,
+      81.6,
+      91.6
+    ]
+  }
+}

@@ -1,0 +1,495 @@
+{
+  "clauses": [
+    "CL-DGM-009"
+  ],
+  "differing_steps": [],
+  "digest": "542d60694cd56110",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Automatic layout keeps the same shapes and lines. Records exactly what it adds or removes, how sizes change, and whether a second layout changes anything.",
+  "probe_id": "P-DGM-016",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "contents": {
+              "added": [
+                "TreeView null"
+              ],
+              "gone": []
+            },
+            "first": "ok",
+            "ok": true,
+            "places": [
+              [
+                [
+                  "ClassView Class:Car",
+                  [
+                    105,
+                    405,
+                    44,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Extra",
+                  [
+                    110,
+                    60,
+                    44,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Vehicle",
+                  [
+                    105,
+                    55,
+                    48,
+                    33
+                  ]
+                ],
+                [
+                  "DiagramFrameView Diagram:D",
+                  [
+                    5,
+                    5,
+                    273,
+                    453
+                  ]
+                ]
+              ],
+              [
+                [
+                  "ClassView Class:Car",
+                  [
+                    28,
+                    112,
+                    80,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Extra",
+                  [
+                    28,
+                    175,
+                    80,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Vehicle",
+                  [
+                    28,
+                    49,
+                    80,
+                    33
+                  ]
+                ],
+                [
+                  "DiagramFrameView Diagram:D",
+                  [
+                    5,
+                    5,
+                    273,
+                    223
+                  ]
+                ],
+                [
+                  "TreeView null",
+                  [
+                    45,
+                    100,
+                    40,
+                    0
+                  ]
+                ]
+              ]
+            ],
+            "returned": true,
+            "second": "ok",
+            "secondChangesNothing": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm016__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "contents": {
+              "added": [
+                "TreeView null"
+              ],
+              "gone": []
+            },
+            "first": "ok",
+            "ok": true,
+            "places": [
+              [
+                [
+                  "ClassView Class:Car",
+                  [
+                    105,
+                    405,
+                    44,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Extra",
+                  [
+                    110,
+                    60,
+                    44,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Vehicle",
+                  [
+                    105,
+                    55,
+                    48,
+                    33
+                  ]
+                ],
+                [
+                  "DiagramFrameView Diagram:D",
+                  [
+                    5,
+                    5,
+                    273,
+                    453
+                  ]
+                ]
+              ],
+              [
+                [
+                  "ClassView Class:Car",
+                  [
+                    28,
+                    112,
+                    80,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Extra",
+                  [
+                    28,
+                    175,
+                    80,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Vehicle",
+                  [
+                    28,
+                    49,
+                    80,
+                    33
+                  ]
+                ],
+                [
+                  "DiagramFrameView Diagram:D",
+                  [
+                    5,
+                    5,
+                    273,
+                    223
+                  ]
+                ],
+                [
+                  "TreeView null",
+                  [
+                    45,
+                    100,
+                    40,
+                    0
+                  ]
+                ]
+              ]
+            ],
+            "returned": true,
+            "second": "ok",
+            "secondChangesNothing": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm016__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "contents": {
+              "added": [
+                "TreeView null"
+              ],
+              "gone": []
+            },
+            "first": "ok",
+            "ok": true,
+            "places": [
+              [
+                [
+                  "ClassView Class:Car",
+                  [
+                    105,
+                    405,
+                    44,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Extra",
+                  [
+                    110,
+                    60,
+                    44,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Vehicle",
+                  [
+                    105,
+                    55,
+                    48,
+                    33
+                  ]
+                ],
+                [
+                  "DiagramFrameView Diagram:D",
+                  [
+                    5,
+                    5,
+                    273,
+                    453
+                  ]
+                ]
+              ],
+              [
+                [
+                  "ClassView Class:Car",
+                  [
+                    28,
+                    112,
+                    80,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Extra",
+                  [
+                    28,
+                    175,
+                    80,
+                    33
+                  ]
+                ],
+                [
+                  "ClassView Class:Vehicle",
+                  [
+                    28,
+                    49,
+                    80,
+                    33
+                  ]
+                ],
+                [
+                  "DiagramFrameView Diagram:D",
+                  [
+                    5,
+                    5,
+                    273,
+                    223
+                  ]
+                ],
+                [
+                  "TreeView null",
+                  [
+                    45,
+                    100,
+                    40,
+                    0
+                  ]
+                ]
+              ]
+            ],
+            "returned": true,
+            "second": "ok",
+            "secondChangesNothing": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm016__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      204.2,
+      207.8,
+      238.8
+    ],
+    "precondition:sysml-present": [
+      44.3,
+      47.3,
+      47.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      67.0,
+      69.0,
+      72.0
+    ]
+  }
+}

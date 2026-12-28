@@ -50,10 +50,11 @@ def sceneWithExtra = { String n -> def s = scene(n); inSession { s.extra = makeB
 """
 
 
-# Reviewed against live evidence (review/live-evidence/README.md); P-ELM-018 and P-REL-007 in part.
+# Reviewed against live evidence (review/live-evidence/README.md); P-ELM-018, P-REL-007 and P-DGM-014 in part.
 REVIEWED = ("P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-ELM-019", "P-STR-003",
             "P-REL-005", "P-REL-006", "P-REL-007", "P-STM-002", "P-STR-004", "P-STR-005",
-            "P-ELM-015", "P-ELM-016", "P-ELM-017")
+            "P-ELM-015", "P-ELM-016", "P-ELM-017",
+            "P-DGM-012", "P-DGM-013", "P-DGM-014", "P-DGM-016")
 
 
 def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe=()):
@@ -181,7 +182,8 @@ out.first = inSession { out.returned = s.dpe.layout(true) }; out.contents = diff
 def once = state(s); out.second = inSession { s.dpe.layout(true) }; out.secondChangesNothing = state(s) == once"""),
     _probe("P-DGM-023", ("CL-DGM-002", "CL-DGM-003", "CL-DGM-007"),
            "Working as the plugin does, one session per request: the first shape on a new diagram lands exactly; createShapeElement "
-           "with false draws no line of any relationship kind; and an oblique line keeps every bend, unless bends are close together.", r"""
+           "with false draws no line of any relationship kind; and an oblique line keeps every bend, unless bends are close together. "
+           "Records which end a Satisfy line and a Composition start at, also when the part is the Composition's first member end.", r"""
 sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm023__", primaryModel); def a = makeBlock("A", pkg); def b = makeBlock("B", pkg); def r = makeClass("R", pkg); helper.addStereotype(r, st("Requirement"))
 compose(a, b, pkg); generalize(b, a); def t = ef.createAbstractionInstance(); t.setName("t"); t.getClient().add(a); t.getSupplier().add(r); mem.addElement(t, pkg); helper.addStereotype(t, st("Satisfy")); sm.closeSession(project)
 def d = null; inSession { d = mem.createDiagram(BDD, pkg); d.setName("D") }; def dpe = open(d); def v = [:]
@@ -192,7 +194,17 @@ out.oblique = inSession { set(p, "LINK_LINE_STYLE", "OBLIQUE") }
 [wideZigzag: (1..20).collect { P(200 + 60 * it, it % 2 == 0 ? 500 : 800) }, narrowZigzag: (1..20).collect { P(200 + 20 * it, it % 2 == 0 ? 150 : 250) }, stairs: (1..20).collect { P(200 + 50 * (int) (it / 2), 400 + 50 * (int) ((it + 1) / 2)) },
  straightRow: (1..5).collect { P(200 + 50 * it, 600) }, closeTogether: [P(300, 600), P(303, 603), P(306, 600)], samePoint: [P(300, 600), P(300, 600)], hundred: (1..100).collect { P(200 + 40 * it, it % 2 == 0 ? 1000 : 1400) }].each { n, via ->
   def x = inSession { route(p, via) }; def now = line(p); def want = via.collect { [it.x as int, it.y as int] }
-  def kept = now instanceof List ? now.subList(1, now.size() - 1) : []; out[n] = [x, want.size() + " asked", kept.size() + " kept", kept == want ? "exact" : [missing: diff(want, kept).gone.take(12), added: diff(want, kept).added.take(6)]] }"""),
+  def kept = now instanceof List ? now.subList(1, now.size() - 1) : []; out[n] = [x, want.size() + " asked", kept.size() + " kept", kept == want ? "exact" : [missing: diff(want, kept).gone.take(12), added: diff(want, kept).added.take(6)]] }
+// Which end a line starts at. compose() makes the whole's end the first member end; here the part's end is the first.
+def usual = null; def swapped = null
+out.build = inSession { usual = compose(a, b, pkg).association; swapped = ef.createAssociationInstance(); def ends = new ArrayList(swapped.getMemberEnd()); while (ends.size() < 2) { def q = ef.createPropertyInstance(); swapped.getOwnedEnd().add(q); ends << q }
+  ends[0].setType(b); ends[0].setName("part"); ends[0].setAggregation(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum.COMPOSITE); ends[1].setType(a); ends[1].setName("whole"); swapped.setName("swapped"); mem.addElement(swapped, pkg); mem.addElement(ends[0], a) }
+def mh = com.nomagic.uml2.ext.jmi.helpers.ModelHelper
+[usual: [usual, b, a], swapped: [swapped, b, a], satisfy: [t, a, r]].each { n, c -> def (rel, first, second) = c
+  def tryLine = { x, y -> def q = null; def res = inSession { q = pem.createPathElement(rel, v[x], v[y]) }; if (res != "ok" || q == null) { return res }
+    def e = [client: read { label(q.getClient().getElement()) }, supplier: read { label(q.getSupplier().getElement()) }]; inSession { pem.deletePresentationElement(q) }; return e }
+  out["line " + n] = [memberEnds: n == "satisfy" ? null : read { rel.getMemberEnd().collect { label(it) } }, helper: [client: read { label(mh.getClientElement(rel)) }, supplier: read { label(mh.getSupplierElement(rel)) }],
+    (first.getName() + " first"): tryLine(first, second), (second.getName() + " first"): tryLine(second, first)] }"""),
     _probe("P-DGM-020", ("CL-DGM-002", "CL-DGM-006", "CL-DSP-002"),
            "Records the smallest size of a block with properties and operations, before and after its compartments are shown, and what "
            "the setting AUTOSIZE does to a requested size.", r"""
