@@ -36,7 +36,7 @@ The shim is in `shim/` (see `shim/README.md`).
 ### All waiting probes in one go
 
 `live_session.ps1` runs the queue (P-DGM-023, P-REL-008 and P-VAL-005, then P-GUI-001) in a safe order and zips the evidence;
-`-All` also repeats the 51 probes that already ran on 2026-12-27. Start
+`-All` also repeats the 43 probes that ran on 2026-12-27 and still await review. Start
 `shim/probe_shim.groovy` in Cameo, have a disposable SysML project and a disposable UML project (no
 SysML) ready, then:
 

@@ -1,0 +1,937 @@
+{
+  "clauses": [
+    "CL-DGM-006",
+    "CL-DGM-007",
+    "CL-DGM-008",
+    "CL-DGM-009",
+    "CL-DSP-002"
+  ],
+  "differing_steps": [],
+  "digest": "4e4ad06024f2558b",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "cancelSession does not restore a drawing. Records for each kind of drawing edit whether a cancel restores it.",
+  "probe_id": "P-DGM-009",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addShape": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "layout": {
+              "edit": "ok",
+              "left": {
+                "added": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      28,
+                      112,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      28,
+                      49,
+                      80,
+                      33
+                    ]
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      105,
+                      405,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      55,
+                      48,
+                      33
+                    ]
+                  ]
+                ]
+              },
+              "restored": false,
+              "settingRestored": true
+            },
+            "move": {
+              "edit": "ok",
+              "left": {
+                "added": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      600,
+                      300,
+                      200,
+                      90
+                    ]
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        153,
+                        88
+                      ],
+                      [
+                        600,
+                        88
+                      ],
+                      [
+                        600,
+                        300
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        153,
+                        88
+                      ],
+                      [
+                        600,
+                        88
+                      ],
+                      [
+                        600,
+                        300
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      105,
+                      405,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ]
+              },
+              "restored": false,
+              "settingRestored": true
+            },
+            "ok": true,
+            "removePath": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "removeShape": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "route": {
+              "edit": "ok",
+              "left": {
+                "added": [
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        100
+                      ],
+                      [
+                        300,
+                        100
+                      ],
+                      [
+                        300,
+                        405
+                      ],
+                      [
+                        149,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ],
+                "gone": [
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ]
+              },
+              "restored": false,
+              "settingRestored": true
+            },
+            "setting": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "style": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm009_move__",
+              "__probe_dgm009_route__",
+              "__probe_dgm009_style__",
+              "__probe_dgm009_setting__",
+              "__probe_dgm009_addShape__",
+              "__probe_dgm009_layout__",
+              "__probe_dgm009_removePath__",
+              "__probe_dgm009_removeShape__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addShape": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "layout": {
+              "edit": "ok",
+              "left": {
+                "added": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      28,
+                      112,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      28,
+                      49,
+                      80,
+                      33
+                    ]
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      105,
+                      405,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      55,
+                      48,
+                      33
+                    ]
+                  ]
+                ]
+              },
+              "restored": false,
+              "settingRestored": true
+            },
+            "move": {
+              "edit": "ok",
+              "left": {
+                "added": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      600,
+                      300,
+                      200,
+                      90
+                    ]
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        153,
+                        88
+                      ],
+                      [
+                        600,
+                        88
+                      ],
+                      [
+                        600,
+                        300
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        153,
+                        88
+                      ],
+                      [
+                        600,
+                        88
+                      ],
+                      [
+                        600,
+                        300
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      105,
+                      405,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ]
+              },
+              "restored": false,
+              "settingRestored": true
+            },
+            "ok": true,
+            "removePath": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "removeShape": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "route": {
+              "edit": "ok",
+              "left": {
+                "added": [
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        100
+                      ],
+                      [
+                        300,
+                        100
+                      ],
+                      [
+                        300,
+                        405
+                      ],
+                      [
+                        149,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ],
+                "gone": [
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ]
+              },
+              "restored": false,
+              "settingRestored": true
+            },
+            "setting": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "style": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm009_move__",
+              "__probe_dgm009_route__",
+              "__probe_dgm009_style__",
+              "__probe_dgm009_setting__",
+              "__probe_dgm009_addShape__",
+              "__probe_dgm009_layout__",
+              "__probe_dgm009_removePath__",
+              "__probe_dgm009_removeShape__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addShape": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "layout": {
+              "edit": "ok",
+              "left": {
+                "added": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      28,
+                      112,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      28,
+                      49,
+                      80,
+                      33
+                    ]
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      105,
+                      405,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      55,
+                      48,
+                      33
+                    ]
+                  ]
+                ]
+              },
+              "restored": false,
+              "settingRestored": true
+            },
+            "move": {
+              "edit": "ok",
+              "left": {
+                "added": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      600,
+                      300,
+                      200,
+                      90
+                    ]
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        153,
+                        88
+                      ],
+                      [
+                        600,
+                        88
+                      ],
+                      [
+                        600,
+                        300
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        153,
+                        88
+                      ],
+                      [
+                        600,
+                        88
+                      ],
+                      [
+                        600,
+                        300
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      105,
+                      405,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ],
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ]
+              },
+              "restored": false,
+              "settingRestored": true
+            },
+            "ok": true,
+            "removePath": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "removeShape": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "route": {
+              "edit": "ok",
+              "left": {
+                "added": [
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        100
+                      ],
+                      [
+                        300,
+                        100
+                      ],
+                      [
+                        300,
+                        405
+                      ],
+                      [
+                        149,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ],
+                "gone": [
+                  [
+                    "GeneralizationView Generalization:",
+                    [
+                      [
+                        127,
+                        88
+                      ],
+                      [
+                        127,
+                        405
+                      ]
+                    ],
+                    "RECTILINEAR"
+                  ]
+                ]
+              },
+              "restored": false,
+              "settingRestored": true
+            },
+            "setting": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            },
+            "style": {
+              "edit": "ok",
+              "left": {
+                "added": [],
+                "gone": []
+              },
+              "restored": true,
+              "settingRestored": true
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm009_move__",
+              "__probe_dgm009_route__",
+              "__probe_dgm009_style__",
+              "__probe_dgm009_setting__",
+              "__probe_dgm009_addShape__",
+              "__probe_dgm009_layout__",
+              "__probe_dgm009_removePath__",
+              "__probe_dgm009_removeShape__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      731.9,
+      877.4,
+      1094.5
+    ],
+    "precondition:sysml-present": [
+      68.1,
+      108.7,
+      111.3
+    ],
+    "teardown:cleanup-probe-elements": [
+      143.1,
+      158.2,
+      165.2
+    ]
+  }
+}

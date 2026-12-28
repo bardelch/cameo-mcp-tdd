@@ -1,0 +1,354 @@
+{
+  "clauses": [
+    "CL-ELM-003",
+    "CL-DGM-004"
+  ],
+  "differing_steps": [],
+  "digest": "bdfdf491326da303",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Deleting in a session that is then cancelled is a true preview: it lists what a real delete removes and leaves the model AND every diagram as they were. (The drawing half is doubtful, because a cancel does not restore moved shapes.)",
+  "probe_id": "P-ELM-018",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "commit": "ok",
+            "drawingAfterCommit": {
+              "added": [],
+              "gone": []
+            },
+            "drawingDiff": {
+              "added": [],
+              "gone": [
+                "AssociationView Association:A_vehicle_engine",
+                "ClassView Class:Engine",
+                "GeneralizationView Generalization:"
+              ]
+            },
+            "drawingRestored": false,
+            "modelRestored": true,
+            "ok": true,
+            "previewModel": {
+              "added": [],
+              "gone": [
+                "Class:Engine",
+                "Generalization:",
+                "Association:A_vehicle_engine",
+                "Property:vehicle",
+                "Abstraction:sat"
+              ]
+            },
+            "sameAsPreview": false,
+            "typeOfSpare": "Class:Engine",
+            "typeOfSpareAfter": null,
+            "undo": [
+              "ok",
+              true,
+              false
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "shown": [
+              "ClassView Class:Car",
+              "ClassView Class:Fast",
+              "DiagramFrameView Diagram:__probe_elm018__"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm018__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "commit": "ok",
+            "drawingAfterCommit": {
+              "added": [],
+              "gone": []
+            },
+            "drawingDiff": {
+              "added": [],
+              "gone": [
+                "AssociationView Association:A_vehicle_engine",
+                "ClassView Class:Engine",
+                "GeneralizationView Generalization:"
+              ]
+            },
+            "drawingRestored": false,
+            "modelRestored": true,
+            "ok": true,
+            "previewModel": {
+              "added": [],
+              "gone": [
+                "Class:Engine",
+                "Generalization:",
+                "Association:A_vehicle_engine",
+                "Property:vehicle",
+                "Abstraction:sat"
+              ]
+            },
+            "sameAsPreview": false,
+            "typeOfSpare": "Class:Engine",
+            "typeOfSpareAfter": null,
+            "undo": [
+              "ok",
+              true,
+              false
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "shown": [
+              "ClassView Class:Car",
+              "ClassView Class:Fast",
+              "DiagramFrameView Diagram:__probe_elm018__"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm018__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "commit": "ok",
+            "drawingAfterCommit": {
+              "added": [],
+              "gone": []
+            },
+            "drawingDiff": {
+              "added": [],
+              "gone": [
+                "AssociationView Association:A_vehicle_engine",
+                "ClassView Class:Engine",
+                "GeneralizationView Generalization:"
+              ]
+            },
+            "drawingRestored": false,
+            "modelRestored": true,
+            "ok": true,
+            "previewModel": {
+              "added": [],
+              "gone": [
+                "Class:Engine",
+                "Generalization:",
+                "Association:A_vehicle_engine",
+                "Property:vehicle",
+                "Abstraction:sat"
+              ]
+            },
+            "sameAsPreview": false,
+            "typeOfSpare": "Class:Engine",
+            "typeOfSpareAfter": null,
+            "undo": [
+              "ok",
+              true,
+              false
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "shown": [
+              "ClassView Class:Car",
+              "ClassView Class:Fast",
+              "DiagramFrameView Diagram:__probe_elm018__"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm018__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      430.8,
+      461.0,
+      471.2
+    ],
+    "observe:later": [
+      244.3,
+      287.6,
+      297.8
+    ],
+    "precondition:sysml-present": [
+      70.9,
+      78.4,
+      84.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      117.6,
+      142.7,
+      198.1
+    ]
+  }
+}

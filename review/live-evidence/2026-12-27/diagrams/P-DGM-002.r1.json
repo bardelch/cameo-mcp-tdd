@@ -1,0 +1,710 @@
+{
+  "clauses": [
+    "CL-DGM-002"
+  ],
+  "differing_steps": [],
+  "digest": "19eea18799558a00",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "diagrams",
+  "hypothesis": "A shape goes exactly where it is put; a requested size is a minimum that Cameo may enlarge; bounds do not change after the session closes; a shape's ID is not its element's ID. Records the default size, and what a second shape for the same element does (CL-DGM-002).",
+  "probe_id": "P-DGM-002",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "draw-shapes",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "add_default": "ok",
+            "add_large": "ok",
+            "add_longName": "ok",
+            "add_origin": "ok",
+            "add_tiny": "ok",
+            "boundsAfterClose": {
+              "default": [
+                75,
+                145,
+                44,
+                33
+              ],
+              "large": [
+                405,
+                55,
+                400,
+                300
+              ],
+              "longName": [
+                905,
+                55,
+                342,
+                60
+              ],
+              "origin": [
+                5,
+                5,
+                44,
+                33
+              ],
+              "second": [
+                75,
+                705,
+                44,
+                33
+              ],
+              "tiny": [
+                405,
+                505,
+                44,
+                33
+              ]
+            },
+            "boundsInSession": {
+              "default": [
+                70,
+                140,
+                44,
+                33
+              ],
+              "large": [
+                400,
+                50,
+                400,
+                300
+              ],
+              "longName": [
+                900,
+                50,
+                342,
+                60
+              ],
+              "origin": [
+                0,
+                0,
+                44,
+                33
+              ],
+              "tiny": [
+                400,
+                500,
+                44,
+                33
+              ]
+            },
+            "children": [
+              "ClassHeaderView Class:A",
+              "StructureCompartmentView Class:A",
+              "TemplateSignatureView null"
+            ],
+            "ok": true,
+            "presentations": [
+              "ClassView Class:A",
+              "ClassView Class:A",
+              "ClassView Class:A block with a name that is much longer than a default shape",
+              "ClassView Class:Large",
+              "ClassView Class:Origin",
+              "ClassView Class:Tiny",
+              "DiagramFrameView Diagram:D"
+            ],
+            "secondIsSameShape": false,
+            "secondShape": "ok",
+            "shapeIdIsElementId": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-again",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "bounds": [
+              [
+                "ClassView Class:A block with a name that is much longer than a default shape",
+                [
+                  905,
+                  55,
+                  342,
+                  60
+                ]
+              ],
+              [
+                "ClassView Class:A",
+                [
+                  75,
+                  145,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "ClassView Class:A",
+                [
+                  75,
+                  705,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "ClassView Class:Large",
+                [
+                  405,
+                  55,
+                  400,
+                  300
+                ]
+              ],
+              [
+                "ClassView Class:Origin",
+                [
+                  5,
+                  5,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "ClassView Class:Tiny",
+                [
+                  405,
+                  505,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "DiagramFrameView Diagram:D",
+                [
+                  5,
+                  5,
+                  1262,
+                  753
+                ]
+              ]
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm002__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "draw-shapes",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "add_default": "ok",
+            "add_large": "ok",
+            "add_longName": "ok",
+            "add_origin": "ok",
+            "add_tiny": "ok",
+            "boundsAfterClose": {
+              "default": [
+                75,
+                145,
+                44,
+                33
+              ],
+              "large": [
+                405,
+                55,
+                400,
+                300
+              ],
+              "longName": [
+                905,
+                55,
+                342,
+                60
+              ],
+              "origin": [
+                5,
+                5,
+                44,
+                33
+              ],
+              "second": [
+                75,
+                705,
+                44,
+                33
+              ],
+              "tiny": [
+                405,
+                505,
+                44,
+                33
+              ]
+            },
+            "boundsInSession": {
+              "default": [
+                70,
+                140,
+                44,
+                33
+              ],
+              "large": [
+                400,
+                50,
+                400,
+                300
+              ],
+              "longName": [
+                900,
+                50,
+                342,
+                60
+              ],
+              "origin": [
+                0,
+                0,
+                44,
+                33
+              ],
+              "tiny": [
+                400,
+                500,
+                44,
+                33
+              ]
+            },
+            "children": [
+              "ClassHeaderView Class:A",
+              "StructureCompartmentView Class:A",
+              "TemplateSignatureView null"
+            ],
+            "ok": true,
+            "presentations": [
+              "ClassView Class:A",
+              "ClassView Class:A",
+              "ClassView Class:A block with a name that is much longer than a default shape",
+              "ClassView Class:Large",
+              "ClassView Class:Origin",
+              "ClassView Class:Tiny",
+              "DiagramFrameView Diagram:D"
+            ],
+            "secondIsSameShape": false,
+            "secondShape": "ok",
+            "shapeIdIsElementId": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-again",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "bounds": [
+              [
+                "ClassView Class:A block with a name that is much longer than a default shape",
+                [
+                  905,
+                  55,
+                  342,
+                  60
+                ]
+              ],
+              [
+                "ClassView Class:A",
+                [
+                  75,
+                  145,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "ClassView Class:A",
+                [
+                  75,
+                  705,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "ClassView Class:Large",
+                [
+                  405,
+                  55,
+                  400,
+                  300
+                ]
+              ],
+              [
+                "ClassView Class:Origin",
+                [
+                  5,
+                  5,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "ClassView Class:Tiny",
+                [
+                  405,
+                  505,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "DiagramFrameView Diagram:D",
+                [
+                  5,
+                  5,
+                  1262,
+                  753
+                ]
+              ]
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm002__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "draw-shapes",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "add_default": "ok",
+            "add_large": "ok",
+            "add_longName": "ok",
+            "add_origin": "ok",
+            "add_tiny": "ok",
+            "boundsAfterClose": {
+              "default": [
+                75,
+                145,
+                44,
+                33
+              ],
+              "large": [
+                405,
+                55,
+                400,
+                300
+              ],
+              "longName": [
+                905,
+                55,
+                342,
+                60
+              ],
+              "origin": [
+                5,
+                5,
+                44,
+                33
+              ],
+              "second": [
+                75,
+                705,
+                44,
+                33
+              ],
+              "tiny": [
+                405,
+                505,
+                44,
+                33
+              ]
+            },
+            "boundsInSession": {
+              "default": [
+                70,
+                140,
+                44,
+                33
+              ],
+              "large": [
+                400,
+                50,
+                400,
+                300
+              ],
+              "longName": [
+                900,
+                50,
+                342,
+                60
+              ],
+              "origin": [
+                0,
+                0,
+                44,
+                33
+              ],
+              "tiny": [
+                400,
+                500,
+                44,
+                33
+              ]
+            },
+            "children": [
+              "ClassHeaderView Class:A",
+              "StructureCompartmentView Class:A",
+              "TemplateSignatureView null"
+            ],
+            "ok": true,
+            "presentations": [
+              "ClassView Class:A",
+              "ClassView Class:A",
+              "ClassView Class:A block with a name that is much longer than a default shape",
+              "ClassView Class:Large",
+              "ClassView Class:Origin",
+              "ClassView Class:Tiny",
+              "DiagramFrameView Diagram:D"
+            ],
+            "secondIsSameShape": false,
+            "secondShape": "ok",
+            "shapeIdIsElementId": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-again",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "bounds": [
+              [
+                "ClassView Class:A block with a name that is much longer than a default shape",
+                [
+                  905,
+                  55,
+                  342,
+                  60
+                ]
+              ],
+              [
+                "ClassView Class:A",
+                [
+                  75,
+                  145,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "ClassView Class:A",
+                [
+                  75,
+                  705,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "ClassView Class:Large",
+                [
+                  405,
+                  55,
+                  400,
+                  300
+                ]
+              ],
+              [
+                "ClassView Class:Origin",
+                [
+                  5,
+                  5,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "ClassView Class:Tiny",
+                [
+                  405,
+                  505,
+                  44,
+                  33
+                ]
+              ],
+              [
+                "DiagramFrameView Diagram:D",
+                [
+                  5,
+                  5,
+                  1262,
+                  753
+                ]
+              ]
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm002__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:draw-shapes": [
+      186.7,
+      216.2,
+      1078.6
+    ],
+    "observe:read-again": [
+      97.4,
+      122.2,
+      155.6
+    ],
+    "precondition:sysml-present": [
+      54.0,
+      64.4,
+      90.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      78.6,
+      85.2,
+      140.4
+    ]
+  }
+}

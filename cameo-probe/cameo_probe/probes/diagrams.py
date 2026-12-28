@@ -207,6 +207,7 @@ return __json(out)
     ),
     Probe(
         id="P-DGM-002",
+        status="reviewed",
         family="diagrams",
         hypothesis=("A shape goes exactly where it is put; a requested size is a minimum that Cameo may enlarge; "
                     "bounds do not change after the session closes; a shape's ID is not its element's ID. Records "

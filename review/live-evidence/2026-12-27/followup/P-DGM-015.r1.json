@@ -1,0 +1,679 @@
+{
+  "clauses": [
+    "CL-DGM-002",
+    "CL-DGM-006"
+  ],
+  "differing_steps": [],
+  "digest": "91c19ef02074d62b",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Records when Cameo shifts shapes by 5: only when the first session closes, for every new shape, or because of the diagram's frame; and whether moving a shape again in a second session puts it exactly.",
+  "probe_id": "P-DGM-015",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ok": true,
+            "withFrame": {
+              "addAtOrigin": "ok",
+              "addSecond": "ok",
+              "first": [
+                105,
+                55,
+                44,
+                33
+              ],
+              "firstAfterSecond": [
+                105,
+                55,
+                44,
+                33
+              ],
+              "firstInSession": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "moveExact": [
+                "ok",
+                [
+                  100,
+                  50,
+                  120,
+                  60
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ],
+                [
+                  0,
+                  0,
+                  44,
+                  33
+                ]
+              ],
+              "moveToOrigin": [
+                "ok",
+                [
+                  0,
+                  0,
+                  120,
+                  60
+                ]
+              ],
+              "origin": [
+                0,
+                0,
+                44,
+                33
+              ],
+              "othersAfterOrigin": [
+                [
+                  105,
+                  55,
+                  44,
+                  33
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ]
+              ],
+              "second": [
+                300,
+                200,
+                44,
+                33
+              ]
+            },
+            "withoutFrame": {
+              "addAtOrigin": "ok",
+              "addSecond": "ok",
+              "first": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "firstAfterSecond": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "firstInSession": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "frameOff": "ok",
+              "moveExact": [
+                "ok",
+                [
+                  100,
+                  50,
+                  120,
+                  60
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ],
+                [
+                  0,
+                  0,
+                  44,
+                  33
+                ]
+              ],
+              "moveToOrigin": [
+                "ok",
+                [
+                  0,
+                  0,
+                  120,
+                  60
+                ]
+              ],
+              "origin": [
+                0,
+                0,
+                44,
+                33
+              ],
+              "othersAfterOrigin": [
+                [
+                  100,
+                  50,
+                  44,
+                  33
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ]
+              ],
+              "second": [
+                300,
+                200,
+                44,
+                33
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm015_frame__",
+              "__probe_dgm015_plain__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ok": true,
+            "withFrame": {
+              "addAtOrigin": "ok",
+              "addSecond": "ok",
+              "first": [
+                105,
+                55,
+                44,
+                33
+              ],
+              "firstAfterSecond": [
+                105,
+                55,
+                44,
+                33
+              ],
+              "firstInSession": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "moveExact": [
+                "ok",
+                [
+                  100,
+                  50,
+                  120,
+                  60
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ],
+                [
+                  0,
+                  0,
+                  44,
+                  33
+                ]
+              ],
+              "moveToOrigin": [
+                "ok",
+                [
+                  0,
+                  0,
+                  120,
+                  60
+                ]
+              ],
+              "origin": [
+                0,
+                0,
+                44,
+                33
+              ],
+              "othersAfterOrigin": [
+                [
+                  105,
+                  55,
+                  44,
+                  33
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ]
+              ],
+              "second": [
+                300,
+                200,
+                44,
+                33
+              ]
+            },
+            "withoutFrame": {
+              "addAtOrigin": "ok",
+              "addSecond": "ok",
+              "first": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "firstAfterSecond": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "firstInSession": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "frameOff": "ok",
+              "moveExact": [
+                "ok",
+                [
+                  100,
+                  50,
+                  120,
+                  60
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ],
+                [
+                  0,
+                  0,
+                  44,
+                  33
+                ]
+              ],
+              "moveToOrigin": [
+                "ok",
+                [
+                  0,
+                  0,
+                  120,
+                  60
+                ]
+              ],
+              "origin": [
+                0,
+                0,
+                44,
+                33
+              ],
+              "othersAfterOrigin": [
+                [
+                  100,
+                  50,
+                  44,
+                  33
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ]
+              ],
+              "second": [
+                300,
+                200,
+                44,
+                33
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm015_frame__",
+              "__probe_dgm015_plain__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ok": true,
+            "withFrame": {
+              "addAtOrigin": "ok",
+              "addSecond": "ok",
+              "first": [
+                105,
+                55,
+                44,
+                33
+              ],
+              "firstAfterSecond": [
+                105,
+                55,
+                44,
+                33
+              ],
+              "firstInSession": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "moveExact": [
+                "ok",
+                [
+                  100,
+                  50,
+                  120,
+                  60
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ],
+                [
+                  0,
+                  0,
+                  44,
+                  33
+                ]
+              ],
+              "moveToOrigin": [
+                "ok",
+                [
+                  0,
+                  0,
+                  120,
+                  60
+                ]
+              ],
+              "origin": [
+                0,
+                0,
+                44,
+                33
+              ],
+              "othersAfterOrigin": [
+                [
+                  105,
+                  55,
+                  44,
+                  33
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ]
+              ],
+              "second": [
+                300,
+                200,
+                44,
+                33
+              ]
+            },
+            "withoutFrame": {
+              "addAtOrigin": "ok",
+              "addSecond": "ok",
+              "first": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "firstAfterSecond": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "firstInSession": [
+                100,
+                50,
+                44,
+                33
+              ],
+              "frameOff": "ok",
+              "moveExact": [
+                "ok",
+                [
+                  100,
+                  50,
+                  120,
+                  60
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ],
+                [
+                  0,
+                  0,
+                  44,
+                  33
+                ]
+              ],
+              "moveToOrigin": [
+                "ok",
+                [
+                  0,
+                  0,
+                  120,
+                  60
+                ]
+              ],
+              "origin": [
+                0,
+                0,
+                44,
+                33
+              ],
+              "othersAfterOrigin": [
+                [
+                  100,
+                  50,
+                  44,
+                  33
+                ],
+                [
+                  300,
+                  200,
+                  44,
+                  33
+                ]
+              ],
+              "second": [
+                300,
+                200,
+                44,
+                33
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm015_frame__",
+              "__probe_dgm015_plain__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      181.9,
+      182.2,
+      233.3
+    ],
+    "precondition:sysml-present": [
+      43.1,
+      48.1,
+      171.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      61.0,
+      64.7,
+      66.7
+    ]
+  }
+}

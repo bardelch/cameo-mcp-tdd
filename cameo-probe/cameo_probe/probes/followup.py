@@ -50,11 +50,15 @@ def sceneWithExtra = { String n -> def s = scene(n); inSession { s.extra = makeB
 """
 
 
+# Reviewed against live evidence (review/live-evidence/README.md); P-ELM-018 in part.
+REVIEWED = ("P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-ELM-019", "P-STR-003")
+
+
 def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe=()):
     """A probe whose steps all share TOOLS and turn an escaped exception into a probe failure."""
     def step(name, code):
         return Step(name, TOOLS + DRAWING_STATE + VALIDATION + "\ntry {\n" + code + "\n} catch (Throwable t) { return fail(t) }\nreturn __json(out)\n")
-    return Probe(id=probe_id, family="followup", hypothesis=hypothesis, clauses=clauses,
+    return Probe(id=probe_id, family="followup", status="reviewed" if probe_id in REVIEWED else "draft", hypothesis=hypothesis, clauses=clauses,
                  precondition=NEEDS_SYSML if sysml else None,
                  setup=tuple(step(n, c) for n, c in setup), action=step("try", body),
                  observe=tuple(step(n, c) for n, c in observe), teardown=(CLEANUP,))

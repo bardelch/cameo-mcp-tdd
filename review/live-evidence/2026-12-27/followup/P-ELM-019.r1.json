@@ -1,0 +1,472 @@
+{
+  "clauses": [
+    "CL-ELM-003",
+    "CL-ELM-001",
+    "CL-DGM-006"
+  ],
+  "differing_steps": [],
+  "digest": "5e4b60dbdc8d2f92",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Closing the session and undoing it restores the model AND the drawing exactly, IDs included, for a delete (a preview) and for a write that failed half-way. Cancelling a delete loses the element's shapes (P-ELM-018).",
+  "probe_id": "P-ELM-019",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterUndo": [
+              "ok",
+              {
+                "drawing": true,
+                "model": true,
+                "modelUnordered": true,
+                "redoWaiting": true,
+                "type": "Class:Engine"
+              }
+            ],
+            "cancelledSession": [
+              "ok",
+              "new undo step",
+              false
+            ],
+            "commandClass": "DisposedElementTrackingCommand",
+            "delete": [
+              "ok",
+              -4,
+              -3
+            ],
+            "edit": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "emptySession": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "failedWrite": [
+              "ok",
+              {
+                "drawing": true,
+                "model": true,
+                "modelUnordered": true,
+                "redoWaiting": true,
+                "type": "Class:Engine"
+              },
+              "Car"
+            ],
+            "historyMethods": [
+              "clearHistory",
+              "getCommandForRedo",
+              "getCommandForUndo",
+              "isRedoing",
+              "isUndoing",
+              "isUndoingOrRedoing",
+              "redo",
+              "undo"
+            ],
+            "moveOnly": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "ok": true,
+            "redoGoneAfterEdit": true,
+            "sameBounds": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "sameValue": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "undoOfEmptyKeepsTheEditBefore": [
+              "ok",
+              "ok",
+              "ok",
+              "Kept"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "shown": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Engine",
+              "ClassView Class:Fast",
+              "ClassView Class:Kept",
+              "DiagramFrameView Diagram:__probe_elm019__",
+              "GeneralizationView Generalization:"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm019__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterUndo": [
+              "ok",
+              {
+                "drawing": true,
+                "model": true,
+                "modelUnordered": true,
+                "redoWaiting": true,
+                "type": "Class:Engine"
+              }
+            ],
+            "cancelledSession": [
+              "ok",
+              "new undo step",
+              false
+            ],
+            "commandClass": "DisposedElementTrackingCommand",
+            "delete": [
+              "ok",
+              -4,
+              -3
+            ],
+            "edit": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "emptySession": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "failedWrite": [
+              "ok",
+              {
+                "drawing": true,
+                "model": true,
+                "modelUnordered": true,
+                "redoWaiting": true,
+                "type": "Class:Engine"
+              },
+              "Car"
+            ],
+            "historyMethods": [
+              "clearHistory",
+              "getCommandForRedo",
+              "getCommandForUndo",
+              "isRedoing",
+              "isUndoing",
+              "isUndoingOrRedoing",
+              "redo",
+              "undo"
+            ],
+            "moveOnly": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "ok": true,
+            "redoGoneAfterEdit": true,
+            "sameBounds": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "sameValue": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "undoOfEmptyKeepsTheEditBefore": [
+              "ok",
+              "ok",
+              "ok",
+              "Kept"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "shown": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Engine",
+              "ClassView Class:Fast",
+              "ClassView Class:Kept",
+              "DiagramFrameView Diagram:__probe_elm019__",
+              "GeneralizationView Generalization:"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm019__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterUndo": [
+              "ok",
+              {
+                "drawing": true,
+                "model": true,
+                "modelUnordered": true,
+                "redoWaiting": true,
+                "type": "Class:Engine"
+              }
+            ],
+            "cancelledSession": [
+              "ok",
+              "new undo step",
+              false
+            ],
+            "commandClass": "DisposedElementTrackingCommand",
+            "delete": [
+              "ok",
+              -4,
+              -3
+            ],
+            "edit": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "emptySession": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "failedWrite": [
+              "ok",
+              {
+                "drawing": true,
+                "model": true,
+                "modelUnordered": true,
+                "redoWaiting": true,
+                "type": "Class:Engine"
+              },
+              "Car"
+            ],
+            "historyMethods": [
+              "clearHistory",
+              "getCommandForRedo",
+              "getCommandForUndo",
+              "isRedoing",
+              "isUndoing",
+              "isUndoingOrRedoing",
+              "redo",
+              "undo"
+            ],
+            "moveOnly": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "ok": true,
+            "redoGoneAfterEdit": true,
+            "sameBounds": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "sameValue": {
+              "newUndoStep": true,
+              "result": "ok"
+            },
+            "undoOfEmptyKeepsTheEditBefore": [
+              "ok",
+              "ok",
+              "ok",
+              "Kept"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "shown": [
+              "AssociationView Association:A_vehicle_engine",
+              "ClassView Class:Engine",
+              "ClassView Class:Fast",
+              "ClassView Class:Kept",
+              "DiagramFrameView Diagram:__probe_elm019__",
+              "GeneralizationView Generalization:"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_elm019__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      516.2,
+      564.7,
+      654.4
+    ],
+    "observe:later": [
+      213.6,
+      226.6,
+      268.6
+    ],
+    "precondition:sysml-present": [
+      69.3,
+      104.3,
+      166.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      102.7,
+      129.5,
+      133.9
+    ]
+  }
+}
