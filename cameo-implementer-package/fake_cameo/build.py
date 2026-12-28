@@ -10,8 +10,7 @@ from contract_constants import MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PR
 SOURCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
 JAR_NAME = "core-2024.3.0-36-a3eb0400.jar"  # the name seen on the target Cameo (CL-HSK-001 B5)
 
-# A Region under a Package is refused (LIVE, P-ELM-014). Under the root it is ASSUMED: the root was not tried, but Cameo
-# treats a Model and a Package alike for every one of the 32 types tried under both (P-ELM-010).
+# A Region under a Package or under the root is refused (LIVE, P-ELM-014, P-ENV-002).
 REGION_REFUSED = ("Package", "Model")
 
 

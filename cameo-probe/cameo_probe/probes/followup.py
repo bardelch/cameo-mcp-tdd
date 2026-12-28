@@ -56,7 +56,8 @@ REVIEWED = ("P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-
             "P-ELM-015", "P-ELM-016", "P-ELM-017",
             "P-DGM-012", "P-DGM-013", "P-DGM-014", "P-DGM-016",
             "P-DGM-017", "P-DGM-019", "P-DGM-020", "P-DGM-021", "P-DGM-022", "P-DSP-002",
-            "P-VAL-003", "P-VAL-004", "P-THR-003")
+            "P-VAL-003", "P-VAL-004", "P-THR-003",
+            "P-DGM-018", "P-DGM-023", "P-ELM-022", "P-GUI-002", "P-REL-008", "P-REL-009", "P-VAL-005")
 
 
 def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe=()):
@@ -653,7 +654,7 @@ if (all instanceof String) { out.stereotypes = all } else {
     _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
            "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "
            "to another diagram change neither. Opens one diagram and closes it again. Since r2: whether Cameo still calls the closed diagram "
-           "active, at once and in a later step, and what tells that it is closed.", r"""
+           "active, at once and in a later step, and what tells that it is closed. Since r3 also its drawing surface: run it with no other diagram open.", r"""
 def was = read { project.getActiveDiagram() }; def s = scene("__probe_gui002_open__"); def other = scene("__probe_gui002_other__")
 def seen = { def d = read { project.getActiveDiagram() }; d == null || d instanceof String ? d : [isOurs: d == s.dpe, selected: read { d.getSelected().collect { show(it) }.sort() }] }
 def nodes = { read { application.getMainFrame().getBrowser().getContainmentTree().getSelectedNodes()?.collect { def u = it.getUserObject(); named.isInstance(u) ? label(u) : u.getClass().getSimpleName() }?.sort() } }
@@ -666,13 +667,15 @@ out.editOpen = inSession { pem.reshapeShapeElement(s.bottom, R(400, 300, 120, 60
 // Every is...() of the drawing that speaks of being open, active or visible, before and after the close.
 def flags = { read { s.dpe.getClass().getMethods().findAll { it.getParameterCount() == 0 && it.getReturnType() == boolean.class && it.getName() =~ /^is.*(?i:open|activ|visib|clos|show)/ }.collect { it.getName() }.unique().sort().collectEntries { n -> [(n): read { s.dpe."$n"() }] } } }
 def isActive = { read { def d = project.getActiveDiagram(); d == null ? "none" : d.is(s.dpe) ? "the closed one" : "another" } }
-out.flagsOpen = flags(); out.close = attempt { s.dpe.close() }; out.activeAfterClose = isActive(); out.flagsClosed = flags()
+def surface = { [surface: read { s.dpe.getDiagramSurface() == null ? "none" : "there" }, surfaces: read { def l = s.dpe.getSurfaces(); l == null ? "null" : l.size() }] }
+out.surfaceOpen = surface(); out.flagsOpen = flags(); out.close = attempt { s.dpe.close() }; out.activeAfterClose = isActive(); out.flagsClosed = flags(); out.surfaceClosed = surface(); out.surfaceNeverOpened = read { other.dpe.getDiagramSurface() == null ? "none" : "there" }
 out.projectMethods = read { project.getClass().getMethods().collect { it.getName() }.findAll { it =~ /(?i)(open|activ).*diagram/ }.unique().sort() }
 // The user's own diagram is opened again by the next step, so that it does not hide the answer there.
 // After a repeat, Cameo may still name the diagram of the run before, which is deleted: that is not the user's.
 System.clearProperty("cameo.probe.gui002.was"); if (was != null && !(was instanceof String)) { read { def id = was.getDiagram().getID(); if (project.getElementByID(id) != null) { System.setProperty("cameo.probe.gui002.was", id) } } }""",
            observe=(("later", r"""def pkg = find("__probe_gui002_open__"); def ours = pkg.getOwnedElement().find { it.eClass().getName() == "Diagram" }
 out.active = read { def d = project.getActiveDiagram(); d == null ? "none" : d.getDiagram().is(ours) ? "the closed one" : "another" }
+out.surface = read { project.getDiagram(ours).getDiagramSurface() == null ? "none" : "there" }
 def id = System.getProperty("cameo.probe.gui002.was"); System.clearProperty("cameo.probe.gui002.was")
 if (id != null) { out.reopenUsers = attempt { project.getDiagram(project.getElementByID(id)).open() } }"""),)),
 )

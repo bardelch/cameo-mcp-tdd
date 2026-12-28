@@ -1,6 +1,7 @@
 package fakecameo;
 
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
 import java.lang.reflect.InvocationHandler;
@@ -21,7 +22,7 @@ final class FakeElement implements InvocationHandler {
     String name = "";                                                   // CL-ELM-001 B8: never null
     FakeElement owner;
     boolean attached;                                                   // part of a used profile (P-ELM-021)
-    PseudostateKindEnum pseudostateKind = PseudostateKindEnum.EXITPOINT; // what the factory gives (P-ELM-014)
+    PseudostateKind pseudostateKind = PseudostateKindEnum.EXITPOINT; // what the factory gives (P-ELM-014)
 
     FakeElement(Class<? extends Element> type, String id) {
         this.id = id;
@@ -57,7 +58,7 @@ final class FakeElement implements InvocationHandler {
                 World.setName(this, (String) args[0]);
                 return null;
             case "setKind":
-                World.setKind(this, (PseudostateKindEnum) args[0]);
+                World.setKind(this, (PseudostateKind) args[0]);
                 return null;
             default:
                 return read(method.getName());

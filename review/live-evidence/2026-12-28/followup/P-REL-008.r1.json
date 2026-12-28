@@ -1,0 +1,1015 @@
+{
+  "clauses": [
+    "CL-ELM-003",
+    "CL-REL-001"
+  ],
+  "differing_steps": [],
+  "digest": "43ada2610f9bc5c0",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Records what goes with each piece of a Composition: between plain Classes and between Blocks, shown on a diagram or not, while the session is open and after it closes. P-REL-002 (Classes) and P-ELM-018 (Blocks) disagreed about the part property.",
+  "probe_id": "P-REL-008",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Blocks": {
+              "association": {
+                "after": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": "Class:Part",
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "Blocks drawn": {
+              "association": {
+                "after": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": "Class:Part",
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "Classes": {
+              "association": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "Classes drawn": {
+              "association": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Blocks": {
+              "association": {
+                "after": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": "Class:Part",
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "Blocks drawn": {
+              "association": {
+                "after": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": "Class:Part",
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "Classes": {
+              "association": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "Classes drawn": {
+              "association": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Blocks": {
+              "association": {
+                "after": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": "Class:Part",
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "Blocks drawn": {
+              "association": {
+                "after": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": "Class:Part",
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "Classes": {
+              "association": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "Classes drawn": {
+              "association": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part": {
+                "after": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "part property": {
+                "after": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              },
+              "whole": {
+                "after": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "during": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "partPropertyType": null,
+                "restored": true,
+                "result": "ok",
+                "undo": "ok"
+              }
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1558.0,
+      1865.9,
+      2282.6
+    ],
+    "precondition:sysml-present": [
+      69.1,
+      89.5,
+      91.3
+    ],
+    "teardown:cleanup-probe-elements": [
+      121.9,
+      122.1,
+      142.0
+    ]
+  }
+}

@@ -100,12 +100,10 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 **Left before release**
 
-- **Security, blocks 0.1:** D-061. The refusal is written (G-019); P-VAL-005 must still show on a live Cameo that there is no
-  other way to get stored text run.
 - Without Cameo: settle the REF statements; build the fake
   Cameo and the tests that need it.
 - With Cameo's libraries: the blind build of the Java plugin.
-- With a live Cameo: P-VAL-005, P-ENV-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022, P-PRJ-002, P-DGM-018 (r2), P-GUI-002 (r2), P-GUI-001 with a diagram open, P-VAL-002 (r2), P-DGM-001 (r2) on a SysML and on a UML project; then the plugin against the whole suite.
+- With a live Cameo: P-PRJ-002, on a disposable project; then the plugin against the whole suite.
 
 **Done when:** all 42 clauses are FROZEN and the end-to-end scenario of every phase passes on a live Cameo.
 
@@ -135,7 +133,8 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 **Known already:** Cameo accepts 20 of the 21 type names tried, refuses an Internal Block or Parametric diagram under a use case,
 and creates a Class by itself when either is put under a package (P-DGM-017, -018). The one refused name is "SysML Requirement Diagram";
-"Requirement Diagram" works. Whether the diagram then belongs to that Class or to the package is open (P-DGM-018 r2).
+"Requirement Diagram" works. The diagram then belongs to that Class. The same goes for the Activity, the StateMachine or the Interaction (in a Collaboration)
+that Cameo makes for a behavior diagram under an owner that does not fit.
 
 **Done when:** a block's inside is drawn with parts, ports, a connector and an item flow, and read back; a requirement diagram
 shows its satisfy and derive lines.

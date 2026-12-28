@@ -110,6 +110,7 @@ return __json(out)
     ),
     Probe(
         id="P-VAL-002",
+        status="reviewed",
         family="checks",
         hypothesis=("ValidationHelper.validate runs a suite on a scope with no dialog, no session and no change to the model. Since r2 it "
                     "also runs a suite that finds something, on one of two packages with the same mistakes: only elements of the scope are "

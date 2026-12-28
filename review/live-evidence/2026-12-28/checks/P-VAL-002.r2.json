@@ -1,0 +1,504 @@
+{
+  "clauses": [
+    "CL-VAL-002"
+  ],
+  "differing_steps": [],
+  "digest": "e57feac93a1e12b3",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "checks",
+  "hypothesis": "ValidationHelper.validate runs a suite on a scope with no dialog, no session and no change to the model. Since r2 it also runs a suite that finds something, on one of two packages with the same mistakes: only elements of the scope are reported, a minimum severity gives exactly the findings at or above it, and every finding has a rule and an element with an ID (CL-VAL-002).",
+  "probe_id": "P-VAL-002",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "validate",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Active Validation::UML Correctness": {
+              "minimum": {
+                "debug": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "error": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "fatal": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "info": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "warning": {
+                  "asExpected": true,
+                  "findings": 0
+                }
+              },
+              "scopeOnly": [],
+              "wholePackage": {}
+            },
+            "UML completeness constraints": {
+              "minimum": {
+                "debug": {
+                  "asExpected": true,
+                  "findings": 3
+                },
+                "error": {
+                  "asExpected": true,
+                  "findings": 1
+                },
+                "fatal": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "info": {
+                  "asExpected": true,
+                  "findings": 3
+                },
+                "warning": {
+                  "asExpected": true,
+                  "findings": 2
+                }
+              },
+              "scopeOnly": [
+                {
+                  "element": "Class:",
+                  "elementHasId": true,
+                  "ignored": false,
+                  "message": "Classes should be named.",
+                  "rule": "Nameless Class",
+                  "ruleHasId": true,
+                  "severity": "error",
+                  "text": "Classes should be named.",
+                  "where": "inside"
+                },
+                {
+                  "element": "Property:",
+                  "elementHasId": true,
+                  "ignored": false,
+                  "message": "Attributes should be named.",
+                  "rule": "Nameless Attribute",
+                  "ruleHasId": true,
+                  "severity": "info",
+                  "text": "Attributes should be named.",
+                  "where": "inside"
+                },
+                {
+                  "element": "Class:Empty requirement",
+                  "elementHasId": true,
+                  "ignored": false,
+                  "message": "Too few tag values for tags: [Text]",
+                  "rule": "Mandatory Tagged Value",
+                  "ruleHasId": true,
+                  "severity": "warning",
+                  "text": "Too few tag values for tags: [Text]",
+                  "where": "inside"
+                }
+              ],
+              "wholePackage": {
+                "inside": 3,
+                "outside": 3
+              }
+            },
+            "dirtyBefore": true,
+            "dirtyUnchanged": true,
+            "levels": [
+              "debug",
+              "info",
+              "warning",
+              "error",
+              "fatal"
+            ],
+            "modelUnchanged": true,
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_val002__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "validate",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Active Validation::UML Correctness": {
+              "minimum": {
+                "debug": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "error": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "fatal": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "info": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "warning": {
+                  "asExpected": true,
+                  "findings": 0
+                }
+              },
+              "scopeOnly": [],
+              "wholePackage": {}
+            },
+            "UML completeness constraints": {
+              "minimum": {
+                "debug": {
+                  "asExpected": true,
+                  "findings": 3
+                },
+                "error": {
+                  "asExpected": true,
+                  "findings": 1
+                },
+                "fatal": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "info": {
+                  "asExpected": true,
+                  "findings": 3
+                },
+                "warning": {
+                  "asExpected": true,
+                  "findings": 2
+                }
+              },
+              "scopeOnly": [
+                {
+                  "element": "Class:",
+                  "elementHasId": true,
+                  "ignored": false,
+                  "message": "Classes should be named.",
+                  "rule": "Nameless Class",
+                  "ruleHasId": true,
+                  "severity": "error",
+                  "text": "Classes should be named.",
+                  "where": "inside"
+                },
+                {
+                  "element": "Property:",
+                  "elementHasId": true,
+                  "ignored": false,
+                  "message": "Attributes should be named.",
+                  "rule": "Nameless Attribute",
+                  "ruleHasId": true,
+                  "severity": "info",
+                  "text": "Attributes should be named.",
+                  "where": "inside"
+                },
+                {
+                  "element": "Class:Empty requirement",
+                  "elementHasId": true,
+                  "ignored": false,
+                  "message": "Too few tag values for tags: [Text]",
+                  "rule": "Mandatory Tagged Value",
+                  "ruleHasId": true,
+                  "severity": "warning",
+                  "text": "Too few tag values for tags: [Text]",
+                  "where": "inside"
+                }
+              ],
+              "wholePackage": {
+                "inside": 3,
+                "outside": 3
+              }
+            },
+            "dirtyBefore": true,
+            "dirtyUnchanged": true,
+            "levels": [
+              "debug",
+              "info",
+              "warning",
+              "error",
+              "fatal"
+            ],
+            "modelUnchanged": true,
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_val002__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "build",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "validate",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Active Validation::UML Correctness": {
+              "minimum": {
+                "debug": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "error": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "fatal": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "info": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "warning": {
+                  "asExpected": true,
+                  "findings": 0
+                }
+              },
+              "scopeOnly": [],
+              "wholePackage": {}
+            },
+            "UML completeness constraints": {
+              "minimum": {
+                "debug": {
+                  "asExpected": true,
+                  "findings": 3
+                },
+                "error": {
+                  "asExpected": true,
+                  "findings": 1
+                },
+                "fatal": {
+                  "asExpected": true,
+                  "findings": 0
+                },
+                "info": {
+                  "asExpected": true,
+                  "findings": 3
+                },
+                "warning": {
+                  "asExpected": true,
+                  "findings": 2
+                }
+              },
+              "scopeOnly": [
+                {
+                  "element": "Class:",
+                  "elementHasId": true,
+                  "ignored": false,
+                  "message": "Classes should be named.",
+                  "rule": "Nameless Class",
+                  "ruleHasId": true,
+                  "severity": "error",
+                  "text": "Classes should be named.",
+                  "where": "inside"
+                },
+                {
+                  "element": "Property:",
+                  "elementHasId": true,
+                  "ignored": false,
+                  "message": "Attributes should be named.",
+                  "rule": "Nameless Attribute",
+                  "ruleHasId": true,
+                  "severity": "info",
+                  "text": "Attributes should be named.",
+                  "where": "inside"
+                },
+                {
+                  "element": "Class:Empty requirement",
+                  "elementHasId": true,
+                  "ignored": false,
+                  "message": "Too few tag values for tags: [Text]",
+                  "rule": "Mandatory Tagged Value",
+                  "ruleHasId": true,
+                  "severity": "warning",
+                  "text": "Too few tag values for tags: [Text]",
+                  "where": "inside"
+                }
+              ],
+              "wholePackage": {
+                "inside": 3,
+                "outside": 3
+              }
+            },
+            "dirtyBefore": true,
+            "dirtyUnchanged": true,
+            "levels": [
+              "debug",
+              "info",
+              "warning",
+              "error",
+              "fatal"
+            ],
+            "modelUnchanged": true,
+            "ok": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_val002__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:validate": [
+      212.4,
+      240.9,
+      305.5
+    ],
+    "setup:build": [
+      77.3,
+      78.5,
+      83.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      61.8,
+      64.5,
+      84.7
+    ]
+  }
+}

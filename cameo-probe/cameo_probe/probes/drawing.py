@@ -206,6 +206,7 @@ return __json(out)
     ),
     Probe(
         id="P-GUI-001",
+        status="reviewed",
         family="drawing",
         hypothesis=("The active diagram and the selection in it and in the containment tree can be read on the EDT. Creating, moving, "
                     "laying out, exporting and removing change neither. Records only types and counts, never names from the open "

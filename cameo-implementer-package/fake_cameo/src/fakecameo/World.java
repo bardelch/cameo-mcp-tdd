@@ -11,7 +11,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
-import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -76,12 +76,15 @@ public final class World {
             root = new FakeElement(Model.class, "eee_1045467100313_135436_1");                    // G-003
             root.name = "Model";
             BY_ID.put(root.id, root);
-            FakeElement standard = attach(Profile.class, "UML Standard Profile", root);
+            FakeElement standard = attach(Package.class, "UML Standard Profile", root);           // P-ENV-002
             FakeElement validation = attach(Profile.class, "Validation Profile", standard);        // P-VAL-003
             for (String name : new String[] {"validationSuite", "activeValidationSuite", "systemValidationSuite", "validationRule"}) {
                 attach(Stereotype.class, name, validation);
             }
             if (sysml) {                                                                          // P-ELM-004
+                for (String name : new String[] {"Requirements", "SysML", "ViewsViewpoints"}) {
+                    attach(Package.class, "MD Customization for " + name, root);                  // P-ENV-002
+                }
                 FakeElement profile = attach(Profile.class, "SysML", root);
                 String[][] owned = {{"Blocks", "Block", "ValueType"}, {"ConstraintBlocks", "ConstraintBlock"},
                                     {"Ports&Flows", "InterfaceBlock", "FlowProperty"}, {"Requirements", "Requirement"}};
@@ -114,16 +117,23 @@ public final class World {
     static String plantSuite() {
         synchronized (LOCK) {
             FakeElement suite = plant(Package.class, "House rules", root);
-            suite.stereotypes.add(find("validationSuite", "UML Standard Profile"));
+            suite.stereotypes.add(find("validationSuite", "Validation Profile"));
             FakeElement rule = plant(Constraint.class, "Has an owner", suite);
-            rule.stereotypes.add(find("validationRule", "UML Standard Profile"));
+            rule.stereotypes.add(find("validationRule", "Validation Profile"));
             return suite.id;
+        }
+    }
+
+    /** A stereotype of the user's own, in a profile of their own inside the model. */
+    static void plantStereotype(String name) {
+        synchronized (LOCK) {
+            plant(Stereotype.class, name, plant(Profile.class, "House profile", root));
         }
     }
 
     static String anAttachedElement() {
         synchronized (LOCK) {
-            return find("validationRule", "UML Standard Profile").id;
+            return find("validationRule", "Validation Profile").id;
         }
     }
 
@@ -295,17 +305,17 @@ public final class World {
         }
     }
 
-    static void setKind(FakeElement e, PseudostateKindEnum kind) {
+    static void setKind(FakeElement e, PseudostateKind kind) {
         beforeEdit("setKind");
         synchronized (LOCK) {
             mustBeOurs(e, "setKind");
-            PseudostateKindEnum before = e.pseudostateKind;
+            PseudostateKind before = e.pseudostateKind;
             e.pseudostateKind = kind;
             did(() -> e.pseudostateKind = before);
         }
     }
 
-    public static Element addElement(Element element, Element parent) {
+    public static void addElement(Element element, Element parent) {
         beforeEdit("addElement");
         synchronized (LOCK) {
             FakeElement e = FakeElement.of(element);
@@ -327,7 +337,6 @@ public final class World {
                 p.children.remove(e);
                 e.owner = null;                                           // P-SES-001: no owner after a cancel
             });
-            return element;
         }
     }
 
@@ -364,7 +373,20 @@ public final class World {
         synchronized (LOCK) {
             mustBeOpen(of);
             FakeElement found = find(name, profileName);
+            if (found == null) {                                          // P-REL-009, P-ENV-002: then anywhere
+                found = find(root, name, null, true);
+            }
             return found == null ? null : (Stereotype) found.self;
+        }
+    }
+
+    public static Package profileOf(Stereotype stereotype) {
+        synchronized (LOCK) {
+            FakeElement e = FakeElement.of(stereotype);
+            while (e != null && !e.kind.equals("Profile")) {
+                e = e.owner;
+            }
+            return e == null ? null : (Package) e.self;
         }
     }
 
@@ -508,7 +530,7 @@ public final class World {
         e.stereotypes.forEach(s -> stereotypes.add(s.name));
         one.put("stereotypes", stereotypes);
         if (e.kind.equals("Pseudostate")) {
-            one.put("pseudostate_kind", e.pseudostateKind.name());
+            one.put("pseudostate_kind", e.pseudostateKind.toString());
         }
         into.add(one);
         e.children.forEach(c -> list(c, into));

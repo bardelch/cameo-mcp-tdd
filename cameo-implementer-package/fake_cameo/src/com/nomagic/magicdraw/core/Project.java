@@ -1,7 +1,7 @@
 package com.nomagic.magicdraw.core;
 
 import com.nomagic.magicdraw.commands.CommandHistory;
-import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.magicdraw.uml.BaseElement;
 import com.nomagic.uml2.impl.ElementsFactory;
 import fakecameo.World;
 
@@ -30,7 +30,8 @@ public final class Project {
         return World.root();
     }
 
-    public Element getElementByID(String id) {
+    /** Cast the result to Element. */
+    public BaseElement getElementByID(String id) {
         return World.byId(id);
     }
 

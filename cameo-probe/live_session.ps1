@@ -18,7 +18,7 @@
   How often each probe runs. Evidence needs at least 2 to show that a result is stable.
 .PARAMETER Probe
   Run only these probes, for example -Probe P-DGM-005,P-VAL-002 (after a crash, or to repeat some).
-  They run on the project that is open now; the UML part and P-PRJ-002's question are left out.
+  They run on the project that is open now; P-PRJ-002's question is left out.
 #>
 [CmdletBinding()]
 param(
@@ -31,9 +31,9 @@ param(
 # script checks exit codes itself. Keep this file ASCII: 5.1 reads it in the ANSI code page.
 $ErrorActionPreference = 'Continue'
 
-# What the live runs of 2026-12-27 left open. The first probe skips without SysML, which shows a wrong project at once.
-$QueuedProbes = @('P-DGM-023', 'P-ENV-002', 'P-DGM-001', 'P-DGM-018', 'P-REL-008', 'P-REL-009', 'P-ELM-022', 'P-GUI-002', 'P-VAL-002', 'P-VAL-005')
-$UmlProbes = @('P-DGM-001')
+# Probes that wait for a live run, besides P-PRJ-002. None since 2026-12-28; put new ones here. If one needs SysML, list one
+# that skips without it first: that shows a wrong project at once.
+$QueuedProbes = @()
 
 $script:Rows = @()
 $script:Python = $null
@@ -111,13 +111,12 @@ function Test-Healthy([string]$Stage) {
 function Invoke-Stage([string]$Stage, [string[]]$Ids) {
     foreach ($id in $Ids) {
         $row = Invoke-Probe $id $Stage
-        if ($Stage -eq 'sysml' -and $id -eq $Ids[0] -and $row.Level -eq 'SKIPPED') {
+        if ($Stage -eq 'queue' -and $id -eq $Ids[0] -and $row.Level -eq 'SKIPPED') {
             Say 'This project has no SysML profile. Open a disposable SysML project and start again.' 'Red'
             return $false
         }
         if (($row.Level -eq 'NO RESULT' -or $row.Level -eq 'INCONCLUSIVE') -and -not (Test-Healthy $Stage)) {
             $left = @($Ids | Select-Object -Skip ([array]::IndexOf($Ids, $id)))
-            if ($Stage -eq 'sysml' -and $left -notcontains 'P-GUI-001' -and $left -notcontains 'P-PRJ-002') { $left += 'P-GUI-001' }
             Say "Stopping: after $id Cameo no longer passes the basic check. Restart Cameo and the shim, then run:" 'Red'
             Say ('  powershell -ExecutionPolicy Bypass -File .\live_session.ps1 -Probe ' + ($left -join ',')) 'Red'
             return $false
@@ -190,32 +189,17 @@ try {
             if (Confirm-Project 'chosen' 'whatever these probes need') { [void](Invoke-Stage 'chosen' $Probe) }
         }
         else {
-            Say "`nPart 1 of 4: a disposable SysML project" 'White'
-            [void](Read-Host '  Open it in Cameo, then press Enter')
-            $name = Confirm-Project 'sysml' 'SysML'
+            Say "`nPart 1 of 2: the queue" 'White'
+            [void](Read-Host '  Open a disposable SysML project in Cameo that has been saved once by hand, then press Enter')
+            $name = Confirm-Project 'queue' 'SysML'
             $ids = $QueuedProbes
             if ($name) { Say "  $($ids.Count) probes, $Repeat times each." }
-            if ($name -and (Invoke-Stage 'sysml' $ids)) {
-                Say "`nPart 2 of 4: what the user has open" 'White'
-                [void](Read-Host '  In Cameo, open any diagram, select a shape in it and an element in the containment tree, then press Enter')
-                [void](Invoke-Stage 'sysml' @('P-GUI-001'))
-
-                Say "`nPart 3 of 4: saving (optional)" 'White'
+            if ($name -and ($ids.Count -eq 0 -or (Invoke-Stage 'queue' $ids))) {
+                Say "`nPart 2 of 2: saving (optional)" 'White'
                 Say "  P-PRJ-002 SAVES the open project to its file, $Repeat times. Afterwards the file holds a leftover" 'Yellow'
                 Say '  package named __probe_prj002__, until you save again.' 'Yellow'
-                if ((Read-Host "  To run it, type the project's name ($name); press Enter to skip") -ceq $name) { [void](Invoke-Stage 'sysml' @('P-PRJ-002')) }
+                if ((Read-Host "  To run it, type the project's name ($name); press Enter to skip") -ceq $name) { [void](Invoke-Stage 'saving' @('P-PRJ-002')) }
                 else { Say '  Skipped.' }
-
-                Say "`nPart 4 of 4: a disposable UML project, without SysML" 'White'
-                if ((Read-Host '  Open it in Cameo and press Enter, or type skip') -ne 'skip') {
-                    if (Confirm-Project 'uml' 'UML, without SysML') {
-                        [void](Invoke-Stage 'uml' $UmlProbes)
-                        if ($script:Rows[-1].Text -match '"sysml": true') {
-                            $script:Rows[-1].Note = 'this project has SysML; run it again on one without'
-                            Say ('  ' + $script:Rows[-1].Note) 'Yellow'
-                        }
-                    }
-                }
             }
         }
     }

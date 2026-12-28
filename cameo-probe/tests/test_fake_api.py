@@ -9,7 +9,7 @@ from cameo_probe.probes.fake_api import FAKE_API
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES = os.path.join(HERE, "..", "..", "cameo-implementer-package", "fake_cameo", "src")
-TYPE = re.compile(r"public (?:(?:final|abstract) )*(interface|class|enum) (\w+)(?: extends ([\w., ]+?))?(?: implements [\w., ]+)? \{")
+TYPE = re.compile(r"public (?:(?:final|abstract) )*(interface|class|enum) (\w+)(?: extends ([\w., ]+?))?(?: implements ([\w., ]+?))? \{")
 METHOD = re.compile(r"^    (?:public )?((?:(?:static|abstract) )*)(?!public|private)([\w.<>]+) (\w+)\(([^)]*)\)(?: throws ([\w., ]+))?(?: \{|;)$", re.M)
 PRIMITIVE = ("void", "boolean", "int")
 
@@ -37,10 +37,10 @@ def read_api(folder):
         def full_type(written):
             return re.sub(r"[\w.]+", lambda m: full(m.group()), written)
 
-        kind, name, supers = TYPE.search(text).groups()
-        lines.append(f"type {package}.{name} {kind} {','.join(full(s.strip()) for s in (supers or '').split(',') if s.strip()) or '-'}")
-        if kind == "enum":
-            lines += [f"constant {c}" for c in re.findall(r"^    ([A-Z][A-Z, ]+)$", text, re.M)[0].split(", ")]
+        kind, name, *supers = TYPE.search(text).groups()
+        supers = ",".join(s for s in supers if s)
+        lines.append(f"type {package}.{name} {kind} {','.join(full(s.strip()) for s in supers.split(',') if s.strip()) or '-'}")
+        lines += [f"constant {c}" for c in re.findall(r"^    public static final \w+ ([A-Z]+) =", text, re.M)]
         for modifiers, returns, method, parameters, throws in METHOD.findall(text):
             types = ",".join(full_type(p.strip().rsplit(" ", 1)[0]) for p in parameters.split(",") if p.strip())
             thrown = ",".join(full(t.strip()) for t in throws.split(",") if t.strip()) or "-"

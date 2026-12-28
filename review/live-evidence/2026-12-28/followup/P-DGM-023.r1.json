@@ -1,0 +1,794 @@
+{
+  "clauses": [
+    "CL-DGM-002",
+    "CL-DGM-003",
+    "CL-DGM-007"
+  ],
+  "differing_steps": [],
+  "digest": "92b45608e645b214",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Working as the plugin does, one session per request: the first shape on a new diagram lands exactly; createShapeElement with false draws no line of any relationship kind; and an oblique line keeps every bend, unless bends are close together. Records which end a Satisfy line and a Composition start at, also when the part is the Composition's first member end.",
+  "probe_id": "P-DGM-023",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "closeTogether": [
+              "ok",
+              "3 asked",
+              "1 kept",
+              {
+                "added": [],
+                "missing": [
+                  [
+                    300,
+                    600
+                  ],
+                  [
+                    303,
+                    603
+                  ]
+                ]
+              }
+            ],
+            "firstAgain": [
+              105,
+              55,
+              55,
+              64
+            ],
+            "hundred": [
+              "ok",
+              "100 asked",
+              "100 kept",
+              "exact"
+            ],
+            "line satisfy": {
+              "A first": {
+                "client": "Class:A",
+                "supplier": "Class:R"
+              },
+              "R first": "threw java.lang.IllegalArgumentException",
+              "helper": {
+                "client": "Class:A",
+                "supplier": "Class:R"
+              },
+              "memberEnds": null
+            },
+            "line swapped": {
+              "A first": {
+                "client": "Class:A",
+                "supplier": "Class:B"
+              },
+              "B first": "threw java.lang.IllegalArgumentException",
+              "helper": {
+                "client": "Class:A",
+                "supplier": "Class:B"
+              },
+              "memberEnds": [
+                "Property:part",
+                "Property:whole"
+              ]
+            },
+            "line usual": {
+              "A first": "threw java.lang.IllegalArgumentException",
+              "B first": {
+                "client": "Class:B",
+                "supplier": "Class:A"
+              },
+              "helper": {
+                "client": "Class:B",
+                "supplier": "Class:A"
+              },
+              "memberEnds": [
+                "Property:vehicle",
+                "Property:engine"
+              ]
+            },
+            "narrowZigzag": [
+              "ok",
+              "20 asked",
+              "17 kept",
+              {
+                "added": [
+                  [
+                    534,
+                    222
+                  ]
+                ],
+                "missing": [
+                  [
+                    540,
+                    250
+                  ],
+                  [
+                    560,
+                    150
+                  ],
+                  [
+                    580,
+                    250
+                  ],
+                  [
+                    600,
+                    150
+                  ]
+                ]
+              }
+            ],
+            "oblique": "ok",
+            "ok": true,
+            "path": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "ClassView Class:R",
+                "DiagramFrameView Diagram:D",
+                "GeneralizationView Generalization:"
+              ]
+            ],
+            "place A": [
+              "ok",
+              [
+                105,
+                55,
+                55,
+                64
+              ]
+            ],
+            "place B": [
+              "ok",
+              [
+                400,
+                300,
+                44,
+                33
+              ]
+            ],
+            "place R": [
+              "ok",
+              [
+                700,
+                50,
+                100,
+                57
+              ]
+            ],
+            "samePoint": [
+              "ok",
+              "2 asked",
+              "1 kept",
+              {
+                "added": [],
+                "missing": [
+                  [
+                    300,
+                    600
+                  ]
+                ]
+              }
+            ],
+            "shown": [
+              "ClassView Class:A",
+              "ClassView Class:B",
+              "ClassView Class:R",
+              "DiagramFrameView Diagram:D"
+            ],
+            "stairs": [
+              "ok",
+              "20 asked",
+              "20 kept",
+              "exact"
+            ],
+            "straightRow": [
+              "ok",
+              "5 asked",
+              "2 kept",
+              {
+                "added": [],
+                "missing": [
+                  [
+                    300,
+                    600
+                  ],
+                  [
+                    350,
+                    600
+                  ],
+                  [
+                    400,
+                    600
+                  ]
+                ]
+              }
+            ],
+            "wideZigzag": [
+              "ok",
+              "20 asked",
+              "20 kept",
+              "exact"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm023__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "closeTogether": [
+              "ok",
+              "3 asked",
+              "1 kept",
+              {
+                "added": [],
+                "missing": [
+                  [
+                    300,
+                    600
+                  ],
+                  [
+                    303,
+                    603
+                  ]
+                ]
+              }
+            ],
+            "firstAgain": [
+              105,
+              55,
+              55,
+              64
+            ],
+            "hundred": [
+              "ok",
+              "100 asked",
+              "100 kept",
+              "exact"
+            ],
+            "line satisfy": {
+              "A first": {
+                "client": "Class:A",
+                "supplier": "Class:R"
+              },
+              "R first": "threw java.lang.IllegalArgumentException",
+              "helper": {
+                "client": "Class:A",
+                "supplier": "Class:R"
+              },
+              "memberEnds": null
+            },
+            "line swapped": {
+              "A first": {
+                "client": "Class:A",
+                "supplier": "Class:B"
+              },
+              "B first": "threw java.lang.IllegalArgumentException",
+              "helper": {
+                "client": "Class:A",
+                "supplier": "Class:B"
+              },
+              "memberEnds": [
+                "Property:part",
+                "Property:whole"
+              ]
+            },
+            "line usual": {
+              "A first": "threw java.lang.IllegalArgumentException",
+              "B first": {
+                "client": "Class:B",
+                "supplier": "Class:A"
+              },
+              "helper": {
+                "client": "Class:B",
+                "supplier": "Class:A"
+              },
+              "memberEnds": [
+                "Property:vehicle",
+                "Property:engine"
+              ]
+            },
+            "narrowZigzag": [
+              "ok",
+              "20 asked",
+              "17 kept",
+              {
+                "added": [
+                  [
+                    534,
+                    222
+                  ]
+                ],
+                "missing": [
+                  [
+                    540,
+                    250
+                  ],
+                  [
+                    560,
+                    150
+                  ],
+                  [
+                    580,
+                    250
+                  ],
+                  [
+                    600,
+                    150
+                  ]
+                ]
+              }
+            ],
+            "oblique": "ok",
+            "ok": true,
+            "path": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "ClassView Class:R",
+                "DiagramFrameView Diagram:D",
+                "GeneralizationView Generalization:"
+              ]
+            ],
+            "place A": [
+              "ok",
+              [
+                105,
+                55,
+                55,
+                64
+              ]
+            ],
+            "place B": [
+              "ok",
+              [
+                400,
+                300,
+                44,
+                33
+              ]
+            ],
+            "place R": [
+              "ok",
+              [
+                700,
+                50,
+                100,
+                57
+              ]
+            ],
+            "samePoint": [
+              "ok",
+              "2 asked",
+              "1 kept",
+              {
+                "added": [],
+                "missing": [
+                  [
+                    300,
+                    600
+                  ]
+                ]
+              }
+            ],
+            "shown": [
+              "ClassView Class:A",
+              "ClassView Class:B",
+              "ClassView Class:R",
+              "DiagramFrameView Diagram:D"
+            ],
+            "stairs": [
+              "ok",
+              "20 asked",
+              "20 kept",
+              "exact"
+            ],
+            "straightRow": [
+              "ok",
+              "5 asked",
+              "2 kept",
+              {
+                "added": [],
+                "missing": [
+                  [
+                    300,
+                    600
+                  ],
+                  [
+                    350,
+                    600
+                  ],
+                  [
+                    400,
+                    600
+                  ]
+                ]
+              }
+            ],
+            "wideZigzag": [
+              "ok",
+              "20 asked",
+              "20 kept",
+              "exact"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm023__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "closeTogether": [
+              "ok",
+              "3 asked",
+              "1 kept",
+              {
+                "added": [],
+                "missing": [
+                  [
+                    300,
+                    600
+                  ],
+                  [
+                    303,
+                    603
+                  ]
+                ]
+              }
+            ],
+            "firstAgain": [
+              105,
+              55,
+              55,
+              64
+            ],
+            "hundred": [
+              "ok",
+              "100 asked",
+              "100 kept",
+              "exact"
+            ],
+            "line satisfy": {
+              "A first": {
+                "client": "Class:A",
+                "supplier": "Class:R"
+              },
+              "R first": "threw java.lang.IllegalArgumentException",
+              "helper": {
+                "client": "Class:A",
+                "supplier": "Class:R"
+              },
+              "memberEnds": null
+            },
+            "line swapped": {
+              "A first": {
+                "client": "Class:A",
+                "supplier": "Class:B"
+              },
+              "B first": "threw java.lang.IllegalArgumentException",
+              "helper": {
+                "client": "Class:A",
+                "supplier": "Class:B"
+              },
+              "memberEnds": [
+                "Property:part",
+                "Property:whole"
+              ]
+            },
+            "line usual": {
+              "A first": "threw java.lang.IllegalArgumentException",
+              "B first": {
+                "client": "Class:B",
+                "supplier": "Class:A"
+              },
+              "helper": {
+                "client": "Class:B",
+                "supplier": "Class:A"
+              },
+              "memberEnds": [
+                "Property:vehicle",
+                "Property:engine"
+              ]
+            },
+            "narrowZigzag": [
+              "ok",
+              "20 asked",
+              "17 kept",
+              {
+                "added": [
+                  [
+                    534,
+                    222
+                  ]
+                ],
+                "missing": [
+                  [
+                    540,
+                    250
+                  ],
+                  [
+                    560,
+                    150
+                  ],
+                  [
+                    580,
+                    250
+                  ],
+                  [
+                    600,
+                    150
+                  ]
+                ]
+              }
+            ],
+            "oblique": "ok",
+            "ok": true,
+            "path": [
+              "ok",
+              [
+                "ClassView Class:A",
+                "ClassView Class:B",
+                "ClassView Class:R",
+                "DiagramFrameView Diagram:D",
+                "GeneralizationView Generalization:"
+              ]
+            ],
+            "place A": [
+              "ok",
+              [
+                105,
+                55,
+                55,
+                64
+              ]
+            ],
+            "place B": [
+              "ok",
+              [
+                400,
+                300,
+                44,
+                33
+              ]
+            ],
+            "place R": [
+              "ok",
+              [
+                700,
+                50,
+                100,
+                57
+              ]
+            ],
+            "samePoint": [
+              "ok",
+              "2 asked",
+              "1 kept",
+              {
+                "added": [],
+                "missing": [
+                  [
+                    300,
+                    600
+                  ]
+                ]
+              }
+            ],
+            "shown": [
+              "ClassView Class:A",
+              "ClassView Class:B",
+              "ClassView Class:R",
+              "DiagramFrameView Diagram:D"
+            ],
+            "stairs": [
+              "ok",
+              "20 asked",
+              "20 kept",
+              "exact"
+            ],
+            "straightRow": [
+              "ok",
+              "5 asked",
+              "2 kept",
+              {
+                "added": [],
+                "missing": [
+                  [
+                    300,
+                    600
+                  ],
+                  [
+                    350,
+                    600
+                  ],
+                  [
+                    400,
+                    600
+                  ]
+                ]
+              }
+            ],
+            "wideZigzag": [
+              "ok",
+              "20 asked",
+              "20 kept",
+              "exact"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm023__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      377.9,
+      429.0,
+      1482.2
+    ],
+    "precondition:sysml-present": [
+      47.2,
+      76.4,
+      194.9
+    ],
+    "teardown:cleanup-probe-elements": [
+      84.3,
+      100.1,
+      337.1
+    ]
+  }
+}

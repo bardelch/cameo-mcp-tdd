@@ -177,6 +177,11 @@ out.placeOf = [:]
 [["Block", "SysML"], ["Requirement", "SysML"], ["auxiliary", "UML Standard Profile"], ["auxiliary", "StandardProfile"]].each { n, p ->
   try { def s = load("com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper").getStereotype(project, n, p); out.placeOf[p + " " + n] = s == null ? null : place(s) } catch (Throwable t) { out.placeOf[p + " " + n] = text(t) }
 }
+// Does the profile name in getStereotype bind? "found in" is the profile that holds the stereotype it gave.
+def helper = load("com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper")
+out.lookups = [["Block", "SysML"], ["Block", "No Such Profile"], ["Block", "Validation Profile"], ["validationRule", "SysML"], ["No Such Stereotype", "SysML"]].collectEntries { n, p ->
+  def r; try { def s = helper.getStereotype(project, n, p); r = s == null ? null : "found in " + helper.getProfileForStereotype(s)?.getName() } catch (Throwable t) { r = text(t) }
+  [(n + " of " + p): r] }
 return __json(out)
 ''')
 
@@ -187,7 +192,7 @@ def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
 def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
 def trial = { Closure work ->
   sm.createSession(project, "probe P-ENV-002")
-  try { return work() } catch (Throwable t) { return [threw: t.getClass().getName(), message: String.valueOf(t.getMessage())] } finally { sm.cancelSession(project) }
+  try { return work() } catch (Throwable t) { return [threw: t.getClass().getName(), message: String.valueOf(t.getMessage()).replaceAll("@[0-9a-f]{4,}\\b", "@<hash>")] } finally { sm.cancelSession(project) }
 }
 int before = primaryModel.getOwnedElement().size()
 out.rootKind = primaryModel.eClass().getName()
@@ -220,5 +225,7 @@ PROBES = (
         observe=(ROOT_CHILDREN,),
         teardown=(CLEANUP,),
         clauses=("CL-ELM-001", "CL-ELM-002", "CL-ELM-003"),
+        # Reviewed 2026-12-28, r4, after the fake was corrected. A change of the fake's classes needs another live run.
+        status="reviewed",
     ),
 )

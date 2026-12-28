@@ -1,0 +1,1111 @@
+{
+  "clauses": [
+    "CL-ELM-003",
+    "CL-DGM-004",
+    "CL-REL-003",
+    "CL-REL-004",
+    "CL-STM-001"
+  ],
+  "differing_steps": [],
+  "digest": "b2a672e7349df520",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A real delete takes the same elements as the cancelled deletes of P-REL-003, P-REL-004, P-REL-007 and P-STM-001 showed: the traces of either end, the flows of an action or a pin, the Connector of a part, the Transitions of a State; a Signal's trigger stays. An element shown on two diagrams goes from both. Records what is gone during the session and after it, and which profile each trace stereotype comes from.",
+  "probe_id": "P-REL-009",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "connectedPart": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Property:left",
+                  "Connector:link",
+                  "ConnectorEnd:",
+                  "ConnectorEnd:",
+                  "Association:",
+                  "Property:"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Property:left",
+                  "Connector:link",
+                  "ConnectorEnd:",
+                  "ConnectorEnd:",
+                  "Association:",
+                  "Property:"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "flowAction": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "ControlFlow:InitialNode:start to OpaqueAction:read",
+                  "LiteralUnlimitedNatural:",
+                  "ControlFlow:OpaqueAction:read to OpaqueAction:write",
+                  "LiteralUnlimitedNatural:",
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:read",
+                  "OutputPin:data out"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "ControlFlow:InitialNode:start to OpaqueAction:read",
+                  "LiteralUnlimitedNatural:",
+                  "ControlFlow:OpaqueAction:read to OpaqueAction:write",
+                  "LiteralUnlimitedNatural:",
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:read",
+                  "OutputPin:data out"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "flowSourcePin": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OutputPin:data out"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OutputPin:data out"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "flowTargetPin": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "InputPin:data in"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "InputPin:data in"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "ok": true,
+            "onTwoDiagrams": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Class:Vehicle",
+                  "Generalization:"
+                ]
+              },
+              "drawingRestored": true,
+              "drawnAfter": [
+                [
+                  "ClassView Class:Car",
+                  "DiagramFrameView Diagram:D1"
+                ],
+                [
+                  "ClassView Class:Car",
+                  "DiagramFrameView Diagram:D2"
+                ]
+              ],
+              "drawnBefore": [
+                [
+                  "ClassView Class:Car",
+                  "ClassView Class:Vehicle",
+                  "DiagramFrameView Diagram:D1",
+                  "GeneralizationView Generalization:"
+                ],
+                [
+                  "ClassView Class:Car",
+                  "ClassView Class:Vehicle",
+                  "DiagramFrameView Diagram:D2",
+                  "GeneralizationView Generalization:"
+                ]
+              ],
+              "during": {
+                "added": [],
+                "gone": [
+                  "Class:Vehicle",
+                  "Generalization:"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "signalOfTrigger": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Signal:Go"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Signal:Go"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "stateOfTransition": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Transition:Off to On",
+                  "Trigger:Go",
+                  "State:On",
+                  "SignalEvent:Go event"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Transition:Off to On",
+                  "Trigger:Go",
+                  "State:On",
+                  "SignalEvent:Go event"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "stereotypes": {
+              "Allocate": {
+                "any": "SysML::Allocations::Allocate",
+                "same": true,
+                "sysml": "SysML::Allocations::Allocate",
+                "wrongProfile": "SysML::Allocations::Allocate"
+              },
+              "DeriveReqt": {
+                "any": "SysML::Requirements::DeriveReqt",
+                "same": true,
+                "sysml": "SysML::Requirements::DeriveReqt",
+                "wrongProfile": "SysML::Requirements::DeriveReqt"
+              },
+              "Refine": {
+                "any": "SysML::Requirements::Refine",
+                "same": true,
+                "sysml": "SysML::Requirements::Refine",
+                "wrongProfile": "SysML::Requirements::Refine"
+              },
+              "Satisfy": {
+                "any": "SysML::Requirements::Satisfy",
+                "same": true,
+                "sysml": "SysML::Requirements::Satisfy",
+                "wrongProfile": "SysML::Requirements::Satisfy"
+              },
+              "Trace": {
+                "any": "SysML::Requirements::Trace",
+                "same": true,
+                "sysml": "SysML::Requirements::Trace",
+                "wrongProfile": "SysML::Requirements::Trace"
+              },
+              "Verify": {
+                "any": "SysML::Requirements::Verify",
+                "same": true,
+                "sysml": "SysML::Requirements::Verify",
+                "wrongProfile": "SysML::Requirements::Verify"
+              }
+            },
+            "traceSource": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Class:Engine",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Class:Engine",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": false,
+              "undo": "ok"
+            },
+            "traceTarget": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Class:Start",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "StringTaggedValue:",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Class:Start",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "StringTaggedValue:",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "connectedPart": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Property:left",
+                  "Connector:link",
+                  "ConnectorEnd:",
+                  "ConnectorEnd:",
+                  "Association:",
+                  "Property:"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Property:left",
+                  "Connector:link",
+                  "ConnectorEnd:",
+                  "ConnectorEnd:",
+                  "Association:",
+                  "Property:"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "flowAction": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "ControlFlow:InitialNode:start to OpaqueAction:read",
+                  "LiteralUnlimitedNatural:",
+                  "ControlFlow:OpaqueAction:read to OpaqueAction:write",
+                  "LiteralUnlimitedNatural:",
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:read",
+                  "OutputPin:data out"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "ControlFlow:InitialNode:start to OpaqueAction:read",
+                  "LiteralUnlimitedNatural:",
+                  "ControlFlow:OpaqueAction:read to OpaqueAction:write",
+                  "LiteralUnlimitedNatural:",
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:read",
+                  "OutputPin:data out"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "flowSourcePin": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OutputPin:data out"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OutputPin:data out"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "flowTargetPin": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "InputPin:data in"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "InputPin:data in"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "ok": true,
+            "onTwoDiagrams": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Class:Vehicle",
+                  "Generalization:"
+                ]
+              },
+              "drawingRestored": true,
+              "drawnAfter": [
+                [
+                  "ClassView Class:Car",
+                  "DiagramFrameView Diagram:D1"
+                ],
+                [
+                  "ClassView Class:Car",
+                  "DiagramFrameView Diagram:D2"
+                ]
+              ],
+              "drawnBefore": [
+                [
+                  "ClassView Class:Car",
+                  "ClassView Class:Vehicle",
+                  "DiagramFrameView Diagram:D1",
+                  "GeneralizationView Generalization:"
+                ],
+                [
+                  "ClassView Class:Car",
+                  "ClassView Class:Vehicle",
+                  "DiagramFrameView Diagram:D2",
+                  "GeneralizationView Generalization:"
+                ]
+              ],
+              "during": {
+                "added": [],
+                "gone": [
+                  "Class:Vehicle",
+                  "Generalization:"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "signalOfTrigger": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Signal:Go"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Signal:Go"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "stateOfTransition": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Transition:Off to On",
+                  "Trigger:Go",
+                  "State:On",
+                  "SignalEvent:Go event"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Transition:Off to On",
+                  "Trigger:Go",
+                  "State:On",
+                  "SignalEvent:Go event"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "stereotypes": {
+              "Allocate": {
+                "any": "SysML::Allocations::Allocate",
+                "same": true,
+                "sysml": "SysML::Allocations::Allocate",
+                "wrongProfile": "SysML::Allocations::Allocate"
+              },
+              "DeriveReqt": {
+                "any": "SysML::Requirements::DeriveReqt",
+                "same": true,
+                "sysml": "SysML::Requirements::DeriveReqt",
+                "wrongProfile": "SysML::Requirements::DeriveReqt"
+              },
+              "Refine": {
+                "any": "SysML::Requirements::Refine",
+                "same": true,
+                "sysml": "SysML::Requirements::Refine",
+                "wrongProfile": "SysML::Requirements::Refine"
+              },
+              "Satisfy": {
+                "any": "SysML::Requirements::Satisfy",
+                "same": true,
+                "sysml": "SysML::Requirements::Satisfy",
+                "wrongProfile": "SysML::Requirements::Satisfy"
+              },
+              "Trace": {
+                "any": "SysML::Requirements::Trace",
+                "same": true,
+                "sysml": "SysML::Requirements::Trace",
+                "wrongProfile": "SysML::Requirements::Trace"
+              },
+              "Verify": {
+                "any": "SysML::Requirements::Verify",
+                "same": true,
+                "sysml": "SysML::Requirements::Verify",
+                "wrongProfile": "SysML::Requirements::Verify"
+              }
+            },
+            "traceSource": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Class:Engine",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Class:Engine",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": false,
+              "undo": "ok"
+            },
+            "traceTarget": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Class:Start",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "StringTaggedValue:",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Class:Start",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "StringTaggedValue:",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "connectedPart": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Property:left",
+                  "Connector:link",
+                  "ConnectorEnd:",
+                  "ConnectorEnd:",
+                  "Association:",
+                  "Property:"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Property:left",
+                  "Connector:link",
+                  "ConnectorEnd:",
+                  "ConnectorEnd:",
+                  "Association:",
+                  "Property:"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "flowAction": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "ControlFlow:InitialNode:start to OpaqueAction:read",
+                  "LiteralUnlimitedNatural:",
+                  "ControlFlow:OpaqueAction:read to OpaqueAction:write",
+                  "LiteralUnlimitedNatural:",
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:read",
+                  "OutputPin:data out"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "ControlFlow:InitialNode:start to OpaqueAction:read",
+                  "LiteralUnlimitedNatural:",
+                  "ControlFlow:OpaqueAction:read to OpaqueAction:write",
+                  "LiteralUnlimitedNatural:",
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:read",
+                  "OutputPin:data out"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "flowSourcePin": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OutputPin:data out"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "OutputPin:data out"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "flowTargetPin": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "InputPin:data in"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "ObjectFlow:OutputPin:data out to InputPin:data in",
+                  "LiteralUnlimitedNatural:",
+                  "InputPin:data in"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "ok": true,
+            "onTwoDiagrams": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Class:Vehicle",
+                  "Generalization:"
+                ]
+              },
+              "drawingRestored": true,
+              "drawnAfter": [
+                [
+                  "ClassView Class:Car",
+                  "DiagramFrameView Diagram:D1"
+                ],
+                [
+                  "ClassView Class:Car",
+                  "DiagramFrameView Diagram:D2"
+                ]
+              ],
+              "drawnBefore": [
+                [
+                  "ClassView Class:Car",
+                  "ClassView Class:Vehicle",
+                  "DiagramFrameView Diagram:D1",
+                  "GeneralizationView Generalization:"
+                ],
+                [
+                  "ClassView Class:Car",
+                  "ClassView Class:Vehicle",
+                  "DiagramFrameView Diagram:D2",
+                  "GeneralizationView Generalization:"
+                ]
+              ],
+              "during": {
+                "added": [],
+                "gone": [
+                  "Class:Vehicle",
+                  "Generalization:"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "signalOfTrigger": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Signal:Go"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Signal:Go"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "stateOfTransition": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Transition:Off to On",
+                  "Trigger:Go",
+                  "State:On",
+                  "SignalEvent:Go event"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Transition:Off to On",
+                  "Trigger:Go",
+                  "State:On",
+                  "SignalEvent:Go event"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            },
+            "stereotypes": {
+              "Allocate": {
+                "any": "SysML::Allocations::Allocate",
+                "same": true,
+                "sysml": "SysML::Allocations::Allocate",
+                "wrongProfile": "SysML::Allocations::Allocate"
+              },
+              "DeriveReqt": {
+                "any": "SysML::Requirements::DeriveReqt",
+                "same": true,
+                "sysml": "SysML::Requirements::DeriveReqt",
+                "wrongProfile": "SysML::Requirements::DeriveReqt"
+              },
+              "Refine": {
+                "any": "SysML::Requirements::Refine",
+                "same": true,
+                "sysml": "SysML::Requirements::Refine",
+                "wrongProfile": "SysML::Requirements::Refine"
+              },
+              "Satisfy": {
+                "any": "SysML::Requirements::Satisfy",
+                "same": true,
+                "sysml": "SysML::Requirements::Satisfy",
+                "wrongProfile": "SysML::Requirements::Satisfy"
+              },
+              "Trace": {
+                "any": "SysML::Requirements::Trace",
+                "same": true,
+                "sysml": "SysML::Requirements::Trace",
+                "wrongProfile": "SysML::Requirements::Trace"
+              },
+              "Verify": {
+                "any": "SysML::Requirements::Verify",
+                "same": true,
+                "sysml": "SysML::Requirements::Verify",
+                "wrongProfile": "SysML::Requirements::Verify"
+              }
+            },
+            "traceSource": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Class:Engine",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Class:Engine",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": false,
+              "undo": "ok"
+            },
+            "traceTarget": {
+              "after": {
+                "added": [],
+                "gone": [
+                  "Class:Start",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "StringTaggedValue:",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "during": {
+                "added": [],
+                "gone": [
+                  "Class:Start",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "ElementTaggedValue:",
+                  "StringTaggedValue:",
+                  "Abstraction:Satisfy",
+                  "Abstraction:Verify",
+                  "Abstraction:DeriveReqt",
+                  "Abstraction:Refine",
+                  "Abstraction:Trace",
+                  "Abstraction:Allocate"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "sameAsDuring": true,
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1303.9,
+      1531.2,
+      1875.7
+    ],
+    "precondition:sysml-present": [
+      77.6,
+      78.5,
+      80.7
+    ],
+    "teardown:cleanup-probe-elements": [
+      120.6,
+      124.9,
+      248.9
+    ]
+  }
+}

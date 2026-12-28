@@ -11,14 +11,14 @@ type com.nomagic.magicdraw.core.Project class -
 method java.lang.String getName() -
 method java.lang.String getFileName() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getPrimaryModel() -
-method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getElementByID(java.lang.String) -
+method com.nomagic.magicdraw.uml.BaseElement getElementByID(java.lang.String) -
 method com.nomagic.uml2.impl.ElementsFactory getElementsFactory() -
 method com.nomagic.magicdraw.commands.CommandHistory getCommandHistory() -
 type com.nomagic.magicdraw.core.ProjectUtilities class -
 method static boolean isElementInAttachedProject(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
 type com.nomagic.magicdraw.openapi.uml.ModelElementsManager class -
 method static com.nomagic.magicdraw.openapi.uml.ModelElementsManager getInstance() -
-method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element addElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method void addElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void removeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 type com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException class java.lang.Exception
 type com.nomagic.magicdraw.openapi.uml.SessionManager class -
@@ -31,8 +31,10 @@ type com.nomagic.magicdraw.plugins.Plugin class -
 method void init() -
 method boolean close() -
 method boolean isSupported() -
+type com.nomagic.magicdraw.uml.BaseElement interface -
 type com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper class -
 method static com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype getStereotype(com.nomagic.magicdraw.core.Project,java.lang.String,java.lang.String) -
+method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getProfileForStereotype(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static void addStereotype(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static java.util.List<com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype> getStereotypes(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
 type com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
@@ -56,7 +58,7 @@ type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier interface com.no
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
-type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element interface -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element interface com.nomagic.magicdraw.uml.BaseElement
 method java.lang.String getID() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getOwner() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getOwnedElement() -
@@ -86,11 +88,13 @@ type com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype interface com.nomagic.
 type com.nomagic.uml2.ext.magicdraw.mdusecases.Actor interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
-method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum getKind() -
-method void setKind(com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum) -
-type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum enum -
+method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind getKind() -
+method void setKind(com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind) -
+type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind interface -
+type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum class com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind
 constant INITIAL
 constant EXITPOINT
+method java.lang.String toString() -
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine interface com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior

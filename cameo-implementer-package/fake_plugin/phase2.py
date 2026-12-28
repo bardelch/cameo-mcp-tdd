@@ -1,14 +1,14 @@
 """Phase 2 of the fake: relationships and BDDs (contract Section 5.4, api_version 2).
 
-What Cameo itself does here was observed on 2026-12-27 but not reviewed yet (contract 2.1). The fake follows the
-contract's DECISIONs and answers 501 UNMODELED where only Cameo can say, such as deleting one end of a
-Composition. Its shape sizes are invented; no test may rely on them.
+The fake follows the contract's DECISIONs and what live probes showed, and answers 501 UNMODELED where only Cameo can
+say, such as deleting a piece of a Composition between a Block and a plain Class. Its shape sizes are invented; no test
+may rely on them.
 """
 from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from contract_constants import (ASSOCIATION_NAME, COORDINATE_MAX, DIAGRAM_ELEMENT_TYPES, DIAGRAM_PARENT_KINDS,
                                 DIAGRAM_QUERY_FIELDS, DIAGRAM_REQUEST_FIELDS, DIAGRAM_TYPES, DIRECTIONS,
@@ -24,7 +24,8 @@ PHASE2_FAULTS = (
     "any_endpoints", "allow_generalization_cycle", "composition_without_part", "blank_association_name",
     "reversed_directions", "hide_generalization_elsewhere", "bdd_without_profile", "ignore_position",
     "shape_twice", "any_element_on_bdd", "path_without_shapes", "path_reversed", "contents_omit_paths",
-    "preview_erases_shapes", "delete_keeps_shapes",
+    "preview_erases_shapes", "delete_keeps_shapes", "refused_bdd_loads_sysml", "composition_delete_takes_block_part",
+    "composition_delete_keeps_class_part",
 )
 DEFAULT_SIZE = (120, 60)   # invented
 
@@ -197,17 +198,27 @@ class Phase2Mixin:
             if not touched:
                 continue
             if r["type"] == "Composition":
-                if not {rel_id, r["part_property_id"]} <= doomed:
-                    raise _unmodeled("CL-ELM-003 B3")          # what else Cameo removes: P-REL-002
+                extra += [i for i in self._composition_pieces(rel_id, r, doomed) if i not in doomed and i not in extra]
             elif r["type"] == "Transition" or r["type"] in RELATED_ENDS:
                 if rel_id not in doomed and "hide_related_elsewhere" not in self.faults:
                     extra.append(rel_id)
             elif rel_id not in doomed and "hide_generalization_elsewhere" not in self.faults:
                 extra.append(rel_id)
+        extra.sort()                                           # B9
         doomed |= set(extra)
         if self._referenced(doomed):
             raise _unmodeled("CL-ELM-003 B3")                  # triggers and other references to a deleted element
         return extra
+
+    def _composition_pieces(self, rel_id: str, r: Dict[str, Any], doomed: Set[str]) -> List[str]:
+        """P-REL-008: the Association goes with any piece; the part property too between Classes, not between Blocks."""
+        blocks = {self.elements[r[end]]["type"] == "Block" for end in ("source_id", "target_id")}
+        part = r["part_property_id"]
+        if len(blocks) > 1 and part not in doomed:
+            raise _unmodeled("CL-ELM-003 B3")                  # a Block and a plain Class: not tried
+        takes_part = blocks == {False} and "composition_delete_keeps_class_part" not in self.faults
+        takes_part = takes_part or "composition_delete_takes_block_part" in self.faults
+        return self._subtree(rel_id) + (self._subtree(part) if takes_part and part not in doomed else [])
 
     def _erase(self, doomed: List[str]) -> None:
         """CL-DGM-004 B4: the shapes of deleted elements, and the paths attached to them, go from every diagram."""
@@ -239,6 +250,7 @@ class Phase2Mixin:
                 raise ApiError("PARENT_NOT_FOUND", "parent not found", {"parent_id": parent_id})
             self._refuse_protected(parent_id)                                              # G-019
             if not self.sysml and "bdd_without_profile" not in self.faults:
+                self.sysml = "refused_bdd_loads_sysml" in self.faults                      # what calling Cameo first does
                 raise ApiError("REQUIRED_PROFILE_MISSING", "a BDD needs the SysML profile", {"diagram_type": kind})
             if self.elements[parent_id]["type"] not in DIAGRAM_PARENT_KINDS:
                 raise _unmodeled("CL-DGM-001 B3")

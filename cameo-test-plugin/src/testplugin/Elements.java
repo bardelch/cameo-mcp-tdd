@@ -108,7 +108,7 @@ final class Elements {
     }
 
     private static Element find(Project project, String id) {
-        Element e = project.getElementByID(id);
+        Element e = (Element) project.getElementByID(id);
         return e == null || isBookkeeping(e) ? null : e;
     }
 
@@ -243,7 +243,7 @@ final class Elements {
             throw new ApiError(404, "PARENT_NOT_FOUND", "parent_id", parentId);
         }
         refuseProtected(parent);
-        Stereotype stereotype = SYSML.containsKey(type) ? StereotypesHelper.getStereotype(project, type, "SysML") : null;
+        Stereotype stereotype = SYSML.containsKey(type) ? sysml(project, type) : null;
         if (SYSML.containsKey(type) && stereotype == null && !Faults.on("falls_back_to_plain_uml")) {
             throw new ApiError(422, "REQUIRED_PROFILE_MISSING", "stereotype", type);
         }
@@ -276,6 +276,13 @@ final class Elements {
             Writes.run(project, () -> nameRegion((StateMachine) created, name));
         }
         return describe(created);
+    }
+
+    /** Cameo gives a stereotype of any other profile when SysML has none of that name, so look where it is (CL-ELM-001 B1). */
+    private static Stereotype sysml(Project project, String name) {
+        Stereotype found = StereotypesHelper.getStereotype(project, name, "SysML");
+        boolean theirs = found != null && !"SysML".equals(StereotypesHelper.getProfileForStereotype(found).getName());
+        return theirs && !Faults.on("trusts_the_profile_name") ? null : found;
     }
 
     private static Object nameRegion(StateMachine machine, String name) {

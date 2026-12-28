@@ -219,11 +219,14 @@ STEREOTYPE_REQUEST_FIELDS = ("stereotype", "profile", "values")                 
 STEREOTYPE_FIELDS = ("name", "profile", "values")
 # The SysML tags the tests use (ASSUMED names, P-STR-001): "string", "boolean", or a tuple of literals.
 # G-019 (D-061): stereotypes that can make Cameo run the text of an element. Every stereotype in these packages (at any
-# depth) is protected, and so is every one that specializes such a stereotype. The names are examples seen live.
+# depth) is protected, and so are these single stereotypes and every one that specializes a protected one. The names
+# are examples seen live; the last three lie outside the packages.
 PROTECTED_PACKAGES = ("UML Standard Profile::Validation Profile",
                       "UML Standard Profile::MagicDraw Profile::DSL Customization")
+PROTECTED_STEREOTYPES = ("UML Standard Profile::MagicDraw Profile::rule",)
+PROTECTED_BY_RULE = ("rule", "searchRule", "adornmentRule")
 PROTECTED_EXAMPLES = ("validationRule", "validationSuite", "activeValidationSuite", "systemValidationSuite",
-                      "ValidationBasedMetricDefinition")
+                      "ValidationBasedMetricDefinition") + PROTECTED_BY_RULE
 SYSML_TAGS = {"Requirement": {"Id": "string", "Text": "string"}, "Block": {"isEncapsulated": "boolean"},
               "FlowProperty": {"direction": ("in", "out", "inout")}}
 PROFILE_REQUEST_FIELDS = ("profile_id",)                                                     # CL-STR-002

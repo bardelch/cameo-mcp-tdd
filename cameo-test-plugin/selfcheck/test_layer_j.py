@@ -11,6 +11,7 @@ FAULTS = {
     "version_from_part_of_name": HSK + "test_t_hsk_001_07_version_comes_from_the_jar_name",
     "version_error_escapes": HSK + "test_t_hsk_001_07b_no_version_when_the_jar_cannot_be_found",
     "falls_back_to_plain_uml": ELM1 + "test_t_elm_001_03_a_refused_create_does_nothing",
+    "trusts_the_profile_name": ELM1 + "test_t_elm_001_18_only_sysml_s_own_stereotype_counts",
     "failure_leaves_session_open": ELM1 + "test_t_elm_001_05_a_failure_midway_leaves_nothing",
     "failure_is_committed": ELM1 + "test_t_elm_001_05_a_failure_midway_leaves_nothing",
     "region_in_a_second_session": ELM1 + "test_t_elm_001_06_one_session_per_request",

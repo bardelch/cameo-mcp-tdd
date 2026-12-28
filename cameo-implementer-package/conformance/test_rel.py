@@ -6,6 +6,7 @@ from contract_constants import RELATIONSHIP_FIELDS
 from .base import ConformanceCase, needs
 
 OPEN = ("uml-project", "sysml-project")
+SYSML = "sysml-project"
 REL, QUERY = "/api/v1/relationships", "/api/v1/relationships/query"
 
 
@@ -92,6 +93,39 @@ class CreateRelationshipTests(RelationshipCase):
         self.assertEqual(self.assert_ok(self.delete(vehicle, {"allow_write": True}))["deleted_count"], 2)
         self.assert_error(self.get_element(rel["id"]), "ELEMENT_NOT_FOUND")
         self.assertEqual(self.query_all(parent_id=car), [])
+
+    def deleted(self, type_, piece):
+        """Delete one piece of a new Composition. Gives the names the preview listed, target first, and whether the
+        part property is still there."""
+        pkg = self.fresh_package("rel")
+        whole, part = (self.create_ok(type_, n, pkg)["id"] for n in ("Vehicle", "Engine"))
+        rel = self.compose(whole, part)
+        target = {"whole": whole, "part": part, "association": rel["id"], "property": rel["part_property_id"]}[piece]
+        listed = self.assert_ok(self.delete(target))["would_delete"]
+        ids = [w["id"] for w in listed]
+        self.assertEqual(ids[0], target)
+        self.assertEqual(self.assert_ok(self.delete(target, {"allow_write": True}))["deleted_count"], len(ids))
+        for i in ids:
+            self.assert_error(self.get_element(i), "ELEMENT_NOT_FOUND")
+        left = {i for i in (whole, part, rel["part_property_id"]) if i not in ids}
+        for i in left:
+            self.assert_ok(self.get_element(i))
+        return sorted(w["name"] for w in listed), rel["part_property_id"] in left
+
+    @needs(SYSML, mutates=True, api=2)
+    def test_t_rel_001_10_deleting_a_piece_of_a_composition_of_blocks(self):
+        line = ["A_vehicle_engine", "vehicle"]                  # the Association and the end it owns
+        for piece, also, part_stays in (("association", [], True), ("part", ["Engine"], True),
+                                        ("property", ["engine"], False), ("whole", ["Vehicle", "engine"], False)):
+            with self.subTest(piece=piece):
+                self.assertEqual(self.deleted("Block", piece), (sorted(line + also), part_stays))
+
+    @needs(*OPEN, mutates=True, api=2)
+    def test_t_rel_001_11_deleting_a_piece_of_a_composition_of_classes(self):
+        line = ["A_vehicle_engine", "engine", "vehicle"]        # here the part property always goes too
+        for piece, also in (("association", []), ("part", ["Engine"]), ("property", []), ("whole", ["Vehicle"])):
+            with self.subTest(piece=piece):
+                self.assertEqual(self.deleted("Class", piece), (sorted(line + also), False))
 
     @needs(*OPEN, mutates=True, api=2)
     def test_t_rel_001_07_unknown_type_and_ends(self):

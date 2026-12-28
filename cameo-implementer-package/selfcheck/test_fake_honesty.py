@@ -25,15 +25,18 @@ class FakeHonesty(unittest.TestCase):
         resp = self.create(type="UseCase", name="c", parent_id=enum.body["data"]["id"])
         self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "B6"}))
 
-    def test_what_else_a_composition_end_takes_with_it_is_unmodeled(self):
+    def test_a_composition_of_a_block_and_a_class_is_unmodeled(self):
         self.fake.stop()
-        self.fake = FakePlugin("sysml-project", api_version=2).start()
+        self.fake = FakePlugin("sysml-project", api_version=3).start()
         self.addCleanup(self.fake.stop)
         root = self.root()
-        whole, part = (self.create(type="Block", name=n, parent_id=root).body["data"]["id"] for n in "WP")
+        whole, part = (self.create(type="Class", name=n, parent_id=root).body["data"]["id"] for n in "WP")
         made = client.request(self.fake.url, "POST", "/api/v1/relationships", json_body={
             "type": "Composition", "source_id": whole, "target_id": part, "part_name": "p"})
         self.assertEqual(made.status, 200)
+        # Both ends had the same type when it was made (CL-REL-001 B4); one becomes a Block later.
+        applied = client.request(self.fake.url, "POST", f"/api/v1/elements/{whole}/stereotypes", json_body={"stereotype": "Block"})
+        self.assertEqual(applied.status, 200)
         resp = client.request(self.fake.url, "POST", f"/api/v1/elements/{part}/delete", json_body={})
         self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "CL-ELM-003 B3"}))
 

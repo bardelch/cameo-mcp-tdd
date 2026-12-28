@@ -95,6 +95,9 @@ public final class Main {
             case "close-session":
                 SwingUtilities.invokeAndWait(() -> SessionManager.getInstance().closeSession(World.project()));
                 break;
+            case "own-stereotype":                       // the user's own, with the name of one of SysML's
+                SwingUtilities.invokeAndWait(() -> World.plantStereotype(command[1]));
+                break;
             case "undo":
                 SwingUtilities.invokeAndWait(World::undo);
                 break;

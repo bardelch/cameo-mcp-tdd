@@ -1,0 +1,614 @@
+{
+  "clauses": [
+    "CL-ELM-001",
+    "CL-ELM-002",
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "a46023eef7c0bbce",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "uml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "env",
+  "hypothesis": "The Java names, super types, signatures and checked exceptions that the fake Cameo assumes are Cameo's own; used profiles are children of the root model; and the root refuses a Region, as a Package does.",
+  "probe_id": "P-ENV-002",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "compare-api",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "absent": {},
+            "attachedUnderRoot": [
+              [
+                "Package:MD Customization for Requirements",
+                "editable false"
+              ],
+              [
+                "Package:MD Customization for SysML",
+                "editable false"
+              ],
+              [
+                "Package:MD Customization for ViewsViewpoints",
+                "editable false"
+              ],
+              [
+                "Package:UML Standard Profile",
+                "editable false"
+              ],
+              [
+                "Profile:SysML",
+                "editable false"
+              ]
+            ],
+            "different": {
+              "com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper": [
+                {
+                  "expected": "static com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile getProfileForStereotype(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -",
+                  "found": [
+                    "static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getProfileForStereotype(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -"
+                  ]
+                }
+              ]
+            },
+            "lookups": {
+              "Block of No Such Profile": "found in SysML",
+              "Block of SysML": "found in SysML",
+              "Block of Validation Profile": "found in SysML",
+              "No Such Stereotype of SysML": null,
+              "validationRule of SysML": "found in Validation Profile"
+            },
+            "methodsCompared": 71,
+            "placeOf": {
+              "StandardProfile auxiliary": null,
+              "SysML Block": [
+                "Stereotype:Block",
+                "Package:Blocks",
+                "Profile:SysML",
+                "ROOT"
+              ],
+              "SysML Requirement": [
+                "Stereotype:Requirement",
+                "Package:Requirements",
+                "Profile:SysML",
+                "ROOT"
+              ],
+              "UML Standard Profile auxiliary": null
+            },
+            "plugin": {
+              "constructors": [
+                "public ()"
+              ],
+              "mustImplement": [
+                "boolean close() -",
+                "boolean isSupported() -",
+                "void init() -"
+              ]
+            },
+            "readOnlyIsChecked": true,
+            "same": [
+              "com.nomagic.magicdraw.commands.CommandHistory",
+              "com.nomagic.magicdraw.core.Application",
+              "com.nomagic.magicdraw.core.Project",
+              "com.nomagic.magicdraw.core.ProjectUtilities",
+              "com.nomagic.magicdraw.openapi.uml.ModelElementsManager",
+              "com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException",
+              "com.nomagic.magicdraw.openapi.uml.SessionManager",
+              "com.nomagic.magicdraw.plugins.Plugin",
+              "com.nomagic.magicdraw.uml.BaseElement",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.InputPin",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OpaqueAction",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OutputPin",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityFinalNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.InitialNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.DecisionNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.FlowFinalNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ForkNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.JoinNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.MergeNode",
+              "com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.Model",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdinterfaces.Interface",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Enumeration",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Operation",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification",
+              "com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior",
+              "com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Signal",
+              "com.nomagic.uml2.ext.magicdraw.components.mdbasiccomponents.Component",
+              "com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port",
+              "com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile",
+              "com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype",
+              "com.nomagic.uml2.ext.magicdraw.mdusecases.Actor",
+              "com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine",
+              "com.nomagic.uml2.impl.ElementsFactory",
+              "org.eclipse.emf.ecore.EClass"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "region-under-root",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "Package": {
+              "accepted": true,
+              "ownerIsRoot": true
+            },
+            "Region": {
+              "message": "Element com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.impl.RegionImpl@<hash> <ID:1>/<ID:1> cannot be added into com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.impl.ModelImpl@<hash> <ID:2>/<ID:2>",
+              "threw": "java.lang.IllegalArgumentException"
+            },
+            "rootKind": "Model",
+            "rootUnchanged": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "compare-api",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "absent": {},
+            "attachedUnderRoot": [
+              [
+                "Package:MD Customization for Requirements",
+                "editable false"
+              ],
+              [
+                "Package:MD Customization for SysML",
+                "editable false"
+              ],
+              [
+                "Package:MD Customization for ViewsViewpoints",
+                "editable false"
+              ],
+              [
+                "Package:UML Standard Profile",
+                "editable false"
+              ],
+              [
+                "Profile:SysML",
+                "editable false"
+              ]
+            ],
+            "different": {
+              "com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper": [
+                {
+                  "expected": "static com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile getProfileForStereotype(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -",
+                  "found": [
+                    "static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getProfileForStereotype(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -"
+                  ]
+                }
+              ]
+            },
+            "lookups": {
+              "Block of No Such Profile": "found in SysML",
+              "Block of SysML": "found in SysML",
+              "Block of Validation Profile": "found in SysML",
+              "No Such Stereotype of SysML": null,
+              "validationRule of SysML": "found in Validation Profile"
+            },
+            "methodsCompared": 71,
+            "placeOf": {
+              "StandardProfile auxiliary": null,
+              "SysML Block": [
+                "Stereotype:Block",
+                "Package:Blocks",
+                "Profile:SysML",
+                "ROOT"
+              ],
+              "SysML Requirement": [
+                "Stereotype:Requirement",
+                "Package:Requirements",
+                "Profile:SysML",
+                "ROOT"
+              ],
+              "UML Standard Profile auxiliary": null
+            },
+            "plugin": {
+              "constructors": [
+                "public ()"
+              ],
+              "mustImplement": [
+                "boolean close() -",
+                "boolean isSupported() -",
+                "void init() -"
+              ]
+            },
+            "readOnlyIsChecked": true,
+            "same": [
+              "com.nomagic.magicdraw.commands.CommandHistory",
+              "com.nomagic.magicdraw.core.Application",
+              "com.nomagic.magicdraw.core.Project",
+              "com.nomagic.magicdraw.core.ProjectUtilities",
+              "com.nomagic.magicdraw.openapi.uml.ModelElementsManager",
+              "com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException",
+              "com.nomagic.magicdraw.openapi.uml.SessionManager",
+              "com.nomagic.magicdraw.plugins.Plugin",
+              "com.nomagic.magicdraw.uml.BaseElement",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.InputPin",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OpaqueAction",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OutputPin",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityFinalNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.InitialNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.DecisionNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.FlowFinalNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ForkNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.JoinNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.MergeNode",
+              "com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.Model",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdinterfaces.Interface",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Enumeration",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Operation",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification",
+              "com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior",
+              "com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Signal",
+              "com.nomagic.uml2.ext.magicdraw.components.mdbasiccomponents.Component",
+              "com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port",
+              "com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile",
+              "com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype",
+              "com.nomagic.uml2.ext.magicdraw.mdusecases.Actor",
+              "com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine",
+              "com.nomagic.uml2.impl.ElementsFactory",
+              "org.eclipse.emf.ecore.EClass"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "region-under-root",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "Package": {
+              "accepted": true,
+              "ownerIsRoot": true
+            },
+            "Region": {
+              "message": "Element com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.impl.RegionImpl@<hash> <ID:1>/<ID:1> cannot be added into com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.impl.ModelImpl@<hash> <ID:2>/<ID:2>",
+              "threw": "java.lang.IllegalArgumentException"
+            },
+            "rootKind": "Model",
+            "rootUnchanged": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "compare-api",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "absent": {},
+            "attachedUnderRoot": [
+              [
+                "Package:MD Customization for Requirements",
+                "editable false"
+              ],
+              [
+                "Package:MD Customization for SysML",
+                "editable false"
+              ],
+              [
+                "Package:MD Customization for ViewsViewpoints",
+                "editable false"
+              ],
+              [
+                "Package:UML Standard Profile",
+                "editable false"
+              ],
+              [
+                "Profile:SysML",
+                "editable false"
+              ]
+            ],
+            "different": {
+              "com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper": [
+                {
+                  "expected": "static com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile getProfileForStereotype(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -",
+                  "found": [
+                    "static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getProfileForStereotype(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -"
+                  ]
+                }
+              ]
+            },
+            "lookups": {
+              "Block of No Such Profile": "found in SysML",
+              "Block of SysML": "found in SysML",
+              "Block of Validation Profile": "found in SysML",
+              "No Such Stereotype of SysML": null,
+              "validationRule of SysML": "found in Validation Profile"
+            },
+            "methodsCompared": 71,
+            "placeOf": {
+              "StandardProfile auxiliary": null,
+              "SysML Block": [
+                "Stereotype:Block",
+                "Package:Blocks",
+                "Profile:SysML",
+                "ROOT"
+              ],
+              "SysML Requirement": [
+                "Stereotype:Requirement",
+                "Package:Requirements",
+                "Profile:SysML",
+                "ROOT"
+              ],
+              "UML Standard Profile auxiliary": null
+            },
+            "plugin": {
+              "constructors": [
+                "public ()"
+              ],
+              "mustImplement": [
+                "boolean close() -",
+                "boolean isSupported() -",
+                "void init() -"
+              ]
+            },
+            "readOnlyIsChecked": true,
+            "same": [
+              "com.nomagic.magicdraw.commands.CommandHistory",
+              "com.nomagic.magicdraw.core.Application",
+              "com.nomagic.magicdraw.core.Project",
+              "com.nomagic.magicdraw.core.ProjectUtilities",
+              "com.nomagic.magicdraw.openapi.uml.ModelElementsManager",
+              "com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException",
+              "com.nomagic.magicdraw.openapi.uml.SessionManager",
+              "com.nomagic.magicdraw.plugins.Plugin",
+              "com.nomagic.magicdraw.uml.BaseElement",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.InputPin",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OpaqueAction",
+              "com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OutputPin",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityFinalNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.InitialNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.DecisionNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.FlowFinalNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ForkNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.JoinNode",
+              "com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.MergeNode",
+              "com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.Model",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdinterfaces.Interface",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Enumeration",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Operation",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type",
+              "com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification",
+              "com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior",
+              "com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Signal",
+              "com.nomagic.uml2.ext.magicdraw.components.mdbasiccomponents.Component",
+              "com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port",
+              "com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile",
+              "com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype",
+              "com.nomagic.uml2.ext.magicdraw.mdusecases.Actor",
+              "com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State",
+              "com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine",
+              "com.nomagic.uml2.impl.ElementsFactory",
+              "org.eclipse.emf.ecore.EClass"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "region-under-root",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "Package": {
+              "accepted": true,
+              "ownerIsRoot": true
+            },
+            "Region": {
+              "message": "Element com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.impl.RegionImpl@<hash> <ID:1>/<ID:1> cannot be added into com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.impl.ModelImpl@<hash> <ID:2>/<ID:2>",
+              "threw": "java.lang.IllegalArgumentException"
+            },
+            "rootKind": "Model",
+            "rootUnchanged": true,
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:compare-api": [
+      349.6,
+      357.4,
+      365.0
+    ],
+    "observe:region-under-root": [
+      121.2,
+      148.4,
+      179.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      104.1,
+      109.2,
+      124.2
+    ]
+  }
+}

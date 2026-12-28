@@ -1,0 +1,624 @@
+{
+  "clauses": [
+    "CL-VAL-002",
+    "CL-STR-001",
+    "CL-SPC-002"
+  ],
+  "differing_steps": [],
+  "digest": "594799c33b645938",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Cameo runs script text in a validation rule when its suite runs (contract G-019, D-061). Each script only sets a Java system property as a marker. Records per language whether it ran on creation, in a run, without validationRule, or in plain text.",
+  "probe_id": "P-VAL-005",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "rules",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "made": {
+              "beanshell": "ok",
+              "groovy": "ok",
+              "javascript": "ok",
+              "jython": "ok",
+              "literal": "ok",
+              "nashorn": "ok",
+              "noLanguage": "ok",
+              "noStereotype": "ok",
+              "noTarget": "ok",
+              "rhino": "ok"
+            },
+            "metaclass": "Class",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "builtInSuite": {
+              "findings": 0,
+              "ran": []
+            },
+            "cases": {
+              "beanshell": {
+                "findings": 0,
+                "ran": true
+              },
+              "groovy": {
+                "findings": 0,
+                "ran": true
+              },
+              "javascript": {
+                "findings": 1,
+                "ran": false
+              },
+              "jython": {
+                "findings": 1,
+                "ran": true
+              },
+              "literal": {
+                "findings": 1,
+                "ran": false
+              },
+              "nashorn": {
+                "findings": 1,
+                "ran": false
+              },
+              "noLanguage": {
+                "findings": 1,
+                "ran": false
+              },
+              "noStereotype": {
+                "findings": 0,
+                "ran": false
+              },
+              "noTarget": {
+                "findings": 0,
+                "ran": false
+              },
+              "rhino": {
+                "findings": 0,
+                "ran": true
+              }
+            },
+            "modelUnchanged": true,
+            "ok": true,
+            "onCreation": [],
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "ranLater": []
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "inventory",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "codeTagsElsewhere": [
+              "MD Customization for SysML::additional_stereotypes::deprecated elements::QuantityKind / description",
+              "MD Customization for SysML::additional_stereotypes::deprecated elements::Unit / description",
+              "MD Customization for SysML::additional_stereotypes::fmu / description",
+              "SysML::ModelElements::Viewpoint / language",
+              "SysML::Non-Normative Extensions::Diagrams::Diagram Description / Description",
+              "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix / descriptionArea",
+              "UML Standard Profile::MagicDraw Profile::DiagramTable / descriptionArea",
+              "UML Standard Profile::MagicDraw Profile::RelationMap / descriptionArea",
+              "UML Standard Profile::MagicDraw Profile::implementationModel / implementationModelID",
+              "UML Standard Profile::MagicDraw Profile::rule / implementation"
+            ],
+            "guarded": [
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::AutoNumber",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Customization",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::DragAndDropSpecification",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::MetricDefinition",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::MetricInstance",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::MetricSuite",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ParameterDefinition",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ValidationBasedMetricDefinition",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::NumberOwner",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::NumberPart",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::NumberingScheme",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Term",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::derivedPropertySpecification",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::grouped",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::metaProperty",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::placeOnPaletteProperty",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::propertyGroup",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::suggestedStringValues",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::suggestedValues",
+              "UML Standard Profile::Validation Profile::activeValidationSuite",
+              "UML Standard Profile::Validation Profile::debugIcon",
+              "UML Standard Profile::Validation Profile::definition",
+              "UML Standard Profile::Validation Profile::errorIcon",
+              "UML Standard Profile::Validation Profile::fatalIcon",
+              "UML Standard Profile::Validation Profile::imaged",
+              "UML Standard Profile::Validation Profile::infoIcon",
+              "UML Standard Profile::Validation Profile::invariant",
+              "UML Standard Profile::Validation Profile::systemValidationSuite",
+              "UML Standard Profile::Validation Profile::validationRule",
+              "UML Standard Profile::Validation Profile::validationSuite",
+              "UML Standard Profile::Validation Profile::warningIcon"
+            ],
+            "ok": true,
+            "ruleLanguages": {
+              "Binary": 100,
+              "English": 36,
+              "Groovy": 2,
+              "JavaScript Rhino": 2,
+              "OCL2.0": 7,
+              "no text": 59
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_val005__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "rules",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "made": {
+              "beanshell": "ok",
+              "groovy": "ok",
+              "javascript": "ok",
+              "jython": "ok",
+              "literal": "ok",
+              "nashorn": "ok",
+              "noLanguage": "ok",
+              "noStereotype": "ok",
+              "noTarget": "ok",
+              "rhino": "ok"
+            },
+            "metaclass": "Class",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "builtInSuite": {
+              "findings": 0,
+              "ran": []
+            },
+            "cases": {
+              "beanshell": {
+                "findings": 0,
+                "ran": true
+              },
+              "groovy": {
+                "findings": 0,
+                "ran": true
+              },
+              "javascript": {
+                "findings": 1,
+                "ran": false
+              },
+              "jython": {
+                "findings": 1,
+                "ran": true
+              },
+              "literal": {
+                "findings": 1,
+                "ran": false
+              },
+              "nashorn": {
+                "findings": 1,
+                "ran": false
+              },
+              "noLanguage": {
+                "findings": 1,
+                "ran": false
+              },
+              "noStereotype": {
+                "findings": 0,
+                "ran": false
+              },
+              "noTarget": {
+                "findings": 0,
+                "ran": false
+              },
+              "rhino": {
+                "findings": 0,
+                "ran": true
+              }
+            },
+            "modelUnchanged": true,
+            "ok": true,
+            "onCreation": [],
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "ranLater": []
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "inventory",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "codeTagsElsewhere": [
+              "MD Customization for SysML::additional_stereotypes::deprecated elements::QuantityKind / description",
+              "MD Customization for SysML::additional_stereotypes::deprecated elements::Unit / description",
+              "MD Customization for SysML::additional_stereotypes::fmu / description",
+              "SysML::ModelElements::Viewpoint / language",
+              "SysML::Non-Normative Extensions::Diagrams::Diagram Description / Description",
+              "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix / descriptionArea",
+              "UML Standard Profile::MagicDraw Profile::DiagramTable / descriptionArea",
+              "UML Standard Profile::MagicDraw Profile::RelationMap / descriptionArea",
+              "UML Standard Profile::MagicDraw Profile::implementationModel / implementationModelID",
+              "UML Standard Profile::MagicDraw Profile::rule / implementation"
+            ],
+            "guarded": [
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::AutoNumber",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Customization",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::DragAndDropSpecification",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::MetricDefinition",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::MetricInstance",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::MetricSuite",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ParameterDefinition",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ValidationBasedMetricDefinition",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::NumberOwner",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::NumberPart",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::NumberingScheme",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Term",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::derivedPropertySpecification",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::grouped",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::metaProperty",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::placeOnPaletteProperty",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::propertyGroup",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::suggestedStringValues",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::suggestedValues",
+              "UML Standard Profile::Validation Profile::activeValidationSuite",
+              "UML Standard Profile::Validation Profile::debugIcon",
+              "UML Standard Profile::Validation Profile::definition",
+              "UML Standard Profile::Validation Profile::errorIcon",
+              "UML Standard Profile::Validation Profile::fatalIcon",
+              "UML Standard Profile::Validation Profile::imaged",
+              "UML Standard Profile::Validation Profile::infoIcon",
+              "UML Standard Profile::Validation Profile::invariant",
+              "UML Standard Profile::Validation Profile::systemValidationSuite",
+              "UML Standard Profile::Validation Profile::validationRule",
+              "UML Standard Profile::Validation Profile::validationSuite",
+              "UML Standard Profile::Validation Profile::warningIcon"
+            ],
+            "ok": true,
+            "ruleLanguages": {
+              "Binary": 100,
+              "English": 36,
+              "Groovy": 2,
+              "JavaScript Rhino": 2,
+              "OCL2.0": 7,
+              "no text": 59
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_val005__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "rules",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "made": {
+              "beanshell": "ok",
+              "groovy": "ok",
+              "javascript": "ok",
+              "jython": "ok",
+              "literal": "ok",
+              "nashorn": "ok",
+              "noLanguage": "ok",
+              "noStereotype": "ok",
+              "noTarget": "ok",
+              "rhino": "ok"
+            },
+            "metaclass": "Class",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "builtInSuite": {
+              "findings": 0,
+              "ran": []
+            },
+            "cases": {
+              "beanshell": {
+                "findings": 0,
+                "ran": true
+              },
+              "groovy": {
+                "findings": 0,
+                "ran": true
+              },
+              "javascript": {
+                "findings": 1,
+                "ran": false
+              },
+              "jython": {
+                "findings": 1,
+                "ran": true
+              },
+              "literal": {
+                "findings": 1,
+                "ran": false
+              },
+              "nashorn": {
+                "findings": 1,
+                "ran": false
+              },
+              "noLanguage": {
+                "findings": 1,
+                "ran": false
+              },
+              "noStereotype": {
+                "findings": 0,
+                "ran": false
+              },
+              "noTarget": {
+                "findings": 0,
+                "ran": false
+              },
+              "rhino": {
+                "findings": 0,
+                "ran": true
+              }
+            },
+            "modelUnchanged": true,
+            "ok": true,
+            "onCreation": [],
+            "sessionOpenAfter": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "later",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "ranLater": []
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "inventory",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "codeTagsElsewhere": [
+              "MD Customization for SysML::additional_stereotypes::deprecated elements::QuantityKind / description",
+              "MD Customization for SysML::additional_stereotypes::deprecated elements::Unit / description",
+              "MD Customization for SysML::additional_stereotypes::fmu / description",
+              "SysML::ModelElements::Viewpoint / language",
+              "SysML::Non-Normative Extensions::Diagrams::Diagram Description / Description",
+              "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix / descriptionArea",
+              "UML Standard Profile::MagicDraw Profile::DiagramTable / descriptionArea",
+              "UML Standard Profile::MagicDraw Profile::RelationMap / descriptionArea",
+              "UML Standard Profile::MagicDraw Profile::implementationModel / implementationModelID",
+              "UML Standard Profile::MagicDraw Profile::rule / implementation"
+            ],
+            "guarded": [
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::AutoNumber",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Customization",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::DragAndDropSpecification",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::MetricDefinition",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::MetricInstance",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::MetricSuite",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ParameterDefinition",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ValidationBasedMetricDefinition",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::NumberOwner",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::NumberPart",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::NumberingScheme",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Term",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::derivedPropertySpecification",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::grouped",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::metaProperty",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::placeOnPaletteProperty",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::propertyGroup",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::suggestedStringValues",
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::suggestedValues",
+              "UML Standard Profile::Validation Profile::activeValidationSuite",
+              "UML Standard Profile::Validation Profile::debugIcon",
+              "UML Standard Profile::Validation Profile::definition",
+              "UML Standard Profile::Validation Profile::errorIcon",
+              "UML Standard Profile::Validation Profile::fatalIcon",
+              "UML Standard Profile::Validation Profile::imaged",
+              "UML Standard Profile::Validation Profile::infoIcon",
+              "UML Standard Profile::Validation Profile::invariant",
+              "UML Standard Profile::Validation Profile::systemValidationSuite",
+              "UML Standard Profile::Validation Profile::validationRule",
+              "UML Standard Profile::Validation Profile::validationSuite",
+              "UML Standard Profile::Validation Profile::warningIcon"
+            ],
+            "ok": true,
+            "ruleLanguages": {
+              "Binary": 100,
+              "English": 36,
+              "Groovy": 2,
+              "JavaScript Rhino": 2,
+              "OCL2.0": 7,
+              "no text": 59
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_val005__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      159.2,
+      533.4,
+      1681.6
+    ],
+    "observe:inventory": [
+      245.0,
+      245.2,
+      326.8
+    ],
+    "observe:later": [
+      117.0,
+      135.1,
+      143.8
+    ],
+    "setup:rules": [
+      171.5,
+      175.1,
+      203.7
+    ],
+    "teardown:cleanup-probe-elements": [
+      73.8,
+      83.5,
+      107.1
+    ]
+  }
+}

@@ -17,6 +17,13 @@ class CreateTests(PluginCase):
                 self.assert_error(self.create(type_), code)
                 self.assert_untouched(before, cameo.state())
 
+    def test_t_elm_001_18_only_sysml_s_own_stereotype_counts(self):
+        """B1: Cameo's lookup gives a stereotype of any profile, such as one of the user's own named Block."""
+        cameo = self.launch("uml-project")
+        before = cameo.command("own-stereotype", "Block")
+        self.assert_error(self.create("Block"), "REQUIRED_PROFILE_MISSING", details={"stereotype": "Block"})
+        self.assert_untouched(before, cameo.state())
+
     def test_t_elm_001_05_a_failure_midway_leaves_nothing(self):
         """B2, G-006: whichever change of the model fails, the first, the second and so on."""
         cameo = self.launch()

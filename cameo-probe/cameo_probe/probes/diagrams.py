@@ -162,6 +162,7 @@ return __json(out)
     ),
     Probe(
         id="P-DGM-001",
+        status="reviewed",
         family="diagrams",
         hypothesis=("createDiagram makes a BDD without opening it: the Diagram is an element owned by its parent, "
                     "and getDiagramType gives 'SysML Block Definition Diagram'. Records which parents accept one, "

@@ -53,6 +53,8 @@ class CreateDiagramTests(DiagramCase):
         self.assert_error(self.post(DIAGRAMS, {"type": "BDD", "name": "d", "parent_id": pkg}),
                           "REQUIRED_PROFILE_MISSING", details={"diagram_type": "BDD"})
         self.assertEqual(self.query_all(parent_id=pkg), [])
+        # Asking Cameo first would load SysML into the project for good.
+        self.assert_error(self.post("/api/v1/elements", {"type": "Block", "name": "b", "parent_id": pkg}), "REQUIRED_PROFILE_MISSING", details={"stereotype": "Block"})
 
     @needs(api=2)
     def test_t_dgm_001_04_invalid_requests(self):

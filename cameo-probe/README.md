@@ -35,9 +35,8 @@ The shim is in `shim/` (see `shim/README.md`).
 
 ### All waiting probes in one go
 
-`live_session.ps1` runs the queue (P-DGM-023, P-ENV-002, P-DGM-001, P-DGM-018, P-REL-008, P-REL-009, P-ELM-022, P-GUI-002, P-VAL-002 and P-VAL-005, then P-GUI-001) in a safe order and zips the evidence. Start
-`shim/probe_shim.groovy` in Cameo, have a disposable SysML project and a disposable UML project (no
-SysML) ready, then:
+`live_session.ps1` runs the probes that still wait for a live run and zips the evidence. Since 2026-12-28 that is only
+P-PRJ-002. Start `shim/probe_shim.groovy` in Cameo, have a disposable project ready that you have saved once by hand, then:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\live_session.ps1
@@ -50,7 +49,7 @@ sent anywhere. After a crash, run what is left with `-Probe P-DGM-005,P-VAL-002`
 
 The script was tested with PowerShell 7 against the stub Cameo and checked for 5.1 with
 PSScriptAnalyzer. An earlier version ran on Windows on 2026-12-27; the
-follow-up probes ran live that day too, from another machine.
+later live runs were made from another machine, through a tunnel.
 
 ## How a probe works
 
@@ -92,7 +91,8 @@ than the probe's own elements:
 
 The Phase 2 probes (`--family diagrams`: P-REL-001, P-REL-002, P-DGM-001 to -004) create a package with
 classes, relationships and diagrams, then remove it. P-DGM-002 to -004 need a project with SysML and
-skip otherwise; run P-DGM-001 on a UML project as well.
+skip otherwise. P-DGM-001 on a UML project loads SysML into it for good, so it is reported as INCONCLUSIVE and only its
+first run counts; close that project without saving.
 
 The Phase 3 probes are `--family editing` (P-SPC-001, P-STR-001, P-STR-002, P-STM-001) and, on its own,
 `--family saving` (P-PRJ-002). **P-PRJ-002 saves the open project to its file.** Use a disposable project
@@ -113,7 +113,7 @@ P-THR-003 creates 2,000 elements.
 
 P-ENV-002 compares Cameo's Java names, signatures and checked exceptions with the ones the implementers' fake Cameo assumes
 (`probes/fake_api.py`, made from the fake's sources by `python -m tests.test_fake_api`), and tries a Region under the root
-model in a cancelled session. It names only profiles that Cameo itself calls attached.
+model in a cancelled session. Its review holds for the classes the fake has now: after a change of them, run it live again. It names only profiles that Cameo itself calls attached.
 
 P-THR-001 and P-THR-002 must run on the EDT, the default `--thread`. They start their own threads.
 

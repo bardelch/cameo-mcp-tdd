@@ -14,8 +14,8 @@ public final class ModelElementsManager {
     }
 
     /** Throws IllegalArgumentException when the parent cannot own the element (CL-ELM-001 B6). */
-    public Element addElement(Element element, Element parent) throws ReadOnlyElementException {
-        return World.addElement(element, parent);
+    public void addElement(Element element, Element parent) throws ReadOnlyElementException {
+        World.addElement(element, parent);
     }
 
     /** Throws ReadOnlyElementException for an element of a used profile (P-ELM-021). */

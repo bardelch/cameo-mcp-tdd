@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES, PROTECTED_EXAMPLES,
+from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES, PROTECTED_BY_RULE, PROTECTED_EXAMPLES,
                                 PROFILE_REQUEST_FIELDS, PROPERTIES, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
                                 REFERENCE_TYPES, SAVE_REQUEST_FIELDS, SPECIFICATION_REQUEST_FIELDS,
                                 STEREOTYPE_REQUEST_FIELDS, SYSML_TAGS, SYSML_TYPES, TRANSITION_NAME,
@@ -19,6 +19,7 @@ from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEH
 from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _optional_string, _required_string, _unmodeled
 
 PHASE3_FAULTS = (
+    "protect_two_packages_only",
     "ignore_unknown_property", "partial_specification", "rename_follows", "lower_above_upper", "any_reference",
     "omit_unset_properties", "apply_wrong_stereotype", "cameo_decides_the_fit", "ignore_unknown_tag", "stereotype_keeps_type",
     "transition_across_regions", "unnamed_transition", "triggers_append", "behaviors_clear_unspecified",
@@ -189,7 +190,8 @@ class Phase3Mixin:
         if "omit_unset_properties" in self.faults:
             properties = {n: v for n, v in properties.items() if n in values}
         tags = self.tags.get(element_id, {})
-        stereotypes = [{"name": s, "profile": "Validation Profile" if s in PROTECTED_EXAMPLES else "SysML",
+        stereotypes = [{"name": s, "profile": "MagicDraw Profile" if s in PROTECTED_BY_RULE else
+                        "Validation Profile" if s in PROTECTED_EXAMPLES else "SysML",
                         "values": {t: tags.get(s, {}).get(t) for t in SYSML_TAGS.get(s, {})}}
                        for s in sorted(e["stereotypes"])]
         return {"id": element_id, "type": e["type"], "name": e["name"],
@@ -282,7 +284,8 @@ class Phase3Mixin:
                 raise _unmodeled("CL-STR-001 B3")                          # a stereotype defined in the model
             self._refuse_protected(element_id)                             # G-019
             if name in PROTECTED_EXAMPLES and "profile" not in body:
-                if "apply_protected_stereotype" not in self.faults:
+                missed = "protect_two_packages_only" in self.faults and name in PROTECTED_BY_RULE
+                if "apply_protected_stereotype" not in self.faults and not missed:
                     raise ApiError("PROTECTED_STEREOTYPE", "it could make Cameo run text from the model",
                                    {"stereotype": name, "id": None})
                 element["stereotypes"].append(name)

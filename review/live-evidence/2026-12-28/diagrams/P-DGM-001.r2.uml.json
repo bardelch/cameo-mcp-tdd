@@ -1,0 +1,335 @@
+{
+  "clauses": [
+    "CL-DGM-001"
+  ],
+  "differing_steps": [
+    "outcome",
+    "action:create-diagrams"
+  ],
+  "digest": "426a0a2e3097a707",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "uml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "INCONCLUSIVE",
+  "family": "diagrams",
+  "hypothesis": "createDiagram makes a BDD without opening it: the Diagram is an element owned by its parent, and getDiagramType gives 'SysML Block Definition Diagram'. Records which parents accept one, what an unknown type and a project without SysML do, and whether a cancelled session leaves the diagram behind (CL-DGM-001). Since r2 the other parents are tried in closed sessions, with the owner the diagram gets, and the active diagram itself is compared. Run it on a UML and on a SysML project.",
+  "probe_id": "P-DGM-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": true,
+      "outcome": "left_state",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-diagrams",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "activeDiagramBefore": "none",
+            "activeDiagramUnchanged": true,
+            "added": 6,
+            "closedParents": {
+              "Activity": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Class": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Interface": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Model": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "StateMachine": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              }
+            },
+            "countAfterCancelUnchanged": true,
+            "element": "Diagram:Structure",
+            "foundById": true,
+            "humanType": "Diagram",
+            "inPackage": "ok",
+            "listed": true,
+            "ok": true,
+            "otherParents": {
+              "Activity": "ok",
+              "Class": "ok",
+              "Interface": "ok",
+              "Model": "ok",
+              "StateMachine": "ok"
+            },
+            "owner": "Package:__probe_dgm001__",
+            "packageTree": [
+              "Package:__probe_dgm001__",
+              "Diagram:Structure",
+              "StringTaggedValue:",
+              "StringTaggedValue:",
+              "StringTaggedValue:",
+              "StringTaggedValue:"
+            ],
+            "sysml": false,
+            "type": "SysML Block Definition Diagram",
+            "unknownType": "threw java.lang.IllegalArgumentException"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm001__",
+              "__probe_dgm001_diagram__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-diagrams",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "activeDiagramBefore": "none",
+            "activeDiagramUnchanged": true,
+            "added": 1,
+            "closedParents": {
+              "Activity": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Block": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Class": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Interface": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Model": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "StateMachine": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              }
+            },
+            "countAfterCancelUnchanged": true,
+            "element": "Diagram:Structure",
+            "foundById": true,
+            "humanType": "Diagram",
+            "inPackage": "ok",
+            "listed": true,
+            "ok": true,
+            "otherParents": {
+              "Activity": "ok",
+              "Block": "ok",
+              "Class": "ok",
+              "Interface": "ok",
+              "Model": "ok",
+              "StateMachine": "ok"
+            },
+            "owner": "Package:__probe_dgm001__",
+            "packageTree": [
+              "Package:__probe_dgm001__",
+              "Diagram:Structure",
+              "StringTaggedValue:",
+              "StringTaggedValue:",
+              "StringTaggedValue:",
+              "StringTaggedValue:"
+            ],
+            "sysml": true,
+            "type": "SysML Block Definition Diagram",
+            "unknownType": "threw java.lang.IllegalArgumentException"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm001__",
+              "__probe_dgm001_diagram__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "create-diagrams",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "activeDiagramBefore": "none",
+            "activeDiagramUnchanged": true,
+            "added": 1,
+            "closedParents": {
+              "Activity": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Block": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Class": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Interface": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "Model": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              },
+              "StateMachine": {
+                "owner": "the parent",
+                "type": "SysML Block Definition Diagram"
+              }
+            },
+            "countAfterCancelUnchanged": true,
+            "element": "Diagram:Structure",
+            "foundById": true,
+            "humanType": "Diagram",
+            "inPackage": "ok",
+            "listed": true,
+            "ok": true,
+            "otherParents": {
+              "Activity": "ok",
+              "Block": "ok",
+              "Class": "ok",
+              "Interface": "ok",
+              "Model": "ok",
+              "StateMachine": "ok"
+            },
+            "owner": "Package:__probe_dgm001__",
+            "packageTree": [
+              "Package:__probe_dgm001__",
+              "Diagram:Structure",
+              "StringTaggedValue:",
+              "StringTaggedValue:",
+              "StringTaggedValue:",
+              "StringTaggedValue:"
+            ],
+            "sysml": true,
+            "type": "SysML Block Definition Diagram",
+            "unknownType": "threw java.lang.IllegalArgumentException"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm001__",
+              "__probe_dgm001_diagram__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "flaky",
+  "timings_ms": {
+    "action:create-diagrams": [
+      235.1,
+      265.4,
+      2462.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      60.6,
+      76.4,
+      91.8
+    ]
+  }
+}
