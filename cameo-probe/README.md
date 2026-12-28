@@ -35,7 +35,7 @@ The shim is in `shim/` (see `shim/README.md`).
 
 ### All waiting probes in one go
 
-`live_session.ps1` runs the queue (P-DGM-023, P-DGM-001, P-DGM-018, P-REL-008, P-REL-009, P-ELM-022, P-GUI-002, P-VAL-002 and P-VAL-005, then P-GUI-001) in a safe order and zips the evidence. Start
+`live_session.ps1` runs the queue (P-DGM-023, P-ENV-002, P-DGM-001, P-DGM-018, P-REL-008, P-REL-009, P-ELM-022, P-GUI-002, P-VAL-002 and P-VAL-005, then P-GUI-001) in a safe order and zips the evidence. Start
 `shim/probe_shim.groovy` in Cameo, have a disposable SysML project and a disposable UML project (no
 SysML) ready, then:
 
@@ -110,6 +110,10 @@ The follow-up probes are `--family followup` (`probes/followup.py`); all but P-V
 Several call Cameo's undo, each time right after a session of their own (P-DGM-010, P-ELM-018, P-ELM-019, P-STR-003), so do not
 edit the project while they run. P-GUI-002 opens a diagram of its own, closes it and reopens the one you had.
 P-THR-003 creates 2,000 elements.
+
+P-ENV-002 compares Cameo's Java names, signatures and checked exceptions with the ones the implementers' fake Cameo assumes
+(`probes/fake_api.py`, made from the fake's sources by `python -m tests.test_fake_api`), and tries a Region under the root
+model in a cancelled session. It names only profiles that Cameo itself calls attached.
 
 P-THR-001 and P-THR-002 must run on the EDT, the default `--thread`. They start their own threads.
 

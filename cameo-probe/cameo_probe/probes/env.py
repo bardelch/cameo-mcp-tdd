@@ -1,4 +1,6 @@
 from ..model import Probe, Step
+from .common import CLEANUP
+from .fake_api import FAKE_API
 
 # Also used by the CLI to fingerprint the target before a run.
 ENV_FINGERPRINT = Step(name="fingerprint", code=r'''
@@ -118,6 +120,84 @@ if (info.hasProject && info.hasPrimaryModel) {
 return __json(info)
 ''')
 
+# Compares Cameo's classes with FAKE_API by reflection, so nothing here depends on the names being right. Where a name is
+# wrong, the factory's return types and their super types give the real one.
+FAKE_API_CHECK = Step(name="compare-api", code='def API = """' + FAKE_API + '"""\n' + r'''
+def out = [:]
+def loaders = [project, ef, primaryModel, application].collect { it.getClass().getClassLoader() } + [Thread.currentThread().getContextClassLoader()]
+def load = { String n -> for (l in loaders) { try { return java.lang.Class.forName(n, false, l) } catch (Throwable t) { } }; return null }
+def text = { Throwable t -> t.getClass().getName() + ": " + t.getMessage() }
+def real = new TreeMap()
+def learn
+learn = { java.lang.Class c -> if (c != null && !c.isPrimitive() && !c.getName().startsWith("java.") && !real.containsKey(c.getSimpleName())) {
+  real[c.getSimpleName()] = c.getName(); c.getInterfaces().each { learn(it) }; learn(c.getSuperclass()) } }
+ef.getClass().getMethods().findAll { it.getName() ==~ /create\w+Instance/ && it.getParameterCount() == 0 }.sort { it.getName() }.each { learn(it.getReturnType()) }
+primaryModel.getClass().getInterfaces().each { learn(it) }
+primaryModel.getClass().getMethods().findAll { it.getName() == "eClass" }.each { learn(it.getReturnType()) }
+def kindOf = { java.lang.Class c -> c.isInterface() ? "interface" : c.isEnum() ? "enum" : "class" }
+def checked = { java.lang.Class c -> !RuntimeException.isAssignableFrom(c) && !Error.isAssignableFrom(c) }
+def signature = { m -> (java.lang.reflect.Modifier.isStatic(m.getModifiers()) ? "static " : "") + m.getGenericReturnType().getTypeName() + " " + m.getName() +
+  "(" + m.getParameterTypes().collect { it.getTypeName() }.join(",") + ") " + (m.getExceptionTypes().findAll { checked(it) }.collect { it.getName() }.sort().join(",") ?: "-") }
+def same = []; def absent = new TreeMap(); def different = new TreeMap()
+int methods = 0
+String type = null; java.lang.Class c = null; def odd = []
+def finish = { if (type != null && c != null) { if (odd) { different[type] = odd } else { same << type } } }
+API.readLines().each { String line ->
+  def w = line.split(" ", 2)
+  if (w[0] == "type") {
+    finish(); odd = []; def p = w[1].split(" "); type = p[0]; c = load(type)
+    if (c == null) { absent[type] = real[type.substring(type.lastIndexOf(".") + 1)] ?: "not found"; return }
+    if (kindOf(c) != p[1]) { odd << [expected: p[1], found: kindOf(c)] }
+    p[2].split(",").findAll { it != "-" }.each { String s -> def parent = load(s); if (parent == null || !parent.isAssignableFrom(c)) { odd << [expected: "extends " + s, found: c.getInterfaces().collect { it.getName() }.sort() + [String.valueOf(c.getSuperclass()?.getName())]] } }
+  } else if (c != null && w[0] == "constant") {
+    if (!c.getFields().any { it.getName() == w[1] }) { odd << [expected: w[1], found: c.getFields().collect { it.getName() }.sort()] }
+  } else if (c != null) {
+    methods++
+    String name = (w[1] =~ /(\w+)\(/)[0][1]
+    def found = c.getMethods().findAll { it.getName() == name && !it.isBridge() }.collect { signature(it) }.unique().sort()
+    if (!found.contains(w[1])) { odd << [expected: w[1], found: found] }
+  }
+}
+finish()
+out.same = same; out.methodsCompared = methods; out.absent = absent; out.different = different
+def readOnly = load("com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException")
+out.readOnlyIsChecked = readOnly == null ? "absent" : checked(readOnly)
+// What a plugin class must implement, and whether it can call super().
+def plugin = load("com.nomagic.magicdraw.plugins.Plugin")
+out.plugin = plugin == null ? "absent" : [mustImplement: plugin.getMethods().findAll { java.lang.reflect.Modifier.isAbstract(it.getModifiers()) }.collect { signature(it) }.sort(),
+  constructors: plugin.getDeclaredConstructors().collect { java.lang.reflect.Modifier.toString(it.getModifiers()) + " (" + it.getParameterTypes().collect { p -> p.getTypeName() }.join(",") + ")" }.sort()]
+// Where used profiles are: only elements Cameo itself calls attached are named, so nothing of the user's is.
+def utilities = load("com.nomagic.magicdraw.core.ProjectUtilities")
+def attached = { e -> utilities.isElementInAttachedProject(e) }
+def nameOf = { e -> e.is(primaryModel) ? "ROOT" : e.eClass().getName() + ":" + (e.respondsTo("getName") ? e.getName() : "") }
+def place = { e -> def l = []; while (e != null) { l << nameOf(e); e = e.getOwner() }; return l }
+out.attachedUnderRoot = [:]
+try { out.attachedUnderRoot = primaryModel.getOwnedElement().findAll { attached(it) }.collect { [nameOf(it), "editable " + it.isEditable()] }.sort { it[0] } } catch (Throwable t) { out.attachedUnderRoot = text(t) }
+out.placeOf = [:]
+[["Block", "SysML"], ["Requirement", "SysML"], ["auxiliary", "UML Standard Profile"], ["auxiliary", "StandardProfile"]].each { n, p ->
+  try { def s = load("com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper").getStereotype(project, n, p); out.placeOf[p + " " + n] = s == null ? null : place(s) } catch (Throwable t) { out.placeOf[p + " " + n] = text(t) }
+}
+return __json(out)
+''')
+
+# Every attempt is cancelled. A Package goes first, to show that the root takes a legal child the same way.
+ROOT_CHILDREN = Step(name="region-under-root", code=r'''
+def out = [:]
+def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
+def mem = com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance()
+def trial = { Closure work ->
+  sm.createSession(project, "probe P-ENV-002")
+  try { return work() } catch (Throwable t) { return [threw: t.getClass().getName(), message: String.valueOf(t.getMessage())] } finally { sm.cancelSession(project) }
+}
+int before = primaryModel.getOwnedElement().size()
+out.rootKind = primaryModel.eClass().getName()
+out.Package = trial { def p = ef.createPackageInstance(); p.setName("__probe_env002_package__"); mem.addElement(p, primaryModel); [accepted: true, ownerIsRoot: p.getOwner().is(primaryModel)] }
+out.Region = trial { def r = ef.createRegionInstance(); r.setName("__probe_env002_region__"); mem.addElement(r, primaryModel); [accepted: true, ownerIsRoot: r.getOwner().is(primaryModel)] }
+out.rootUnchanged = primaryModel.getOwnedElement().size() == before
+out.sessionOpenAfter = sm.isSessionCreated(project)
+return __json(out)
+''')
+
 PROBES = (
     Probe(
         id="P-ENV-001",
@@ -130,5 +210,15 @@ PROBES = (
         needs_project=False,
         # Reviewed 2026-12-23 against three live runs (review/live-evidence/2026-12-23/env, r3).
         status="reviewed",
+    ),
+    Probe(
+        id="P-ENV-002",
+        family="env",
+        hypothesis=("The Java names, super types, signatures and checked exceptions that the fake Cameo assumes are Cameo's own; "
+                    "used profiles are children of the root model; and the root refuses a Region, as a Package does."),
+        action=FAKE_API_CHECK,
+        observe=(ROOT_CHILDREN,),
+        teardown=(CLEANUP,),
+        clauses=("CL-ELM-001", "CL-ELM-002", "CL-ELM-003"),
     ),
 )

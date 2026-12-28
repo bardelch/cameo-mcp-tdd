@@ -32,7 +32,7 @@ param(
 $ErrorActionPreference = 'Continue'
 
 # What the live runs of 2026-12-27 left open. The first probe skips without SysML, which shows a wrong project at once.
-$QueuedProbes = @('P-DGM-023', 'P-DGM-001', 'P-DGM-018', 'P-REL-008', 'P-REL-009', 'P-ELM-022', 'P-GUI-002', 'P-VAL-002', 'P-VAL-005')
+$QueuedProbes = @('P-DGM-023', 'P-ENV-002', 'P-DGM-001', 'P-DGM-018', 'P-REL-008', 'P-REL-009', 'P-ELM-022', 'P-GUI-002', 'P-VAL-002', 'P-VAL-005')
 $UmlProbes = @('P-DGM-001')
 
 $script:Rows = @()

@@ -105,7 +105,7 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 - Without Cameo: settle the REF statements; build the fake
   Cameo and the tests that need it.
 - With Cameo's libraries: the blind build of the Java plugin.
-- With a live Cameo: P-VAL-005, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022, P-PRJ-002, P-DGM-018 (r2), P-GUI-002 (r2), P-GUI-001 with a diagram open, P-VAL-002 (r2), P-DGM-001 (r2) on a SysML and on a UML project; then the plugin against the whole suite.
+- With a live Cameo: P-VAL-005, P-ENV-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022, P-PRJ-002, P-DGM-018 (r2), P-GUI-002 (r2), P-GUI-001 with a diagram open, P-VAL-002 (r2), P-DGM-001 (r2) on a SysML and on a UML project; then the plugin against the whole suite.
 
 **Done when:** all 42 clauses are FROZEN and the end-to-end scenario of every phase passes on a live Cameo.
 
