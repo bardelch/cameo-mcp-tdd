@@ -102,10 +102,10 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 - **Security, blocks 0.1:** D-061. The refusal is written (G-019); P-VAL-005 must still show on a live Cameo that there is no
   other way to get stored text run.
-- Without Cameo: review the 15 probes that ran live and are not reviewed yet; settle the REF statements; build the fake
+- Without Cameo: review the 6 probes that ran live and are not reviewed yet; settle the REF statements; build the fake
   Cameo and the tests that need it.
 - With Cameo's libraries: the blind build of the Java plugin.
-- With a live Cameo: P-VAL-005, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022, P-PRJ-002, P-DGM-001 (r2) on a SysML and on a UML project; then the plugin against the whole suite.
+- With a live Cameo: P-VAL-005, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022, P-PRJ-002, P-DGM-018 (r2), P-GUI-002 (r2), P-DGM-001 (r2) on a SysML and on a UML project; then the plugin against the whole suite.
 
 **Done when:** all 42 clauses are FROZEN and the end-to-end scenario of every phase passes on a live Cameo.
 
@@ -134,7 +134,8 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 - Drawing the traces that 0.1 can already create.
 
 **Known already:** Cameo accepts 20 of the 21 type names tried, refuses an Internal Block or Parametric diagram under a use case,
-and creates a Class by itself when either is put under a package (P-DGM-017, -018, awaiting review).
+and creates a Class by itself when either is put under a package (P-DGM-017, -018). The one refused name is "SysML Requirement Diagram";
+"Requirement Diagram" works. Whether the diagram then belongs to that Class or to the package is open (P-DGM-018 r2).
 
 **Done when:** a block's inside is drawn with parts, ports, a connector and an item flow, and read back; a requirement diagram
 shows its satisfy and derive lines.
@@ -146,8 +147,10 @@ shows its satisfy and derive lines.
 - Diagram types, in this order: Activity, State Machine, Use Case, Sequence; then Communication, Interaction Overview, Timing,
   Content.
 - Swimlanes, composite states and their regions, system boundaries.
-- Sequence diagrams: lifelines, as in the reference. The reference only previews messages, so creating them goes beyond parity
-  and is optional.
+- Cameo creates an Activity, a StateMachine, or a Collaboration with an Interaction by itself when an Activity, State Machine or
+  Sequence diagram is put under a package (P-DGM-017).
+- Sequence diagrams: lifelines, as in the reference; Cameo draws them like other shapes (P-DGM-022). The reference only previews messages, so creating them goes beyond parity
+  and is optional. `createPathElement` did not draw one (P-DGM-022); `createSequenceMessage` is the call to try.
 
 **Done when:** the 0.1 activity and state machine examples are drawn, laid out, exported and read back.
 

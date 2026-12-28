@@ -169,6 +169,7 @@ return __json(out)
     Probe(
         id="P-DSP-001",
         family="drawing",
+        status="reviewed",
         hypothesis=("Every display property of a shape, a path and a diagram has a non-blank ID that is unique on it. Lists them with "
                     "name, class and value type, which decides the setting kinds. A changed clone of the property manager can be "
                     "set back, changes only that shape, and survives the session (CL-DSP-001, CL-DSP-002)."),

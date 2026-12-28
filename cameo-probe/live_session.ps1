@@ -17,7 +17,7 @@
 .PARAMETER Repeat
   How often each probe runs. Evidence needs at least 2 to show that a result is stable.
 .PARAMETER All
-  Also repeat the 14 SysML probes that gave stable results on 2026-12-27 and still await review.
+  Also repeat the 5 SysML probes that gave stable results on 2026-12-27 and still await review.
 .PARAMETER Probe
   Run only these probes, for example -Probe P-DGM-005,P-VAL-002 (after a crash, or to repeat some).
   They run on the project that is open now; the UML part and P-PRJ-002's question are left out.
@@ -35,13 +35,9 @@ param(
 $ErrorActionPreference = 'Continue'
 
 # What the live runs of 2026-12-27 left open. The first probe skips without SysML, which shows a wrong project at once.
-$QueuedProbes = @('P-DGM-023', 'P-DGM-001', 'P-REL-008', 'P-REL-009', 'P-ELM-022', 'P-VAL-005')
+$QueuedProbes = @('P-DGM-023', 'P-DGM-001', 'P-DGM-018', 'P-REL-008', 'P-REL-009', 'P-ELM-022', 'P-GUI-002', 'P-VAL-005')
 # Already run on 2026-12-27 (all stable) and waiting for review; repeated only with -All.
-$SysmlProbes = @(
-    'P-DSP-001', 'P-VAL-001', 'P-VAL-002', 'P-DGM-020', 'P-DGM-017', 'P-DGM-018',
-    'P-DGM-019', 'P-DGM-022', 'P-VAL-003', 'P-THR-003', 'P-DGM-021', 'P-DSP-002',
-    'P-GUI-002', 'P-VAL-004'
-)
+$SysmlProbes = @('P-VAL-001', 'P-VAL-002', 'P-VAL-003', 'P-THR-003', 'P-VAL-004')
 $UmlProbes = @('P-DGM-001')
 
 $script:Rows = @()

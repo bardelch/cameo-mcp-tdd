@@ -1,0 +1,894 @@
+{
+  "clauses": [
+    "CL-DGM-001"
+  ],
+  "differing_steps": [],
+  "digest": "bd90a6656b5cec39",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Records for each kind of diagram the exact type name Cameo accepts, and what else it creates (an owner, a frame element) when the parent is a Package.",
+  "probe_id": "P-DGM-017",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Activity Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Activity:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Activity Diagram"
+            },
+            "Class Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Class Diagram"
+            },
+            "Content Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Content Diagram"
+            },
+            "Generic Table": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:"
+              ],
+              "type": "Generic Table"
+            },
+            "Package Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Package Diagram"
+            },
+            "Relation Map Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "IntegerTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:"
+              ],
+              "type": "Relation Map Diagram"
+            },
+            "Requirement Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Requirement Diagram"
+            },
+            "Requirement Table": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:"
+              ],
+              "type": "Requirement Table"
+            },
+            "Satisfy Requirement Matrix": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "ElementTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "IntegerTaggedValue:",
+                "IntegerTaggedValue:",
+                "ElementTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:"
+              ],
+              "type": "Satisfy Requirement Matrix"
+            },
+            "Sequence Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Collaboration:__probe_dgm017__",
+                "Interaction:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Sequence Diagram"
+            },
+            "State Machine Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "StateMachine:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "Region:"
+              ],
+              "type": "State Machine Diagram"
+            },
+            "SysML Activity Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Activity:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Activity Diagram"
+            },
+            "SysML Block Definition Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Block Definition Diagram"
+            },
+            "SysML Internal Block Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Class:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Internal Block Diagram"
+            },
+            "SysML Package Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Package Diagram"
+            },
+            "SysML Parametric Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Class:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Parametric Diagram"
+            },
+            "SysML Requirement Diagram": "threw java.lang.IllegalArgumentException",
+            "SysML Sequence Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Collaboration:__probe_dgm017__",
+                "Interaction:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Sequence Diagram"
+            },
+            "SysML State Machine Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "StateMachine:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "Region:"
+              ],
+              "type": "SysML State Machine Diagram"
+            },
+            "SysML Use Case Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Use Case Diagram"
+            },
+            "Use Case Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Use Case Diagram"
+            },
+            "left": [
+              "Package:__probe_dgm017__"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm017__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Activity Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Activity:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Activity Diagram"
+            },
+            "Class Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Class Diagram"
+            },
+            "Content Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Content Diagram"
+            },
+            "Generic Table": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:"
+              ],
+              "type": "Generic Table"
+            },
+            "Package Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Package Diagram"
+            },
+            "Relation Map Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "IntegerTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:"
+              ],
+              "type": "Relation Map Diagram"
+            },
+            "Requirement Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Requirement Diagram"
+            },
+            "Requirement Table": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:"
+              ],
+              "type": "Requirement Table"
+            },
+            "Satisfy Requirement Matrix": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "ElementTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "IntegerTaggedValue:",
+                "IntegerTaggedValue:",
+                "ElementTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:"
+              ],
+              "type": "Satisfy Requirement Matrix"
+            },
+            "Sequence Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Collaboration:__probe_dgm017__",
+                "Interaction:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Sequence Diagram"
+            },
+            "State Machine Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "StateMachine:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "Region:"
+              ],
+              "type": "State Machine Diagram"
+            },
+            "SysML Activity Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Activity:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Activity Diagram"
+            },
+            "SysML Block Definition Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Block Definition Diagram"
+            },
+            "SysML Internal Block Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Class:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Internal Block Diagram"
+            },
+            "SysML Package Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Package Diagram"
+            },
+            "SysML Parametric Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Class:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Parametric Diagram"
+            },
+            "SysML Requirement Diagram": "threw java.lang.IllegalArgumentException",
+            "SysML Sequence Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Collaboration:__probe_dgm017__",
+                "Interaction:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Sequence Diagram"
+            },
+            "SysML State Machine Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "StateMachine:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "Region:"
+              ],
+              "type": "SysML State Machine Diagram"
+            },
+            "SysML Use Case Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Use Case Diagram"
+            },
+            "Use Case Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Use Case Diagram"
+            },
+            "left": [
+              "Package:__probe_dgm017__"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm017__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Activity Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Activity:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Activity Diagram"
+            },
+            "Class Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Class Diagram"
+            },
+            "Content Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Content Diagram"
+            },
+            "Generic Table": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:"
+              ],
+              "type": "Generic Table"
+            },
+            "Package Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Package Diagram"
+            },
+            "Relation Map Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "IntegerTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:"
+              ],
+              "type": "Relation Map Diagram"
+            },
+            "Requirement Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Requirement Diagram"
+            },
+            "Requirement Table": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:"
+              ],
+              "type": "Requirement Table"
+            },
+            "Satisfy Requirement Matrix": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "ElementTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "IntegerTaggedValue:",
+                "IntegerTaggedValue:",
+                "ElementTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:"
+              ],
+              "type": "Satisfy Requirement Matrix"
+            },
+            "Sequence Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Collaboration:__probe_dgm017__",
+                "Interaction:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Sequence Diagram"
+            },
+            "State Machine Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "StateMachine:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "Region:"
+              ],
+              "type": "State Machine Diagram"
+            },
+            "SysML Activity Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Activity:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Activity Diagram"
+            },
+            "SysML Block Definition Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Block Definition Diagram"
+            },
+            "SysML Internal Block Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Class:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Internal Block Diagram"
+            },
+            "SysML Package Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Package Diagram"
+            },
+            "SysML Parametric Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Class:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Parametric Diagram"
+            },
+            "SysML Requirement Diagram": "threw java.lang.IllegalArgumentException",
+            "SysML Sequence Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Collaboration:__probe_dgm017__",
+                "Interaction:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Sequence Diagram"
+            },
+            "SysML State Machine Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "StateMachine:__probe_dgm017__",
+                "Diagram:__probe_dgm017__",
+                "Region:"
+              ],
+              "type": "SysML State Machine Diagram"
+            },
+            "SysML Use Case Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "SysML Use Case Diagram"
+            },
+            "Use Case Diagram": {
+              "name": "__probe_dgm017__",
+              "tree": [
+                "Package:__probe_dgm017__",
+                "Diagram:__probe_dgm017__"
+              ],
+              "type": "Use Case Diagram"
+            },
+            "left": [
+              "Package:__probe_dgm017__"
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm017__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      643.9,
+      925.9,
+      1537.2
+    ],
+    "precondition:sysml-present": [
+      54.5,
+      69.3,
+      102.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      194.0,
+      195.4,
+      442.9
+    ]
+  }
+}

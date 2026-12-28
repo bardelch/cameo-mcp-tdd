@@ -1,0 +1,301 @@
+{
+  "clauses": [
+    "CL-GUI-001",
+    "CL-DGM-001"
+  ],
+  "differing_steps": [],
+  "digest": "2999d51fc61521e2",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits to another diagram change neither. Opens one diagram and closes it again.",
+  "probe_id": "P-GUI-002",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "activeAfterClose": true,
+            "afterOpen": {
+              "isOurs": true,
+              "selected": []
+            },
+            "close": "ok",
+            "editOpen": "ok",
+            "editOther": [
+              "ok",
+              "ok",
+              "ok"
+            ],
+            "ok": true,
+            "open": "ok",
+            "reopenUsers": "ok",
+            "select": {
+              "seen": {
+                "isOurs": true,
+                "selected": [
+                  "ClassView Class:Vehicle"
+                ]
+              },
+              "setSelectedTrue": "ok"
+            },
+            "treeSelect": [
+              "ok",
+              [
+                "Class:Car"
+              ]
+            ],
+            "unchangedByOther": true,
+            "unchangedByOwn": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_gui002_open__",
+              "__probe_gui002_other__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "activeAfterClose": true,
+            "afterOpen": {
+              "isOurs": true,
+              "selected": []
+            },
+            "close": "ok",
+            "editOpen": "ok",
+            "editOther": [
+              "ok",
+              "ok",
+              "ok"
+            ],
+            "ok": true,
+            "open": "ok",
+            "reopenUsers": "ok",
+            "select": {
+              "seen": {
+                "isOurs": true,
+                "selected": [
+                  "ClassView Class:Vehicle"
+                ]
+              },
+              "setSelectedTrue": "ok"
+            },
+            "treeSelect": [
+              "ok",
+              [
+                "Class:Car"
+              ]
+            ],
+            "unchangedByOther": true,
+            "unchangedByOwn": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_gui002_open__",
+              "__probe_gui002_other__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "activeAfterClose": true,
+            "afterOpen": {
+              "isOurs": true,
+              "selected": []
+            },
+            "close": "ok",
+            "editOpen": "ok",
+            "editOther": [
+              "ok",
+              "ok",
+              "ok"
+            ],
+            "ok": true,
+            "open": "ok",
+            "reopenUsers": "ok",
+            "select": {
+              "seen": {
+                "isOurs": true,
+                "selected": [
+                  "ClassView Class:Vehicle"
+                ]
+              },
+              "setSelectedTrue": "ok"
+            },
+            "treeSelect": [
+              "ok",
+              [
+                "Class:Car"
+              ]
+            ],
+            "unchangedByOther": true,
+            "unchangedByOwn": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_gui002_open__",
+              "__probe_gui002_other__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      633.5,
+      758.4,
+      1193.9
+    ],
+    "precondition:sysml-present": [
+      71.9,
+      80.2,
+      89.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      149.8,
+      198.3,
+      264.8
+    ]
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "clauses": [
+    "CL-DGM-005"
+  ],
+  "differing_steps": [],
+  "digest": "3ea3689cf0d3354a",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "The picture of a diagram with 60 blocks is made well within 25 s at 100 and 400 percent (see timings_ms), and its size can be worked out from the diagram's bounds before rendering.",
+  "probe_id": "P-DGM-021",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sixty-blocks",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "ok": true,
+            "shapes": 61
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "bounds": [
+              5,
+              5,
+              2102,
+              783
+            ],
+            "ok": true,
+            "pngUnder3500000": true,
+            "size": [
+              2112,
+              793
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "at-400",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "pngUnder3500000": true,
+            "size": [
+              8448,
+              3172
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm021__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sixty-blocks",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "ok": true,
+            "shapes": 61
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "bounds": [
+              5,
+              5,
+              2102,
+              783
+            ],
+            "ok": true,
+            "pngUnder3500000": true,
+            "size": [
+              2112,
+              793
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "at-400",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "pngUnder3500000": true,
+            "size": [
+              8448,
+              3172
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm021__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sixty-blocks",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "ok": true,
+            "shapes": 61
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "bounds": [
+              5,
+              5,
+              2102,
+              783
+            ],
+            "ok": true,
+            "pngUnder3500000": true,
+            "size": [
+              2112,
+              793
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "at-400",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "pngUnder3500000": true,
+            "size": [
+              8448,
+              3172
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm021__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      381.4,
+      394.5,
+      466.8
+    ],
+    "observe:at-400": [
+      1462.8,
+      1545.2,
+      1703.3
+    ],
+    "precondition:sysml-present": [
+      71.3,
+      75.4,
+      100.8
+    ],
+    "setup:sixty-blocks": [
+      534.4,
+      613.9,
+      653.5
+    ],
+    "teardown:cleanup-probe-elements": [
+      122.8,
+      152.8,
+      213.8
+    ]
+  }
+}
