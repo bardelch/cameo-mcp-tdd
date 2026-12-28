@@ -93,6 +93,7 @@ return __json(out)
     Probe(
         id="P-VAL-001",
         family="checks",
+        status="reviewed",
         hypothesis=("Validation suites are packages with the stereotype ValidationSuite, in the used profiles too, and can be found by "
                     "that instead of by name. Lists them (CL-VAL-001)."),
         clauses=("CL-VAL-001",),
@@ -110,15 +111,22 @@ return __json(out)
     Probe(
         id="P-VAL-002",
         family="checks",
-        hypothesis=("ValidationHelper.validate runs a suite on a scope with no dialog, no session and no change to the model. Records the "
-                    "findings for a package with two classes of the same name, the severity names, whether a minimum severity and the "
-                    "scope hold, and whether the reported elements are inside the scope (CL-VAL-002)."),
+        hypothesis=("ValidationHelper.validate runs a suite on a scope with no dialog, no session and no change to the model. Since r2 it "
+                    "also runs a suite that finds something, on one of two packages with the same mistakes: only elements of the scope are "
+                    "reported, a minimum severity gives exactly the findings at or above it, and every finding has a rule and an element "
+                    "with an ID (CL-VAL-002)."),
         clauses=("CL-VAL-002",),
         setup=(Step("build", HELPERS + r"""
 try {
   sm.createSession(project, "probe P-VAL-002 setup")
   def pkg = ef.createPackageInstance(); pkg.setName("__probe_val002__"); mem.addElement(pkg, primaryModel)
-  makeClass("Same", pkg); makeClass("Same", pkg); makeClass("", pkg)
+  def requirement = helper.getStereotype(project, "Requirement", "SysML")
+  ["inside", "outside"].each { n ->
+    def p = ef.createPackageInstance(); p.setName(n); mem.addElement(p, pkg)
+    makeClass("Same", p); makeClass("Same", p); makeClass("", p)
+    def a = ef.createPropertyInstance(); a.setName(""); mem.addElement(a, makeClass("Holder", p))
+    if (requirement != null) { helper.addStereotype(makeClass("Empty requirement", p), requirement) }
+  }
   sm.closeSession(project)
 } catch (Throwable t) { return fail(t) }
 return __json(out)
@@ -126,25 +134,35 @@ return __json(out)
         action=Step("validate", HELPERS + VALIDATION + r"""
 def pkg = primaryModel.getOwnedElement().find { named.isInstance(it) && it.getName() == "__probe_val002__" }
 if (pkg == null) { return __json([ok: false, reason: "setup package missing"]) }
-def inside = { Object e -> def x = e; while (x != null && x != pkg) { x = x.getOwner() }; return x == pkg }
-def run = { Object suite, Object severity -> read {
-  def d = new com.nomagic.magicdraw.validation.ValidationRunData(suite, false, [pkg], severity, true)
+def inside = pkg.getOwnedElement().find { it.getName() == "inside" }
+// Where an element is: the name of the part of the package it lies in, "the package", or "elsewhere".
+def where = { Object e -> def x = e; def last = null; while (x != null && !x.is(pkg)) { last = x; x = x.getOwner() }; x == null ? "elsewhere" : last == null ? "the package" : last.getName() }
+def hasId = { Object e -> e != null && e.getID() != null && !e.getID().trim().isEmpty() }
+def run = { Object suite, Object scope, Object severity -> read {
+  def d = new com.nomagic.magicdraw.validation.ValidationRunData(suite, false, [scope], severity, true)
   d.setEnableSettingsDialog(false); d.setAddElementsRecursively(true)
   com.nomagic.magicdraw.validation.ValidationHelper.validate(d, "probe P-VAL-002", null).collect { r ->
     [severity: read { r.getAnnotation().getSeverity().getName() }, message: read { r.getErrorMessage() }, text: read { r.getAnnotation().getText() },
-     rule: read { r.getRule().getName() }, element: read { label(r.getElement()) }, inScope: read { inside(r.getElement()) }, ignored: read { r.isIgnored() }]
+     rule: read { r.getRule().getName() }, ruleHasId: read { hasId(r.getRule()) }, element: read { label(r.getElement()) }, elementHasId: read { hasId(r.getElement()) },
+     where: read { where(r.getElement()) }, ignored: read { r.isIgnored() }]
   }.sort { String.valueOf(it) } } }
 try {
   def before = tree(pkg); def dirty = read { project.isDirty() }
-  def suites = read { helper.getExtendedElements(helper.getStereotype(project, "ValidationSuite")) }
-  if (!(suites instanceof Collection)) { suites = [] }
-  def known = read { finder("UML Standard Profile::Validation Profile::Active Validation::UML Correctness") }
-  if (known != null && !(known instanceof String) && !suites.contains(known)) { suites = suites + [known] }
-  out.findings = suites.collectEntries { [(path(it)): run(it, null)] }
+  out.dirtyBefore = dirty
+  def order = [com.nomagic.magicdraw.annotation.Annotation.DEBUG, com.nomagic.magicdraw.annotation.Annotation.INFO, com.nomagic.magicdraw.annotation.Annotation.WARNING,
+               com.nomagic.magicdraw.annotation.Annotation.ERROR, com.nomagic.magicdraw.annotation.Annotation.FATAL]
   def severity = { String n -> com.nomagic.magicdraw.annotation.Annotation.getSeverityLevel(project, n) }
-  out.levels = read { [com.nomagic.magicdraw.annotation.Annotation.DEBUG, com.nomagic.magicdraw.annotation.Annotation.INFO, com.nomagic.magicdraw.annotation.Annotation.WARNING,
-                       com.nomagic.magicdraw.annotation.Annotation.ERROR, com.nomagic.magicdraw.annotation.Annotation.FATAL].collect { severity(it).getName() } }
-  out.errorsOnly = known == null || known instanceof String ? null : run(known, read { severity(com.nomagic.magicdraw.annotation.Annotation.ERROR) })
+  out.levels = read { order.collect { severity(it).getName() } }
+  ["Active Validation::UML Correctness", "UML completeness constraints"].each { n ->
+    def suite = read { finder("UML Standard Profile::Validation Profile::" + n) }
+    if (suite == null || suite instanceof String) { out[n] = "not found: " + suite; return }
+    def r = [:]; def all = run(suite, inside, null); r.scopeOnly = all; def both = run(suite, pkg, null)
+    r.wholePackage = both instanceof Collection ? both.countBy { it.where } : both
+    // For each minimum severity: the number of findings, and whether they are exactly those of the full run at or above it.
+    r.minimum = order.collectEntries { m -> def got = run(suite, inside, read { severity(m) })
+      [(m): got instanceof Collection && all instanceof Collection ? [findings: got.size(), asExpected: got == all.findAll { order.indexOf(it.severity) >= order.indexOf(m) }] : got] }
+    out[n] = r
+  }
   out.modelUnchanged = tree(pkg) == before
   out.dirtyUnchanged = read { project.isDirty() } == dirty
   out.sessionOpenAfter = sm.isSessionCreated(project)

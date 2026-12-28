@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 51 later probes that ran on 2026-12-27, 45 are reviewed and 6 await review. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Their probes ran in Cameo on 2026-12-27, except P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022 and P-VAL-005; the last few await review.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. What keeps Phase 1 from READY is evidence: its remaining REF and ASSUMED statements wait on probes. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 51 later probes that ran on 2026-12-27, 50 are reviewed and one awaits review. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Their probes ran in Cameo on 2026-12-27, except P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022 and P-VAL-005.
 
 ## 2. How to read this contract
 
@@ -21,7 +21,7 @@ Every normative statement carries one tag.
 | LIVE | Observed on a live Cameo through a reviewed, stable probe; Cameo version recorded | Yes |
 | DECISION | Chosen by the contract authors; needs review, not observation | Yes |
 | REF | Stated by the reference project's documentation, not yet observed | No: upgrade to LIVE or restate as DECISION |
-| OBSERVED | Seen on 2026-12-27 on a live Cameo (2024x Refresh 3 HF3), the same in three runs, by a probe the authors have not reviewed yet | No: it becomes LIVE when its probe is reviewed |
+| OBSERVED | Seen on 2026-12-27 on a live Cameo (2024x Refresh 3 HF3), the same in three runs, but not enough for LIVE: the probe is not reviewed yet, or it saw this only in a session that was then cancelled | No: it becomes LIVE when a reviewed probe confirms it |
 | ASSUMED | Believed but not observed anywhere | No |
 
 ### 2.2 Clause status
@@ -84,7 +84,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 - **G-016 (DECISION) Phase 3 error codes.** 404 STEREOTYPE\_NOT\_FOUND; 409 AMBIGUOUS\_STEREOTYPE and PROJECT\_NOT\_SAVABLE; 422 NOT\_APPLICABLE and INVALID\_VALUE (5.5).
 - **G-017 (DECISION) Phase 4a error codes.** 404 PRESENTATION\_NOT\_FOUND; 422 IMAGE\_TOO\_LARGE (5.6).
 - **G-018 (DECISION) Phase 5 error codes.** 404 SUITE\_NOT\_FOUND (5.7).
-- **G-019 (DECISION, D-058, D-061) Text from a client is never run.** The bridge stores text (a Constraint's `expression`, a behavior's `body`) but never runs it, and it must not let a client turn stored text into something Cameo runs. (OBSERVED, P-VAL-003) Cameo's validation suites and metrics are ordinary model elements marked by stereotypes of "UML Standard Profile::Validation Profile" and "UML Standard Profile::MagicDraw Profile::DSL Customization". (ASSUMED, P-VAL-005) Cameo runs script text in elements marked this way. So:
+- **G-019 (DECISION, D-058, D-061) Text from a client is never run.** The bridge stores text (a Constraint's `expression`, a behavior's `body`) but never runs it, and it must not let a client turn stored text into something Cameo runs. (LIVE, P-VAL-003, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo's validation suites, their rules and metrics are ordinary model elements marked by stereotypes of "UML Standard Profile::Validation Profile" and "UML Standard Profile::MagicDraw Profile::DSL Customization". (ASSUMED, P-VAL-005) Cameo runs script text in elements marked this way. So:
   - A stereotype is **protected** if it lies in one of these two packages, at any depth, or specializes, directly or not, one that does. The plugin goes by where a stereotype is, never by its name.
   - CL-STR-001 refuses to apply a protected stereotype or set its tags, whether or not it fits the element. This is checked right after AMBIGUOUS\_STEREOTYPE.
   - An element that has a protected stereotype, or lies at any depth inside one that has, is read-only for the bridge: it cannot be changed (CL-SPC-002, CL-STR-001, CL-STR-002, CL-STM-001, CL-STM-002), be the parent of something new (CL-ELM-001, CL-DGM-001) or be the source of a relationship (every CL-REL clause). This is checked right after the element, the parent or both ends are found.
@@ -724,7 +724,7 @@ The suite tests a version 1 server unless `CAMEO_SERVER_API=2` is set; the tests
 - The first shape on a new diagram, paths of other kinds drawn by Cameo, and which end the path of a trace or of a Composition drawn by hand starts at (P-DGM-023).
 - Whether each parent of a BDD owns it after the close, and whether creating one leaves the active diagram alone (P-DGM-001 r2).
 - What a real delete takes with a trace end, an action, a pin or a connected part, and an element shown on two diagrams (P-REL-009).
-- P-DGM-001 on a UML project, and the review of every OBSERVED statement in 5.4.
+- P-DGM-001 on a UML project.
 
 ### 5.5 Phase 3 clauses: full model editing
 
@@ -956,7 +956,7 @@ Tools with `id` follow CL-MCP-002 B3 and B4; cameo\_get\_containment\_tree and c
 
 - What deleting a Signal, a subject or a represented element does to a reply that names it. The fake answers 501.
 - How the plugin finds the Comment that holds the documentation, which CL-ELM-002 B13 hides (P-ELM-022). Events, guards, effects and state behaviors do appear in child lists (D-064).
-- Saving (P-PRJ-002), and the review of every OBSERVED statement above.
+- Saving (P-PRJ-002).
 
 ### 5.6 Phase 4a clauses: diagram editing and images
 
@@ -1143,7 +1143,6 @@ The tests of 5.3 to 5.5.8 run at version 4 too (`CAMEO_SERVER_API=4`).
 - How to tell that the diagram Cameo calls active is closed (CL-GUI-001 B4, P-GUI-002 r2), and the active diagram and selections of a user (P-GUI-001).
 - That exporting an image leaves a saved project without unsaved changes (CL-DGM-005 B4, P-PRJ-002).
 - Why a path given 20 close bends kept only 11 of them (CL-DGM-007 B1, P-DGM-023).
-- The review of every OBSERVED statement above.
 
 ### 5.7 Phase 5 clauses: checks
 
@@ -1218,9 +1217,9 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, SUITE\_NOT\_FOUND with `details` 
 
 **T3 Behavior.**
 
-- **B1 Suites.** (DECISION; OBSERVED, P-VAL-003) Every package with the stereotype `validationSuite` of "UML Standard Profile::Validation Profile", or one that specializes it (`activeValidationSuite`, `systemValidationSuite`), in the open model or in a used profile. A SysML project had 39. There is no stereotype `ValidationSuite`. They are found by the stereotype, never by what their names look like.
-- **B2 Findings.** (DECISION) They are Cameo's: the bridge adds, drops and rewords none, except those the user has marked as ignored in Cameo, which are left out. They are sorted from the most to the least severe, then by `element_id`, `rule_id` and `message`, null first.
-- **B3 A read.** (DECISION; OBSERVED, P-VAL-002, P-VAL-004) It opens no window, dialog or session and leaves the model unchanged. Read-only elements are not checked.
+- **B1 Suites.** (DECISION) Every package with the stereotype `validationSuite` of "UML Standard Profile::Validation Profile", or one that specializes it (`activeValidationSuite`, `systemValidationSuite`), in the open model or in a used profile. (LIVE, P-VAL-001, P-VAL-003, 2026-12-27, Cameo 2024x Refresh 3 HF3) A SysML project had 39, all in used profiles: 19, 19 and 1 of the three stereotypes. `StereotypesHelper.getExtendedElements` returns only elements with the very stereotype asked for, so the plugin asks for `validationSuite` and for every stereotype that specializes it, directly or not. There is no stereotype `ValidationSuite`. They are found by the stereotype, never by what their names look like.
+- **B2 Findings.** (DECISION; severity, rule, message and element LIVE, P-VAL-002, P-VAL-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) They are Cameo's: the bridge adds, drops and rewords none, except those the user has marked as ignored in Cameo, which are left out. They are sorted from the most to the least severe, then by `element_id`, `rule_id` and `message`, null first. (ASSUMED, P-VAL-002 r2) Cameo reports only elements of the scope and keeps to the minimum severity. (ASSUMED) `isIgnored` tells which findings the user has marked.
+- **B3 A read.** (DECISION; LIVE, P-VAL-002, P-VAL-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) It opens no window, dialog or session and leaves the model unchanged. (ASSUMED) Read-only elements are not checked, and a project without unsaved changes stays so.
 - **B4 Nothing is stored.** (DECISION, D-046) There is no run ID to come back for. A run that exceeds G-008's 25 s returns TIMEOUT; check a smaller scope instead.
 
 | Test | Layer | Asserts | Backed by |
@@ -1360,8 +1359,9 @@ Tests (C): T-VER-007-03 (a version 4 plugin), T-VER-007-04 (arguments and errors
 
 #### 5.7.7 Still open in Phase 5
 
-- Whether 50 s is enough for a large model: inside Cameo, reading 2,000 elements took under half a second (OBSERVED, P-THR-003); the time over HTTP is still to be measured (B12).
-- The review of every OBSERVED statement above. CL-VER-003 needs no probe of its own, but rests on P-REL-004; the others rest on earlier clauses.
+- Whether 50 s is enough for a large model: inside Cameo, reading 2,000 elements took under half a second, and so did finding them by ID (LIVE, P-THR-003, 2026-12-27, Cameo 2024x Refresh 3 HF3); the time over HTTP is still to be measured (B12).
+- Native validation: the scope and the minimum severity with a suite that finds something (P-VAL-002 r2); ignored findings, read-only elements and unsaved changes have no probe yet (CL-VAL-002 B2, B3).
+- CL-VER-003 needs no probe of its own, but rests on P-REL-004; the others rest on earlier clauses.
 
 ## 6. Worked clause: CL-HSK-001 Status
 
@@ -1558,8 +1558,8 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-GUI-001 | Reading the active diagram and both selections; edits leave them alone | CL-GUI-001 | 4a | Ran live (2026-12-27) with nothing open; P-GUI-002 covers the rest |
 | P-REL-003 | How the six trace types are built, found and owned; deleting an end | CL-REL-003, CL-ELM-003 B3 | 5 | Reviewed in part (2026-12-27): how traces are built; real deletes and the profiles are open (P-REL-009) |
 | P-REL-004 | Control and object flows: owner, forbidden ends, deleting an action | CL-REL-004, CL-ELM-003 B3 | 5 | Reviewed in part (2026-12-27): owner and forbidden ends; real deletes are open (P-REL-009) |
-| P-VAL-001 | Validation suites found by stereotype, and which there are | CL-VAL-001 | 5 | Ran live (2026-12-27), stable; awaits review |
-| P-VAL-002 | Running each suite on a small package: findings, severities, scope, no side effects | CL-VAL-002 | 5 | Ran live (2026-12-27), stable; awaits review |
+| P-VAL-001 | Validation suites found by stereotype, and which there are | CL-VAL-001 | 5 | Reviewed (2026-12-28): the stereotype it looked for does not exist; P-VAL-003 answers it |
+| P-VAL-002 | Running each suite on a small package: findings, severities, scope, no side effects | CL-VAL-002 | 5 | r1 reviewed in part (2026-12-28): its suite found nothing. r2 runs one that does and passes on the testbed; live run pending |
 | P-DGM-009 | Which drawing edits a cancelled session restores (8 kinds) | CL-DGM-006, CL-DGM-007, CL-DGM-008, CL-DGM-009, CL-DSP-002 | Follow-up | Reviewed (2026-12-27) |
 | P-DGM-010 | Whether committing and then undoing restores each of them | CL-DGM-006, CL-DGM-007, CL-DGM-008, CL-DGM-009, CL-DSP-002 | Follow-up | Reviewed (2026-12-27) |
 | P-DGM-011 | Whether the plugin can put a drawing back itself | CL-DGM-006, CL-DGM-007 | Follow-up | Reviewed (2026-12-27) |
@@ -1587,9 +1587,9 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-REL-006 | Which calls find each relationship from either end | CL-REL-002 | Follow-up | Reviewed (2026-12-27) |
 | P-REL-007 | Connectors between parts, and their drawing | CL-REL-001 | Follow-up | Reviewed in part (2026-12-27): owner, ends and drawing; a real delete is open (P-REL-009) |
 | P-STM-002 | Shared events, and orphans after replacing guards, effects and behaviors | CL-STM-001, CL-STM-002 | Follow-up | Reviewed (2026-12-27); `do` and `exit` were not tried |
-| P-THR-003 | Speed of reading 2,000 elements, their IDs and tags | CL-ELM-002, CL-TRE-001, CL-VER-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
-| P-VAL-003 | The stereotypes that mark validation suites | CL-VAL-001 | Follow-up | Ran live (2026-12-27), stable; awaits review |
-| P-VAL-004 | What native suites report about deliberate mistakes | CL-VAL-002 | Follow-up | Ran live (2026-12-27), stable; awaits review |
+| P-THR-003 | Speed of reading 2,000 elements, their IDs and tags | CL-ELM-002, CL-TRE-001, CL-VER-001 | Follow-up | Reviewed (2026-12-28) |
+| P-VAL-003 | The stereotypes that mark validation suites | CL-VAL-001 | Follow-up | Reviewed (2026-12-28) |
+| P-VAL-004 | What native suites report about deliberate mistakes | CL-VAL-002 | Follow-up | Reviewed (2026-12-28) |
 | P-GUI-002 | Active diagram and selection, opened and selected by the probe; what a closed diagram looks like | CL-GUI-001, CL-DGM-001 | Follow-up | r1 reviewed in part (2026-12-28). r2 looks again after the close and passes on the testbed; live run pending |
 | P-DGM-023 | One session per request, as the plugin works: where the first shape lands, paths of other kinds and which end they start at, many bends | CL-DGM-002, CL-DGM-003, CL-DGM-007 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
 | P-REL-008 | What goes with each piece of a Composition, for Classes and Blocks, during the session and after it | CL-ELM-003 | Follow-up | Written (2026-12-27); testbed passes; live run pending |
@@ -1770,7 +1770,7 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 | Fault injection | Implementer | 87 deliberate defects in the fake, each breaking one rule | All 87 caught by the intended test |
 | Server conformance suite | Implementer | 72 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and twenty-three (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 54 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 75 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 36 follow-up probes at the end of section 8 | 60 probes reviewed against live evidence, ten of them in part; 6 more ran live on 2026-12-27 and await review; P-DGM-001 (r2), P-DGM-018 (r2), P-GUI-002 (r2), P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022 and P-VAL-005 await a live run; 96 harness tests pass |
+| Probe harness | Authors | 75 probes: P-ENV-001, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 36 follow-up probes at the end of section 8 | 64 probes reviewed against live evidence, ten of them in part; P-GUI-001 ran live on 2026-12-27 with nothing open and is run again; P-DGM-001 (r2), P-DGM-018 (r2), P-GUI-002 (r2), P-VAL-002 (r2), P-PRJ-002, P-DGM-023, P-REL-008, P-REL-009, P-ELM-022 and P-VAL-005 await a live run; 96 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo executor (layer J, from probe evidence), tests T-ELM-001-05 to -07, T-ELM-001-13 to -15, T-HSK-001-03 and T-HSK-001-07, and the clauses still marked Outline.

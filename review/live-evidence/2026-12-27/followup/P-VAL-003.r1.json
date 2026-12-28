@@ -1,0 +1,691 @@
+{
+  "clauses": [
+    "CL-VAL-001"
+  ],
+  "differing_steps": [],
+  "digest": "d21c318417aade94",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Validation suites are packages whose stereotype is validationSuite or a specialisation of it (such as activeValidationSuite). Records every stereotype with 'validation' in its name and the packages that have one.",
+  "probe_id": "P-VAL-003",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "lookup": {
+              "ValidationSuite": "null",
+              "activeValidationSuite": "UML Standard Profile::Validation Profile::activeValidationSuite",
+              "validationSuite": "UML Standard Profile::Validation Profile::validationSuite"
+            },
+            "ok": true,
+            "packages": {
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ValidationBasedMetricDefinition": [
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Derivation::DerivedFromReq",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Derivation::DerivedFromReqPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Derivation::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Refinement::RefinedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Refinement::RefinedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Refinement::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Satisfaction::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Satisfaction::SatisfiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Satisfaction::SatisfiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Verification::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Verification::VerifiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Verification::VerifiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Refinement::RefinedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Refinement::RefinedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Refinement::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Satisfaction::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Satisfaction::SatisfiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Satisfaction::SatisfiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Verification::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Verification::VerifiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Verification::VerifiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage::ElementQuantity",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage::PassedElementPct",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage::PassedElementQuantity"
+              ],
+              "UML Standard Profile::Validation Profile::activeValidationSuite": [
+                "Package MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Activities",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Allocations",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Constraint Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Contextual Relationships",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Non-normative Extensions",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Ports and Flows",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Requirements",
+                "Package UML Standard Profile::MagicDraw Profile::Merge::Diagram Merge",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Numbering Validation",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Parameters Synchronization",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Path Overlapping",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Pins Displaying",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Relations Ownership",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Shape Ownership",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Suspended Symbols (Auto)",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Text References Validation (Auto)",
+                "Package UML Standard Profile::Validation Profile::Active Validation::UML Correctness"
+              ],
+              "UML Standard Profile::Validation Profile::systemValidationSuite": [
+                "Package UML Standard Profile::Validation Profile::Composition Integrity"
+              ],
+              "UML Standard Profile::Validation Profile::validationRule": [
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::Copy::Invalid Copy of requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::Copy::Invalid Slave Requirement text",
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::Copy::Invalid stereotype(s) of client/supplier of Copy",
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::TestCase::Invalid return parameter type",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-derived Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-refined Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-refined Requirement (Treat Owner as Requirement)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-satisfied Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-satisfied Requirement (Treat Owner as Requirement)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-verified Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-verified Requirement (Treat Owner as Requirement)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Invalid Copy of requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Invalid Slave Requirement text",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Invalid stereotype(s) of client/supplier of Copy",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Missing Recursive copy of sub-requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Recursive loop of Copy dependencies",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::DeriveReqt::Invalid source or target of DeriveReqt",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Invalid generalization of Requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Invalid owned attribute of Requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Invalid owned operation of Requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Missing requirement stereotype",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::TestCase::Invalid return parameter type",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Suspect Links::Suspect Unlinked Requirement",
+                "Constraint MD Customization for SysML::SysML constraints::Behavior to Structure Synchronization::No compatible Connector",
+                "Constraint MD Customization for SysML::SysML constraints::Behavior to Structure Synchronization::No compatible Interface",
+                "Constraint MD Customization for SysML::SysML constraints::Behavior to Structure Synchronization::No compatible Item Flow realization",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Invalid parameter type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Invalid parameter type [Behavior]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Invalid parameter type [Operation]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Missing ControlOperator stereotype",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlValue::Invalid isControlType tag",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Discrete::No discrete with continuous [ActivityEdge]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Discrete::No discrete with continuous [ObjectNode]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Discrete::No discrete with continuous [Parameter]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Optional::Invalid No Optional lower multiplicity",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Optional::Invalid Optional lower multiplicity",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Probability::Invalid Activity Edge source",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Probability::Missing Probability stereotype",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Rate::Invalid isStream tag",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::noBuffer::No Overwrite with noBuffer",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Allocations::AllocateActivityPartition::Missing allocation dependency",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::BindingConnector::Invalid ends type compatibility",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::Block::Encapsulation of the Block",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::Block::Invalid Association ends name",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::Block::Missing Block stereotype(s)",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::DistributedProperty::Invalid owner of DistributedProperty",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PartProperty::Invalid PartProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ParticipantProperty::Invalid Aggregation",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ParticipantProperty::Invalid Owner",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid Owner Type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid PropertySpecificType Name",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid PropertySpecificType Owner",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid typed properties size",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ReferenceProperty::Invalid ReferenceProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ShareProperty::Invalid SharedProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ValueProperty::Invalid ValueProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ValueType::Invalid Matching Unit and QuantityKind",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ValueType::Missing Value Type stereotype(s)",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks::ConstraintBlock::Invalid ConstraintParameter connector",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks::ConstraintBlock::Invalid owned element of ConstraintBlock"
+              ],
+              "UML Standard Profile::Validation Profile::validationSuite": [
+                "Package MD Customization for Requirements::Requirement constraints::ValSuite - Requirements",
+                "Package MD Customization for Requirements::Requirement constraints::ValSuite - Suspect Links",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Allocations",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Non-normative Extensions",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Ports and Flows",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Requirements",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Value Specifications",
+                "Package UML Standard Profile::Validation Profile::Composition Integrity Analysis",
+                "Package UML Standard Profile::Validation Profile::Deprecated JavaScript",
+                "Package UML Standard Profile::Validation Profile::MetricDefinitionValidation",
+                "Package UML Standard Profile::Validation Profile::Project Integrity Correctness",
+                "Package UML Standard Profile::Validation Profile::Spelling",
+                "Package UML Standard Profile::Validation Profile::Text References Validation",
+                "Package UML Standard Profile::Validation Profile::UML completeness constraints",
+                "Package UML Standard Profile::Validation Profile::UML correctness constraints"
+              ]
+            },
+            "stereotypes": [
+              [
+                "ValidationBasedMetricDefinition",
+                "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ValidationBasedMetricDefinition",
+                [
+                  "MetricDefinition"
+                ]
+              ],
+              [
+                "activeValidationSuite",
+                "UML Standard Profile::Validation Profile::activeValidationSuite",
+                [
+                  "validationSuite"
+                ]
+              ],
+              [
+                "systemValidationSuite",
+                "UML Standard Profile::Validation Profile::systemValidationSuite",
+                [
+                  "activeValidationSuite"
+                ]
+              ],
+              [
+                "validationRule",
+                "UML Standard Profile::Validation Profile::validationRule",
+                [
+                  "invariant",
+                  "rule"
+                ]
+              ],
+              [
+                "validationSuite",
+                "UML Standard Profile::Validation Profile::validationSuite",
+                []
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "lookup": {
+              "ValidationSuite": "null",
+              "activeValidationSuite": "UML Standard Profile::Validation Profile::activeValidationSuite",
+              "validationSuite": "UML Standard Profile::Validation Profile::validationSuite"
+            },
+            "ok": true,
+            "packages": {
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ValidationBasedMetricDefinition": [
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Derivation::DerivedFromReq",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Derivation::DerivedFromReqPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Derivation::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Refinement::RefinedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Refinement::RefinedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Refinement::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Satisfaction::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Satisfaction::SatisfiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Satisfaction::SatisfiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Verification::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Verification::VerifiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Verification::VerifiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Refinement::RefinedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Refinement::RefinedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Refinement::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Satisfaction::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Satisfaction::SatisfiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Satisfaction::SatisfiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Verification::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Verification::VerifiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Verification::VerifiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage::ElementQuantity",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage::PassedElementPct",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage::PassedElementQuantity"
+              ],
+              "UML Standard Profile::Validation Profile::activeValidationSuite": [
+                "Package MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Activities",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Allocations",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Constraint Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Contextual Relationships",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Non-normative Extensions",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Ports and Flows",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Requirements",
+                "Package UML Standard Profile::MagicDraw Profile::Merge::Diagram Merge",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Numbering Validation",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Parameters Synchronization",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Path Overlapping",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Pins Displaying",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Relations Ownership",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Shape Ownership",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Suspended Symbols (Auto)",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Text References Validation (Auto)",
+                "Package UML Standard Profile::Validation Profile::Active Validation::UML Correctness"
+              ],
+              "UML Standard Profile::Validation Profile::systemValidationSuite": [
+                "Package UML Standard Profile::Validation Profile::Composition Integrity"
+              ],
+              "UML Standard Profile::Validation Profile::validationRule": [
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::Copy::Invalid Copy of requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::Copy::Invalid Slave Requirement text",
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::Copy::Invalid stereotype(s) of client/supplier of Copy",
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::TestCase::Invalid return parameter type",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-derived Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-refined Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-refined Requirement (Treat Owner as Requirement)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-satisfied Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-satisfied Requirement (Treat Owner as Requirement)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-verified Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-verified Requirement (Treat Owner as Requirement)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Invalid Copy of requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Invalid Slave Requirement text",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Invalid stereotype(s) of client/supplier of Copy",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Missing Recursive copy of sub-requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Recursive loop of Copy dependencies",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::DeriveReqt::Invalid source or target of DeriveReqt",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Invalid generalization of Requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Invalid owned attribute of Requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Invalid owned operation of Requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Missing requirement stereotype",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::TestCase::Invalid return parameter type",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Suspect Links::Suspect Unlinked Requirement",
+                "Constraint MD Customization for SysML::SysML constraints::Behavior to Structure Synchronization::No compatible Connector",
+                "Constraint MD Customization for SysML::SysML constraints::Behavior to Structure Synchronization::No compatible Interface",
+                "Constraint MD Customization for SysML::SysML constraints::Behavior to Structure Synchronization::No compatible Item Flow realization",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Invalid parameter type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Invalid parameter type [Behavior]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Invalid parameter type [Operation]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Missing ControlOperator stereotype",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlValue::Invalid isControlType tag",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Discrete::No discrete with continuous [ActivityEdge]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Discrete::No discrete with continuous [ObjectNode]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Discrete::No discrete with continuous [Parameter]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Optional::Invalid No Optional lower multiplicity",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Optional::Invalid Optional lower multiplicity",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Probability::Invalid Activity Edge source",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Probability::Missing Probability stereotype",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Rate::Invalid isStream tag",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::noBuffer::No Overwrite with noBuffer",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Allocations::AllocateActivityPartition::Missing allocation dependency",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::BindingConnector::Invalid ends type compatibility",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::Block::Encapsulation of the Block",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::Block::Invalid Association ends name",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::Block::Missing Block stereotype(s)",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::DistributedProperty::Invalid owner of DistributedProperty",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PartProperty::Invalid PartProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ParticipantProperty::Invalid Aggregation",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ParticipantProperty::Invalid Owner",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid Owner Type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid PropertySpecificType Name",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid PropertySpecificType Owner",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid typed properties size",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ReferenceProperty::Invalid ReferenceProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ShareProperty::Invalid SharedProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ValueProperty::Invalid ValueProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ValueType::Invalid Matching Unit and QuantityKind",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ValueType::Missing Value Type stereotype(s)",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks::ConstraintBlock::Invalid ConstraintParameter connector",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks::ConstraintBlock::Invalid owned element of ConstraintBlock"
+              ],
+              "UML Standard Profile::Validation Profile::validationSuite": [
+                "Package MD Customization for Requirements::Requirement constraints::ValSuite - Requirements",
+                "Package MD Customization for Requirements::Requirement constraints::ValSuite - Suspect Links",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Allocations",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Non-normative Extensions",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Ports and Flows",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Requirements",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Value Specifications",
+                "Package UML Standard Profile::Validation Profile::Composition Integrity Analysis",
+                "Package UML Standard Profile::Validation Profile::Deprecated JavaScript",
+                "Package UML Standard Profile::Validation Profile::MetricDefinitionValidation",
+                "Package UML Standard Profile::Validation Profile::Project Integrity Correctness",
+                "Package UML Standard Profile::Validation Profile::Spelling",
+                "Package UML Standard Profile::Validation Profile::Text References Validation",
+                "Package UML Standard Profile::Validation Profile::UML completeness constraints",
+                "Package UML Standard Profile::Validation Profile::UML correctness constraints"
+              ]
+            },
+            "stereotypes": [
+              [
+                "ValidationBasedMetricDefinition",
+                "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ValidationBasedMetricDefinition",
+                [
+                  "MetricDefinition"
+                ]
+              ],
+              [
+                "activeValidationSuite",
+                "UML Standard Profile::Validation Profile::activeValidationSuite",
+                [
+                  "validationSuite"
+                ]
+              ],
+              [
+                "systemValidationSuite",
+                "UML Standard Profile::Validation Profile::systemValidationSuite",
+                [
+                  "activeValidationSuite"
+                ]
+              ],
+              [
+                "validationRule",
+                "UML Standard Profile::Validation Profile::validationRule",
+                [
+                  "invariant",
+                  "rule"
+                ]
+              ],
+              [
+                "validationSuite",
+                "UML Standard Profile::Validation Profile::validationSuite",
+                []
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "lookup": {
+              "ValidationSuite": "null",
+              "activeValidationSuite": "UML Standard Profile::Validation Profile::activeValidationSuite",
+              "validationSuite": "UML Standard Profile::Validation Profile::validationSuite"
+            },
+            "ok": true,
+            "packages": {
+              "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ValidationBasedMetricDefinition": [
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Derivation::DerivedFromReq",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Derivation::DerivedFromReqPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Derivation::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Refinement::RefinedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Refinement::RefinedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Refinement::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Satisfaction::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Satisfaction::SatisfiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Satisfaction::SatisfiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Verification::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Verification::VerifiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Grouping Element)::Requirement Verification::VerifiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Refinement::RefinedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Refinement::RefinedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Refinement::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Satisfaction::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Satisfaction::SatisfiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Satisfaction::SatisfiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Verification::Requirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Verification::VerifiedRequirements",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage (Treat Owner As Requirement)::Requirement Verification::VerifiedRequirementsPercentage",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage::ElementQuantity",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage::PassedElementPct",
+                "Property MD Customization for Requirements::Requirement Coverage Metric Suites::Requirement Coverage::PassedElementQuantity"
+              ],
+              "UML Standard Profile::Validation Profile::activeValidationSuite": [
+                "Package MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Activities",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Allocations",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Constraint Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Contextual Relationships",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Non-normative Extensions",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Ports and Flows",
+                "Package MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Requirements",
+                "Package UML Standard Profile::MagicDraw Profile::Merge::Diagram Merge",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Numbering Validation",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Parameters Synchronization",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Path Overlapping",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Pins Displaying",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Relations Ownership",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Shape Ownership",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Suspended Symbols (Auto)",
+                "Package UML Standard Profile::Validation Profile::Active Validation::Text References Validation (Auto)",
+                "Package UML Standard Profile::Validation Profile::Active Validation::UML Correctness"
+              ],
+              "UML Standard Profile::Validation Profile::systemValidationSuite": [
+                "Package UML Standard Profile::Validation Profile::Composition Integrity"
+              ],
+              "UML Standard Profile::Validation Profile::validationRule": [
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::Copy::Invalid Copy of requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::Copy::Invalid Slave Requirement text",
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::Copy::Invalid stereotype(s) of client/supplier of Copy",
+                "Constraint MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements::TestCase::Invalid return parameter type",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-derived Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-refined Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-refined Requirement (Treat Owner as Requirement)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-satisfied Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-satisfied Requirement (Treat Owner as Requirement)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-verified Requirement (Treat Owner as Grouping Element)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirement Coverage::Non-verified Requirement (Treat Owner as Requirement)",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Invalid Copy of requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Invalid Slave Requirement text",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Invalid stereotype(s) of client/supplier of Copy",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Missing Recursive copy of sub-requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Copy::Recursive loop of Copy dependencies",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::DeriveReqt::Invalid source or target of DeriveReqt",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Invalid generalization of Requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Invalid owned attribute of Requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Invalid owned operation of Requirement",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::Requirement::Missing requirement stereotype",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Requirements::TestCase::Invalid return parameter type",
+                "Constraint MD Customization for Requirements::Requirement constraints::ValSuite - Suspect Links::Suspect Unlinked Requirement",
+                "Constraint MD Customization for SysML::SysML constraints::Behavior to Structure Synchronization::No compatible Connector",
+                "Constraint MD Customization for SysML::SysML constraints::Behavior to Structure Synchronization::No compatible Interface",
+                "Constraint MD Customization for SysML::SysML constraints::Behavior to Structure Synchronization::No compatible Item Flow realization",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Invalid parameter type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Invalid parameter type [Behavior]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Invalid parameter type [Operation]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlOperator::Missing ControlOperator stereotype",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::ControlValue::Invalid isControlType tag",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Discrete::No discrete with continuous [ActivityEdge]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Discrete::No discrete with continuous [ObjectNode]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Discrete::No discrete with continuous [Parameter]",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Optional::Invalid No Optional lower multiplicity",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Optional::Invalid Optional lower multiplicity",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Probability::Invalid Activity Edge source",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Probability::Missing Probability stereotype",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::Rate::Invalid isStream tag",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities::noBuffer::No Overwrite with noBuffer",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Allocations::AllocateActivityPartition::Missing allocation dependency",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::BindingConnector::Invalid ends type compatibility",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::Block::Encapsulation of the Block",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::Block::Invalid Association ends name",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::Block::Missing Block stereotype(s)",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::DistributedProperty::Invalid owner of DistributedProperty",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PartProperty::Invalid PartProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ParticipantProperty::Invalid Aggregation",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ParticipantProperty::Invalid Owner",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid Owner Type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid PropertySpecificType Name",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid PropertySpecificType Owner",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::PropertySpecificType::Invalid typed properties size",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ReferenceProperty::Invalid ReferenceProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ShareProperty::Invalid SharedProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ValueProperty::Invalid ValueProperty type",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ValueType::Invalid Matching Unit and QuantityKind",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks::ValueType::Missing Value Type stereotype(s)",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks::ConstraintBlock::Invalid ConstraintParameter connector",
+                "Constraint MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks::ConstraintBlock::Invalid owned element of ConstraintBlock"
+              ],
+              "UML Standard Profile::Validation Profile::validationSuite": [
+                "Package MD Customization for Requirements::Requirement constraints::ValSuite - Requirements",
+                "Package MD Customization for Requirements::Requirement constraints::ValSuite - Suspect Links",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Allocations",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Non-normative Extensions",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Ports and Flows",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Requirements",
+                "Package MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Value Specifications",
+                "Package UML Standard Profile::Validation Profile::Composition Integrity Analysis",
+                "Package UML Standard Profile::Validation Profile::Deprecated JavaScript",
+                "Package UML Standard Profile::Validation Profile::MetricDefinitionValidation",
+                "Package UML Standard Profile::Validation Profile::Project Integrity Correctness",
+                "Package UML Standard Profile::Validation Profile::Spelling",
+                "Package UML Standard Profile::Validation Profile::Text References Validation",
+                "Package UML Standard Profile::Validation Profile::UML completeness constraints",
+                "Package UML Standard Profile::Validation Profile::UML correctness constraints"
+              ]
+            },
+            "stereotypes": [
+              [
+                "ValidationBasedMetricDefinition",
+                "UML Standard Profile::MagicDraw Profile::DSL Customization::Metrics::ValidationBasedMetricDefinition",
+                [
+                  "MetricDefinition"
+                ]
+              ],
+              [
+                "activeValidationSuite",
+                "UML Standard Profile::Validation Profile::activeValidationSuite",
+                [
+                  "validationSuite"
+                ]
+              ],
+              [
+                "systemValidationSuite",
+                "UML Standard Profile::Validation Profile::systemValidationSuite",
+                [
+                  "activeValidationSuite"
+                ]
+              ],
+              [
+                "validationRule",
+                "UML Standard Profile::Validation Profile::validationRule",
+                [
+                  "invariant",
+                  "rule"
+                ]
+              ],
+              [
+                "validationSuite",
+                "UML Standard Profile::Validation Profile::validationSuite",
+                []
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      150.6,
+      195.2,
+      200.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      69.7,
+      84.4,
+      93.7
+    ]
+  }
+}

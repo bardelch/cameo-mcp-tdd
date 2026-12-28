@@ -16,8 +16,6 @@
   Address of the probe shim.
 .PARAMETER Repeat
   How often each probe runs. Evidence needs at least 2 to show that a result is stable.
-.PARAMETER All
-  Also repeat the 5 SysML probes that gave stable results on 2026-12-27 and still await review.
 .PARAMETER Probe
   Run only these probes, for example -Probe P-DGM-005,P-VAL-002 (after a crash, or to repeat some).
   They run on the project that is open now; the UML part and P-PRJ-002's question are left out.
@@ -26,8 +24,7 @@
 param(
     [string]$Url = 'http://127.0.0.1:18750/probe',
     [ValidateRange(1, 20)][int]$Repeat = 3,
-    [string[]]$Probe = @(),
-    [switch]$All
+    [string[]]$Probe = @()
 )
 
 # Windows PowerShell 5.1 turns a program's error output into a terminating error under 'Stop', so this
@@ -35,9 +32,7 @@ param(
 $ErrorActionPreference = 'Continue'
 
 # What the live runs of 2026-12-27 left open. The first probe skips without SysML, which shows a wrong project at once.
-$QueuedProbes = @('P-DGM-023', 'P-DGM-001', 'P-DGM-018', 'P-REL-008', 'P-REL-009', 'P-ELM-022', 'P-GUI-002', 'P-VAL-005')
-# Already run on 2026-12-27 (all stable) and waiting for review; repeated only with -All.
-$SysmlProbes = @('P-VAL-001', 'P-VAL-002', 'P-VAL-003', 'P-THR-003', 'P-VAL-004')
+$QueuedProbes = @('P-DGM-023', 'P-DGM-001', 'P-DGM-018', 'P-REL-008', 'P-REL-009', 'P-ELM-022', 'P-GUI-002', 'P-VAL-002', 'P-VAL-005')
 $UmlProbes = @('P-DGM-001')
 
 $script:Rows = @()
@@ -199,7 +194,6 @@ try {
             [void](Read-Host '  Open it in Cameo, then press Enter')
             $name = Confirm-Project 'sysml' 'SysML'
             $ids = $QueuedProbes
-            if ($All) { $ids += $SysmlProbes }
             if ($name) { Say "  $($ids.Count) probes, $Repeat times each." }
             if ($name -and (Invoke-Stage 'sysml' $ids)) {
                 Say "`nPart 2 of 4: what the user has open" 'White'

@@ -55,7 +55,8 @@ REVIEWED = ("P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-
             "P-REL-005", "P-REL-006", "P-REL-007", "P-STM-002", "P-STR-004", "P-STR-005",
             "P-ELM-015", "P-ELM-016", "P-ELM-017",
             "P-DGM-012", "P-DGM-013", "P-DGM-014", "P-DGM-016",
-            "P-DGM-017", "P-DGM-019", "P-DGM-020", "P-DGM-021", "P-DGM-022", "P-DSP-002")
+            "P-DGM-017", "P-DGM-019", "P-DGM-020", "P-DGM-021", "P-DGM-022", "P-DSP-002",
+            "P-VAL-003", "P-VAL-004", "P-THR-003")
 
 
 def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe=()):
