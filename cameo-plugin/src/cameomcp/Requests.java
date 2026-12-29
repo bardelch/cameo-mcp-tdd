@@ -11,8 +11,8 @@ final class Requests {
     private Requests() {
     }
 
-    /** {@code metaclasses} is always absent or empty before api_version 3. */
-    record Create(String projectId, String type, String name, String parentId) {
+    /** {@code metaclasses} is empty for anything but a Stereotype, and always before api_version 3. */
+    record Create(String projectId, String type, String name, String parentId, List<String> metaclasses) {
     }
 
     /** {@code previewToken} is null for a preview. */
@@ -44,7 +44,7 @@ final class Requests {
     }
 
     /** The body of a request that may change something: it must name its project, before anything else (G-023). */
-    private static Map<?, ?> changing(byte[] body, Set<String> fields) {
+    static Map<?, ?> changing(byte[] body, Set<String> fields) {
         Map<?, ?> map = object(body);
         required(map, "project_id");
         requireKnown(map, fields);
@@ -52,7 +52,7 @@ final class Requests {
     }
 
     /** The body of a reading request. */
-    private static Map<?, ?> reading(byte[] body, Set<String> fields) {
+    static Map<?, ?> reading(byte[] body, Set<String> fields) {
         Map<?, ?> map = object(body);
         requireKnown(map, fields);
         return map;
@@ -75,6 +75,11 @@ final class Requests {
     }
 
     private static void requireKnown(Map<?, ?> map, Set<String> fields) {
+        requireKnown(map, fields, "");
+    }
+
+    /** {@code prefix} is where the map is in the body, as an error names it. */
+    static void requireKnown(Map<?, ?> map, Set<String> fields, String prefix) {
         TreeSet<String> unknown = new TreeSet<>(Model::codePointOrder);
         for (Object key : map.keySet()) {
             if (!fields.contains((String) key)) {
@@ -82,7 +87,7 @@ final class Requests {
             }
         }
         if (!unknown.isEmpty()) {
-            throw ApiError.invalid(unknown.first(), "unknown");
+            throw ApiError.invalid(prefix + unknown.first(), "unknown");
         }
     }
 
@@ -98,7 +103,7 @@ final class Requests {
                 || c >= 0x20 && c < 0xD800 || c >= 0xE000 && c < 0xFFFE || c >= 0x10000);
     }
 
-    private static boolean isBlank(String text) {
+    static boolean isBlank(String text) {
         return text.codePoints()
                 .allMatch(c -> Character.isWhitespace(c) || Character.isSpaceChar(c) || c == 0x85);
     }
@@ -113,33 +118,37 @@ final class Requests {
         return text;
     }
 
-    private static String required(Map<?, ?> map, String field) {
+    static String required(Map<?, ?> map, String field) {
         if (!map.containsKey(field)) {
             throw ApiError.invalid(field, "missing");
         }
         return text(map, field);
     }
 
-    private static String optional(Map<?, ?> map, String field) {
+    static String optional(Map<?, ?> map, String field) {
         return map.containsKey(field) ? text(map, field) : null;
     }
 
-    static Create create(byte[] body) {
+    static Create create(byte[] body, int version) {
         Map<?, ?> map = changing(body, Set.of("project_id", "type", "name", "parent_id", "metaclasses"));
-        Create create = new Create((String) map.get("project_id"), required(map, "type"), required(map, "name"), required(map, "parent_id"));
+        String type = required(map, "type");
+        String name = required(map, "name");
+        String parentId = required(map, "parent_id");
+        List<String> metaclasses = List.of();
         if (map.containsKey("metaclasses")) {
-            if (!"Stereotype".equals(create.type())) {
+            if (!type.equals("Stereotype")) {
                 throw ApiError.invalid("metaclasses", "not_allowed");
             }
             if (!(map.get("metaclasses") instanceof List<?> list)
                     || !list.stream().allMatch(item -> item instanceof String)) {
                 throw ApiError.invalid("metaclasses", "wrong_type");
             }
-            if (!list.isEmpty()) {
+            if (!list.isEmpty() && version < 3) {
                 throw ApiError.invalid("metaclasses", "not_supported");
             }
+            metaclasses = list.stream().map(item -> (String) item).toList();
         }
-        return create;
+        return new Create((String) map.get("project_id"), type, name, parentId, metaclasses);
     }
 
     static Query query(byte[] body) {
@@ -151,7 +160,7 @@ final class Requests {
         return new Query(parentId, type, name, stereotype, limit(map), cursor(map));
     }
 
-    private static int limit(Map<?, ?> map) {
+    static int limit(Map<?, ?> map) {
         int limit = 100;
         if (map.containsKey("limit")) {
             if (!(map.get("limit") instanceof BigInteger number)) {
@@ -226,7 +235,7 @@ final class Requests {
         return new Path((String) map.get("project_id"), required(map, "relationship_id"));
     }
 
-    private static int whole(Map<?, ?> map, String field, int least, int most) {
+    static int whole(Map<?, ?> map, String field, int least, int most) {
         if (!map.containsKey(field)) {
             throw ApiError.invalid(field, "missing");
         }
@@ -239,13 +248,18 @@ final class Requests {
         return number.intValue();
     }
 
-    /** Commits only with a JSON true (CL-ELM-003 B10). */
-    static Delete delete(byte[] body) {
-        Map<?, ?> map = changing(body, Set.of("project_id", "allow_write", "preview_token"));
+    /** Only a JSON true allows it (CL-ELM-003 B10). */
+    static boolean allowWrite(Map<?, ?> map) {
         Object allow = map.containsKey("allow_write") ? map.get("allow_write") : Boolean.FALSE;
         if (!(allow instanceof Boolean allowWrite)) {
             throw ApiError.invalid("allow_write", "wrong_type");
         }
+        return allowWrite;
+    }
+
+    static Delete delete(byte[] body) {
+        Map<?, ?> map = changing(body, Set.of("project_id", "allow_write", "preview_token"));
+        boolean allowWrite = allowWrite(map);
         if (!allowWrite && map.containsKey("preview_token")) {
             throw ApiError.invalid("preview_token", "not_allowed");
         }

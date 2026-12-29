@@ -1,0 +1,277 @@
+package cameomcp;
+
+import com.nomagic.uml2.ext.jmi.helpers.CoreHelper;
+import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
+import com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction;
+import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralString;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification;
+import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior;
+import com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
+import com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+/** What the bridge can read and set on an element (CL-SPC-001, CL-SPC-002). */
+final class Specifications {
+    /** An upper bound without a limit, as Cameo gives it (P-SPC-001). */
+    static final Integer MANY = -1;
+
+    private static final Set<String> CLASSIFIERS = Set.of("Class", "Block", "Interface", "InterfaceBlock",
+            "ConstraintBlock", "DataType", "ValueType", "Signal", "UseCase", "Actor", "Component", "Requirement",
+            "Activity", "StateMachine", "Enumeration");
+    private static final Set<String> FEATURES = Set.of("Property", "FlowProperty", "Port");
+
+    /** Which types have each property (CL-SPC-001 B1), in alphabetical order. */
+    static final SortedMap<String, Set<String>> PROPERTIES = new TreeMap<>(Map.ofEntries(
+            Map.entry("aggregation", Set.of("Property")),
+            Map.entry("behavior_id", Set.of("CallBehaviorAction")),
+            Map.entry("body", Set.of("Comment")),
+            Map.entry("expression", Set.of("Constraint")),
+            Map.entry("is_abstract", CLASSIFIERS),
+            Map.entry("is_conjugated", Set.of("Port")),
+            Map.entry("is_derived", FEATURES),
+            Map.entry("is_read_only", FEATURES),
+            Map.entry("lower", FEATURES),
+            Map.entry("metaclasses", Set.of("Stereotype")),
+            Map.entry("represents_id", Set.of("ActivityPartition")),
+            Map.entry("subject_ids", Set.of("UseCase")),
+            Map.entry("type_id", FEATURES),
+            Map.entry("upper", FEATURES)));
+
+    private Specifications() {
+    }
+
+    // Reading.
+
+    static Map<String, Object> describe(Model model, Element element) {
+        String type = model.type(element);
+        String documentation = CoreHelper.getComment(element);
+        Map<String, Object> properties = Json.object();
+        PROPERTIES.forEach((name, types) -> {
+            if (types.contains(type)) {
+                properties.put(name, value(element, name));
+            }
+        });
+        return Json.object("id", element.getID(), "type", type, "name", Model.name(element),
+                "documentation", emptyToNull(documentation), "properties", properties,
+                "stereotypes", Tags.describe(element));
+    }
+
+    private static String emptyToNull(String text) {
+        return text == null || text.isEmpty() ? null : text;
+    }
+
+    private static String id(Element element) {
+        return element == null ? null : element.getID();
+    }
+
+    private static Object value(Element element, String property) {
+        return switch (property) {
+            case "aggregation" -> aggregation(((Property) element).getAggregation());
+            case "behavior_id" -> id(((CallBehaviorAction) element).getBehavior());
+            case "body" -> emptyToNull(((Comment) element).getBody());
+            case "expression" -> text(((Constraint) element).getSpecification());
+            case "is_abstract" -> ((Classifier) element).isAbstract();
+            case "is_conjugated" -> ((Port) element).isConjugated();
+            case "is_derived" -> ((Property) element).isDerived();
+            case "is_read_only" -> ((Property) element).isReadOnly();
+            case "lower" -> ((Property) element).getLower();
+            case "metaclasses" -> sorted(StereotypesHelper.getBaseClasses((Stereotype) element).stream()
+                    .map(Model::name).toList());
+            case "represents_id" -> id(((ActivityPartition) element).getRepresents());
+            case "subject_ids" -> sorted(((UseCase) element).getSubject().stream().map(Element::getID).toList());
+            case "type_id" -> id(((Property) element).getType());
+            case "upper" -> ((Property) element).getUpper() < 0 ? "*" : (Object) ((Property) element).getUpper();
+            default -> throw new IllegalStateException(property);
+        };
+    }
+
+    private static String aggregation(AggregationKind kind) {
+        return AggregationKindEnum.COMPOSITE.equals(kind) ? "composite"
+                : AggregationKindEnum.SHARED.equals(kind) ? "shared" : "none";
+    }
+
+    static List<String> sorted(List<String> texts) {
+        List<String> list = new ArrayList<>(texts);
+        list.sort(Model::codePointOrder);
+        return list;
+    }
+
+    /** The text of a guard, an expression or a time, or null (CL-SPC-001 B5). */
+    static String text(ValueSpecification value) {
+        if (value instanceof LiteralString literal) {
+            return emptyToNull(literal.getValue());
+        }
+        return value instanceof OpaqueExpression expression ? first(expression.getBody()) : null;
+    }
+
+    /** The first of several texts in different languages, or null. */
+    static String first(List<String> texts) {
+        return texts.isEmpty() ? null : emptyToNull(texts.get(0));
+    }
+
+    // Writing.
+
+    static LiteralString literal(Model model, String text) {
+        LiteralString literal = model.project.getElementsFactory().createLiteralStringInstance();
+        literal.setValue(text);
+        return literal;
+    }
+
+    /** The element a writing request is about: it exists, and nothing protects it (G-019). */
+    static Element target(Model model, String id) {
+        Element element = Writes.found(model, id);
+        model.requireUnprotected(element);
+        return element;
+    }
+
+    static void requireEditable(Model model, Element element) {
+        if (model.isReadOnly(element)) {
+            throw ApiError.readOnly(element.getID());
+        }
+    }
+
+    /** Duplicates count once; an unknown name is refused (CL-SPC-002 B4, B5). */
+    static List<Class> metaclasses(Model model, Collection<String> names) {
+        List<Class> found = new ArrayList<>();
+        for (String name : new TreeSet<>(names)) {
+            Class metaclass = StereotypesHelper.getMetaClassByName(model.project, name);
+            if (metaclass == null) {
+                throw ApiError.invalidValue("metaclasses", "not_found");
+            }
+            found.add(metaclass);
+        }
+        return found;
+    }
+
+    private static Element reference(Model model, String property, String id) {
+        Element element = model.find(id);
+        if (element == null) {
+            throw ApiError.invalidValue(property, "not_found");
+        }
+        String type = model.type(element);
+        boolean fits = switch (property) {
+            case "behavior_id" -> type.equals("Activity") || type.equals("StateMachine");
+            case "represents_id" -> CLASSIFIERS.contains(type) || type.equals("Property");
+            default -> CLASSIFIERS.contains(type);
+        };
+        if (!fits) {
+            throw ApiError.invalidValue(property, "wrong_element_type");
+        }
+        return element;
+    }
+
+    /** The value as Cameo takes it: elements for IDs, metaclasses for names. */
+    private static Object resolve(Model model, String property, Object value) {
+        switch (property) {
+            case "behavior_id", "represents_id", "type_id":
+                return value == null ? null : reference(model, property, (String) value);
+            case "subject_ids":
+                List<Element> subjects = new ArrayList<>();
+                for (String id : new TreeSet<>(strings(value))) {
+                    subjects.add(reference(model, property, id));
+                }
+                return subjects;
+            case "metaclasses":
+                return metaclasses(model, strings(value));
+            default:
+                return value;
+        }
+    }
+
+    private static List<String> strings(Object list) {
+        return ((List<?>) list).stream().map(one -> (String) one).toList();
+    }
+
+    static Map<String, Object> set(String id, Edits.Specification request, Switches switches) {
+        Model model = Model.open(request.projectId());
+        if (request.isRunnable()) {
+            switches.require(Switches.RUNNABLE_TEXT);
+        }
+        Element element = target(model, id);
+        String type = model.type(element);
+        if (request.name() != null && !(element instanceof NamedElement)) {
+            throw ApiError.notApplicable(type, "name");
+        }
+        for (String property : request.properties().keySet()) {
+            if (!PROPERTIES.get(property).contains(type)) {
+                throw ApiError.notApplicable(type, property);
+            }
+        }
+        SortedMap<String, Object> ready = new TreeMap<>(request.properties());
+        ready.replaceAll((property, value) -> resolve(model, property, value));
+        String multiplicity = null;
+        if (ready.containsKey("lower") || ready.containsKey("upper")) {
+            int lower = ready.containsKey("lower") ? (Integer) ready.get("lower") : ((Property) element).getLower();
+            int upper = ready.containsKey("upper") ? (Integer) ready.get("upper") : ((Property) element).getUpper();
+            if (upper >= 0 && lower > upper) {
+                throw ApiError.invalidValue("lower", "above_upper");
+            }
+            multiplicity = lower + ".." + (upper < 0 ? "*" : upper);
+            ready.remove("lower");
+            ready.remove("upper");
+        }
+        requireEditable(model, element);
+
+        String bounds = multiplicity;
+        Writes.change(model, "MCP set specification", element, () -> {
+            if (request.name() != null) {
+                ((NamedElement) element).setName(request.name());
+            }
+            if (request.documented()) {
+                CoreHelper.setComment(element, request.documentation());
+            }
+            if (bounds != null) {
+                CoreHelper.setMultiplicity(bounds, (Property) element);
+            }
+            ready.forEach((property, value) -> write(model, element, property, value));
+        });
+        return describe(model, element);
+    }
+
+    private static void write(Model model, Element element, String property, Object value) {
+        switch (property) {
+            case "aggregation" -> ((Property) element).setAggregation(value.equals("composite")
+                    ? AggregationKindEnum.COMPOSITE
+                    : value.equals("shared") ? AggregationKindEnum.SHARED : AggregationKindEnum.NONE);
+            case "behavior_id" -> ((CallBehaviorAction) element).setBehavior((Behavior) value);
+            case "body" -> ((Comment) element).setBody((String) value);
+            case "expression" -> ((Constraint) element).setSpecification(
+                    value == null ? null : literal(model, (String) value));
+            case "is_abstract" -> ((Classifier) element).setAbstract((Boolean) value);
+            case "is_conjugated" -> ((Port) element).setConjugated((Boolean) value);
+            case "is_derived" -> ((Property) element).setDerived((Boolean) value);
+            case "is_read_only" -> ((Property) element).setReadOnly((Boolean) value);
+            case "metaclasses" -> StereotypesHelper.setBaseClasses((Stereotype) element,
+                    ((List<?>) value).stream().map(one -> (Class) one).toList());
+            case "represents_id" -> ((ActivityPartition) element).setRepresents((Element) value);
+            case "subject_ids" -> {
+                Collection<Classifier> subjects = ((UseCase) element).getSubject();
+                subjects.clear();
+                ((List<?>) value).forEach(one -> subjects.add((Classifier) one));
+            }
+            case "type_id" -> ((Property) element).setType((Type) value);
+            default -> throw new IllegalStateException(property);
+        }
+    }
+}

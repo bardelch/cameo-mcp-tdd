@@ -9,8 +9,13 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
-import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -19,11 +24,11 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** Generalizations and Compositions: what counts as one, and how to build one (CL-REL-001, CL-REL-002). */
+/** Generalizations, Compositions and Transitions: what counts as one, and how to build one (CL-REL-001, CL-REL-002). */
 final class Relations {
     static final String GENERALIZATION = "Generalization";
     static final String COMPOSITION = "Composition";
-    static final List<String> TYPES = List.of(GENERALIZATION, COMPOSITION);
+    static final String TRANSITION = "Transition";
 
     private static final Map<String, Set<String>> ENDS = Map.of(
             GENERALIZATION, Set.of("Class", "Block", "Interface", "InterfaceBlock", "ConstraintBlock", "DataType",
@@ -33,10 +38,25 @@ final class Relations {
     private Relations() {
     }
 
+    static List<String> types(int version) {
+        return version >= 3 ? List.of(GENERALIZATION, COMPOSITION, TRANSITION) : List.of(GENERALIZATION, COMPOSITION);
+    }
+
     /** Both ends report the same, permitted type, and no element becomes its own ancestor (CL-REL-001 B4, B5). */
     static void requireEnds(Model model, String type, Element source, Element target) {
         String sourceType = model.type(source);
         String targetType = model.type(target);
+        if (type.equals(TRANSITION)) {                             // CL-STM-001 B1
+            boolean start = source instanceof Pseudostate pseudostate
+                    && PseudostateKindEnum.INITIAL.equals(pseudostate.getKind());
+            if (!(source instanceof State || start) || !(target instanceof State)) {
+                throw ApiError.invalidEndpoints(type, sourceType, targetType, "type");
+            }
+            if (!(source.getOwner() instanceof Region region) || !region.equals(target.getOwner())) {
+                throw ApiError.invalidEndpoints(type, sourceType, targetType, "region");
+            }
+            return;
+        }
         if (!sourceType.equals(targetType) || !ENDS.get(type).contains(sourceType)) {
             throw ApiError.invalidEndpoints(type, sourceType, targetType, "type");
         }
@@ -89,6 +109,14 @@ final class Relations {
         ModelElementsManager.getInstance().addElement(partEnd, whole);
     }
 
+    /** In an open session (CL-STM-001 B1). */
+    static void addTransition(Transition made, Vertex source, Vertex target) throws ReadOnlyElementException {
+        made.setName(Model.name(source) + " to " + Model.name(target));
+        ModelElementsManager.getInstance().addElement(made, source.getOwner());
+        made.setSource(source);
+        made.setTarget(target);
+    }
+
     private static String uncapitalized(String name) {
         if (name.isEmpty()) {
             return name;
@@ -97,7 +125,7 @@ final class Relations {
         return name.substring(0, first).toLowerCase(Locale.ROOT) + name.substring(first);
     }
 
-    /** The relationship object, or null for anything that is not one of the two kinds (CL-REL-002 B2). */
+    /** The relationship object, or null for anything that is not one of the three kinds (CL-REL-002 B2). */
     static Map<String, Object> describe(Model model, Element element) {
         String type;
         Element source;
@@ -107,6 +135,10 @@ final class Relations {
             type = GENERALIZATION;
             source = generalization.getSpecific();
             target = generalization.getGeneral();
+        } else if (element instanceof Transition transition) {
+            type = TRANSITION;
+            source = transition.getSource();
+            target = transition.getTarget();
         } else if (element instanceof Association association && !model.isBookkeeping(association)) {
             List<Property> ends = new ArrayList<>(association.getMemberEnd());
             if (ends.size() != 2 || ends.get(0).isComposite() == ends.get(1).isComposite()) {
@@ -128,10 +160,15 @@ final class Relations {
     }
 
     /** Every relationship at this element that the request asks for, by ID. */
-    static List<Map<String, Object>> of(Model model, Element element, Requests.Related asked) {
+    static List<Map<String, Object>> of(Model model, Element element, Requests.Related asked, int version) {
         List<Map<String, Object>> found = new ArrayList<>();
         Set<Object> seen = new HashSet<>();
-        for (Relationship relationship : new ArrayList<>(element.get_relationshipOfRelatedElement())) {
+        List<Element> joined = new ArrayList<>(element.get_relationshipOfRelatedElement());
+        if (version >= 3 && element instanceof Vertex vertex) {    // not among the related ones (P-REL-006)
+            joined.addAll(vertex.getIncoming());
+            joined.addAll(vertex.getOutgoing());
+        }
+        for (Element relationship : joined) {
             Map<String, Object> described = seen.add(relationship) ? describe(model, relationship) : null;
             if (described == null || asked.type() != null && !asked.type().equals(described.get("type"))) {
                 continue;

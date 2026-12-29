@@ -1,5 +1,6 @@
 package cameomcp;
 
+import java.util.List;
 import java.util.Map;
 
 /** A refusal that becomes the G-001 failure envelope. */
@@ -115,6 +116,37 @@ final class ApiError extends RuntimeException {
     static ApiError protectedStereotype(String stereotype, String id) {
         return new ApiError(422, "PROTECTED_STEREOTYPE", "The bridge does not change what Cameo may run",
                 Json.object("stereotype", stereotype, "id", id));
+    }
+
+    static ApiError switchedOff(String name) {
+        return new ApiError(403, "SWITCHED_OFF", "This is off; only whoever starts Cameo can switch it on",
+                Json.object("switch", name));
+    }
+
+    static ApiError notApplicable(String type, String name) {
+        return new ApiError(422, "NOT_APPLICABLE", "A " + type + " does not have this: " + name,
+                Json.object("type", type, "name", name));
+    }
+
+    static ApiError invalidValue(String name, String reason) {
+        return new ApiError(422, "INVALID_VALUE", "Invalid value for '" + name + "': " + reason,
+                Json.object("name", name, "reason", reason));
+    }
+
+    static ApiError stereotypeNotFound(String stereotype, String profile) {
+        return new ApiError(404, "STEREOTYPE_NOT_FOUND", "No such stereotype",
+                Json.object("stereotype", stereotype, "profile", profile));
+    }
+
+    static ApiError ambiguousStereotype(String stereotype, List<String> profiles) {
+        return new ApiError(409, "AMBIGUOUS_STEREOTYPE", "Several stereotypes have this name; say which profile",
+                Json.object("stereotype", stereotype, "profiles", profiles));
+    }
+
+    static ApiError notSavable(String reason) {
+        return new ApiError(409, "PROJECT_NOT_SAVABLE", reason.equals("remote")
+                ? "This project is on a server, where the bridge does not commit" : "This project has no file yet",
+                Json.object("reason", reason));
     }
 
     static ApiError timeout(boolean started) {

@@ -12,10 +12,12 @@ import java.util.Set;
 final class Api {
     static final String PLUGIN_VERSION = "0.1.0";
     /**
-     * 1 unless {@code -Dcameo.mcp.api=2} asks for the relationships and diagrams of api_version 2, which no live
-     * Cameo has run.
+     * 1 unless {@code -Dcameo.mcp.api} asks for 2, which adds relationships and diagrams, or for 3, which adds the
+     * editing of what exists. No live Cameo has run either.
      */
-    private final int version = "2".equals(System.getProperty("cameo.mcp.api")) ? 2 : 1;
+    private final int version = List.of("2", "3").contains(System.getProperty("cameo.mcp.api", ""))
+            ? Integer.parseInt(System.getProperty("cameo.mcp.api")) : 1;
+    private final Switches switches = new Switches();
 
     static final List<String> ELEMENT_TYPES = List.of(
             "Package", "Profile", "Stereotype", "Class", "Block", "Property", "FlowProperty", "Port", "Interface",
@@ -45,10 +47,13 @@ final class Api {
         add("GET", "/api/v1/capabilities", (id, body) -> capabilities());
         add("GET", "/api/v1/project", (id, body) -> reads.project());
         add("POST", "/api/v1/elements", (id, body) -> {
-            Requests.Create request = Requests.create(body);
+            Requests.Create request = Requests.create(body, version);
             return writer.run(() -> Writes.create(request));
         });
         add("POST", "/api/v1/elements/query", (id, body) -> reads.query(Requests.query(body)));
+        if (version >= 3) {
+            add("POST", "/api/v1/elements/tree", (id, body) -> reads.tree(Edits.tree(body)));
+        }
         add("GET", "/api/v1/elements/{id}", (id, body) -> reads.element(id));
         add("POST", "/api/v1/elements/{id}/delete", (id, body) -> {
             Requests.Delete request = Requests.delete(body);
@@ -59,9 +64,9 @@ final class Api {
         if (version >= 2) {
             add("POST", "/api/v1/relationships", (id, body) -> {
                 Requests.Relate request = Requests.relate(body);
-                return writer.run(() -> Writes.relate(request));
+                return writer.run(() -> Writes.relate(request, version));
             });
-            add("POST", "/api/v1/relationships/query", (id, body) -> reads.related(Requests.related(body)));
+            add("POST", "/api/v1/relationships/query", (id, body) -> reads.related(Requests.related(body), version));
             add("POST", "/api/v1/diagrams", (id, body) -> {
                 Requests.Draw request = Requests.draw(body);
                 return writer.run(() -> Drawing.create(request));
@@ -77,6 +82,44 @@ final class Api {
                 return writer.run(() -> Drawing.addPath(id, request));
             });
         }
+        if (version >= 3) {
+            addEditing();
+        }
+    }
+
+    private void addEditing() {
+        add("GET", "/api/v1/elements/{id}/specification",
+                (id, body) -> reads.about(id, Specifications::describe));
+        add("POST", "/api/v1/elements/{id}/specification", (id, body) -> {
+            Edits.Specification request = Edits.specification(body);
+            return writer.run(() -> Specifications.set(id, request, switches));
+        });
+        add("POST", "/api/v1/elements/{id}/stereotypes", (id, body) -> {
+            Edits.Stereotype request = Edits.stereotype(body);
+            return writer.run(() -> Tags.apply(id, request));
+        });
+        add("POST", "/api/v1/elements/{id}/profiles", (id, body) -> {
+            Edits.Profile request = Edits.profile(body);
+            return writer.run(() -> Tags.applyProfile(id, request));
+        });
+        add("GET", "/api/v1/transitions/{id}", (id, body) ->
+                reads.about(id, (model, element) -> Machines.describe(Machines.transition(model, element))));
+        add("POST", "/api/v1/transitions/{id}", (id, body) -> {
+            Edits.Transition request = Edits.transition(body);
+            return writer.run(() -> Machines.set(id, request, switches));
+        });
+        add("GET", "/api/v1/states/{id}/behaviors", (id, body) ->
+                reads.about(id, (model, element) -> Machines.describe(Machines.state(model, element))));
+        add("POST", "/api/v1/states/{id}/behaviors", (id, body) -> {
+            Edits.Behaviors request = Edits.behaviors(body);
+            return writer.run(() -> Machines.set(id, request, switches));
+        });
+        add("POST", "/api/v1/project/save", (id, body) -> {
+            Edits.Save request = Edits.save(body);
+            return request.allowWrite()
+                    ? writer.run(() -> Saving.save(request, switches))
+                    : Saving.preview(request, switches);
+        });
     }
 
     private void add(String method, String path, Handler handler) {
@@ -95,8 +138,11 @@ final class Api {
         Map<String, Object> capabilities = Json.object("plugin_version", PLUGIN_VERSION, "api_version", version,
                 "min_client_api_version", 1, "routes", list, "element_types", ELEMENT_TYPES);
         if (version >= 2) {
-            capabilities.put("relationship_types", Relations.TYPES);
+            capabilities.put("relationship_types", Relations.types(version));
             capabilities.put("diagram_types", Drawing.TYPES);
+        }
+        if (version >= 3) {
+            capabilities.put("switches", switches.asMap());
         }
         return capabilities;
     }
@@ -112,8 +158,12 @@ final class Api {
             // URLDecoder reads "+" as a space, which in a path it is not.
             parts[i] = URLDecoder.decode(parts[i].replace("+", "%2B"), StandardCharsets.UTF_8);
         }
-        // The first template that matches owns the path, whatever the method.
+        // The first template that matches owns the path, whatever the method; it may be there once for each method.
+        String owner = null;
         for (Route route : routes) {
+            if (owner != null && !owner.equals(route.path())) {
+                continue;
+            }
             String[] template = route.path().split("/", -1);
             if (template.length != parts.length) {
                 continue;
@@ -131,15 +181,16 @@ final class Api {
             if (!matches) {
                 continue;
             }
+            owner = route.path();
             if (!route.method().equals(method)) {
-                throw ApiError.methodNotAllowed();
+                continue;
             }
             if (body.length > 0 && !isJson(contentType)) {
                 throw ApiError.invalid("content_type");
             }
             return route.handler().handle(id, body);
         }
-        throw ApiError.routeNotFound();
+        throw owner == null ? ApiError.routeNotFound() : ApiError.methodNotAllowed();
     }
 
     private static boolean isJson(String contentType) {

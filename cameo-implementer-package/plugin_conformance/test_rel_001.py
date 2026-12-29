@@ -1,4 +1,5 @@
 """CL-REL-001 and CL-REL-002 in the fake Cameo (Phase 2, api_version 2): what the black-box suite cannot see."""
+from conformance.base import declared_api
 from conformance.runner import run_against
 
 from .base import ELEMENTS, PluginCase
@@ -139,9 +140,12 @@ class RelationshipTests(PluginCase):
                 self.assertEqual((found["type"], found["source_id"], found["target_id"]), (type_, element(source), element(target)))
                 self.assertEqual(found["part_property_id"], part and element(part))
         self.assertEqual([r["name"] for r in self.query(element("Far"), direction="out")], ["part first"])
-        for name in ("Engine", "Need", "read", "Off", "System"):
+        for name in ("Engine", "Need", "read", "System"):
             with self.subTest(nothing_for=name):
                 self.assertEqual(self.query(element(name)), [])
+        # A Transition counts from version 3 on (CL-STM-001).
+        self.assertEqual([(r["type"], r["source_id"], r["target_id"]) for r in self.query(element("Off"))],
+                         [("Transition", element("Off"), element("On"))] if declared_api() >= 3 else [])
 
     def test_the_black_box_tests_of_relationships(self):
         """Until the fake has diagrams, only these of the version 2 tests can run here."""

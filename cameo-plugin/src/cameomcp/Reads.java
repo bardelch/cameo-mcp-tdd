@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -77,6 +78,44 @@ final class Reads {
         });
     }
 
+    /** Reads one element with whatever a clause of Phase 3 tells about it. */
+    Map<String, Object> about(String id, BiFunction<Model, Element, Map<String, Object>> description) {
+        return retrying(() -> {
+            Model model = Model.open();
+            return description.apply(model, Writes.found(model, id));
+        });
+    }
+
+    /** Depth-first in containment order (CL-TRE-001). */
+    Map<String, Object> tree(Edits.Tree asked) {
+        return retrying(() -> {
+            Model model = Model.open();
+            List<Object> items = new ArrayList<>();
+            boolean complete = walk(model, Writes.found(model, asked.rootId()), 0, asked, items);
+            return Json.object("items", items, "truncated", !complete);
+        });
+    }
+
+    /** False when there are more items than asked for. */
+    private static boolean walk(Model model, Element element, int depth, Edits.Tree asked, List<Object> items) {
+        if (items.size() == asked.limit()) {
+            return false;
+        }
+        List<Element> children = model.children(element);
+        Map<String, Object> item = model.describe(element);
+        item.put("depth", depth);
+        item.put("child_count", children.size());
+        items.add(item);
+        if (depth < asked.depth()) {
+            for (Element child : children) {
+                if (!walk(model, child, depth + 1, asked, items)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     Map<String, Object> query(Requests.Query query) {
         return retrying(() -> {
             Model model = Model.open();
@@ -108,14 +147,14 @@ final class Reads {
         });
     }
 
-    Map<String, Object> related(Requests.Related asked) {
+    Map<String, Object> related(Requests.Related asked, int version) {
         return retrying(() -> {
             Model model = Model.open();
             Element element = model.find(asked.elementId());
             if (element == null) {
                 throw ApiError.elementNotFound(asked.elementId());
             }
-            return page(Relations.of(model, element, asked),
+            return page(Relations.of(model, element, asked, version),
                     Arrays.asList("relationships", asked.elementId(), asked.direction(), asked.type()),
                     asked.limit(), asked.cursor());
         });

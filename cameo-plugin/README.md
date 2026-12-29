@@ -61,7 +61,8 @@ breaks at any kind of request. It takes about two minutes.
 ## Known limits
 
 - A write runs even while a dialog is open in Cameo. Whether to refuse it is decided after the live test.
-- It serves api_version 1 unless told otherwise: no relationships or diagrams. Properties are not built yet.
+- It serves api_version 1 unless told otherwise: no relationships, no diagrams, no editing of what exists.
+- Moving, resizing and exporting diagrams (Phase 4a) and the model checks (Phase 5) are not built yet.
 
 ## Phase 2, switched off
 
@@ -71,7 +72,24 @@ Cameo has run them. To serve them, start Cameo with the Java argument `-Dcameo.m
 Placing the first shape on a diagram can take two undo steps in Cameo, because Cameo moves it when the first one ends (CL-DGM-002 B2).
 
 To test them, set `CAMEO_CONFORMANCE_API=2` and `CAMEO_PLUGIN_JVM_ARGS=-Dcameo.mcp.api=2` and run
-`plugin_conformance`: the whole suite works at version 2 too.
+`plugin_conformance`: the whole suite works at version 2 too, and at version 3 with a 3 in both.
+
+## Phase 3, switched off
+
+Reading and changing names, documentation, properties, stereotypes, tagged values, transitions and state behaviors, the containment
+tree, and saving (contract 5.5) are built too, and again only the fake Cameo has run them. `-Dcameo.mcp.api=3` serves them, together
+with Phase 2.
+
+Two things stay off even then, and answer 403 SWITCHED_OFF. Only a Java argument when Cameo starts can switch them on (G-025):
+
+| Java argument | What it allows | Why it is off |
+| --- | --- | --- |
+| `-Dcameo.mcp.allow.save_project=true` | Saving the project to its own file, if the request also says `allow_write: true` | A saved change cannot be undone by closing the project without saving |
+| `-Dcameo.mcp.allow.runnable_text=true` | Writing guards, change triggers, effects, entry, do and exit behaviors, and expressions of constraints | A simulation may run such text as a script |
+
+Without the second one, reading all of these, removing them, and signal and plain time triggers still work.
+
+Setting the `Id` of a new requirement takes two undo steps in Cameo, because Cameo numbers it when the first one ends.
 
 ## Where it comes from
 

@@ -1,5 +1,6 @@
 package cameomcp;
 
+import com.nomagic.magicdraw.core.Project;
 import com.nomagic.magicdraw.openapi.uml.ModelElementsManager;
 import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
 import com.nomagic.magicdraw.openapi.uml.SessionManager;
@@ -16,6 +17,8 @@ import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseu
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex;
 import com.nomagic.uml2.impl.ElementsFactory;
 
 import java.util.Collection;
@@ -28,14 +31,14 @@ final class Writes {
     private Writes() {
     }
 
-    private static void requireNoSession(Model model) {
-        if (SessionManager.getInstance().isSessionCreated(model.project)) {
+    static void requireNoSession(Project project) {
+        if (SessionManager.getInstance().isSessionCreated(project)) {
             throw ApiError.sessionConflict();
         }
     }
 
     static void openSession(Model model, String name) {
-        requireNoSession(model);
+        requireNoSession(model.project);
         try {
             SessionManager.getInstance().createSession(model.project, name);
         } catch (IllegalStateException e) {
@@ -64,6 +67,8 @@ final class Writes {
         if (!parent.isEditable()) {
             throw ApiError.readOnly(request.parentId());
         }
+        List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class> metaclasses =
+                Specifications.metaclasses(model, request.metaclasses());
         String parentType = model.type(parent);
         boolean initial = type.equals("Pseudostate") || type.equals("InitialState");
         String parentMetaclass = Model.metaclass(parent);
@@ -94,6 +99,9 @@ final class Writes {
             if (stereotype != null) {
                 StereotypesHelper.addStereotype(element, stereotype);
             }
+            if (!metaclasses.isEmpty()) {
+                StereotypesHelper.setBaseClasses((Stereotype) element, metaclasses);
+            }
             if (element instanceof StateMachine machine) {
                 nameRegion(model, machine, request.name() + " region");
             }
@@ -111,10 +119,10 @@ final class Writes {
         }
     }
 
-    static Map<String, Object> relate(Requests.Relate request) {
+    static Map<String, Object> relate(Requests.Relate request, int version) {
         Model model = Model.open(request.projectId());
         String type = request.type();
-        if (!Relations.TYPES.contains(type)) {
+        if (!Relations.types(version).contains(type)) {
             throw ApiError.unsupportedType(type);
         }
         Element source = found(model, request.sourceId());
@@ -123,6 +131,9 @@ final class Writes {
         Relations.requireEnds(model, type, source, target);
         if (!source.isEditable()) {                       // the target need not be (CL-REL-001 B9)
             throw ApiError.readOnly(request.sourceId());
+        }
+        if (type.equals(Relations.TRANSITION) && !source.getOwner().isEditable()) {
+            throw ApiError.readOnly(source.getOwner().getID());
         }
         openSession(model, "MCP create " + type);
         boolean closed = false;
@@ -134,6 +145,11 @@ final class Writes {
                 made = generalization;
                 id = made.getID();
                 Relations.addGeneralization(generalization, (Classifier) source, (Classifier) target);
+            } else if (type.equals(Relations.TRANSITION)) {
+                Transition transition = model.project.getElementsFactory().createTransitionInstance();
+                made = transition;
+                id = made.getID();
+                Relations.addTransition(transition, (Vertex) source, (Vertex) target);
             } else {
                 Association association = model.project.getElementsFactory().createAssociationInstance();
                 made = association;
@@ -172,6 +188,36 @@ final class Writes {
         } else if (changeIsThere.getAsBoolean()) {
             model.project.getCommandHistory().undo();
         }
+    }
+
+    /** What a session does. */
+    interface Change {
+        void run() throws ReadOnlyElementException;
+    }
+
+    /** Changes one element, in one session. It may replace parts of it, so a failure is undone and not cancelled (G-006). */
+    static void change(Model model, String name, Element element, Change change) {
+        String before = trace(model, element);
+        openSession(model, name);
+        boolean done = false;
+        try {
+            change.run();
+            done = true;
+        } catch (ReadOnlyElementException e) {
+            throw ApiError.readOnly(element.getID());
+        } finally {
+            closeOrUndo(model, done, () -> !trace(model, element).equals(before));
+        }
+    }
+
+    /** Differs after any change the bridge makes to an element: what it says of it, and which parts and siblings it has. */
+    private static String trace(Model model, Element element) {
+        StringBuilder trace = new StringBuilder(Json.write(Specifications.describe(model, element)));
+        element.getOwnedElement().forEach(part -> trace.append(' ').append(part.getID()));
+        if (element.getOwner() != null) {
+            element.getOwner().getOwnedElement().forEach(sibling -> trace.append(' ').append(sibling.getID()));
+        }
+        return trace.toString();
     }
 
     /** A new StateMachine has one Region, named after it (CL-ELM-001 B12). */

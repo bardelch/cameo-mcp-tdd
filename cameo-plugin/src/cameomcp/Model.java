@@ -130,9 +130,19 @@ final class Model {
         return null;
     }
 
-    static boolean isSysml(Stereotype stereotype) {
+    /** The base metaclass of a SysML type, or null. */
+    static String sysmlBase(String type) {
+        return (String) SYSML_BASE.get(type);
+    }
+
+    /** The name of the profile that holds it, or null. */
+    static String profileName(Stereotype stereotype) {
         Object profile = StereotypesHelper.getProfileForStereotype(stereotype);
-        return profile instanceof NamedElement named && SYSML.equals(named.getName());
+        return profile instanceof NamedElement named ? named.getName() : null;
+    }
+
+    static boolean isSysml(Stereotype stereotype) {
+        return SYSML.equals(profileName(stereotype));
     }
 
     /** The SysML stereotype of this name, or null. A stereotype of the same name elsewhere does not count. */
@@ -205,6 +215,10 @@ final class Model {
                 || Collections.indexOfSubList(path, List.of("UML Standard Profile", "MagicDraw Profile", "rule")) >= 0;
     }
 
+    static boolean isProtected(Classifier stereotype) {
+        return isProtected(stereotype, new HashSet<>());
+    }
+
     private static boolean isProtected(Classifier stereotype, Set<Object> seen) {
         if (!seen.add(stereotype)) {
             return false;
@@ -225,7 +239,7 @@ final class Model {
         for (Element element = asked; element != null; element = element.getOwner()) {
             List<String> found = new ArrayList<>();
             for (Stereotype stereotype : stereotypes(element)) {
-                if (isProtected(stereotype, new HashSet<>())) {
+                if (isProtected(stereotype)) {
                     found.add(name(stereotype));
                 }
             }

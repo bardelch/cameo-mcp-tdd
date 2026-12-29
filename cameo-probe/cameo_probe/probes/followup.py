@@ -562,6 +562,41 @@ out.clearGuard = [inSession { t1.setGuard(null) }, has("k2")]
 out.effect = [inSession { t1.setEffect(opaque("e1")) }, inSession { t1.setEffect(opaque("e2")) }, has("e1"), has("e2"), inSession { t1.setEffect(null) }, has("e2")]
 out.entry = [inSession { a.setEntry(opaque("n1")) }, inSession { a.setEntry(opaque("n2")) }, has("n1"), has("n2"), inSession { a.setEntry(null) }, has("n2")]
 out.deleteSignal = [cancelled { mem.removeElement(sig) }, has("Go")]"""),
+    _probe("P-SPC-002", ("CL-SPC-002", "CL-STR-001", "CL-STM-001", "CL-STM-002", "CL-PRJ-002"),
+           "Undoing a replaced or cleared guard, state behaviour, trigger or expression brings the old one back whole. A replaced do and exit "
+           "behaviour leaves no orphan. What does a tag for one kind of element do with another kind? Is the file name an absolute path?", r"""
+def pkg = null; def m = null; def region = null; def a = null; def b = null; def t = null; def sig = null; def rule = null; def c = null
+def text = { v -> v == null ? null : v.getValue() }; def literal = { String s -> def l = ef.createLiteralStringInstance(); l.setValue(s); return l }
+def guard = { String s -> def k = ef.createConstraintInstance(); k.setName(s); k.setSpecification(literal(s)); return k }
+def opaque = { String n -> def o = ef.createOpaqueBehaviorInstance(); o.setName(n); o.getLanguage().add("Groovy"); o.getBody().add(n); return o }
+def trigger = { String n -> def e = ef.createSignalEventInstance(); e.setName(n + " event"); e.setSignal(sig); mem.addElement(e, pkg)
+  def g = ef.createTriggerInstance(); g.setName(n); g.setEvent(e); mem.addElement(g, t); return g }
+out.build = inSession { pkg = add("Package", "__probe_spc002__", primaryModel); m = add("StateMachine", "M", pkg)
+  region = m.getRegion().isEmpty() ? add("Region", "x", m) : m.getRegion().iterator().next(); a = add("State", "A", region); b = add("State", "B", region)
+  sig = add("Signal", "Go", pkg); t = ef.createTransitionInstance(); t.setName("t"); mem.addElement(t, region); t.setSource(a); t.setTarget(b)
+  rule = add("Constraint", "C", pkg); rule.setSpecification(literal("old")); c = add("Class", "K", pkg)
+  t.setGuard(guard("old guard")); a.setEntry(opaque("old entry")); a.setDoActivity(opaque("old do")); a.setExit(opaque("old exit")); trigger("old") }
+def now = { read { [guard: t.getGuard() == null ? null : text(t.getGuard().getSpecification()), triggers: t.getTrigger().collect { [label(it), label(it.getEvent())] },
+  behaviors: [a.getEntry(), a.getDoActivity(), a.getExit()].collect { it == null ? null : [label(it), it.getBody().toString()] }, expression: text(rule.getSpecification()), tree: tree(pkg).sort()] } }
+def before = now(); out.before = before
+// As the plugin does it: one closed session, then an undo.
+def there = { String n, Closure work -> def r = [change: inSession(work), after: now()]; r.undo = undo(); r.sameAsBefore = now() == before; out[n] = r }
+there("replaceGuard") { def old = t.getGuard(); t.setGuard(guard("new guard")); mem.removeElement(old) }
+there("clearGuard") { def old = t.getGuard(); t.setGuard(null); mem.removeElement(old) }
+there("replaceBehaviors") { a.setEntry(opaque("new entry")); a.setDoActivity(opaque("new do")); a.setExit(opaque("new exit")) }
+there("clearBehaviors") { a.setEntry(null); a.setDoActivity(null); a.setExit(null) }
+there("replaceTrigger") { new ArrayList(t.getTrigger()).each { mem.removeElement(it) }; trigger("new") }
+there("replaceExpression") { rule.setSpecification(literal("new")) }
+there("clearExpression") { rule.setSpecification(null) }
+out.tag = read { def r = [:]; def s = null
+  r.build = inSession { def p = add("Profile", "P", pkg); s = add("Stereotype", "S", p); helper.setBaseClasses(s, [helper.getMetaClassByName(project, "Class")])
+    def tag = add("Property", "where", s); tag.setType(helper.getMetaClassByName(project, "Package")); tag = add("Property", "any", s); tag.setType(helper.getMetaClassByName(project, "NamedElement")) }
+  r.apply = inSession { helper.addStereotype(c, s) }; def value = { String n -> read { helper.getStereotypePropertyValue(c, s, n).collect { label(it) } } }
+  r.fits = [inSession { helper.setStereotypePropertyValue(c, s, "where", pkg) }, value("where")]
+  r.wrongKind = [inSession { helper.setStereotypePropertyValue(c, s, "where", a) }, value("where")]
+  r.general = [inSession { helper.setStereotypePropertyValue(c, s, "any", a) }, value("any")]; return r }
+out.superTypes = read { a.eClass().getEAllSuperTypes().collect { it.getName() }.sort() }
+out.file = read { [absolute: java.nio.file.Path.of(project.getFileName()).isAbsolute(), remote: project.isRemote()] }"""),
     # ---- speed (read timings_ms) ----
     _probe("P-THR-003", ("CL-ELM-002", "CL-TRE-001", "CL-VER-001"),
            "Reading 2,000 elements with name, type, owner and stereotypes takes well under a second, and finding 2,000 by ID too. The "
