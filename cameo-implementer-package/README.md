@@ -107,6 +107,12 @@ Run it once per scenario: tests that need another scenario are skipped, never fa
 project, and remove the variable afterwards so a later run in the same window cannot write to a
 real one.
 
+From version 3 on, saving the project and storing text that Cameo might run are off until you start Cameo with
+`-Dcameo.mcp.allow.save_project=true` or `-Dcameo.mcp.allow.runnable_text=true` (contract G-025). Say what is on in
+`$env:CAMEO_CONFORMANCE_SWITCHES`, for example `"save_project,runnable_text"`; if you do not set it, the suite
+expects both to be off, checks that they are, and skips the tests that need them. T-PRJ-002-02 needs `save_project`. The
+fake plugin has `--switch-on NAME` for this.
+
 Three of the G-019 tests (`test_glb_002.py`) check that nobody can write to a validation suite. The bridge
 cannot make one, so make it by hand in the disposable project: a package with the stereotype
 `validationSuite`, holding a Constraint with `validationRule`. Put the ID of the package in

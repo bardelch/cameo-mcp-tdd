@@ -95,7 +95,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 * **G-014 (DECISION) Validation does not depend on key order.** JSON key order carries no meaning, because not every JSON library preserves it. When several fields are unknown, the alphabetically first is reported; otherwise the order each clause gives decides. JSON null counts as `wrong_type` for every field except a query `cursor` (D-014). The `details` are `{"field", "reason"}` (CL-ELM-001 B10). Alphabetical means code-point order, here and everywhere else. A text is blank when it holds nothing but Unicode white space. A JSON integer has no fraction and no exponent, so `1.0` is not one. Of a key given twice, the last counts. Tests: T-ELM-001-09 and T-ELM-002-09.
 
 - **G-015 (DECISION) Phase 2 error codes.** 404 DIAGRAM\_NOT\_FOUND; 409 ALREADY\_ON\_DIAGRAM; 422 INVALID\_ENDPOINTS, ELEMENT\_NOT\_ALLOWED\_ON\_DIAGRAM and ENDPOINT\_NOT\_ON\_DIAGRAM (5.4).
-- **G-016 (DECISION) Phase 3 error codes.** 404 STEREOTYPE\_NOT\_FOUND; 409 AMBIGUOUS\_STEREOTYPE and PROJECT\_NOT\_SAVABLE; 422 NOT\_APPLICABLE and INVALID\_VALUE (5.5).
+- **G-016 (DECISION) Phase 3 error codes.** 403 SWITCHED\_OFF (G-025); 404 STEREOTYPE\_NOT\_FOUND; 409 AMBIGUOUS\_STEREOTYPE and PROJECT\_NOT\_SAVABLE; 422 NOT\_APPLICABLE and INVALID\_VALUE (5.5).
 - **G-017 (DECISION) Phase 4a error codes.** 404 PRESENTATION\_NOT\_FOUND; 422 IMAGE\_TOO\_LARGE (5.6).
 - **G-018 (DECISION) Phase 5 error codes.** 404 SUITE\_NOT\_FOUND (5.7).
 - **G-019 (DECISION, D-058, D-061) Text from a client is never run.** The bridge stores text (a Constraint's `expression`, a behavior's `body`) but never runs it, and it must not let a client turn stored text into something Cameo runs. (LIVE, P-VAL-003, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo's validation suites, their rules and metrics are ordinary model elements marked by stereotypes of "UML Standard Profile::Validation Profile" and "UML Standard Profile::MagicDraw Profile::DSL Customization". (LIVE, P-VAL-005, 2026-12-28, Cameo 2024x Refresh 3 HF3) Cameo does run script text in elements marked this way: when a suite ran, it ran the Groovy, BeanShell, Jython and JavaScript Rhino text of the `validationRule` Constraints in it. It ran nothing when the text was stored, and nothing in a Constraint without that stereotype, although it lay in the same kind of suite. So:
@@ -126,6 +126,19 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
   - The Python server passes BUSY on like any other error of the plugin and does not retry (CL-MCP-002 B1).
   - How, with the JDK's `HttpServer`: it reads the headers on the executor's thread. Interrupting that thread while it reads or writes closes the connection. Do not interrupt it while it waits for the EDT. The JDK's own time limits are system properties that would change every such server inside Cameo, so leave them alone.
   - Tests: T-GLB-001-09 (the limit, and stalled clients), T-GLB-001-10 (layer J: waiting writes count).
+- **G-025 (DECISION, D-082) What is off until somebody switches it on.** From api\_version 3 on, two functions are off unless whoever starts Cameo switches them on, with a Java system property whose value is exactly `true`. No request can switch anything on, and the plugin reads the properties once, in `init()`.
+
+  | Switch | System property | What is refused while it is off |
+  | --- | --- | --- |
+  | save\_project | `cameo.mcp.allow.save_project` | Every request to CL-PRJ-002, a preview too |
+  | runnable\_text | `cameo.mcp.allow.runnable_text` | A request that stores text which Cameo could run: see below |
+
+  - Why: a save overwrites the user's file, and nobody has seen one on a live Cameo yet (P-PRJ-002). The bridge never runs text (G-019), but Cameo's simulation, if a user starts it, may run what a state machine holds. Nobody has tried that.
+  - **Runnable text** is, when it is not null: `guard`, `effect` and a trigger of kind `change` (CL-STM-001); `entry`, `do` and `exit` (CL-STM-002). (DECISION, D-083) Two more, because a client could get the same text in through them: `properties.expression` of any Constraint (CL-SPC-002), since a guard is a Constraint; and the `expression` of a `time` trigger, unless it is a **plain time**. That is, in this order: optionally `after` or `at` and a space; an ASCII digit and then any number of ASCII digits, `.`, `:` and `-`; optionally spaces and a unit of 1 to 12 ASCII letters. "after 5 s", "at 12:30" and "2 min" are plain times.
+  - Setting such a text to null, or leaving it out, needs no switch, and neither does reading.
+  - The refusal is 403 SWITCHED\_OFF with `details` `{"switch": "runnable_text"}` or `{"switch": "save_project"}`. It comes right after NO\_ACTIVE\_PROJECT and PROJECT\_CHANGED (G-010), before the plugin looks at the model.
+  - Capabilities say what is on (CL-HSK-002 B6).
+  - Tests: T-GLB-004-01 to -03 with the switches off, T-HSK-002-07. The tests that need one switched on say so; the suite is told by `CAMEO_CONFORMANCE_SWITCHES`.
 
 ## 5. Clause catalogue (vertical slice)
 
@@ -250,6 +263,7 @@ These three clauses are written at full depth. Every test ID below is a test met
 - B3 (DECISION): works with no project open and never opens a session.
 - B4 (DECISION): `routes` lists exactly the routes the plugin serves. A listed route never answers ROUTE\_NOT\_FOUND or METHOD\_NOT\_ALLOWED for its listed method.
 - B5 (DECISION): adding a route raises `api_version`; removing or changing one also raises `min_client_api_version`.
+- B6 (DECISION, D-082): from version 3 on there is one more field, `switches`: an object with exactly the switches of G-025, each true or false. A route behind a switch is served, and listed, also while it is off.
 
 **T4 Examples.** F-HSK-002-a (no project open).
 
@@ -261,6 +275,7 @@ These three clauses are written at full depth. Every test ID below is a test met
 | T-HSK-002-02 | P | Every listed route is served (probed with a dummy ID and `{}` bodies, which never mutate) |
 | T-HSK-002-03 | P | Routes equal the 5.2.1 catalogue exactly, with no duplicates |
 | T-HSK-002-04 | P | element\_types equal the 7.2.1 tokens exactly |
+| T-HSK-002-07 | P | From version 3 on, `switches` says what is on |
 | T-HSK-002-05 | C | The Python server refuses non-status tools when a route is missing (server\_conformance, CL-MCP-003) |
 
 Needs no probes: it describes the bridge, not Cameo.
@@ -816,7 +831,7 @@ These clauses let a client change what exists: names, documentation, properties,
 
 **Exit scenario (T-PH3-001).** Give a Requirement an ID, text and documentation; build a small state machine with a signal trigger and an entry behavior; read all of it back; delete the package. Saving is checked separately (T-PRJ-002-02).
 
-**Versioning.** (DECISION, D-036) Phase 3 is `api_version` 3: the fourteen routes of versions 1 and 2 unchanged, plus the ten below. `min_client_api_version` stays 1. `relationship_types` gains `Transition`; capabilities has no new fields.
+**Versioning.** (DECISION, D-036) Phase 3 is `api_version` 3: the fourteen routes of versions 1 and 2 unchanged, plus the ten below. `min_client_api_version` stays 1. `relationship_types` gains `Transition`, and capabilities gains `switches` (G-025).
 
 | Method | Path | Clause |
 | --- | --- | --- |
@@ -836,8 +851,9 @@ These clauses let a client change what exists: names, documentation, properties,
 - **Nothing to do is an error.** A body with nothing to set returns INVALID\_REQUEST with `details` `{"reason": "nothing_to_set"}`, after the unknown-field check.
 - **The reply is the new state,** exactly what the matching GET then returns.
 - **Nested fields** are named by path in `details`: `properties.lower`, `triggers[0].kind`, `effect.body`.
+- **Switched off by default.** Saving, and storing text that Cameo could run, need a switch (G-025).
 - **No unnamed objects.** Named elements the plugin creates on the way (transitions, triggers, events, behaviors, guards) get non-blank names by the rules below.
-- **Precedence.** INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, then the clause's own checks, then ELEMENT\_READ\_ONLY. SESSION\_CONFLICT and TIMEOUT apply as in Phase 1.
+- **Precedence.** INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, PROJECT\_CHANGED, SWITCHED\_OFF, ELEMENT\_NOT\_FOUND, then the clause's own checks, then ELEMENT\_READ\_ONLY. SESSION\_CONFLICT and TIMEOUT apply as in Phase 1.
 
 Two errors are shared. NOT\_APPLICABLE, with `details` `{"type", "name"}`, means an element of this reported type does not have the named thing. INVALID\_VALUE, with `details` `{"name", "reason"}`, means the value is well formed but does not fit this model.
 
@@ -999,7 +1015,7 @@ A reply always has all four fields, with null for the one that does not apply.
 
 **Tree, T3.** (DECISION) Items come depth-first in containment order, the root first, down to `depth` levels below it. A reply is cut after `limit` items and says so in `truncated`. There is no cursor: ask again from a lower root, or list one parent's children with CL-ELM-002. An unknown root is ELEMENT\_NOT\_FOUND with `details` `{"id"}`.
 
-**Save, T1.** Write the project to its own file. This is guarded (G-007), because it overwrites the file and includes whatever else the user has changed.
+**Save, T1.** Write the project to its own file. It is off by default (G-025), and guarded (G-007), because it overwrites the file and includes whatever else the user has changed.
 
 **Save, T2.** `POST /api/v1/project/save` with `allow_write` (boolean, default false). Reply: `preview`, `saved`, `file_path`, `unsaved_changes`.
 
@@ -1811,6 +1827,8 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-079 | At most 16 requests at once; one more is refused with 503 BUSY rather than made to wait. A request must arrive within 10 s (G-024) | Decided |
 | D-080 | A new shape that cannot be put where it was asked is taken away again, rather than left 5 to the side (CL-DGM-002 B2) | Proposed |
 | D-081 | Drawings are loaded and read off the EDT, like every other read (CL-DGM-004 B5) | Proposed: P-DGM-024 decides |
+| D-082 | **Security.** Saving the project, and storing state machine text that Cameo's simulation might run, are each off until whoever starts Cameo switches them on (G-025) | Decided |
+| D-083 | **Security.** The second switch also covers a Constraint's `expression`, and the `expression` of a time trigger unless it is a plain time, because the same text could get in that way (G-025) | Proposed |
 
 ## 11. Contract defect log (blind builds)
 
@@ -1879,6 +1897,7 @@ One row per question, assumption or deviation raised by an implementer.
 | CD-059 | Review of the Phase 1 plugin | G-021, T5 | The size of a request was limited, but not how many run at once, nor how long a client may hold a thread without finishing its request | G-024 (D-079); T-GLB-001-09, -10 | v0.5 |
 | CD-060 | Layer-J tests of Phase 2 | CL-DGM-001 to -004 | No word on which calls to use, nor that Cameo loads a diagram late, so that a plugin could report a full one as empty | CL-DGM-001 B6, CL-DGM-004 B5 (D-081, Proposed); T-DGM-004-06; probe P-DGM-024 | v0.5 |
 | CD-061 | Layer-J tests of Phase 2 | CL-DGM-002 B2 | Not said what happens when the second session, which corrects the place, fails | B2 (D-080, Proposed); T-DGM-002-09 | v0.5 |
+| CD-062 | Before building Phase 3 | CL-STM-001, CL-STM-002, CL-PRJ-002 | **Security.** A client could store text that Cameo's simulation may run later, and overwrite the user's file, without anybody at the computer having allowed it | G-025 (D-082, D-083); T-GLB-004 | v0.5 |
 
 **Blind build 1 (2026-12-25, Phase 1 MCP server).** An agent that saw only this contract and the implementer package built the server before it opened any test. First run: 25 of the 29 version 1 tests passed; the four failures had one cause, a bug of its own where the contract was clear. After the fix all 29 passed. No blockers. After the fixes the unchanged server fails exactly three of the 39 version 1 tests, one for each behavior the fixes changed (CD-013, CD-014, CD-016).
 
@@ -1900,10 +1919,10 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
-| Conformance suite | Implementer | 192 black-box test methods. G-019 (4, from versions 1 to 3 on): T-GLB-002. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (39, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, and T-PH3-001. Phase 4a (29, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (13, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
+| Conformance suite | Implementer | 196 black-box test methods. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (39, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, and T-PH3-001. Phase 4a (29, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (13, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
 | Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `5`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
 | Fixtures | Implementer | 55 request and response pairs for 30 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
-| Fault injection | Implementer | 113 deliberate defects in the fake, each breaking one rule | All 113 caught by the intended test |
+| Fault injection | Implementer | 118 deliberate defects in the fake, each breaking one rule | All 118 caught by the intended test |
 | Server conformance suite | Implementer | 72 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and twenty-three (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
 | Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for Phases 1 and 2 uses: project, sessions, undo, the Swing thread, elements, stereotypes, used profiles, relationships, and block definition diagrams. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 97 types and 134 methods: the 60 and 71 it had before blind build 3 agree with the real Cameo (P-ENV-002, 2026-12-28, Cameo 2024x Refresh 3 HF3); the new ones follow the vendor's Javadoc and wait for P-ENV-002 |
 | Plugin conformance suite | Implementer | 52 layer-J test methods. For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (4), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (32): CL-GLB-001 (1), G-019 (1), G-023 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (6), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; all of them also against the authors' product plugin, which grew out of blind build 3 and has Phase 2 switched off unless asked |

@@ -190,6 +190,15 @@ class ConformanceHasTeeth(unittest.TestCase):
             with self.subTest(fault=fault):
                 self.assert_detected(fault, scenario, test, api=3, file_path="C:/work/demo.mdzip")
 
+    def test_each_mistake_about_a_switch_is_caught(self):
+        """G-025, with everything switched off."""
+        for fault, test in (("ignores_switches", "t_glb_004_01"), ("ignores_switches", "t_glb_004_03"),
+                            ("constraint_text_is_free", "t_glb_004_01"), ("any_time_is_plain", "t_glb_004_01"),
+                            ("previews_a_save_when_off", "t_glb_004_03"), ("says_nothing_is_on", "t_hsk_002_07")):
+            with self.subTest(fault=fault, test=test):
+                self.assert_detected(fault, "uml-project", test, api=3, file_path="C:/work/demo.mdzip",
+                                     switches=("save_project",) if fault == "says_nothing_is_on" else ())
+
     # ---- Phase 4a (api_version 4)
     PHASE4 = {
         "partial_move": "t_dgm_006_03",

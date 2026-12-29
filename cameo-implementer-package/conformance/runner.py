@@ -4,6 +4,8 @@ import os
 import unittest
 from unittest import mock
 
+from contract_constants import SWITCHES
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -33,10 +35,10 @@ def named(suite, part):
     return found
 
 
-def run_against(url, scenario, api=1, suite_id=None, pattern="test_*.py", only=""):
+def run_against(url, scenario, api=1, suite_id=None, pattern="test_*.py", only="", switches=SWITCHES):
     """Every test of the suite, or of the files that match, or with this in the name, against a disposable target; returns the Recorder."""
     env = {"CAMEO_CONFORMANCE_URL": url, "CAMEO_CONFORMANCE_SCENARIO": scenario,
            "CAMEO_CONFORMANCE_DISPOSABLE": "yes", "CAMEO_CONFORMANCE_API": str(api),
-           "CAMEO_CONFORMANCE_SUITE_ID": suite_id or ""}
+           "CAMEO_CONFORMANCE_SUITE_ID": suite_id or "", "CAMEO_CONFORMANCE_SWITCHES": ",".join(switches)}
     with mock.patch.dict(os.environ, env):
         return unittest.TextTestRunner(stream=io.StringIO(), resultclass=Recorder, verbosity=0).run(named(discover(pattern), only))

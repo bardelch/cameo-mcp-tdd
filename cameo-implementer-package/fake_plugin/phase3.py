@@ -7,11 +7,12 @@ stereotypes defined in the model, and deleting something that another element re
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES, PROTECTED_BY_RULE, PROTECTED_EXAMPLES,
-                                PROFILE_REQUEST_FIELDS, PROPERTIES, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
-                                REFERENCE_TYPES, SAVE_REQUEST_FIELDS, SPECIFICATION_REQUEST_FIELDS,
+                                PLAIN_TIME_RE, PROFILE_REQUEST_FIELDS, PROPERTIES, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
+                                REFERENCE_TYPES, RUNNABLE_TEXT, SAVE_PROJECT, SAVE_REQUEST_FIELDS, SPECIFICATION_REQUEST_FIELDS,
                                 STEREOTYPE_REQUEST_FIELDS, SYSML_TAGS, SYSML_TYPES, TRANSITION_NAME,
                                 TRANSITION_REQUEST_FIELDS, TREE_DEPTH_DEFAULT, TREE_DEPTH_MAX, TREE_REQUEST_FIELDS,
                                 TRIGGER_FIELDS, TRIGGER_KINDS, UNNAMED_TYPES)
@@ -27,6 +28,7 @@ PHASE3_FAULTS = (
     "new_requirement_loses_id", "list_tagged_values", "guard_left_behind", "list_documentation", "list_profile_bookkeeping",
     "apply_protected_stereotype", "edit_rules",
 )
+SWITCH_FAULTS = ("ignores_switches", "constraint_text_is_free", "any_time_is_plain", "previews_a_save_when_off", "says_nothing_is_on")
 Reply = Tuple[int, Dict[str, Any]]
 DEFAULTS = {"aggregation": "none", "lower": 1, "upper": 1, "is_abstract": False, "is_conjugated": False,
             "is_derived": False, "is_read_only": False, "metaclasses": [], "subject_ids": []}
@@ -148,6 +150,10 @@ def validate_behaviors(raw: bytes) -> Dict[str, Any]:
     return _something(body)
 
 
+def _is_plain_time(expression: str) -> bool:
+    return re.fullmatch(PLAIN_TIME_RE, expression) is not None
+
+
 def validate_tree(raw: bytes) -> Dict[str, Any]:
     body = _json_object(raw, TREE_REQUEST_FIELDS)
     _required_string(body, "root_id")
@@ -166,6 +172,11 @@ def _not_applicable(element: Dict[str, Any], name: str) -> ApiError:
 
 class Phase3Mixin:
     """Mixed into FakeModel, which owns properties, documentation, tags, transitions and behaviors."""
+
+    def _require_switch(self, name: str, needed: bool = True) -> None:
+        """G-025."""
+        if needed and name not in self.switches and "ignores_switches" not in self.faults:
+            raise ApiError("SWITCHED_OFF", f"{name} is off; only whoever starts Cameo can switch it on", {"switch": name})
 
     def _number(self, element_id: str) -> None:
         """CL-STR-001 B6: Cameo gives a new Requirement an Id of its own."""
@@ -219,6 +230,8 @@ class Phase3Mixin:
         body = validate_specification(raw, self.faults)
         with self.lock:
             self._require_project()
+            self._require_switch(RUNNABLE_TEXT, body.get("properties", {}).get("expression") is not None
+                                 and "constraint_text_is_free" not in self.faults)
             element = self._find(element_id)
             if "edit_rules" not in self.faults:
                 self._refuse_protected(element_id)                         # G-019
@@ -369,6 +382,10 @@ class Phase3Mixin:
         body = validate_transition(raw)
         with self.lock:
             self._require_project()
+            plain = lambda t: t["kind"] == "signal" or t["kind"] == "time" and (    # noqa: E731
+                "any_time_is_plain" in self.faults or _is_plain_time(t["expression"]))
+            self._require_switch(RUNNABLE_TEXT, body.get("guard") is not None or body.get("effect") is not None
+                                 or not all(plain(t) for t in body.get("triggers", [])))
             self._find(element_id)
             self._refuse_protected(element_id)                             # G-019
             transition = self._find_transition(element_id)
@@ -409,6 +426,7 @@ class Phase3Mixin:
         body = validate_behaviors(raw)
         with self.lock:
             self._require_project()
+            self._require_switch(RUNNABLE_TEXT, any(body.get(slot) is not None for slot in BEHAVIOR_SLOTS))
             self._find(element_id)
             self._refuse_protected(element_id)                             # G-019
             behaviors, state = self._behaviors(element_id), self.elements[element_id]["name"]
@@ -444,6 +462,7 @@ class Phase3Mixin:
         allow_write = _boolean(_json_object(raw, SAVE_REQUEST_FIELDS), "allow_write")
         with self.lock:
             self._require_project()
+            self._require_switch(SAVE_PROJECT, allow_write or "previews_a_save_when_off" not in self.faults)
             if self.file_path is None:
                 raise ApiError("PROJECT_NOT_SAVABLE", "the project has no file", {"reason": "no_file"})
             if allow_write or "save_without_guard" in self.faults:

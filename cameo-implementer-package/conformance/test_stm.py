@@ -56,7 +56,7 @@ class TransitionTests(MachineCase):
                 self.assert_error(self.relate(type="Transition", source_id=source, target_id=target), "INVALID_ENDPOINTS", details={
                     "type": "Transition", "source_type": types[0], "target_type": types[1], "reason": reason})
 
-    @needs(*OPEN, mutates=True, api=3)
+    @needs(*OPEN, mutates=True, api=3, on="runnable_text")
     def test_t_stm_001_03_triggers_guard_and_effect(self):
         pkg, _, _, _, idle, running = self.machine()
         signal = self.create_ok("Signal", "Go", pkg)["id"]
@@ -76,7 +76,7 @@ class TransitionTests(MachineCase):
         cleared = self.assert_ok(self.set_transition(rel, triggers=[], guard=None, effect=None))
         self.assertEqual((cleared["triggers"], cleared["guard"], cleared["effect"]), ([], None, None))
 
-    @needs(*OPEN, mutates=True, api=3)
+    @needs(*OPEN, mutates=True, api=3, on="runnable_text")
     def test_t_stm_001_06_an_old_guard_is_deleted(self):
         pkg, _, _, _, idle, running = self.machine()
         rel = self.transition(idle, running)["id"]
@@ -85,7 +85,7 @@ class TransitionTests(MachineCase):
             items = self.assert_ok(self.post("/api/v1/elements/tree", {"root_id": pkg, "depth": 10}))["items"]
             self.assertLessEqual(sum(i["type"] == "Constraint" for i in items), most, f"after setting the guard to {guard!r}")
 
-    @needs(*OPEN, mutates=True, api=3)
+    @needs(*OPEN, mutates=True, api=3, on="runnable_text")
     def test_t_stm_001_04_refused_changes(self):
         pkg, _, _, _, idle, running = self.machine()
         rel = self.transition(idle, running)["id"]
@@ -116,7 +116,7 @@ class TransitionTests(MachineCase):
 
 
 class BehaviorTests(MachineCase):
-    @needs(*OPEN, mutates=True, api=3)
+    @needs(*OPEN, mutates=True, api=3, on="runnable_text")
     def test_t_stm_002_01_entry_do_and_exit(self):
         idle = self.machine()[4]
         self.assertEqual(self.assert_ok(self.behaviors(idle)), {"id": idle, "entry": None, "do": None, "exit": None})
@@ -179,14 +179,14 @@ class SaveTests(ConformanceCase):
     def file_path(self):
         return self.assert_ok(self.get("/api/v1/project"))["file_path"]
 
-    @needs(*OPEN, mutates=True, api=3)
+    @needs(*OPEN, mutates=True, api=3, on="save_project")
     def test_t_prj_002_01_a_project_without_a_file_cannot_be_saved(self):
         if self.file_path() is not None:
             self.skipTest("this project has a file")
         for body in ({}, {"allow_write": True}):
             self.assert_error(self.post(SAVE, body), "PROJECT_NOT_SAVABLE", details={"reason": "no_file"})
 
-    @needs(*OPEN, mutates=True, api=3)
+    @needs(*OPEN, mutates=True, api=3, on="save_project")
     def test_t_prj_002_02_preview_then_save(self):
         path = self.file_path()
         if path is None:
@@ -207,7 +207,7 @@ class SaveTests(ConformanceCase):
 
 
 class PhaseThreeEndToEnd(MachineCase):
-    @needs("sysml-project", mutates=True, api=3)
+    @needs("sysml-project", mutates=True, api=3, on="runnable_text")
     def test_t_ph3_001_requirement_and_state_machine(self):
         """The Phase 3 exit scenario (contract 5.1), without the save."""
         pkg, _, _, start, idle, running = self.machine()

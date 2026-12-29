@@ -17,15 +17,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
-from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_5, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES,
+from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_3, API_VERSION_5, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT, REQUEST_ARRIVES_S, REQUESTS_MAX,
                                 MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
-                                SUPPORTED_TYPES, SYSML_TYPES, names_project)
+                                SUPPORTED_TYPES, SWITCHES, SYSML_TYPES, names_project)
 
 from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
                      _optional_string, _required_string, _take_project_id, _unmodeled)
 from .phase2 import PHASE2_FAULTS, PHASE2_ROUTES, Phase2Mixin
-from .phase3 import PHASE3_FAULTS, PHASE3_ROUTES, Phase3Mixin
+from .phase3 import PHASE3_FAULTS, PHASE3_ROUTES, SWITCH_FAULTS, Phase3Mixin
 from .phase4 import PHASE4_FAULTS, PHASE4_ROUTES, Phase4Mixin
 from .phase5 import PHASE5_FAULTS, PHASE5_ROUTES, Phase5Mixin
 
@@ -44,7 +44,7 @@ FAULTS = (
     "preview_token_optional", "preview_token_ignored", "preview_token_counts_only", "preview_token_from_shown",
     # v0.5
     "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
-) + PHASE2_FAULTS + PHASE3_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
+) + PHASE2_FAULTS + PHASE3_FAULTS + SWITCH_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
 
 # Only used by the type_filter_follows_subtyping fault.
 _CLASS_SUBTYPES = {"Block", "ConstraintBlock", "InterfaceBlock", "Requirement"}
@@ -96,7 +96,8 @@ def validate_delete(raw: bytes, faults: frozenset) -> Tuple[bool, Optional[str]]
 
 class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
     def __init__(self, scenario: str, faults: Iterable[str] = (), api_version: int = API_VERSION,
-                 file_path: Optional[str] = None, with_suite: bool = False) -> None:
+                 file_path: Optional[str] = None, with_suite: bool = False,
+                 switches: Iterable[str] = SWITCHES) -> None:
         if scenario not in SCENARIOS:
             raise ValueError(f"unknown scenario {scenario!r}; expected one of {SCENARIOS}")
         self.faults = frozenset(faults)
@@ -106,6 +107,7 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
         if api_version not in ROUTES_BY_API:
             raise ValueError(f"unknown api_version {api_version!r}")
         self.api_version = api_version
+        self.switches = frozenset(switches)                  # G-025: what is on; here everything, unless told otherwise
         self.file_path, self.unsaved = file_path, False
         self.scenario = scenario
         self.project_open = scenario != "no-project"
@@ -188,6 +190,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
                 "element_types": list(SUPPORTED_TYPES)}
         if self.api_version >= API_VERSION_2:
             data.update(relationship_types=list(RELATIONSHIP_TYPES_BY_API[self.api_version]), diagram_types=list(DIAGRAM_TYPES))
+        if self.api_version >= API_VERSION_3:
+            data["switches"] = {name: name in self.switches and "says_nothing_is_on" not in self.faults for name in SWITCHES}
         return _ok(data)
 
     # -- CL-PRJ-001
@@ -569,8 +573,9 @@ class _Handler(BaseHTTPRequestHandler):
 
 class FakePlugin:
     def __init__(self, scenario: str = "sysml-project", port: int = 0, faults: Iterable[str] = (),
-                 api_version: int = API_VERSION, file_path: Optional[str] = None, with_suite: bool = False) -> None:
-        self.model = FakeModel(scenario, faults, api_version, file_path, with_suite)
+                 api_version: int = API_VERSION, file_path: Optional[str] = None, with_suite: bool = False,
+                 switches: Iterable[str] = SWITCHES) -> None:
+        self.model = FakeModel(scenario, faults, api_version, file_path, with_suite, switches)
         host = "0.0.0.0" if "bind_all_interfaces" in self.model.faults else "127.0.0.1"  # A-004
         self._server = ThreadingHTTPServer((host, port), _Handler)
         self._server.model = self.model

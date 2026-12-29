@@ -183,8 +183,13 @@ ROUTES_V3 = ROUTES_V2 + (
     ("POST", "/api/v1/project/save"),
 )
 ROUTES_BY_API = {1: ROUTES_V1, 2: ROUTES_V2, 3: ROUTES_V3}
-CAPABILITIES_FIELDS_BY_API = {1: CAPABILITIES_FIELDS, 2: CAPABILITIES_FIELDS_V2, 3: CAPABILITIES_FIELDS_V2}
+CAPABILITIES_FIELDS_BY_API = {1: CAPABILITIES_FIELDS, 2: CAPABILITIES_FIELDS_V2, 3: CAPABILITIES_FIELDS_V2 + ("switches",)}
 RELATIONSHIP_TYPES_BY_API = {2: RELATIONSHIP_TYPES, 3: RELATIONSHIP_TYPES + ("Transition",)}
+# G-025: what is off until whoever starts Cameo switches it on, with the system property SWITCH_PROPERTY + name = "true".
+SAVE_PROJECT, RUNNABLE_TEXT = SWITCHES = ("save_project", "runnable_text")
+SWITCH_PROPERTY = "cameo.mcp.allow."
+# The only expression of a time trigger that needs no switch: "after 5 s", "at 12:30", "2 min".
+PLAIN_TIME_RE = r"(?:(?:after|at) +)?[0-9][0-9.:-]*(?: *[A-Za-z]{1,12})?"
 
 SPECIFICATION_FIELDS = ("id", "type", "name", "documentation", "properties", "stereotypes")  # CL-SPC-001
 SPECIFICATION_REQUEST_FIELDS = ("name", "documentation", "properties")                       # CL-SPC-002
@@ -255,7 +260,7 @@ ROUTES_V4 = ROUTES_V3 + (
     ("POST", "/api/v1/diagrams/{id}/display/query"),
 )
 ROUTES_BY_API[4] = ROUTES_V4
-CAPABILITIES_FIELDS_BY_API[4] = CAPABILITIES_FIELDS_V2
+CAPABILITIES_FIELDS_BY_API[4] = CAPABILITIES_FIELDS_BY_API[3]
 RELATIONSHIP_TYPES_BY_API[4] = RELATIONSHIP_TYPES_BY_API[3]
 # 5.6: from version 4 on, every path object also has its bend points, source to target, without the ends.
 PATH_FIELDS_BY_API = {2: PATH_FIELDS, 3: PATH_FIELDS, 4: PATH_FIELDS + ("points",)}
@@ -285,7 +290,7 @@ ROUTES_V5 = ROUTES_V4 + (
     ("POST", "/api/v1/validation/run"),
 )
 ROUTES_BY_API[5] = ROUTES_V5
-CAPABILITIES_FIELDS_BY_API[5] = CAPABILITIES_FIELDS_V2
+CAPABILITIES_FIELDS_BY_API[5] = CAPABILITIES_FIELDS_BY_API[3]
 PATH_FIELDS_BY_API[5] = PATH_FIELDS_BY_API[4]
 TRACE_TYPES = ("Satisfy", "Verify", "DeriveReqt", "Refine", "Trace", "Allocate")             # CL-REL-003
 FLOW_TYPES = ("ControlFlow", "ObjectFlow")                                                   # CL-REL-004
@@ -338,7 +343,7 @@ GRAPH_FIELDS = ("root_id", "nodes", "edges", "truncated")                       
 GRAPH_NODE_FIELDS = ("id", "type", "name", "distance")
 GRAPH_DEPTH_DEFAULT, GRAPH_DEPTH_MAX = 2, 5
 
-# G-002, G-012, G-015 to G-019
+# G-002, G-012, G-015 to G-019, G-025
 ERROR_STATUS = {
     "INVALID_REQUEST": 400,
     "UNSUPPORTED_TYPE": 400,
@@ -365,6 +370,7 @@ ERROR_STATUS = {
     "NOT_APPLICABLE": 422,
     "INVALID_VALUE": 422,
     "PROTECTED_STEREOTYPE": 422,               # G-019, from Phase 1 on
+    "SWITCHED_OFF": 403,                       # G-025, from Phase 3 on
     "PRESENTATION_NOT_FOUND": 404,             # Phase 4a (G-017)
     "IMAGE_TOO_LARGE": 422,
     "SUITE_NOT_FOUND": 404,                    # Phase 5 (G-018)

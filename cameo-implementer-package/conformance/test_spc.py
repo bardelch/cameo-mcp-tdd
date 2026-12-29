@@ -86,7 +86,7 @@ class SpecificationTests(ConformanceCase):
                 self.assert_error(self.set_spec(prop, name="changed", documentation="changed", properties=properties), code, details)
                 self.assertEqual(self.specification(prop), before)
 
-    @needs(*OPEN, mutates=True, api=3)
+    @needs(*OPEN, mutates=True, api=3, on="runnable_text")
     def test_t_spc_002_04_references_text_and_metaclasses(self):
         pkg, cls, _ = self.attribute()
         case = self.create_ok("UseCase", "U", pkg)["id"]

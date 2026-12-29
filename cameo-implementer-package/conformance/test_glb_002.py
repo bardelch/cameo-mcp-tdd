@@ -1,7 +1,7 @@
 """G-019: a client cannot make Cameo run text it supplies, by way of validation rules or customizations."""
-from contract_constants import PROTECTED_EXAMPLES
+from contract_constants import PROTECTED_EXAMPLES, RUNNABLE_TEXT
 
-from .base import ConformanceCase, declared_suite, needs
+from .base import ConformanceCase, declared_suite, declared_switches, needs
 
 OPEN = ("uml-project", "sysml-project")
 
@@ -52,7 +52,9 @@ class ProtectedStereotypeTests(ConformanceCase):
         self.assertTrue(rules, "the suite holds no element with validationRule")
         rule = rules[0]["id"]
         before = self.specification(rule)
-        for resp in (self.set_spec(rule, properties={"expression": "true"}), self.set_spec(rule, name="Renamed"),
+        if RUNNABLE_TEXT in declared_switches():             # else that is refused first (G-025)
+            self.refused(self.set_spec(rule, properties={"expression": "true"}), "validationRule", rule)
+        for resp in (self.set_spec(rule, name="Renamed"), self.set_spec(rule, properties={"expression": None}),
                      self.stereotype(rule, stereotype="validationRule", values={"severity": "info"})):
             self.refused(resp, "validationRule", rule)
         self.refused(self.set_spec(suite, documentation="x"), "validationSuite", suite)

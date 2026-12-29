@@ -8,6 +8,9 @@ Mutation:  CAMEO_CONFORMANCE_DISPOSABLE yes   (required by tests that create ele
 Suite:     CAMEO_CONFORMANCE_SUITE_ID   optional: the ID of a validation suite, made by hand in the open project, that
                                         holds at least one rule (G-019)
 
+Switches:  CAMEO_CONFORMANCE_SWITCHES   optional, from version 3 on: what is switched on in the target (G-025), separated by
+                                        commas: save_project, runnable_text
+
 Tests that need a different scenario are skipped, never faked. Run the suite once
 per scenario to cover everything.
 """
@@ -16,7 +19,7 @@ import socket
 import unittest
 from typing import Any, Dict, Optional
 
-from contract_constants import ERROR_STATUS, names_project
+from contract_constants import ERROR_STATUS, SWITCHES, names_project
 
 from . import client
 
@@ -36,6 +39,12 @@ def declared_api() -> int:
 
 def declared_suite() -> str:
     return os.environ.get("CAMEO_CONFORMANCE_SUITE_ID", "")
+
+
+def declared_switches() -> frozenset:
+    found = frozenset(filter(None, os.environ.get("CAMEO_CONFORMANCE_SWITCHES", "").split(",")))
+    assert found <= set(SWITCHES), f"CAMEO_CONFORMANCE_SWITCHES knows only {', '.join(SWITCHES)}"
+    return found
 
 
 def disposable_confirmed() -> bool:
@@ -59,12 +68,14 @@ def non_loopback_ip() -> Optional[str]:
         return None
 
 
-def needs(*scenarios: str, mutates: bool = False, api: int = 1):
-    """Declare which scenarios a test can run in, whether it creates model elements, and the lowest api_version."""
+def needs(*scenarios: str, mutates: bool = False, api: int = 1, on: str = "", off: str = ""):
+    """Declare which scenarios a test can run in, whether it creates model elements, the lowest api_version, and a switch
+    (G-025) that must be on, or off."""
     def decorate(fn):
         fn.conformance_needs = scenarios
         fn.conformance_mutates = mutates
         fn.conformance_api = api
+        fn.conformance_on, fn.conformance_off = on, off
         return fn
     return decorate
 
@@ -80,6 +91,11 @@ class ConformanceCase(unittest.TestCase):
         wanted = getattr(method, "conformance_needs", ())
         if wanted and declared_scenario() not in wanted:
             self.skipTest(f"needs scenario {' or '.join(wanted)}; target declares {declared_scenario() or 'none'}")
+        on, off = getattr(method, "conformance_on", ""), getattr(method, "conformance_off", "")
+        if on and on not in declared_switches():
+            self.skipTest(f"needs {on} switched on: see CAMEO_CONFORMANCE_SWITCHES")
+        if off and off in declared_switches():
+            self.skipTest(f"needs {off} switched off")
         if getattr(method, "conformance_mutates", False) and not disposable_confirmed():
             self.skipTest("creates elements: set CAMEO_CONFORMANCE_DISPOSABLE=yes and use a disposable project")
 
