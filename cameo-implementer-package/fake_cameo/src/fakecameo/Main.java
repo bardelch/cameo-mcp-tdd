@@ -77,6 +77,12 @@ public final class Main {
             case "release":
                 World.release();
                 break;
+            case "fail-close":
+                if (!java.util.List.of("open", "closed", "rolled-back").contains(command[1])) {
+                    throw new IllegalArgumentException("fail-close open, closed or rolled-back");
+                }
+                World.failClose(command[1]);
+                break;
             case "fail-edit":
                 World.failEdit(Integer.parseInt(command[1]));
                 break;

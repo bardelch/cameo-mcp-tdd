@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import uuid
 from typing import Any, Dict, Iterable, Tuple
 
@@ -39,7 +40,18 @@ def _invalid(reason: str, field: str = None) -> ApiError:
 
 # ---------------------------------------------------------------- validation (G-014)
 
-def _json_object(raw: bytes, allowed: Iterable[str]) -> Dict[str, Any]:
+_NOT_XML = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+
+def _storable(value: Any) -> bool:
+    """G-022: only what XML 1.0 can hold, because Cameo saves a project as XML."""
+    if isinstance(value, dict):
+        return all(_storable(k) and _storable(v) for k, v in value.items())
+    if isinstance(value, list):
+        return all(map(_storable, value))
+    return not isinstance(value, str) or not _NOT_XML.search(value)
+
+
+def _json_object(raw: bytes, allowed: Iterable[str], faults: frozenset = frozenset()) -> Dict[str, Any]:
     """Body must be a JSON object; the alphabetically first unknown field is reported (G-014)."""
     try:
         body = json.loads(raw.decode("utf-8"))
@@ -47,6 +59,9 @@ def _json_object(raw: bytes, allowed: Iterable[str]) -> Dict[str, Any]:
         raise _invalid("not_a_json_object")
     if not isinstance(body, dict):
         raise _invalid("not_a_json_object")
+    checked = [v for v in body.values() if isinstance(v, str)] if "flat_character_check" in faults else body
+    if "any_character" not in faults and not _storable(checked):
+        raise _invalid("invalid_character")
     unknown = sorted(k for k in body if k not in allowed)
     if unknown:
         raise _invalid("unknown", unknown[0])

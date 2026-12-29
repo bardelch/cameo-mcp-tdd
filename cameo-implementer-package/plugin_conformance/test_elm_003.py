@@ -111,3 +111,15 @@ class DeleteTests(PluginCase):
         self.assertEqual([(s["outcome"], s["all_on_edt"]) for s in new], [("closed", True)])
         self.assertNotIn("P", self.names(after))
         self.assertEqual(cameo.command("undo")["elements"], before["elements"])
+
+    def test_t_elm_003_13_a_failed_close_leaves_everything(self):
+        """B5, G-006: as for a create (T-ELM-001-23)."""
+        cameo = self.launch()
+        path = self.delete_path(self.tree())
+        for how in ("open", "closed", "rolled-back"):
+            with self.subTest(session=how):
+                before = cameo.state()
+                cameo.command("fail-close", how)
+                self.assert_error(self.post(path, {"allow_write": True}), "INTERNAL_ERROR")
+                self.assert_untouched(before, cameo.state())
+        self.assertEqual(self.assert_ok(self.post(path, {"allow_write": True}))["deleted_count"], 4)

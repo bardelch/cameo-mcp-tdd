@@ -35,7 +35,7 @@ FAULTS = (
     "capabilities_missing_route", "decode_before_split", "template_shadows_literal",
     "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
-    "any_content_type", "any_host", "host_by_prefix", "any_size", "declared_size_only",
+    "any_content_type", "any_host", "host_by_prefix", "any_size", "declared_size_only", "any_character", "flat_character_check",
     # v0.5
     "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
 ) + PHASE2_FAULTS + PHASE3_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
@@ -47,7 +47,7 @@ _CLASS_SUBTYPES = {"Block", "ConstraintBlock", "InterfaceBlock", "Requirement"}
 def validate_create(raw: bytes, api_version: int = 1, faults: frozenset = frozenset()) -> Dict[str, Any]:
     """CL-ELM-001 B10: object, unknown field, then type/name/parent_id (missing, wrong_type, blank),
     then metaclasses."""
-    body = _json_object(raw, REQUEST_FIELDS)
+    body = _json_object(raw, REQUEST_FIELDS, faults)
     for field in ("type", "name", "parent_id"):
         _required_string(body, field)
     if "metaclasses" in body:

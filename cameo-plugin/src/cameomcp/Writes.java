@@ -17,6 +17,7 @@ import com.nomagic.uml2.impl.ElementsFactory;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 /** The routes that change the model. Every method here runs on the EDT, in one session (G-004). */
 final class Writes {
@@ -68,8 +69,10 @@ final class Writes {
 
         openSession(model, "MCP create " + type);
         boolean closed = false;
+        Element made = null;
         try {
             Element element = make(model.project.getElementsFactory(), type);
+            made = element;
             if (element instanceof NamedElement named) {
                 named.setName(request.name());
             }
@@ -98,8 +101,21 @@ final class Writes {
         } finally {
             // A create only adds, so cancelling restores the model exactly (G-006).
             if (!closed) {
-                SessionManager.getInstance().cancelSession(model.project);
+                String id = made == null ? null : made.getID();
+                takeBack(model, () -> id != null && model.project.getElementByID(id) != null);
             }
+        }
+    }
+
+    /**
+     * After a failure while a session was open or closing. A close that threw may still have closed the session, and
+     * then only an undo helps; but only if the change is really there, or it would take back the user's own last step.
+     */
+    private static void takeBack(Model model, BooleanSupplier changeIsThere) {
+        if (SessionManager.getInstance().isSessionCreated(model.project)) {
+            SessionManager.getInstance().cancelSession(model.project);
+        } else if (changeIsThere.getAsBoolean()) {
+            model.project.getCommandHistory().undo();
         }
     }
 
@@ -167,7 +183,7 @@ final class Writes {
         } catch (ReadOnlyElementException e) {
             throw ApiError.readOnly(id);
         } finally {
-            closeDeletion(model, removed);
+            closeDeletion(model, removed, ids);
         }
         return Json.object("preview", false, "deleted_count",
                 (int) ids.stream().filter(gone -> model.project.getElementByID(gone) == null).count());
@@ -177,15 +193,14 @@ final class Writes {
      * A removal is never cancelled, which would lose shapes for good. A failed one is closed and then undone
      * (G-006). Cancelling is the last resort when the session cannot be closed at all.
      */
-    private static void closeDeletion(Model model, boolean succeeded) {
-        SessionManager sessions = SessionManager.getInstance();
+    private static void closeDeletion(Model model, boolean succeeded, List<String> ids) {
         boolean closed = false;
         try {
-            sessions.closeSession(model.project);
+            SessionManager.getInstance().closeSession(model.project);
             closed = true;
         } finally {
-            if (!closed && sessions.isSessionCreated(model.project)) {
-                sessions.cancelSession(model.project);
+            if (!closed) {
+                takeBack(model, () -> ids.stream().anyMatch(id -> model.project.getElementByID(id) == null));
             }
         }
         if (!succeeded) {

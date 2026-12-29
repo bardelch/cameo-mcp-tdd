@@ -18,6 +18,8 @@ FAULTS = {
     "trusts_the_profile_name": ELM1 + "test_t_elm_001_18_only_sysml_s_own_stereotype_counts",
     "failure_leaves_session_open": ELM1 + "test_t_elm_001_05_a_failure_midway_leaves_nothing",
     "failure_is_committed": ELM1 + "test_t_elm_001_05_a_failure_midway_leaves_nothing",
+    "failed_close_is_kept": ELM1 + "test_t_elm_001_23_a_failed_close_leaves_nothing",
+    "failed_close_always_undone": ELM3 + "test_t_elm_003_13_a_failed_close_leaves_everything",
     "region_in_a_second_session": ELM1 + "test_t_elm_001_06_one_session_per_request",
     "write_off_edt": ELM1 + "test_t_elm_001_06_one_session_per_request",
     "late_write_still_runs": ELM1 + "test_t_elm_001_13_a_write_that_cannot_start_never_runs",

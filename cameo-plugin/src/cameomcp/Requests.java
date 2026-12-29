@@ -29,6 +29,9 @@ final class Requests {
         if (!(value instanceof Map<?, ?> map)) {
             throw ApiError.invalid("not_a_json_object");
         }
+        if (!isStorable(map)) {
+            throw ApiError.invalid("invalid_character");
+        }
         TreeSet<String> unknown = new TreeSet<>(Model::codePointOrder);
         for (Object key : map.keySet()) {
             if (!fields.contains((String) key)) {
@@ -39,6 +42,18 @@ final class Requests {
             throw ApiError.invalid(unknown.first(), "unknown");
         }
         return map;
+    }
+
+    /** G-022: only what XML 1.0 can hold, because Cameo saves a project as XML. */
+    private static boolean isStorable(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            return map.entrySet().stream().allMatch(e -> isStorable(e.getKey()) && isStorable(e.getValue()));
+        }
+        if (value instanceof List<?> list) {
+            return list.stream().allMatch(Requests::isStorable);
+        }
+        return !(value instanceof String text) || text.codePoints().allMatch(c -> c == '\t' || c == '\n' || c == '\r'
+                || c >= 0x20 && c < 0xD800 || c >= 0xE000 && c < 0xFFFE || c >= 0x10000);
     }
 
     private static boolean isBlank(String text) {

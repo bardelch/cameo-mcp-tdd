@@ -2,6 +2,7 @@ package testplugin;
 
 import com.nomagic.magicdraw.core.Project;
 import com.nomagic.magicdraw.openapi.uml.SessionManager;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -54,17 +55,28 @@ final class Writes {
         }
         sessions.createSession(project, "Cameo MCP Bridge");
         boolean finished = false;
+        T result = null;
         try {
-            T result = work.call();
+            result = work.call();
             sessions.closeSession(project);
             finished = true;
             return result;
         } finally {
             if (!finished && Faults.on("failure_is_committed")) {
                 sessions.closeSession(project);
-            } else if (!finished && !Faults.on("failure_leaves_session_open")) {
-                sessions.cancelSession(project);
+            } else if (!finished && sessions.isSessionCreated(project)) {
+                if (!Faults.on("failure_leaves_session_open")) {
+                    sessions.cancelSession(project);
+                }
+            } else if (!finished && (happened(project, result) && !Faults.on("failed_close_is_kept") || Faults.on("failed_close_always_undone"))) {
+                project.getCommandHistory().undo();
             }
         }
+    }
+
+    /** After a close that threw (G-006): the work gives a new element, or the ID of a deleted one. */
+    private static boolean happened(Project project, Object result) {
+        return result instanceof Element ? project.getElementByID(((Element) result).getID()) != null
+                : result instanceof String && project.getElementByID((String) result) == null;
     }
 }

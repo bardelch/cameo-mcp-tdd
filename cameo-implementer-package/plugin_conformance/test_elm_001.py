@@ -63,6 +63,18 @@ class CreateTests(PluginCase):
             else:
                 self.fail(f"a create of a {type_} made {MOST_EDITS} changes or more")
 
+    def test_t_elm_001_23_a_failed_close_leaves_nothing(self):
+        """G-006: whatever the failed close did with the session. An undo too many would take back the user's own last step."""
+        cameo = self.launch()
+        self.assert_ok(self.create("Package", "The user's own last step"))
+        for how in ("open", "closed", "rolled-back"):
+            with self.subTest(session=how):
+                before = cameo.state()
+                cameo.command("fail-close", how)
+                self.assert_error(self.create("Class", "Failed"), "INTERNAL_ERROR")
+                self.assert_untouched(before, cameo.state())
+        self.assert_ok(self.create("Class", "Works again"))
+
     def test_t_elm_001_06_one_session_per_request(self):
         """B3, G-004: one session, on the user interface thread, and one undo takes the whole creation back."""
         cameo = self.launch()

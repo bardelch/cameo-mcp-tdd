@@ -53,6 +53,7 @@ public final class World {
     private static final List<String> NOT_MODELED = new ArrayList<>();
 
     private static int failAt;                   // the n-th edit from now throws; 0 is off
+    private static String failClose;
     private static boolean holdNextEdit;
     private static String held;                  // "edt" or "edit" while something is held, else null
     private static CountDownLatch release = new CountDownLatch(0);
@@ -223,10 +224,22 @@ public final class World {
     public static void closeSession(Project of) {
         synchronized (LOCK) {
             mustBeOpen(of);
+            String failure = failClose;
+            failClose = null;
+            if ("open".equals(failure)) {
+                throw new IllegalStateException("fake Cameo: this close was told to fail");
+            }
             if (session != null) {
                 atClose();
             }
-            HISTORY.push(end(of, "closed").undo);
+            if ("rolled-back".equals(failure)) {
+                revert(end(of, "cancelled").undo);
+            } else {
+                HISTORY.push(end(of, "closed").undo);
+            }
+            if (failure != null) {
+                throw new IllegalStateException("fake Cameo: this close was told to fail");
+            }
         }
     }
 
@@ -621,6 +634,13 @@ public final class World {
             NOT_MODELED.add(what);
         }
         return new NotModeled(what);
+    }
+
+    /** The next close throws, and leaves the session open, closed or rolled back. */
+    static void failClose(String how) {
+        synchronized (LOCK) {
+            failClose = how;
+        }
     }
 
     static void failEdit(int n) {

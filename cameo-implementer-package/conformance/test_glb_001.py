@@ -53,6 +53,25 @@ class EnvelopeAndRoutingTests(ConformanceCase):
             with self.subTest(host=right):
                 self.assert_ok(send(right))
 
+    @needs()
+    def test_t_glb_001_08_only_characters_that_xml_can_hold(self):
+        """G-022: Cameo saves a project as XML, which cannot hold the others. They are refused wherever they are in a body."""
+        def send(text, path="/api/v1/elements"):
+            body = '{"type": "Class", "name": "a%sb", "parent_id": "no-such-parent"}' % text
+            return client.request(target_url(), "POST", path, raw_body=body.encode())
+
+        for wrong in ("\\u0000", "\\u0001", "\\u000b", "\\u001f", "\\ud800", "\\udc00x", "\\ufffe", "\\uffff"):
+            with self.subTest(refused=wrong):
+                self.assert_error(send(wrong), "INVALID_REQUEST", details={"reason": "invalid_character"})
+        self.assert_error(send("\\u0000", "/api/v1/elements/query"), "INVALID_REQUEST", details={"reason": "invalid_character"})
+        for raw in (b'{"z\\u0000": 1}', b'{"unknown": [{"deep": "\\u0000"}]}'):
+            with self.subTest(refused=raw):
+                self.assert_error(client.request(target_url(), "POST", "/api/v1/elements", raw_body=raw), "INVALID_REQUEST",
+                                  details={"reason": "invalid_character"})
+        for right in ("\\t", "\\n", "\\r", "\\u007f", "\\ud7ff", "\\ue000", "\\ufffd", "\\ud83d\\ude00", "\U0001f600"):
+            with self.subTest(accepted=right):
+                self.assertIn(send(right).body["error"]["code"], ("NO_ACTIVE_PROJECT", "PARENT_NOT_FOUND"))
+
     def send_body(self, headers, chunks=()):
         """A request whose size is declared or not, as the headers say; the body may be missing."""
         connection = http.client.HTTPConnection(urlsplit(target_url()).netloc, timeout=15)

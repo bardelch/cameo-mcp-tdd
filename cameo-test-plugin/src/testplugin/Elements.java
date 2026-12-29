@@ -74,6 +74,9 @@ final class Elements {
             if (!(parsed instanceof Map)) {
                 throw ApiError.invalid("not_a_json_object");
             }
+            if (!storable(parsed)) {
+                throw ApiError.invalid("invalid_character");
+            }
             body = new LinkedHashMap<>();
             ((Map<?, ?>) parsed).forEach((k, v) -> body.put((String) k, v));
             TreeSet<String> unknown = new TreeSet<>(body.keySet());
@@ -81,6 +84,18 @@ final class Elements {
             if (!unknown.isEmpty()) {
                 throw ApiError.invalid("unknown", unknown.first());
             }
+        }
+
+        /** G-022 */
+        private static boolean storable(Object value) {
+            if (value instanceof Map) {
+                return storable(new ArrayList<>(((Map<?, ?>) value).keySet())) && storable(new ArrayList<>(((Map<?, ?>) value).values()));
+            }
+            if (value instanceof List) {
+                return ((List<?>) value).stream().allMatch(Request::storable);
+            }
+            return !(value instanceof String) || ((String) value).codePoints().noneMatch(c -> c < 0x20 && "\t\n\r".indexOf(c) < 0
+                    || c >= 0xD800 && c <= 0xDFFF || c == 0xFFFE || c == 0xFFFF);
         }
 
         String text(String field, boolean required) {
@@ -399,8 +414,9 @@ final class Elements {
     }
 
     private static Object remove(Element e) throws ReadOnlyElementException {
+        String id = e.getID();
         ModelElementsManager.getInstance().removeElement(e);
-        return null;
+        return id;
     }
 
     /** CL-ELM-003 B2, B3 and B9: the target, what it owns, and what Cameo removes elsewhere, sorted by ID. */
