@@ -2,10 +2,16 @@ package fakecameo;
 
 import com.nomagic.magicdraw.core.Project;
 import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
+import com.nomagic.magicdraw.uml.BaseElement;
+import com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement;
+import com.nomagic.magicdraw.uml.symbols.PresentationElement;
+import com.nomagic.magicdraw.uml.symbols.paths.PathElement;
+import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
 import com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.Model;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
@@ -16,13 +22,17 @@ import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
+import java.awt.Point;
+import java.awt.Rectangle;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,8 +63,14 @@ public final class World {
     private static final Deque<List<Runnable>> HISTORY = new ArrayDeque<>();
     private static final List<String> NOT_MODELED = new ArrayList<>();
 
+    private static final Map<FakeElement, View> DRAWINGS = new LinkedHashMap<>();
+    private static View active;                  // the diagram in front
+    private static boolean cancelling;
+    private static String failDraw;              // the next shape or path: "null" or "vanishes"
+
     private static int failAt;                   // the n-th edit from now throws; 0 is off
     private static String failClose;
+    private static int failCloseAt;
     private static boolean holdNextEdit;
     private static String held;                  // "edt" or "edit" while something is held, else null
     private static CountDownLatch release = new CountDownLatch(0);
@@ -67,6 +83,8 @@ public final class World {
         final String name;
         final boolean openedOnEdt = SwingUtilities.isEventDispatchThread();
         final List<Runnable> undo = new ArrayList<>();
+        final Set<FakeElement> removed = new HashSet<>();
+        final Set<View> vanishing = new HashSet<>();
         int edits;
         int editsOffEdt;
         String outcome = "open";
@@ -176,6 +194,8 @@ public final class World {
             FakeElement library = attach(Package.class, "Library", root);
             attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, "Library base", library);
             attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, "Library part", library);
+            FakeElement diagram = attach(Diagram.class, "Library diagram", library);
+            DRAWINGS.put(diagram, View.diagram(newId(), diagram, BDD));
         }
     }
 
@@ -218,10 +238,20 @@ public final class World {
         return (Package) root.self;
     }
 
-    public static Element byId(String id) {
+    public static BaseElement byId(String id) {
         synchronized (LOCK) {
             FakeElement e = BY_ID.get(id);
-            return e != null && inModel(e) ? e.self : null;
+            if (e != null && inModel(e)) {
+                return e.self;
+            }
+            for (View drawing : drawings()) {
+                for (View shown : drawing.children) {
+                    if (shown.id.equals(id)) {
+                        return shown.self;
+                    }
+                }
+            }
+            return null;
         }
     }
 
@@ -254,8 +284,8 @@ public final class World {
     public static void closeSession(Project of) {
         synchronized (LOCK) {
             mustBeOpen(of);
-            String failure = failClose;
-            failClose = null;
+            String failure = failClose != null && --failCloseAt == 0 ? failClose : null;
+            failClose = failure == null ? failClose : null;
             if ("open".equals(failure)) {
                 throw new IllegalStateException("fake Cameo: this close was told to fail");
             }
@@ -276,7 +306,16 @@ public final class World {
     /** P-SES-001: takes back what the session did and adds no undo step. */
     public static void cancelSession(Project of) {
         synchronized (LOCK) {
-            revert(end(of, "cancelled").undo);
+            Session ended = end(of, "cancelled");
+            cancelling = true;
+            try {
+                revert(ended.undo);
+            } finally {
+                cancelling = false;
+            }
+            for (View drawing : drawings()) {                             // P-ELM-018: the elements are back, their shapes are not
+                drawing.children.removeAll(orphans(drawing, ended.removed));
+            }
         }
     }
 
@@ -296,6 +335,25 @@ public final class World {
                     && isBlock(e.owner) && e.linked("type").stream().anyMatch(World::isBlock)) {     // P-REL-005
                 e.stereotypes.add(part);
                 did(() -> e.stereotypes.remove(part));
+            }
+        }
+        for (View drawing : drawings()) {
+            for (View lost : orphans(drawing, session.removed)) {         // P-DGM-004, P-REL-009: not before the session closes
+                eraseNow(lost);
+            }
+            for (View lost : List.copyOf(drawing.children)) {
+                if (session.vanishing.contains(lost)) {                   // P-DGM-022: no exception, and yet not there
+                    eraseNow(lost);
+                }
+            }
+            List<View> shapes = drawing.children.stream().filter(View::isShape).toList();
+            if (!drawing.settled && !shapes.isEmpty()) {                  // P-DGM-015, P-DGM-023: the frame pushes them
+                drawing.settled = true;
+                shapes.forEach(s -> s.bounds.translate(5, 5));
+                did(() -> {
+                    drawing.settled = false;
+                    shapes.forEach(s -> s.bounds.translate(-5, -5));
+                });
             }
         }
     }
@@ -401,9 +459,14 @@ public final class World {
         }
     }
 
-    private static FakeElement newElement(Class<? extends Element> type) {
+    static String newId() {
         String id = String.format("_2024x_2_fa4e001_%d_%06d_%04d", System.currentTimeMillis(), nextId * 7 % 1000000, nextId);
         nextId++;
+        return id;
+    }
+
+    private static FakeElement newElement(Class<? extends Element> type) {
+        String id = newId();
         FakeElement e = new FakeElement(type, id);
         BY_ID.put(id, e);
         return e;
@@ -540,6 +603,7 @@ public final class World {
                 throw new ReadOnlyElementException();                     // P-ELM-021
             }
             Set<FakeElement> gone = Deletion.of(e);
+            session.removed.addAll(gone);
             for (FakeElement typed : List.copyOf(BY_ID.values())) {       // P-ELM-018: it stays and has no type
                 List<FakeElement> type = typed.linked("type");
                 if (!gone.contains(typed) && !type.isEmpty() && gone.contains(type.get(0))) {
@@ -581,6 +645,328 @@ public final class World {
         if (e.attached) {
             throw notModeled(what + " of a used profile");
         }
+    }
+
+    // ------------------------------------------------------------------------------------------------ drawings
+
+    static final String BDD = "SysML Block Definition Diagram";
+    /** Accepted by the live Cameo (P-DGM-017), but what else they create is not modeled here. */
+    private static final List<String> OTHER_TYPES = List.of("SysML Package Diagram", "Package Diagram", "SysML Internal Block Diagram",
+            "Requirement Diagram", "SysML Parametric Diagram", "SysML Use Case Diagram", "Use Case Diagram", "SysML Activity Diagram",
+            "Activity Diagram", "SysML State Machine Diagram", "State Machine Diagram", "SysML Sequence Diagram", "Sequence Diagram",
+            "Class Diagram", "Content Diagram", "Relation Map Diagram", "Generic Table", "Requirement Table", "Satisfy Requirement Matrix");
+    private static final Set<String> DRAWN = Set.of("Activity", "Actor", "Class", "Comment", "Component", "DataType", "Enumeration", "Interface",
+            "Package", "Property", "Signal", "StateMachine", "UseCase");                          // P-DGM-019
+    private static final Set<String> NOT_DRAWN = Set.of("Constraint", "Operation");
+    private static final Set<String> LINES = Set.of("Generalization", "Association", "Abstraction");
+
+    /** The diagrams that are in the model. */
+    private static List<View> drawings() {
+        return DRAWINGS.values().stream().filter(d -> inModel(d.element)).toList();
+    }
+
+    public static Collection<DiagramPresentationElement> diagrams() {
+        synchronized (LOCK) {
+            return drawings().stream().map(d -> (DiagramPresentationElement) d.self).toList();
+        }
+    }
+
+    public static DiagramPresentationElement diagramOf(Diagram diagram) {
+        synchronized (LOCK) {
+            View found = DRAWINGS.get(FakeElement.of(diagram));
+            return found == null || !inModel(found.element) ? null : (DiagramPresentationElement) found.self;
+        }
+    }
+
+    public static DiagramPresentationElement activeDiagram() {
+        synchronized (LOCK) {
+            return active == null ? null : (DiagramPresentationElement) active.self;
+        }
+    }
+
+    public static Diagram createDiagram(String type, Element parent, boolean open) throws ReadOnlyElementException {
+        beforeEdit("createDiagram");
+        synchronized (LOCK) {
+            FakeElement p = FakeElement.of(parent);
+            if (p == null || !inModel(p)) {
+                throw notModeled("createDiagram with a null, or under a parent outside the model");
+            }
+            if (OTHER_TYPES.contains(type)) {
+                throw notModeled("a " + type);
+            }
+            if (!type.equals(BDD)) {
+                throw new IllegalArgumentException();                     // P-DGM-001
+            }
+            if (p.attached) {
+                throw new ReadOnlyElementException();
+            }
+            if (find("Block", "SysML") == null) {
+                throw notModeled("a SysML diagram in a project without SysML, which loads SysML into it for good (P-DGM-001)");
+            }
+            if (!List.of("Model", "Package", "Class", "Interface", "Activity", "StateMachine").contains(p.kind)) {
+                throw notModeled("a BDD under a " + p.kind + " (not probed)");
+            }
+            FakeElement e = plant(Diagram.class, p.name, p);              // P-DGM-017: it takes the parent's name
+            for (int i = 0; i < 4; i++) {
+                plant(StringTaggedValue.class, "", e);                    // P-DGM-001
+            }
+            did(() -> {
+                p.children.remove(e);
+                e.owner = null;
+            });
+            View made = View.diagram(newId(), e, type);
+            DRAWINGS.put(e, made);
+            if (open) {
+                active = made;
+            }
+            return (Diagram) e.self;
+        }
+    }
+
+    private static View viewOf(PresentationElement of) {
+        for (View drawing : DRAWINGS.values()) {
+            if (drawing.self == of) {
+                return drawing;
+            }
+            for (View shown : drawing.children) {
+                if (shown.self == of) {
+                    return shown;
+                }
+            }
+        }
+        throw notModeled("a presentation element that is null, nested, or not on a diagram any more");
+    }
+
+    private static View editable(PresentationElement of) throws ReadOnlyElementException {
+        View view = viewOf(of);
+        if (!inModel(view.root().element)) {
+            throw notModeled("drawing on a diagram that is not in the model");
+        }
+        if (view.root().element.attached) {
+            throw new ReadOnlyElementException();
+        }
+        if (!view.root().loaded) {
+            throw notModeled("drawing on a diagram without ensureLoaded()");
+        }
+        return view;
+    }
+
+    public static ShapeElement createShape(Element element, PresentationElement parent, boolean lines, Point at) throws ReadOnlyElementException {
+        beforeEdit("createShapeElement");
+        synchronized (LOCK) {
+            View drawing = editable(parent);
+            FakeElement e = FakeElement.of(element);
+            if (drawing.parent != null || e == null || !inModel(e)) {
+                throw notModeled("a shape inside a shape, or for an element outside the model");
+            }
+            String mode = failDraw;
+            failDraw = null;
+            if (NOT_DRAWN.contains(e.kind) || "null".equals(mode)) {
+                return null;                                              // P-DGM-019
+            }
+            if (!DRAWN.contains(e.kind)) {
+                throw notModeled("a shape for a " + e.kind + " (not probed)");
+            }
+            Rectangle place = new Rectangle(at == null ? new Point(0, 0) : at);
+            place.setSize(smallest(e));
+            View made = drawing.child(newId(), e, "shape", place);
+            did(() -> drawing.children.remove(made));
+            if ("vanishes".equals(mode)) {
+                session.vanishing.add(made);
+            }
+            if (lines) {                                                  // P-DGM-013: also a second time
+                for (FakeElement line : List.copyOf(BY_ID.values())) {
+                    if (LINES.contains(line.kind) && inModel(line) && (endOf(line, true) == e || endOf(line, false) == e)) {
+                        View client = shapeOf(drawing, endOf(line, true));
+                        View supplier = shapeOf(drawing, endOf(line, false));
+                        if (client != null && supplier != null) {
+                            draw(drawing, line, client, supplier);
+                        }
+                    }
+                }
+            }
+            return (ShapeElement) made.self;
+        }
+    }
+
+    /** Invented, but for a short name: 44 by 33 (P-DGM-002). */
+    private static java.awt.Dimension smallest(FakeElement e) {
+        return new java.awt.Dimension(Math.max(44, 6 * e.name.length()), 33);
+    }
+
+    private static View shapeOf(View drawing, FakeElement e) {
+        return drawing.children.stream().filter(v -> v.isShape() && v.element == e).findFirst().orElse(null);
+    }
+
+    private static View draw(View drawing, FakeElement line, View client, View supplier) {
+        View made = drawing.child(newId(), line, "path", client.bounds.union(supplier.bounds));
+        made.client = client;
+        made.supplier = supplier;
+        did(() -> drawing.children.remove(made));
+        return made;
+    }
+
+    public static PathElement createPath(Element relationship, PresentationElement client, PresentationElement supplier) throws ReadOnlyElementException {
+        beforeEdit("createPathElement");
+        synchronized (LOCK) {
+            View from = editable(client);
+            View to = editable(supplier);
+            FakeElement e = FakeElement.of(relationship);
+            if (e == null || !inModel(e) || !LINES.contains(e.kind) || from.parent == null || from.parent != to.parent) {
+                throw notModeled("a path for this element, or between these two (not probed)");
+            }
+            if (from.element != endOf(e, true) || to.element != endOf(e, false)) {
+                throw new IllegalArgumentException();                     // P-DGM-003, P-DGM-023
+            }
+            String mode = failDraw;
+            failDraw = null;
+            if ("null".equals(mode)) {
+                return null;
+            }
+            View made = draw(from.parent, e, from, to);
+            if ("vanishes".equals(mode)) {
+                session.vanishing.add(made);
+            }
+            return (PathElement) made.self;
+        }
+    }
+
+    public static Element end(Element relationship, boolean client) {
+        synchronized (LOCK) {
+            FakeElement found = endOf(FakeElement.of(relationship), client);
+            return found == null ? null : found.self;
+        }
+    }
+
+    /** P-DGM-023: an Association starts at the type of its second end, everything else at its source. */
+    private static FakeElement endOf(FakeElement line, boolean client) {
+        List<FakeElement> found;
+        if (line.kind.equals("Association")) {
+            found = line.linked("memberEnd").get(client ? 1 : 0).linked("type");
+        } else if (LINES.contains(line.kind)) {
+            found = line.linked(client ? "source" : "target");
+        } else {
+            throw notModeled("the client or supplier of a " + line.kind + " (not probed)");
+        }
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    public static void reshape(PresentationElement shape, Rectangle bounds) throws ReadOnlyElementException {
+        beforeEdit("reshapeShapeElement");
+        synchronized (LOCK) {
+            View view = editable(shape);
+            if (!view.isShape() || view.element == null) {
+                throw notModeled("reshaping anything but the shape of an element");
+            }
+            Rectangle before = view.bounds;
+            java.awt.Dimension least = smallest(view.element);
+            view.bounds = new Rectangle(bounds.x, bounds.y, Math.max(bounds.width, least.width), Math.max(bounds.height, least.height));
+            did(() -> {
+                if (!cancelling) {                                        // P-DGM-009: a cancel does not move it back
+                    view.bounds = before;
+                }
+            });
+        }
+    }
+
+    public static void erase(PresentationElement of) throws ReadOnlyElementException {
+        beforeEdit("deletePresentationElement");
+        synchronized (LOCK) {
+            View view = editable(of);
+            if (!view.isShape() && !view.isPath()) {
+                throw notModeled("removing anything but a shape or a path from a diagram");
+            }
+            for (View path : attached(view)) {
+                eraseNow(path);                                           // P-DGM-007
+            }
+            eraseNow(view);
+        }
+    }
+
+    private static List<View> attached(View shape) {
+        return shape.parent.children.stream().filter(v -> v.client == shape || v.supplier == shape).toList();
+    }
+
+    private static void eraseNow(View view) {
+        List<View> siblings = view.parent.children;
+        int at = siblings.indexOf(view);
+        if (at >= 0) {
+            siblings.remove(at);
+            did(() -> siblings.add(at, view));
+        }
+    }
+
+    /** What shows one of these elements, and the paths attached to that. */
+    private static List<View> orphans(View drawing, Set<FakeElement> gone) {
+        Set<View> lost = new HashSet<>();
+        drawing.children.stream().filter(v -> (v.isShape() || v.isPath()) && gone.contains(v.element)).forEach(lost::add);
+        drawing.children.stream().filter(v -> lost.contains(v.client) || lost.contains(v.supplier)).toList().forEach(lost::add);
+        return drawing.children.stream().filter(lost::contains).toList();
+    }
+
+    static void failDraw(String how) {
+        synchronized (LOCK) {
+            failDraw = how;
+        }
+    }
+
+    static void unload() {
+        synchronized (LOCK) {
+            drawings().forEach(d -> d.loaded = false);
+        }
+    }
+
+    /** Diagrams as a person may have left them, not loaded yet, in a package "Drawn". See the README. */
+    static void plantDrawings() {
+        synchronized (LOCK) {
+            FakeElement pkg = plant(Package.class, "Drawn", root);
+            FakeElement block = find("Block", "SysML");
+            Map<String, FakeElement> made = new HashMap<>();
+            for (String name : new String[] {"Machine", "Lathe", "Motor", "Bolt"}) {
+                FakeElement e = plant(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, name, pkg);
+                e.stereotypes.add(block);
+                made.put(name, e);
+            }
+            FakeElement machine = made.get("Machine");
+            FakeElement lathe = made.get("Lathe");
+            FakeElement motor = made.get("Motor");
+            Relations.generalize(lathe, machine);
+            FakeElement special = lathe.children.get(0);
+            FakeElement uses = Relations.compose(machine, motor, "motor", pkg);         // its first end is the part's
+            FakeElement loose = plant(com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction.class, "loose", pkg);
+            loose.link("source", lathe);
+            loose.link("target", motor);
+
+            FakeElement diagram = plant(Diagram.class, "By hand", pkg);
+            View drawing = View.diagram(newId(), diagram, BDD);
+            DRAWINGS.put(diagram, drawing);
+            drawing.settled = true;
+            View first = drawing.child(newId(), machine, "shape", new Rectangle(100, 50, 120, 60));
+            View second = drawing.child(newId(), machine, "shape", new Rectangle(400, 50, 120, 60));
+            View below = drawing.child(newId(), lathe, "shape", new Rectangle(400, 300, 120, 60));
+            View side = drawing.child(newId(), motor, "shape", new Rectangle(700, 50, 120, 60));
+            View text = drawing.child(newId(), null, "shape", new Rectangle(700, 300, 90, 20));
+            View nested = below.child(newId(), motor, "shape", new Rectangle(410, 310, 20, 20));
+            drawing.child(newId(), null, "tree", new Rectangle(0, 0, 10, 10));
+            join(drawing, special, below, second);
+            join(drawing, uses, first, side);
+            join(drawing, null, text, below);
+            join(drawing, loose, nested, side);
+            drawing.loaded = false;
+
+            FakeElement overview = plant(Diagram.class, "Overview", pkg);
+            View other = View.diagram(newId(), overview, "SysML Package Diagram");
+            DRAWINGS.put(overview, other);
+            other.settled = true;
+            other.child(newId(), machine, "shape", new Rectangle(100, 50, 120, 60));
+            other.loaded = false;
+        }
+    }
+
+    private static void join(View drawing, FakeElement line, View client, View supplier) {
+        View made = drawing.child(newId(), line, "path", client.bounds.union(supplier.bounds));
+        made.client = client;
+        made.supplier = supplier;
     }
 
     // ------------------------------------------------------------------------------------------------ stereotypes
@@ -666,10 +1052,11 @@ public final class World {
         return new NotModeled(what);
     }
 
-    /** The next close throws, and leaves the session open, closed or rolled back. */
-    static void failClose(String how) {
+    /** The n-th close from now throws, and leaves the session open, closed or rolled back. */
+    static void failClose(String how, int n) {
         synchronized (LOCK) {
             failClose = how;
+            failCloseAt = n;
         }
     }
 
@@ -741,6 +1128,18 @@ public final class World {
                 list(root, elements);
             }
             state.put("elements", elements);
+            state.put("active_diagram", active == null ? null : active.element.id);
+            List<Object> diagrams = new ArrayList<>();
+            for (View drawing : drawings()) {
+                if (!drawing.element.attached) {
+                    Map<String, Object> one = new LinkedHashMap<>();
+                    one.put("id", drawing.element.id);
+                    one.put("type", drawing.type);
+                    one.put("shown", drawing.children.stream().map(v -> (Object) v.describe()).toList());
+                    diagrams.add(one);
+                }
+            }
+            state.put("diagrams", diagrams);
             return state;
         }
     }

@@ -196,9 +196,9 @@ final class Elements {
                 || e instanceof Comment && (Faults.on("hides_every_comment") || ((Comment) e).getAnnotatedElement().contains(e.getOwner()));
     }
 
-    private static Element find(Project project, String id) {
-        Element e = (Element) project.getElementByID(id);
-        return e == null || isBookkeeping(e) ? null : e;
+    static Element find(Project project, String id) {
+        com.nomagic.magicdraw.uml.BaseElement found = project.getElementByID(id);        // it also finds shapes
+        return !(found instanceof Element) || isBookkeeping((Element) found) ? null : (Element) found;
     }
 
     static Element mustFind(Project project, String id) {
@@ -366,7 +366,7 @@ final class Elements {
     }
 
     /** Cameo gives a stereotype of any other profile when SysML has none of that name, so look where it is (CL-ELM-001 B1). */
-    private static Stereotype sysml(Project project, String name) {
+    static Stereotype sysml(Project project, String name) {
         Stereotype found = StereotypesHelper.getStereotype(project, name, "SysML");
         boolean theirs = found != null && !"SysML".equals(StereotypesHelper.getProfileForStereotype(found).getName());
         return theirs && !Faults.on("trusts_the_profile_name") ? null : found;

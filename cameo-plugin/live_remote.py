@@ -26,7 +26,7 @@ from cameo_probe.probes.followup import TOOLS  # noqa: E402
 from cameo_probe.runner import PRELUDE  # noqa: E402
 
 STAGES = ("no-project", "uml-project", "sysml-project", "deletes", "probes")
-PROBES = ("P-REL-010", "P-REL-011", "P-ENV-002")
+PROBES = ("P-REL-010", "P-REL-011", "P-DGM-024", "P-ENV-002")
 OPEN_LIMIT_S = 600
 
 HOME = "return __json([home: System.getProperty('user.home')])"

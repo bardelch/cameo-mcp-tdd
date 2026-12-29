@@ -142,8 +142,8 @@ class PluginCase(ConformanceCase):
         self.fail(f"nothing was held up at {what!r}: the request made no change of the model within 10 s")
 
     def assert_untouched(self, before: Dict[str, Any], after: Dict[str, Any]) -> None:
-        """The model, the undo history and the session are as they were."""
-        for key in ("elements", "undo_steps", "session_open"):
+        """The model, the drawings, the undo history and the session are as they were."""
+        for key in ("elements", "diagrams", "undo_steps", "session_open"):
             self.assertEqual(after[key], before[key], key)
 
     def named(self, state: Dict[str, Any], name: str) -> Dict[str, Any]:

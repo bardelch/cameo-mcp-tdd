@@ -2,8 +2,11 @@ package com.nomagic.magicdraw.core;
 
 import com.nomagic.magicdraw.commands.CommandHistory;
 import com.nomagic.magicdraw.uml.BaseElement;
+import com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram;
 import com.nomagic.uml2.impl.ElementsFactory;
 import fakecameo.World;
+import java.util.Collection;
 
 /** The open project (P-PRJ-001, P-SES-002). */
 public final class Project {
@@ -30,7 +33,7 @@ public final class Project {
         return World.root();
     }
 
-    /** Cast the result to Element. */
+    /** Also finds what is drawn, so look before casting the result to Element (vendor's Javadoc). */
     public BaseElement getElementByID(String id) {
         return World.byId(id);
     }
@@ -41,5 +44,18 @@ public final class Project {
 
     public CommandHistory getCommandHistory() {
         return history;
+    }
+
+    public Collection<DiagramPresentationElement> getDiagrams() {
+        return World.diagrams();
+    }
+
+    public DiagramPresentationElement getDiagram(Diagram diagram) {
+        return World.diagramOf(diagram);
+    }
+
+    /** The diagram in front, or null. */
+    public DiagramPresentationElement getActiveDiagram() {
+        return World.activeDiagram();
     }
 }

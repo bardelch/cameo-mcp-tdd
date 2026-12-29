@@ -123,7 +123,7 @@ final class Relationships {
     // ---- reading
 
     /** The relationship object, or null for anything but a Generalization or a Composition (CL-REL-002 B2). */
-    private static Map<String, Object> relationship(Element e) {
+    static Map<String, Object> relationship(Element e) {
         Element source;
         Element target;
         Property part = null;

@@ -24,12 +24,17 @@ final class Writes {
 
     /** The check runs on the same turn as the work, before a session is opened. */
     static <T> T run(Project project, Runnable check, Callable<T> work) throws Exception {
+        return turn(project, () -> session(project, check, work, null));
+    }
+
+    /** The whole of a write, on one turn of the user interface thread; it may take more than one session (D-054). */
+    static <T> T turn(Project project, Callable<T> write) throws Exception {
         if (Faults.on("write_off_edt")) {
-            return inSession(project, check, work);
+            return write.call();
         }
         AtomicBoolean claimed = new AtomicBoolean();            // whoever claims first decides: the write or the time limit
         CountDownLatch done = new CountDownLatch(1);
-        FutureTask<T> task = new FutureTask<>(() -> inSession(project, check, work));
+        FutureTask<T> task = new FutureTask<>(write);
         SwingUtilities.invokeLater(() -> {
             if (claimed.compareAndSet(false, true) || Faults.on("late_write_still_runs")) {
                 task.run();
@@ -47,7 +52,9 @@ final class Writes {
         }
     }
 
-    private static <T> T inSession(Project project, Runnable check, Callable<T> work) throws Exception {
+    /** One session. When it fails while closing, "changed" tells whether the change is there all the same (G-006). */
+    static <T> T session(Project project, Runnable check, Callable<T> work,
+            java.util.function.BooleanSupplier changed) throws Exception {
         if (com.nomagic.magicdraw.core.Application.getInstance().getProject() != project && !Faults.on("project_checked_too_early")) {
             throw new ApiError(409, "PROJECT_CHANGED");            // G-023: somebody opened another one while this write waited
         }
@@ -77,7 +84,7 @@ final class Writes {
                 if (!Faults.on("failure_leaves_session_open")) {
                     sessions.cancelSession(project);
                 }
-            } else if (!finished && (happened(project, result) && !Faults.on("failed_close_is_kept") || Faults.on("failed_close_always_undone"))) {
+            } else if (!finished && ((changed == null ? happened(project, result) : changed.getAsBoolean()) && !Faults.on("failed_close_is_kept") || Faults.on("failed_close_always_undone"))) {
                 project.getCommandHistory().undo();
             }
         }

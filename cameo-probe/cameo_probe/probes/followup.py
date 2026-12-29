@@ -707,6 +707,25 @@ def walk; walk = { e, int depth -> if (used == null && depth < 6) { if (com.noma
 primaryModel.getOwnedElement().findAll { !it.isEditable() }.each { walk(it, 0) }; if (standard != null) { walk(standard, 0) }
 out.usedClass = used == null ? "none found" : [label: label(used), specialize: cancelled { generalize(whole, used) }, asPart: cancelled { composed(whole, used, pkg, "used", byAdd) },
   asSpecific: cancelled { generalize(used, whole) }, asWhole: cancelled { composed(used, part, pkg, "inUsed", byAdd) }]"""),
+    _probe("P-DGM-024", ("CL-DGM-001", "CL-DGM-002", "CL-DGM-004"),
+           "Diagrams can be listed, loaded and read on a thread that is not the EDT, also while the EDT is busy; getElementByID of a "
+           "shape's ID gives the shape, which is not an Element. Records whether anything drawn has no bounds.", r"""
+def s = scene("__probe_dgm024__")
+// The EDT waits here, as in a write that takes long: a call that needs it does not come back in time.
+def elsewhere = { Closure work -> def r = new java.util.concurrent.atomic.AtomicReference("needs the EDT")
+  def t = new Thread({ r.set(read(work)) } as Runnable, "probe-dgm024"); t.setDaemon(true); t.start(); t.join(5000); return r.get() }
+out.onEdt = javax.swing.SwingUtilities.isEventDispatchThread()
+out.listed = elsewhere { project.getDiagrams().any { it.is(s.dpe) } }; out.found = elsewhere { project.getDiagram(s.diagram).is(s.dpe) }
+out.type = elsewhere { s.dpe.getDiagramType().getType() }; out.loadAgain = elsewhere { s.dpe.ensureLoaded(); "ok" }
+out.same = elsewhere { shown(s.dpe) } == shown(s.dpe); out.bounds = [elsewhere { bounds(s.top) }, bounds(s.top)]
+out.ends = elsewhere { [label(s.path.getClient().getElement()), label(s.path.getSupplier().getElement())] }
+def element = com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
+out.byId = read { def x = project.getElementByID(s.top.getID()); x == null ? "null" : [isTheShape: x.is(s.top), isAnElement: element.isInstance(x)] }
+out.withoutBounds = read { s.dpe.getPresentationElements().findAll { !(bounds(it) instanceof List) }.collect { it.getClass().getSimpleName() }.sort() }
+// Diagrams that were in the project before: only whether the first one that is not loaded can be loaded there.
+def notLoaded = read { project.getDiagrams().find { !it.isLoaded() } }
+out.unloaded = notLoaded == null ? "none" : notLoaded instanceof String ? notLoaded : [
+  elsewhere: elsewhere { notLoaded.ensureLoaded(); "ok" }, loadedThen: read { notLoaded.isLoaded() }, empty: read { notLoaded.getPresentationElements().isEmpty() }]"""),
     # ---- the user interface, without needing the user ----
     _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
            "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "

@@ -26,11 +26,14 @@ public final class TestPlugin extends Plugin {
         {"POST", "/api/v1/elements/query"}, {"GET", "/api/v1/elements/{id}"}, {"POST", "/api/v1/elements/{id}/delete"},
     };
     private static final Pattern JAR = Pattern.compile("core-(\\d+(?:\\.\\d+)*)-(\\d+)-[0-9a-f]+\\.jar");
-    /** 2 adds the relationships of api_version 2; the diagrams are not there yet, so version 2 is not complete. */
+    /** 2 adds the relationships and diagrams of api_version 2. */
     private static final int API = Integer.getInteger("testplugin.api", 1);
-    private static final String[][] ROUTES_2 = {{"POST", "/api/v1/relationships"}, {"POST", "/api/v1/relationships/query"}};
+    private static final String[][] ROUTES_2 = {{"POST", "/api/v1/relationships"}, {"POST", "/api/v1/relationships/query"},
+        {"POST", "/api/v1/diagrams"}, {"POST", "/api/v1/diagrams/query"}, {"GET", "/api/v1/diagrams/{id}"},
+        {"POST", "/api/v1/diagrams/{id}/shapes"}, {"POST", "/api/v1/diagrams/{id}/paths"}};
     private final Elements elements = new Elements();
     private final Relationships relationships = new Relationships();
+    private final Diagrams diagrams = new Diagrams();
     private HttpServer server;
     private ExecutorService threads;
     private final java.util.concurrent.ScheduledExecutorService clock = Executors.newSingleThreadScheduledExecutor();
@@ -211,6 +214,16 @@ public final class TestPlugin extends Plugin {
                 return relationships.create(body);
             case "/api/v1/relationships/query":
                 return read(() -> relationships.query(body));
+            case "/api/v1/diagrams":
+                return diagrams.create(body);
+            case "/api/v1/diagrams/query":
+                return read(() -> diagrams.query(body));
+            case "/api/v1/diagrams/{id}":
+                return read(() -> diagrams.get(segments[4]));
+            case "/api/v1/diagrams/{id}/shapes":
+                return diagrams.addShape(segments[4], body);
+            case "/api/v1/diagrams/{id}/paths":
+                return diagrams.addPath(segments[4], body);
             case "/api/v1/elements/query":
                 return read(() -> elements.query(body));
             case "/api/v1/elements/{id}":
@@ -283,6 +296,10 @@ public final class TestPlugin extends Plugin {
         }
         data.put("routes", routes);
         data.put("element_types", Arrays.asList(Elements.TYPES));
+        if (API >= 2) {
+            data.put("relationship_types", List.of("Generalization", "Composition"));
+            data.put("diagram_types", List.of("BDD"));
+        }
         return data;
     }
 }

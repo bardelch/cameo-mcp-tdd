@@ -14,13 +14,26 @@ method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getPrimaryModel()
 method com.nomagic.magicdraw.uml.BaseElement getElementByID(java.lang.String) -
 method com.nomagic.uml2.impl.ElementsFactory getElementsFactory() -
 method com.nomagic.magicdraw.commands.CommandHistory getCommandHistory() -
+method java.util.Collection<com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement> getDiagrams() -
+method com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement getDiagram(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram) -
+method com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement getActiveDiagram() -
 type com.nomagic.magicdraw.core.ProjectUtilities class -
 method static boolean isElementInAttachedProject(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
 type com.nomagic.magicdraw.openapi.uml.ModelElementsManager class -
 method static com.nomagic.magicdraw.openapi.uml.ModelElementsManager getInstance() -
 method void addElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void moveElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram createDiagram(java.lang.String,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram createDiagram(java.lang.String,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace,boolean,boolean) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void removeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+type com.nomagic.magicdraw.openapi.uml.PresentationElementsManager class -
+method static com.nomagic.magicdraw.openapi.uml.PresentationElementsManager getInstance() -
+method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,boolean) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,boolean,java.awt.Point) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method com.nomagic.magicdraw.uml.symbols.paths.PathElement createPathElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method void reshapeShapeElement(com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement,java.awt.Rectangle) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method void deletePresentationElement(com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 type com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException class java.lang.Exception
 type com.nomagic.magicdraw.openapi.uml.SessionManager class -
 method static com.nomagic.magicdraw.openapi.uml.SessionManager getInstance() -
@@ -33,6 +46,31 @@ method void init() -
 method boolean close() -
 method boolean isSupported() -
 type com.nomagic.magicdraw.uml.BaseElement interface -
+type com.nomagic.magicdraw.uml.DiagramType class -
+method java.lang.String getType() -
+type com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement class com.nomagic.magicdraw.uml.symbols.PresentationElement
+method void ensureLoaded() -
+type com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement class com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram getDiagram() -
+method com.nomagic.magicdraw.uml.DiagramType getDiagramType() -
+type com.nomagic.magicdraw.uml.symbols.NoRectangleDefinedException class java.lang.Exception
+type com.nomagic.magicdraw.uml.symbols.PresentationElement class com.nomagic.magicdraw.uml.BaseElement
+method java.lang.String getID() -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getElement() -
+method java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement> getPresentationElements() -
+method java.awt.Rectangle getBounds() com.nomagic.magicdraw.uml.symbols.NoRectangleDefinedException
+method boolean isEditable() -
+type com.nomagic.magicdraw.uml.symbols.paths.PathConnector class com.nomagic.magicdraw.uml.symbols.PresentationElement
+type com.nomagic.magicdraw.uml.symbols.paths.PathElement class com.nomagic.magicdraw.uml.symbols.paths.PathConnector
+method com.nomagic.magicdraw.uml.symbols.PresentationElement getClient() -
+method com.nomagic.magicdraw.uml.symbols.PresentationElement getSupplier() -
+type com.nomagic.magicdraw.uml.symbols.shapes.DiagramFrameView class com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement
+type com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement class com.nomagic.magicdraw.uml.symbols.paths.PathConnector
+type com.nomagic.magicdraw.uml.symbols.shapes.TreeView class com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement
+type com.nomagic.uml2.ext.jmi.helpers.CoreHelper class -
+method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getClientElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
+method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getSupplierElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
+type com.nomagic.uml2.ext.jmi.helpers.ModelHelper class com.nomagic.uml2.ext.jmi.helpers.CoreHelper
 type com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper class -
 method static com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype getStereotype(com.nomagic.magicdraw.core.Project,java.lang.String,java.lang.String) -
 method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getProfileForStereotype(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
@@ -81,6 +119,7 @@ method java.lang.String getBody() -
 method void setBody(java.lang.String) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getSource() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getTarget() -

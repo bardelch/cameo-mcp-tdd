@@ -55,7 +55,7 @@ final class Relations {
     }
 
     /** As Cameo keeps a Composition: the part property in the whole, the other end in the Association (P-REL-001). */
-    private static void compose(FakeElement whole, FakeElement part, String prefix, FakeElement owner) {
+    static FakeElement compose(FakeElement whole, FakeElement part, String prefix, FakeElement owner) {
         FakeElement property = add(Property.class, prefix + " part", whole);
         property.link("type", part);
         property.aggregation = AggregationKindEnum.COMPOSITE;
@@ -67,6 +67,7 @@ final class Relations {
         FakeElement end = add(Property.class, prefix + " whole", association);
         end.link("type", whole);
         association.link("memberEnd", property, end);
+        return association;
     }
 
     static void plant(FakeElement pkg) {

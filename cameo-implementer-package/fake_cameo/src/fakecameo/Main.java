@@ -81,7 +81,19 @@ public final class Main {
                 if (!java.util.List.of("open", "closed", "rolled-back").contains(command[1])) {
                     throw new IllegalArgumentException("fail-close open, closed or rolled-back");
                 }
-                World.failClose(command[1]);
+                World.failClose(command[1], command.length > 2 ? Integer.parseInt(command[2]) : 1);
+                break;
+            case "fail-draw":                            // the next shape or path is null, or gone when the session closes
+                if (!java.util.List.of("null", "vanishes").contains(command[1])) {
+                    throw new IllegalArgumentException("fail-draw null or vanishes");
+                }
+                World.failDraw(command[1]);
+                break;
+            case "drawings":                             // a package "Drawn" with diagrams that a person made
+                SwingUtilities.invokeAndWait(World::plantDrawings);
+                break;
+            case "unload":                               // every diagram, as after opening the project again
+                World.unload();
                 break;
             case "fail-edit":
                 World.failEdit(Integer.parseInt(command[1]));

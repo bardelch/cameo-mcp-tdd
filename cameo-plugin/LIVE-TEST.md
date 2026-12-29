@@ -73,10 +73,10 @@ The script first previews everything, which changes nothing. Then it deletes one
 announced. After each delete, press Ctrl+Z **once** in Cameo; the script checks the model and asks you about the diagram.
 You can skip elements or stop at any point. The blocks, the requirement and the relationships matter most.
 
-## 5. Two probes
+## 5. The probes
 
 With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-REL-010 (deletes nobody has tried), P-REL-011 (new
-compositions) and P-ENV-002 (the names of Cameo's classes). Say no to P-PRJ-002, unless the project may be saved.
+compositions), P-DGM-024 (reading diagrams on another thread) and P-ENV-002 (the names of Cameo's classes). Say no to P-PRJ-002, unless the project may be saved.
 
 ## Afterwards
 

@@ -54,7 +54,8 @@ FAULTS = {
 }
 
 REL = "test_rel_001.RelationshipTests."
-# The same for api_version 2, of which the test plugin has the relationships.
+DGM = "test_dgm_001.DiagramTests."
+# The same for api_version 2.
 FAULTS_2 = {
     "rel_in_two_sessions": REL + "test_t_rel_001_12_one_session_and_one_undo_step",
     "failure_is_committed": REL + "test_t_rel_001_13_a_failure_at_any_step_leaves_nothing",
@@ -66,6 +67,16 @@ FAULTS_2 = {
     "rel_needs_an_editable_target": REL + "test_t_rel_001_16_only_what_changes_must_be_editable",
     "rel_second_end_is_the_part": REL + "test_t_rel_002_06_relationships_that_somebody_drew",
     "rel_reports_every_association": REL + "test_t_rel_002_06_relationships_that_somebody_drew",
+    "dgm_opens_it": DGM + "test_t_dgm_001_08_one_session_and_the_screen_stays",
+    "dgm_leaves_it_shifted": DGM + "test_t_dgm_002_07_a_shape_lands_where_asked",
+    "dgm_trusts_cameo": DGM + "test_t_dgm_002_08_what_cameo_did_not_draw_is_a_failure",
+    "dgm_keeps_the_first_half": DGM + "test_t_dgm_002_09_a_failure_at_any_step_leaves_nothing",
+    "dgm_ignores_read_only": DGM + "test_t_dgm_002_10_a_read_only_diagram",
+    "dgm_client_is_the_source": DGM + "test_t_dgm_003_06_a_path_starts_where_cameo_wants_it",
+    "dgm_shows_the_frame": DGM + "test_t_dgm_004_05_a_drawing_that_somebody_made",
+    "dgm_never_loads": DGM + "test_t_dgm_004_06_other_kinds_and_unloaded_diagrams",
+    "reads_on_edt": DGM + "test_t_dgm_004_07_reads_do_not_wait_for_the_edt",
+    "dgm_draws_lines": DGM + "test_the_black_box_tests_of_diagrams",
     "rel_uses_move": REL + "test_the_black_box_tests_of_relationships",
 }
 
@@ -74,14 +85,14 @@ class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001"})
         self.assertGreater(len(result.passed), 0)
 
-    def test_the_test_plugin_passes_the_relationship_tests(self):
-        result = run_layer_j("test_rel_001", api=2)
+    def test_the_test_plugin_passes_the_tests_of_version_2(self):
+        result = run_layer_j("test_rel_001", "test_dgm_001", "test_p_suite", api=2)
         self.assertEqual(problems(result), "", "\n" + problems(result))
         self.assertEqual(result.skipped, [])
-        self.assertEqual(len(result.passed), 8)
+        self.assertEqual(len(result.passed), 8 + 12 + 3)
 
     def test_every_mistake_is_caught(self):
         for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()]:
