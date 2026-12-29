@@ -58,15 +58,17 @@ See [LIVE-TEST.md](LIVE-TEST.md).
 ## Known limits
 
 - A write runs even while a dialog is open in Cameo. Whether to refuse it is decided after the live test.
-- It serves api_version 1 unless told otherwise: no relationships, diagrams or properties.
+- It serves api_version 1 unless told otherwise: no relationships or diagrams. Properties are not built yet.
 
 ## Phase 2, switched off
 
-The relationships of api_version 2 (CL-REL-001, CL-REL-002) are built, but only the fake Cameo has run them. To serve them, start
-Cameo with the Java argument `-Dcameo.mcp.api=2`. Leave it out for the first live test. The diagrams of version 2 are not built yet, so
-version 2 is not complete.
+The relationships and block definition diagrams of api_version 2 (CL-REL-001, -002, CL-DGM-001 to -004) are built, but only the fake
+Cameo has run them. To serve them, start Cameo with the Java argument `-Dcameo.mcp.api=2`. Leave it out for the first live test.
 
-To test them, set `CAMEO_CONFORMANCE_API=2` and `CAMEO_PLUGIN_JVM_ARGS=-Dcameo.mcp.api=2` and run `plugin_conformance.test_rel_001`.
+Placing the first shape on a diagram can take two undo steps in Cameo, because Cameo moves it when the first one ends (CL-DGM-002 B2).
+
+To test them, set `CAMEO_CONFORMANCE_API=2` and `CAMEO_PLUGIN_JVM_ARGS=-Dcameo.mcp.api=2` and run
+`plugin_conformance`: the whole suite works at version 2 too.
 
 ## Where it comes from
 

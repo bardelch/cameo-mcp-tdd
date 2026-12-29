@@ -12,8 +12,8 @@ import java.util.Set;
 final class Api {
     static final String PLUGIN_VERSION = "0.1.0";
     /**
-     * 1 unless {@code -Dcameo.mcp.api=2} asks for the relationships of api_version 2, which no live Cameo has run.
-     * The diagrams of version 2 are not built yet.
+     * 1 unless {@code -Dcameo.mcp.api=2} asks for the relationships and diagrams of api_version 2, which no live
+     * Cameo has run.
      */
     private final int version = "2".equals(System.getProperty("cameo.mcp.api")) ? 2 : 1;
 
@@ -62,6 +62,20 @@ final class Api {
                 return writer.run(() -> Writes.relate(request));
             });
             add("POST", "/api/v1/relationships/query", (id, body) -> reads.related(Requests.related(body)));
+            add("POST", "/api/v1/diagrams", (id, body) -> {
+                Requests.Draw request = Requests.draw(body);
+                return writer.run(() -> Drawing.create(request));
+            });
+            add("POST", "/api/v1/diagrams/query", (id, body) -> reads.diagrams(Requests.drawn(body)));
+            add("GET", "/api/v1/diagrams/{id}", (id, body) -> reads.diagram(id));
+            add("POST", "/api/v1/diagrams/{id}/shapes", (id, body) -> {
+                Requests.Shape request = Requests.shape(body);
+                return writer.run(() -> Drawing.addShape(id, request));
+            });
+            add("POST", "/api/v1/diagrams/{id}/paths", (id, body) -> {
+                Requests.Path request = Requests.path(body);
+                return writer.run(() -> Drawing.addPath(id, request));
+            });
         }
     }
 
@@ -82,7 +96,7 @@ final class Api {
                 "min_client_api_version", 1, "routes", list, "element_types", ELEMENT_TYPES);
         if (version >= 2) {
             capabilities.put("relationship_types", Relations.TYPES);
-            capabilities.put("diagram_types", List.of());
+            capabilities.put("diagram_types", Drawing.TYPES);
         }
         return capabilities;
     }

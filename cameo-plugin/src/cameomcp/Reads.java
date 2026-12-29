@@ -121,6 +121,15 @@ final class Reads {
         });
     }
 
+    Map<String, Object> diagrams(Requests.Drawn asked) {
+        return retrying(() -> page(Drawing.all(Model.open(), asked.type()),
+                Arrays.asList("diagrams", asked.type()), asked.limit(), asked.cursor()));
+    }
+
+    Map<String, Object> diagram(String id) {
+        return retrying(() -> Drawing.open(Model.open(), id).contents());
+    }
+
     private Map<String, Object> page(List<Map<String, Object>> all, List<String> bound, int limit, String cursor) {
         int from = Math.min(cursors.offset(bound, cursor), all.size());
         int to = Math.min(from + limit, all.size());

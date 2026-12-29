@@ -64,6 +64,30 @@ final class ApiError extends RuntimeException {
         return new ApiError(404, "ELEMENT_NOT_FOUND", "Element not found", Json.object("id", id));
     }
 
+    static ApiError diagramNotFound(String id) {
+        return new ApiError(404, "DIAGRAM_NOT_FOUND", "Diagram not found", Json.object("id", id));
+    }
+
+    static ApiError alreadyOnDiagram(String elementId, String presentationId) {
+        return new ApiError(409, "ALREADY_ON_DIAGRAM", "This element is on the diagram already",
+                Json.object("element_id", elementId, "presentation_id", presentationId));
+    }
+
+    static ApiError notAllowedOnDiagram(String elementType, String diagramType) {
+        return new ApiError(422, "ELEMENT_NOT_ALLOWED_ON_DIAGRAM", "This diagram does not show a " + elementType,
+                Json.object("element_type", elementType, "diagram_type", diagramType));
+    }
+
+    static ApiError endpointNotOnDiagram(String elementId) {
+        return new ApiError(422, "ENDPOINT_NOT_ON_DIAGRAM", "Add a shape for this end first",
+                Json.object("element_id", elementId));
+    }
+
+    static ApiError profileMissingForDiagram(String diagramType) {
+        return new ApiError(422, "REQUIRED_PROFILE_MISSING", "The SysML profile is needed for this diagram",
+                Json.object("diagram_type", diagramType));
+    }
+
     static ApiError profileMissing(String stereotype) {
         return new ApiError(422, "REQUIRED_PROFILE_MISSING", "The SysML profile is needed for this type",
                 Json.object("stereotype", stereotype));

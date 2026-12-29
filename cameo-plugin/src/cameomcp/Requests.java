@@ -29,6 +29,20 @@ final class Requests {
     record Related(String elementId, String direction, String type, int limit, String cursor) {
     }
 
+    /** A new diagram. */
+    record Draw(String projectId, String type, String name, String parentId) {
+    }
+
+    record Drawn(String type, int limit, String cursor) {
+    }
+
+    /** {@code width} and {@code height} are both null, or neither. */
+    record Shape(String projectId, String elementId, int x, int y, Integer width, Integer height) {
+    }
+
+    record Path(String projectId, String relationshipId) {
+    }
+
     /** The body of a request that may change something: it must name its project, before anything else (G-023). */
     private static Map<?, ?> changing(byte[] body, Set<String> fields) {
         Map<?, ?> map = object(body);
@@ -183,6 +197,46 @@ final class Requests {
             throw ApiError.invalid("direction", "not_allowed");
         }
         return new Related(elementId, way, optional(map, "type"), limit(map), cursor(map));
+    }
+
+    static Draw draw(byte[] body) {
+        Map<?, ?> map = changing(body, Set.of("project_id", "type", "name", "parent_id"));
+        return new Draw((String) map.get("project_id"), required(map, "type"), required(map, "name"),
+                required(map, "parent_id"));
+    }
+
+    static Drawn drawn(byte[] body) {
+        Map<?, ?> map = reading(body, Set.of("type", "limit", "cursor"));
+        return new Drawn(optional(map, "type"), limit(map), cursor(map));
+    }
+
+    static Shape shape(byte[] body) {
+        Map<?, ?> map = changing(body, Set.of("project_id", "element_id", "x", "y", "width", "height"));
+        String elementId = required(map, "element_id");
+        int x = whole(map, "x", 0, 100_000);
+        int y = whole(map, "y", 0, 100_000);
+        boolean sized = map.containsKey("width") || map.containsKey("height");
+        return new Shape((String) map.get("project_id"), elementId, x, y,
+                sized ? (Integer) whole(map, "width", 1, 10_000) : null,
+                sized ? (Integer) whole(map, "height", 1, 10_000) : null);
+    }
+
+    static Path path(byte[] body) {
+        Map<?, ?> map = changing(body, Set.of("project_id", "relationship_id"));
+        return new Path((String) map.get("project_id"), required(map, "relationship_id"));
+    }
+
+    private static int whole(Map<?, ?> map, String field, int least, int most) {
+        if (!map.containsKey(field)) {
+            throw ApiError.invalid(field, "missing");
+        }
+        if (!(map.get(field) instanceof BigInteger number)) {
+            throw ApiError.invalid(field, "wrong_type");
+        }
+        if (number.compareTo(BigInteger.valueOf(least)) < 0 || number.compareTo(BigInteger.valueOf(most)) > 0) {
+            throw ApiError.invalid(field, "out_of_range");
+        }
+        return number.intValue();
     }
 
     /** Commits only with a JSON true (CL-ELM-003 B10). */

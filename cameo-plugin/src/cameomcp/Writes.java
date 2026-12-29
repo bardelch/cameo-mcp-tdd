@@ -34,7 +34,7 @@ final class Writes {
         }
     }
 
-    private static void openSession(Model model, String name) {
+    static void openSession(Model model, String name) {
         requireNoSession(model);
         try {
             SessionManager.getInstance().createSession(model.project, name);
@@ -154,7 +154,7 @@ final class Writes {
         }
     }
 
-    private static Element found(Model model, String id) {
+    static Element found(Model model, String id) {
         Element element = model.find(id);
         if (element == null) {
             throw ApiError.elementNotFound(id);
@@ -166,7 +166,7 @@ final class Writes {
      * After a failure while a session was open or closing. A close that threw may still have closed the session, and
      * then only an undo helps; but only if the change is really there, or it would take back the user's own last step.
      */
-    private static void takeBack(Model model, BooleanSupplier changeIsThere) {
+    static void takeBack(Model model, BooleanSupplier changeIsThere) {
         if (SessionManager.getInstance().isSessionCreated(model.project)) {
             SessionManager.getInstance().cancelSession(model.project);
         } else if (changeIsThere.getAsBoolean()) {
@@ -241,24 +241,26 @@ final class Writes {
         } catch (ReadOnlyElementException e) {
             throw ApiError.readOnly(id);
         } finally {
-            closeDeletion(model, removed, ids);
+            closeOrUndo(model, removed,
+                    () -> ids.stream().anyMatch(gone -> model.project.getElementByID(gone) == null));
         }
         return Json.object("preview", false, "deleted_count",
                 (int) ids.stream().filter(gone -> model.project.getElementByID(gone) == null).count());
     }
 
     /**
-     * A removal is never cancelled, which would lose shapes for good. A failed one is closed and then undone
-     * (G-006). Cancelling is the last resort when the session cannot be closed at all.
+     * The end of a session that removed or moved something. It is never cancelled, which would lose shapes for good
+     * and leave moved ones where they are. A failed one is closed and then undone (G-006). Cancelling is the last
+     * resort when the session cannot be closed at all.
      */
-    private static void closeDeletion(Model model, boolean succeeded, List<String> ids) {
+    static void closeOrUndo(Model model, boolean succeeded, BooleanSupplier changeIsThere) {
         boolean closed = false;
         try {
             SessionManager.getInstance().closeSession(model.project);
             closed = true;
         } finally {
             if (!closed) {
-                takeBack(model, () -> ids.stream().anyMatch(id -> model.project.getElementByID(id) == null));
+                takeBack(model, changeIsThere);
             }
         }
         if (!succeeded) {
