@@ -92,6 +92,10 @@ final class ApiError extends RuntimeException {
                 : "The write did not start and was cancelled", Json.object("started", started));
     }
 
+    static ApiError busy() {
+        return new ApiError(503, "BUSY", "Too many requests at once; nothing was done, so try again", Json.object());
+    }
+
     static ApiError internal() {
         return new ApiError(500, "INTERNAL_ERROR", "Unexpected failure; see Cameo's log", Json.object());
     }

@@ -11,13 +11,14 @@ import hmac
 import json
 import re
 import secrets
+import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
 from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_5, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES,
-                                MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT,
+                                MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT, REQUEST_ARRIVES_S, REQUESTS_MAX,
                                 MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
                                 SUPPORTED_TYPES, SYSML_TYPES, names_project)
 
@@ -38,6 +39,7 @@ FAULTS = (
     "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     "any_content_type", "any_host", "host_by_prefix", "any_size", "declared_size_only", "any_character", "flat_character_check",
+    "any_number_at_once", "busy_after_waiting", "stalled_clients_stay", "stalled_headers_stay",
     "any_project", "project_id_optional", "any_project_for_previews", "project_id_changes",
     "preview_token_optional", "preview_token_ignored", "preview_token_counts_only", "preview_token_from_shown",
     # v0.5
@@ -476,13 +478,46 @@ class _Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    def handle(self) -> None:
+        """G-024: a request that has not arrived in time is dropped."""
+        self._arriving = threading.Timer(REQUEST_ARRIVES_S, self._drop)
+        self._arriving.daemon = True
+        if "stalled_headers_stay" not in self.server.model.faults:
+            self._arriving.start()
+        try:
+            super().handle()
+        except (ConnectionResetError, BrokenPipeError):
+            pass
+        finally:
+            self._arriving.cancel()
+
+    def _drop(self) -> None:
+        try:
+            self.connection.shutdown(socket.SHUT_RDWR)      # wakes a blocked read
+        except OSError:
+            pass
+
     def _dispatch(self, method: str) -> None:
+        faults, places = self.server.model.faults, self.server.places
+        if "stalled_clients_stay" in faults:
+            self._arriving.cancel()
+        entered = places.acquire(timeout=REQUEST_ARRIVES_S / 2 if "busy_after_waiting" in faults else 0)
+        try:
+            self._serve(method, entered or "any_number_at_once" in faults)
+        finally:
+            if entered:
+                places.release()
+
+    def _serve(self, method: str, entered: bool) -> None:
         model = self.server.model
         raw_path = urlparse(self.path).path
         try:
+            if not entered:
+                raise ApiError("BUSY", "too many requests at once; nothing was done, so try again")
             if not own_host(self.headers.get("Host"), model.faults):
                 raise _invalid("host")
             raw = read_body(self.headers, self.rfile, model.faults)
+            self._arriving.cancel()
             match = resolve(raw_path, model.faults, model.api_version)
             if match is None:
                 if "html_404" in model.faults:
@@ -505,7 +540,7 @@ class _Handler(BaseHTTPRequestHandler):
         except Exception:  # the contract promises INTERNAL_ERROR, never a stack trace
             status, payload = 500, ApiError("INTERNAL_ERROR", "unexpected failure").payload()
         self._send(status, "application/json", json.dumps(payload).encode("utf-8"))
-        if payload.get("error", {}).get("details") == {"reason": "too_large"}:
+        if payload.get("error", {}).get("details") == {"reason": "too_large"} or not entered:
             self._discard_rest()
 
     def _discard_rest(self) -> None:
@@ -539,6 +574,7 @@ class FakePlugin:
         host = "0.0.0.0" if "bind_all_interfaces" in self.model.faults else "127.0.0.1"  # A-004
         self._server = ThreadingHTTPServer((host, port), _Handler)
         self._server.model = self.model
+        self._server.places = threading.Semaphore(REQUESTS_MAX)       # G-024
         self.model.port = self._server.server_address[1]
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
 

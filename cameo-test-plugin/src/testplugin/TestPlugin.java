@@ -33,6 +33,9 @@ public final class TestPlugin extends Plugin {
     private final Relationships relationships = new Relationships();
     private HttpServer server;
     private ExecutorService threads;
+    private final java.util.concurrent.ScheduledExecutorService clock = Executors.newSingleThreadScheduledExecutor();
+    private final ThreadLocal<java.util.concurrent.Future<?>> late = new ThreadLocal<>();
+    private final java.util.concurrent.Semaphore places = new java.util.concurrent.Semaphore(16);
     private int port;
 
     @Override
@@ -61,7 +64,14 @@ public final class TestPlugin extends Plugin {
             return;
         }
         threads = Executors.newCachedThreadPool();
-        server.setExecutor(threads);
+        server.setExecutor(task -> threads.execute(() -> {
+            late.set(dropLater(10));
+            try {
+                task.run();
+            } finally {
+                late.get().cancel(false);
+            }
+        }));
         server.createContext("/", this::handle);
         server.start();
     }
@@ -71,8 +81,14 @@ public final class TestPlugin extends Plugin {
         if (server != null && !Faults.on("close_keeps_serving")) {
             server.stop(0);
             threads.shutdownNow();
+            clock.shutdownNow();
         }
         return true;
+    }
+
+    /** G-024: interrupting a thread that reads from a connection, or writes to it, closes that connection. */
+    private java.util.concurrent.Future<?> dropLater(int seconds) {
+        return clock.schedule(Thread.currentThread()::interrupt, seconds, java.util.concurrent.TimeUnit.SECONDS);
     }
 
     /** G-021. A chunked request declares no size, so what arrives is counted too. */
@@ -98,14 +114,32 @@ public final class TestPlugin extends Plugin {
     }
 
     private void handle(HttpExchange exchange) throws java.io.IOException {
+        boolean entered = places.tryAcquire();
+        try {
+            handle(exchange, entered);
+        } finally {
+            if (entered) {
+                places.release();
+            }
+        }
+    }
+
+    private void handle(HttpExchange exchange, boolean entered) throws java.io.IOException {
         Map<String, Object> reply = new LinkedHashMap<>();
         int status = 200;
         try {
+            if (!entered) {
+                throw new ApiError(503, "BUSY");                                          // G-024
+            }
             String host = exchange.getRequestHeaders().getFirst("Host");
             if (host == null || !host.toLowerCase(java.util.Locale.ROOT).matches("(127\\.0\\.0\\.1|localhost)(:[0-9]{1,5})?")) {
                 throw ApiError.invalid("host");                                           // G-020
             }
             byte[] body = body(exchange);
+            late.get().cancel(false);
+            if (Faults.on("waiting_writes_are_free")) {
+                places.release();
+            }
             Object data = route(exchange, body);
             reply.put("ok", true);
             reply.put("data", data);
@@ -122,6 +156,11 @@ public final class TestPlugin extends Plugin {
             reply.put("ok", false);
             reply.put("error", inner);
         }
+        if (entered && Faults.on("waiting_writes_are_free")) {
+            places.acquireUninterruptibly();
+        }
+        late.get().cancel(false);
+        late.set(dropLater(30));
         byte[] bytes = Json.write(reply).getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(status, bytes.length);

@@ -369,8 +369,12 @@ ERROR_STATUS = {
     "IMAGE_TOO_LARGE": 422,
     "SUITE_NOT_FOUND": 404,                    # Phase 5 (G-018)
     "INTERNAL_ERROR": 500,
+    "BUSY": 503,                               # G-024
     "TIMEOUT": 504,
 }
+
+REQUESTS_MAX = 16                        # G-024: at once
+REQUEST_ARRIVES_S = 10                   # G-024: from its first byte to its last
 
 
 # ---------------------------------------------------------------- Python MCP server (Section 5.3)

@@ -8,6 +8,7 @@ GLB3 = "test_glb_003.ExpectedProjectTests."
 HSK, ELM1, ELM2, ELM3 = ("test_hsk_001.StatusTests.", "test_elm_001.CreateTests.", "test_elm_002.ReadTests.", "test_elm_003.DeleteTests.")
 # fault in src/testplugin -> the layer-J test that must fail
 FAULTS = {
+    "waiting_writes_are_free": "test_glb_001.RequestLimitTests.test_t_glb_001_10_writes_that_wait_for_cameo_count",
     "status_on_edt": HSK + "test_t_hsk_001_03_status_answers_while_the_edt_is_blocked",
     "version_from_path": HSK + "test_t_hsk_001_07_version_comes_from_the_jar_name",
     "version_from_part_of_name": HSK + "test_t_hsk_001_07_version_comes_from_the_jar_name",

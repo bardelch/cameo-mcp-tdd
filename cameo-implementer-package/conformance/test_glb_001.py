@@ -1,6 +1,10 @@
 """CL-GLB-001 Envelope and routing (G-001, G-002)."""
 import http.client
+import socket
+import time
 from urllib.parse import urlsplit
+
+from contract_constants import REQUEST_ARRIVES_S, REQUESTS_MAX
 
 from . import client
 from .base import ConformanceCase, needs, target_url
@@ -101,3 +105,42 @@ class EnvelopeAndRoutingTests(ConformanceCase):
                                       ("declared, never sent", {"Content-Length": str(10 ** 10)}, [])):
             with self.subTest(refused=name):
                 self.assert_error(self.send_body(headers, chunks), "INVALID_REQUEST", details={"reason": "too_large"})
+
+    def unfinished(self, sent):
+        """A connection that has sent the beginning of a request and then nothing."""
+        address = urlsplit(target_url())
+        connection = socket.create_connection((address.hostname, address.port), timeout=REQUEST_ARRIVES_S + 10)
+        self.addCleanup(connection.close)
+        connection.sendall(sent)
+        return connection
+
+    @needs()
+    def test_t_glb_001_09_too_many_or_stalled_requests(self):
+        """G-024: 16 at once, the next is refused at once, and a client that does not finish its request is dropped."""
+        head = b"POST /api/v1/elements/query HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n"
+        begin = time.monotonic()
+        stalled = [self.unfinished(head) for _ in range(5)]                                   # these do not count yet
+        body = head + b"Content-Length: 100\r\n\r\n{"
+        stalled += [self.unfinished(body) for _ in range(REQUESTS_MAX - 1)]
+        time.sleep(1)                                                                         # they arrive in any order
+        self.assert_ok(self.get("/api/v1/status"))
+        time.sleep(0.2)
+        stalled.append(self.unfinished(body))
+        time.sleep(0.5)
+        asked = time.monotonic()
+        for reply in (self.get("/api/v1/status"), self.get("/api/v1/no-such-route"),
+                      client.request(target_url(), "POST", "/api/v1/elements", raw_body=b"x" * 200_000)):
+            self.assert_error(reply, "BUSY", details={})
+        self.assertLess(time.monotonic() - asked, 3, "a request above the limit is refused at once")
+        for connection in stalled:
+            try:
+                left = connection.recv(1000)
+            except ConnectionError:
+                left = b""
+            except socket.timeout:
+                self.fail("a client that never finished its request was not dropped")
+            self.assertEqual(left, b"", "an unfinished request gets no reply")
+        waited = time.monotonic() - begin
+        self.assertGreater(waited, REQUEST_ARRIVES_S - 2)
+        self.assertLess(waited, REQUEST_ARRIVES_S + 5)
+        self.assert_ok(self.get("/api/v1/status"))

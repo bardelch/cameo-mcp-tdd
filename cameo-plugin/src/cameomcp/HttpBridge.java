@@ -8,8 +8,6 @@ import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
 /** The HTTP server on 127.0.0.1 (A-003) and the reply envelope (G-001). */
@@ -20,27 +18,22 @@ final class HttpBridge {
     private static final int MAX_BODY = 1_048_576;
 
     private final HttpServer server;
-    private final ExecutorService threads;
+    private final Connections connections;
     private final Api api;
 
-    private HttpBridge(HttpServer server, ExecutorService threads, Api api) {
+    private HttpBridge(HttpServer server, Connections connections, Api api) {
         this.server = server;
-        this.threads = threads;
+        this.connections = connections;
         this.api = api;
     }
 
     static HttpBridge start(int port) throws IOException {
         InetAddress loopback = InetAddress.getByAddress(new byte[] {127, 0, 0, 1});
         HttpServer server = HttpServer.create(new InetSocketAddress(loopback, port), 0);
-        // Not a fixed pool: writes waiting for a busy EDT must not keep status and reads waiting too.
-        ExecutorService threads = Executors.newCachedThreadPool(task -> {
-            Thread thread = new Thread(task, "cameo-mcp-http");
-            thread.setDaemon(true);
-            return thread;
-        });
-        HttpBridge bridge = new HttpBridge(server, threads, new Api(port));
+        Connections connections = new Connections();
+        HttpBridge bridge = new HttpBridge(server, connections, new Api(port));
         server.createContext("/", bridge::serve);
-        server.setExecutor(threads);
+        server.setExecutor(connections);
         server.start();
         return bridge;
     }
@@ -48,7 +41,7 @@ final class HttpBridge {
     void stop() {
         api.stop();
         server.stop(0);
-        threads.shutdownNow();
+        connections.stop();
     }
 
     private static String rawPath(HttpExchange exchange) {
@@ -89,14 +82,19 @@ final class HttpBridge {
     }
 
     private void serve(HttpExchange exchange) {
+        boolean entered = connections.enter();
         try (exchange) {
             int status = 200;
             Object reply;
             try {
+                if (!entered) {
+                    throw ApiError.busy();
+                }
                 if (!isOwnHost(exchange.getRequestHeaders().getFirst("Host"))) {
                     throw ApiError.invalid("host");
                 }
                 byte[] body = body(exchange);
+                connections.received();
                 reply = Json.object("ok", true, "data", api.call(exchange.getRequestMethod(), rawPath(exchange),
                         exchange.getRequestHeaders().getFirst("Content-Type"), body));
             } catch (Throwable failure) {
@@ -113,6 +111,7 @@ final class HttpBridge {
                         Json.object("code", error.code, "message", error.getMessage(), "details", error.details));
             }
             byte[] bytes = Json.write(reply).getBytes(StandardCharsets.UTF_8);
+            connections.replying();
             exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
             if (exchange.getRequestMethod().equals("HEAD")) {
                 exchange.sendResponseHeaders(status, -1);
@@ -122,10 +121,18 @@ final class HttpBridge {
             try (OutputStream out = exchange.getResponseBody()) {
                 out.write(bytes);
                 out.flush();
+                if (entered) {
+                    entered = false;
+                    connections.leave();
+                }
                 discardRest(exchange);
             }
         } catch (IOException e) {
             Log.say("could not reply: " + e.getMessage());
+        } finally {
+            if (entered) {
+                connections.leave();
+            }
         }
     }
 }

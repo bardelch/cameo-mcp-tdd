@@ -35,6 +35,10 @@ class ConformanceHasTeeth(unittest.TestCase):
         self.assert_detected("any_size", "no-project", "t_glb_001_07")
         self.assert_detected("declared_size_only", "no-project", "t_glb_001_07")
 
+    def test_unlimited_or_stalled_requests_are_caught(self):
+        for fault in ("any_number_at_once", "busy_after_waiting", "stalled_clients_stay", "stalled_headers_stay"):
+            self.assert_detected(fault, "no-project", "t_glb_001_09")
+
     def test_accepting_what_xml_cannot_hold_is_caught(self):
         self.assert_detected("any_character", "no-project", "t_glb_001_08")
         self.assert_detected("flat_character_check", "no-project", "t_glb_001_08")
