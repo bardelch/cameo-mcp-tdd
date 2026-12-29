@@ -686,6 +686,27 @@ out.build = inSession { def pkg = add("Package", "__probe_rel010_calls__", prima
   note = ef.createCommentInstance(); note.setBody("a text"); mem.addElement(note, pkg) }
 out.calls = [nodeOutgoing: read { n[0].getOutgoing().collect { label(it) } }, nodeIncoming: read { n[1].getIncoming().collect { label(it) } }, commentBody: read { note.getBody() }, getEvent: read { label(m.triggers[0].getEvent()) }, get_triggerOfEvent: read { m.event.get_triggerOfEvent().collect { label(it) } }, getTrigger: read { m.transitions[0].getTrigger().collect { label(it) } },
   getAssociation: read { label(c.partEnd.getAssociation()) }, getMemberEnd: read { c.association.getMemberEnd().collect { label(it) } }, getEnd: read { l.getEnd().collect { label(it.getOwner()) } }, getGeneral: read { k.getGeneral().collect { label(it) } }]"""),
+    _probe("P-REL-011", ("CL-REL-001",),
+           "Two parts of the same name in one whole: does moving the end of an Association there with addElement work, and does moveElement "
+           "refuse it, as documented? Can a Composition's Association lie in the root model and in a Profile? What do setters accept, and "
+           "is a relationship to a type of a used project possible?", r"""
+def composed = { Object whole, Object part, Object owner, String n, Closure move ->
+  def a = ef.createAssociationInstance(); a.setName("A_" + n); def e = new ArrayList(a.getMemberEnd()); e[0].setName("whole"); e[0].setType(whole); e[1].setName(n); e[1].setType(part)
+  e[1].setAggregation(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum.COMPOSITE); mem.addElement(a, owner); move(e[1], whole); return a }
+def byAdd = { e, w -> mem.addElement(e, w) }; def byMove = { e, w -> mem.moveElement(e, w) }
+def pkg = null; def whole = null; def part = null
+out.build = inSession { pkg = add("Package", "__probe_rel011__", primaryModel); whole = makeBlock("Whole", pkg); part = makeBlock("Part", pkg) }
+[addElement: byAdd, moveElement: byMove].each { n, move ->
+  def r = [first: inSession { composed(whole, part, pkg, n, move) }]; r.sameName = inSession { composed(whole, part, pkg, n, move) }
+  r.parts = read { whole.getOwnedElement().findAll { label(it) == "Property:" + n }.size() }; out[n] = r }
+out.inProfile = inSession { def p = add("Profile", "Prof", pkg); composed(whole, part, p, "inProfile", byAdd) }
+// Undone at once: this one lies directly in the root model.
+out.inRoot = inSession { composed(whole, part, primaryModel, "inRoot", byAdd) }; if (out.inRoot == "ok") { out.inRootUndone = undo() }
+def standard = helper.getProfile(project, "UML Standard Profile") ?: helper.getProfile(project, "StandardProfile"); def used = null
+def walk; walk = { e, int depth -> if (used == null && depth < 6) { if (com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.isInstance(e) && !e.isEditable() && e.eClass().getName() == "Class") { used = e } else { new ArrayList(e.getOwnedElement()).each { walk(it, depth + 1) } } } }
+primaryModel.getOwnedElement().findAll { !it.isEditable() }.each { walk(it, 0) }; if (standard != null) { walk(standard, 0) }
+out.usedClass = used == null ? "none found" : [label: label(used), specialize: cancelled { generalize(whole, used) }, asPart: cancelled { composed(whole, used, pkg, "used", byAdd) },
+  asSpecific: cancelled { generalize(used, whole) }, asWhole: cancelled { composed(used, part, pkg, "inUsed", byAdd) }]"""),
     # ---- the user interface, without needing the user ----
     _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
            "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "

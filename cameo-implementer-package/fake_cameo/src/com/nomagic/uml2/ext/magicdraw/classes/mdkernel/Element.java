@@ -12,6 +12,8 @@ public interface Element extends com.nomagic.magicdraw.uml.BaseElement {
 
     boolean isEditable();
 
+    java.util.Collection<Relationship> get_relationshipOfRelatedElement();
+
     java.util.Collection<DirectedRelationship> get_directedRelationshipOfSource();
 
     java.util.Collection<DirectedRelationship> get_directedRelationshipOfTarget();

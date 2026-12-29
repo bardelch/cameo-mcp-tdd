@@ -18,6 +18,11 @@ public final class ModelElementsManager {
         World.addElement(element, parent);
     }
 
+    /** Throws IllegalArgumentException when the new parent has a child of the same type and name (vendor's Javadoc). */
+    public void moveElement(Element element, Element parent) throws ReadOnlyElementException {
+        World.moveElement(element, parent);
+    }
+
     /** Throws ReadOnlyElementException for an element of a used profile (P-ELM-021). */
     public void removeElement(Element element) throws ReadOnlyElementException {
         World.removeElement(element);

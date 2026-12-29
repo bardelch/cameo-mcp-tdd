@@ -26,7 +26,11 @@ public final class TestPlugin extends Plugin {
         {"POST", "/api/v1/elements/query"}, {"GET", "/api/v1/elements/{id}"}, {"POST", "/api/v1/elements/{id}/delete"},
     };
     private static final Pattern JAR = Pattern.compile("core-(\\d+(?:\\.\\d+)*)-(\\d+)-[0-9a-f]+\\.jar");
+    /** 2 adds the relationships of api_version 2; the diagrams are not there yet, so version 2 is not complete. */
+    private static final int API = Integer.getInteger("testplugin.api", 1);
+    private static final String[][] ROUTES_2 = {{"POST", "/api/v1/relationships"}, {"POST", "/api/v1/relationships/query"}};
     private final Elements elements = new Elements();
+    private final Relationships relationships = new Relationships();
     private HttpServer server;
     private ExecutorService threads;
     private int port;
@@ -134,7 +138,7 @@ public final class TestPlugin extends Plugin {
             segments[i] = URLDecoder.decode(segments[i].replace("+", "%2B"), StandardCharsets.UTF_8);
         }
         String template = null;
-        for (String[] route : ROUTES) {
+        for (String[] route : routes()) {
             String[] parts = route[1].split("/");
             boolean same = parts.length == segments.length;
             for (int i = 0; same && i < parts.length; i++) {
@@ -164,6 +168,10 @@ public final class TestPlugin extends Plugin {
                 return read(elements::project);
             case "/api/v1/elements":
                 return elements.create(body);
+            case "/api/v1/relationships":
+                return relationships.create(body);
+            case "/api/v1/relationships/query":
+                return read(() -> relationships.query(body));
             case "/api/v1/elements/query":
                 return read(() -> elements.query(body));
             case "/api/v1/elements/{id}":
@@ -171,6 +179,14 @@ public final class TestPlugin extends Plugin {
             default:
                 return elements.delete(segments[4], body);
         }
+    }
+
+    private static List<String[]> routes() {
+        List<String[]> routes = new java.util.ArrayList<>(Arrays.asList(ROUTES));
+        if (API >= 2) {
+            routes.addAll(Arrays.asList(ROUTES_2));
+        }
+        return routes;
     }
 
     private static Object read(java.util.concurrent.Callable<Object> work) throws Exception {
@@ -192,7 +208,7 @@ public final class TestPlugin extends Plugin {
         }
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("plugin_version", "test-0.1.0");
-        data.put("api_version", 1);
+        data.put("api_version", API);
         data.put("cameo_version", cameoVersion());
         data.put("project_open", Application.getInstance().getProject() != null);
         data.put("port", port);
@@ -217,10 +233,10 @@ public final class TestPlugin extends Plugin {
     private static Map<String, Object> capabilities() {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("plugin_version", "test-0.1.0");
-        data.put("api_version", 1);
+        data.put("api_version", API);
         data.put("min_client_api_version", 1);
         List<Object> routes = new java.util.ArrayList<>();
-        for (String[] route : ROUTES) {
+        for (String[] route : routes()) {
             Map<String, Object> one = new LinkedHashMap<>();
             one.put("method", route[0]);
             one.put("path", route[1]);

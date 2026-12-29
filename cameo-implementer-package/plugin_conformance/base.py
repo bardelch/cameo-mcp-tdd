@@ -4,6 +4,7 @@ Plugin:  CAMEO_PLUGIN_CLASS      the class that extends com.nomagic.magicdraw.pl
          CAMEO_PLUGIN_CLASSPATH  where that class and its libraries are, compiled against the fake's jar
 Java:    CAMEO_JAVA_HOME         optional: a JDK 17 or later; else JAVA_HOME, else PATH
          CAMEO_PLUGIN_JVM_ARGS   optional: more arguments for java, separated by spaces
+Version: CAMEO_CONFORMANCE_API    optional: the api_version the plugin implements; 1 if not set
 
 Every test starts its own fake Cameo, with the plugin on a free port given in the system property cameo.mcp.port.
 """
@@ -18,7 +19,7 @@ from typing import Any, Dict, Optional
 from urllib.parse import quote
 
 from conformance import client
-from conformance.base import ConformanceCase
+from conformance.base import ConformanceCase, declared_api
 from fake_cameo.build import build
 from fake_cameo.cameo import FakeCameo
 
@@ -80,10 +81,13 @@ class Pending:
 class PluginCase(ConformanceCase):
     """Reuses the black-box suite's assertions, against a fake Cameo that the test starts and controls."""
     cameo: FakeCameo
+    api = 1               # the lowest api_version a class of tests is for
 
     def setUp(self) -> None:
         if not plugin_class():
             self.skipTest("set CAMEO_PLUGIN_CLASS and CAMEO_PLUGIN_CLASSPATH (see README)")
+        if declared_api() < self.api:
+            self.skipTest(f"needs api_version {self.api}: set CAMEO_CONFORMANCE_API={self.api}")
 
     def launch(self, scenario: str = "sysml-project", jar: Optional[str] = None, jvm_args=(), boot: bool = False,
                port: Optional[int] = None) -> FakeCameo:

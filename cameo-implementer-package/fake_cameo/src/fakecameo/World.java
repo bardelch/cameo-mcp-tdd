@@ -3,11 +3,14 @@ package fakecameo;
 import com.nomagic.magicdraw.core.Project;
 import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
 import com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.Model;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
@@ -88,6 +91,8 @@ public final class World {
                 for (String name : new String[] {"Requirements", "SysML", "ViewsViewpoints"}) {
                     attach(Package.class, "MD Customization for " + name, root);                  // P-ENV-002
                 }
+                // P-REL-005 saw the stereotype; where it is, was not looked at.
+                attach(Stereotype.class, "PartProperty", childOf(root, "MD Customization for SysML"));
                 FakeElement profile = attach(Profile.class, "SysML", root);
                 String[][] owned = {{"Blocks", "Block", "ValueType"}, {"ConstraintBlocks", "ConstraintBlock"},
                                     {"Ports&Flows", "InterfaceBlock", "FlowProperty"}, {"Requirements", "Requirement"}};
@@ -132,6 +137,19 @@ public final class World {
         synchronized (LOCK) {
             Relations.plant(plant(Package.class, "Wired", root));
         }
+    }
+
+    /** A used library: classes that can be related to, but not changed. */
+    static void plantLibrary() {
+        synchronized (LOCK) {
+            FakeElement library = attach(Package.class, "Library", root);
+            attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, "Library base", library);
+            attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, "Library part", library);
+        }
+    }
+
+    private static FakeElement childOf(FakeElement in, String childName) {
+        return in.children.stream().filter(c -> c.name.equals(childName)).findFirst().orElseThrow();
     }
 
     /** A Constraint with a stereotype of the user's own that specializes validationRule through another one (G-019). */
@@ -204,6 +222,10 @@ public final class World {
     /** P-SES-002, P-ELM-019: every closed session is one undo step, also one that changed nothing. */
     public static void closeSession(Project of) {
         synchronized (LOCK) {
+            mustBeOpen(of);
+            if (session != null) {
+                atClose();
+            }
             HISTORY.push(end(of, "closed").undo);
         }
     }
@@ -213,6 +235,30 @@ public final class World {
         synchronized (LOCK) {
             revert(end(of, "cancelled").undo);
         }
+    }
+
+    /** What Cameo does itself when a session closes. */
+    private static void atClose() {
+        for (FakeElement e : List.copyOf(BY_ID.values())) {
+            if (!inModel(e)) {
+                continue;
+            }
+            List<FakeElement> ends = e.linked("memberEnd");
+            if (e.kind.equals("Generalization") && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
+                    || e.kind.equals("Association") && (ends.size() != 2 || ends.stream().anyMatch(end -> end.linked("type").isEmpty()))) {
+                throw notModeled("closing a session that leaves a " + e.kind + " with an open end");
+            }
+            FakeElement part = anywhere("PartProperty");
+            if (e.kind.equals("Property") && e.aggregation == AggregationKindEnum.COMPOSITE && part != null && !e.stereotypes.contains(part)
+                    && isBlock(e.owner) && e.linked("type").stream().anyMatch(World::isBlock)) {     // P-REL-005
+                e.stereotypes.add(part);
+                did(() -> e.stereotypes.remove(part));
+            }
+        }
+    }
+
+    private static boolean isBlock(FakeElement e) {
+        return e.stereotypes.contains(find("Block", "SysML"));
     }
 
     private static Session end(Project of, String outcome) {
@@ -303,6 +349,9 @@ public final class World {
                 case "Constraint":
                     plant(OpaqueExpression.class, "", e);
                     break;
+                case "Association":                                       // P-REL-001: two ends, both its own
+                    e.link("memberEnd", plant(Property.class, "", e), plant(Property.class, "", e));
+                    break;
                 default:
             }
             return (T) e.self;
@@ -337,6 +386,27 @@ public final class World {
         }
     }
 
+    /** A reference to one other element, or to none. */
+    static void setLink(FakeElement e, String role, Element to) {
+        beforeEdit("a change of the " + role);
+        synchronized (LOCK) {
+            mustBeOurs(e, "a change of the " + role);
+            List<FakeElement> before = e.links.get(role);
+            e.links.put(role, new ArrayList<>(to == null ? List.of() : List.of(FakeElement.of(to))));
+            did(() -> e.links.put(role, before == null ? new ArrayList<>() : before));
+        }
+    }
+
+    static void setAggregation(FakeElement e, AggregationKind aggregation) {
+        beforeEdit("setAggregation");
+        synchronized (LOCK) {
+            mustBeOurs(e, "setAggregation");
+            AggregationKind before = e.aggregation;
+            e.aggregation = aggregation;
+            did(() -> e.aggregation = before);
+        }
+    }
+
     static void setKind(FakeElement e, PseudostateKind kind) {
         beforeEdit("setKind");
         synchronized (LOCK) {
@@ -352,11 +422,15 @@ public final class World {
         synchronized (LOCK) {
             FakeElement e = FakeElement.of(element);
             FakeElement p = FakeElement.of(parent);
-            if (e == null || p == null || e.owner != null || !inModel(p)) {
-                throw notModeled("addElement with a null, with an element that has an owner, or under a parent outside the model");
+            if (e == null || p == null || !inModel(p)) {
+                throw notModeled("addElement with a null, or under a parent outside the model");
+            }
+            if (e.owner != null) {
+                movePart(e, p);
+                return;
             }
             mustBeOurs(p, "addElement under a parent");
-            Boolean accepted = PARENT_RULES.get(e.kind + " " + p.kind);
+            Boolean accepted = relationshipFits(e, p) ? Boolean.TRUE : PARENT_RULES.get(e.kind + " " + p.kind);
             if (accepted == null) {
                 throw notModeled("a " + e.kind + " under a " + p.kind + " (this pair was not probed)");
             }
@@ -370,6 +444,46 @@ public final class World {
                 e.owner = null;                                           // P-SES-001: no owner after a cancel
             });
         }
+    }
+
+    /** P-REL-001: a Generalization in its specific element, an Association in a package. Nothing else was tried. */
+    private static boolean relationshipFits(FakeElement e, FakeElement p) {
+        return e.kind.equals("Generalization") && e.linked("source").contains(p)
+                || e.kind.equals("Association") && List.of("Package", "Profile", "Model").contains(p.kind);
+    }
+
+    /** As documented, moveElement refuses a second child of the same type and name. For addElement nothing says so. */
+    public static void moveElement(Element element, Element parent) {
+        beforeEdit("moveElement");
+        synchronized (LOCK) {
+            FakeElement e = FakeElement.of(element);
+            FakeElement p = FakeElement.of(parent);
+            if (e == null || p == null || e.owner == null || !inModel(p)) {
+                throw notModeled("moveElement with a null, of an element without an owner, or to a parent outside the model");
+            }
+            if (p.children.stream().anyMatch(c -> c.kind.equals(e.kind) && c.name.equals(e.name))) {
+                throw new IllegalArgumentException();
+            }
+            movePart(e, p);
+        }
+    }
+
+    /** P-REL-001: an end of an Association moves to the element at the other side. */
+    private static void movePart(FakeElement e, FakeElement p) {
+        mustBeOurs(p, "moving an element to a parent");
+        if (!e.owner.kind.equals("Association") || !e.owner.linked("memberEnd").contains(e) || !p.kind.equals("Class")) {
+            throw notModeled("moving anything but an end of an Association to a Class");
+        }
+        FakeElement from = e.owner;
+        int at = from.children.indexOf(e);
+        from.children.remove(at);
+        p.children.add(e);
+        e.owner = p;
+        did(() -> {
+            p.children.remove(e);
+            from.children.add(at, e);
+            e.owner = from;
+        });
     }
 
     public static void removeElement(Element element) throws ReadOnlyElementException {
@@ -447,6 +561,11 @@ public final class World {
             }
             return e == null ? null : (Package) e.self;
         }
+    }
+
+    /** The stereotype of this name in any profile or package, or null. */
+    static FakeElement anywhere(String name) {
+        return find(root, name, null, true);
     }
 
     static FakeElement find(String name, String profileName) {
@@ -593,6 +712,14 @@ public final class World {
         }
         if (!e.linked("type").isEmpty()) {
             one.put("typed_by", e.linked("type").get(0).id);
+        }
+        if (e.kind.equals("Property")) {
+            one.put("aggregation", e.aggregation.toString());
+        }
+        for (String role : new String[] {"source", "target", "memberEnd"}) {
+            if (!e.linked(role).isEmpty()) {
+                one.put(role, e.linked(role).stream().map(to -> (Object) to.id).toList());
+            }
         }
         if (e.kind.equals("Pseudostate")) {
             one.put("pseudostate_kind", e.pseudostateKind.toString());

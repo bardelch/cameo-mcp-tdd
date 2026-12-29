@@ -18,7 +18,9 @@ against it for the tests, and against the real Cameo for use.
 | What comes along | A StateMachine's unnamed Region, a Profile's PackageImport, a Constraint's OpaqueExpression, a Requirement's tagged value; a Pseudostate starts as an exit point | P-ELM-014, P-ELM-015 |
 | SysML | Six stereotypes; null in `uml-project`; applying null throws. `getStereotype` prefers the profile named, and otherwise gives a stereotype of that name from any profile | P-ELM-002, P-ELM-004, P-ENV-002 |
 | Used profiles | Children of the root; not editable; `removeElement` throws `ReadOnlyElementException` | P-ELM-021, P-ENV-002 |
-| Relationships | A plugin of api_version 1 cannot make any, but the command `relations` puts one of each kind in the model. The calls of CL-ELM-003 B12 find them | P-REL-006; the calls it did not try: vendor's Javadoc |
+| New relationships | Generalizations and Associations can be made. The factory gives an Association its two ends; `addElement` moves one to the element at the other side. Between Blocks, closing the session gives the part `PartProperty`. Cameo checks neither ends nor cycles | P-REL-001, P-REL-005 |
+| `moveElement` | Refuses a second child of the same type and name; `addElement` does not. Assumed; P-REL-011 is to show it | Vendor's Javadoc |
+| Relationships | The command `relations` puts one of each kind in the model, also kinds that a plugin cannot make yet. The calls of CL-ELM-003 B12 find them | P-REL-006; the calls it did not try: vendor's Javadoc |
 | Deletes | `removeElement` takes what CL-ELM-003 B2 and B3 say; an element typed by a deleted one loses its type. A case nobody tried throws `NotModeled` | P-ELM-018, P-ELM-020, P-REL-008, P-REL-009, P-STM-001 |
 | Version | Only in the name of the jar that holds `Application` | P-ENV-001 |
 
@@ -46,4 +48,5 @@ of 2024x and are still to be compared. Mind three that surprise: `addElement` re
 stdout; it opens no port of its own. Commands: `state`, `hold-edt`, `hold-edit` (the next change of the model),
 `release`, `fail-edit N` (the N-th change from now throws), `sync`, `open-session` and `close-session` (somebody
 else's), `own-stereotype NAME` (one the user made, in a profile of their own), `own-rule` (a Constraint
-whose stereotype specializes `validationRule`), `relations` (a package "Wired" with relationships of every kind), `close-plugin` (calls the plugin's `close()`), `undo`.
+whose stereotype specializes `validationRule`), `relations` (a package "Wired" with relationships of every kind), `library`
+(a used package "Library" with two classes that can be related to but not changed), `close-plugin` (calls the plugin's `close()`), `undo`.

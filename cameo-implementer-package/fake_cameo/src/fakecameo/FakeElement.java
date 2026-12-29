@@ -1,5 +1,7 @@
 package fakecameo;
 
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
@@ -23,6 +25,7 @@ final class FakeElement implements InvocationHandler {
     final List<FakeElement> stereotypes = new ArrayList<>();
     /** What this element points at, by role: source, target, memberEnd, role, type, event, annotated. */
     final Map<String, List<FakeElement>> links = new LinkedHashMap<>();
+    AggregationKind aggregation = AggregationKindEnum.NONE;              // P-REL-001
     String body;                                                        // a Comment's text
     String name = "";                                                   // CL-ELM-001 B8: never null
     FakeElement owner;
@@ -89,6 +92,18 @@ final class FakeElement implements InvocationHandler {
             case "setBody":
                 World.setBody(this, (String) args[0]);
                 return null;
+            case "setType":
+                World.setLink(this, "type", (Element) args[0]);
+                return null;
+            case "setSpecific":
+                World.setLink(this, "source", (Element) args[0]);
+                return null;
+            case "setGeneral":
+                World.setLink(this, "target", (Element) args[0]);
+                return null;
+            case "setAggregation":
+                World.setAggregation(this, (AggregationKind) args[0]);
+                return null;
             case "setKind":
                 World.setKind(this, (PseudostateKind) args[0]);
                 return null;
@@ -132,7 +147,32 @@ final class FakeElement implements InvocationHandler {
                     return pointing("target", World.EDGES);
                 case "getOutgoing":
                     return pointing("source", World.EDGES);
+                case "get_relationshipOfRelatedElement": {              // P-REL-006: from either end, but no Transition
+                    List<FakeElement> found = new ArrayList<>(World.pointingAt(this, "source", World.DIRECTED));
+                    found.addAll(World.pointingAt(this, "target", World.DIRECTED));
+                    World.pointingAt(this, "type").forEach(end -> found.addAll(World.pointingAt(end, "memberEnd")));
+                    return selves(found.stream().distinct().toList());
+                }
+                case "getSpecific":
+                    return one("source");
+                case "getSource":
+                    return selves(linked("source"));
+                case "getTarget":
+                    return selves(linked("target"));
+                case "getGeneralization":
+                    return pointing("source", "Generalization");
+                case "get_generalizationOfGeneral":
+                    return pointing("target", "Generalization");
+                case "getAggregation":
+                    return aggregation;
+                case "isComposite":
+                    return aggregation == AggregationKindEnum.COMPOSITE;
+                case "getOwnedEnd":
+                    return selves(linked("memberEnd").stream().filter(end -> end.owner == this).toList());
                 case "getGeneral": {
+                    if (kind.equals("Generalization")) {
+                        return one("target");
+                    }
                     List<Element> generals = new ArrayList<>();
                     World.pointingAt(this, "source", "Generalization").forEach(g -> generals.addAll(selves(g.linked("target"))));
                     return generals;

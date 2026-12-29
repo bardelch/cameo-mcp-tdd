@@ -28,13 +28,14 @@ def plugin_classes() -> str:
     return _classes
 
 
-def run_layer_j(*names: str, faults: str = "") -> Recorder:
+def run_layer_j(*names: str, faults: str = "", api: int = 1) -> Recorder:
     """The named tests ("test_elm_001.CreateTests.test_...", or a module), or all of them."""
     load = unittest.defaultTestLoader
     suite = (load.loadTestsFromNames([f"plugin_conformance.{n}" for n in names]) if names else
              load.discover(os.path.join(PACKAGE, "plugin_conformance"), pattern="test_*.py", top_level_dir=PACKAGE))
     env = {"CAMEO_PLUGIN_CLASS": "testplugin.TestPlugin", "CAMEO_PLUGIN_CLASSPATH": plugin_classes(),
-           "CAMEO_PLUGIN_JVM_ARGS": f"-Dtestplugin.faults={faults}" if faults else ""}
+           "CAMEO_CONFORMANCE_API": str(api),
+           "CAMEO_PLUGIN_JVM_ARGS": f"-Dtestplugin.api={api}" + (f" -Dtestplugin.faults={faults}" if faults else "")}
     with mock.patch.dict(os.environ, env):
         return unittest.TextTestRunner(stream=io.StringIO(), resultclass=Recorder, verbosity=0).run(suite)
 

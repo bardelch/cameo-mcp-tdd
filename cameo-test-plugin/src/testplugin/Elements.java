@@ -60,7 +60,7 @@ final class Elements {
             "UML Standard Profile::MagicDraw Profile::DSL Customization::");
     private static final int PREVIEW_LIMIT = 500;
 
-    private static final class Request {
+    static final class Request {
         final Map<String, Object> body;
 
         /** G-014: an object, and no field but these; the alphabetically first unknown one is reported. */
@@ -99,10 +99,32 @@ final class Elements {
             }
             return value;
         }
+
+        int limit() {
+            if (!body.containsKey("limit")) {
+                return 100;
+            }
+            if (!(body.get("limit") instanceof BigInteger)) {
+                throw ApiError.invalid("wrong_type", "limit");
+            }
+            BigInteger asked = (BigInteger) body.get("limit");
+            if (asked.signum() <= 0 || asked.compareTo(BigInteger.valueOf(500)) > 0) {
+                throw ApiError.invalid("out_of_range", "limit");
+            }
+            return asked.intValue();
+        }
+
+        String cursor() {
+            Object cursor = body.get("cursor");
+            if (cursor != null && !(cursor instanceof String)) {
+                throw ApiError.invalid("wrong_type", "cursor");
+            }
+            return (String) cursor;
+        }
     }
 
     // ---- reading
-    private static Project openProject() {
+    static Project openProject() {
         Project project = Application.getInstance().getProject();
         if (project == null) {
             throw new ApiError(409, "NO_ACTIVE_PROJECT");
@@ -135,7 +157,7 @@ final class Elements {
         return e == null || isBookkeeping(e) ? null : e;
     }
 
-    private static Element mustFind(Project project, String id) {
+    static Element mustFind(Project project, String id) {
         Element e = find(project, id);
         if (e == null) {
             throw new ApiError(404, "ELEMENT_NOT_FOUND", "id", id);
@@ -156,7 +178,7 @@ final class Elements {
         return names;
     }
 
-    private static String typeOf(Element e) {
+    static String typeOf(Element e) {
         String kind = e.eClass().getName();
         for (String name : stereotypes(e)) {
             if (kind.equals(SYSML.get(name))) {
@@ -166,7 +188,7 @@ final class Elements {
         return kind;
     }
 
-    private static String nameOf(Element e) {
+    static String nameOf(Element e) {
         return e instanceof NamedElement ? ((NamedElement) e).getName() : Faults.on("empty_name_for_unnamed") ? "" : null;
     }
 
@@ -190,38 +212,30 @@ final class Elements {
         String type = request.text("type", false);
         String name = request.text("name", false);
         String stereotype = request.text("stereotype", false);
-        int limit = 100;
-        if (request.body.containsKey("limit")) {
-            if (!(request.body.get("limit") instanceof BigInteger)) {
-                throw ApiError.invalid("wrong_type", "limit");
-            }
-            BigInteger asked = (BigInteger) request.body.get("limit");
-            if (asked.signum() <= 0 || asked.compareTo(BigInteger.valueOf(500)) > 0) {
-                throw ApiError.invalid("out_of_range", "limit");
-            }
-            limit = asked.intValue();
-        }
-        Object cursor = request.body.get("cursor");
-        if (cursor != null && !(cursor instanceof String)) {
-            throw ApiError.invalid("wrong_type", "cursor");
-        }
+        int limit = request.limit();
+        String cursor = request.cursor();
         Element parent = find(openProject(), parentId);
         if (parent == null) {
             throw new ApiError(404, "PARENT_NOT_FOUND", "parent_id", parentId);
         }
         String key = Json.write(Arrays.asList(parentId, type, name, stereotype));
-        int from = cursor == null ? 0 : offset((String) cursor, key);
         List<Element> hits = children(parent);
         hits.removeIf(e -> type != null && !type.equals(typeOf(e)) || name != null && !name.equals(nameOf(e))
                 || stereotype != null && !stereotypes(e).contains(stereotype));
-        List<Object> items = new ArrayList<>();
-        for (Element e : hits.subList(Math.min(from, hits.size()), Math.min(from + limit, hits.size()))) {
+        List<Map<String, Object>> items = new ArrayList<>();
+        for (Element e : hits) {
             Map<String, Object> item = describe(e);
             item.put("child_count", children(e).size());
             items.add(item);
         }
+        return page(items, limit, cursor, key);
+    }
+
+    /** One page; the key says what a cursor belongs to. */
+    static Map<String, Object> page(List<Map<String, Object>> hits, int limit, String cursor, String key) {
+        int from = Math.min(cursor == null ? 0 : offset(cursor, key), hits.size());
         Map<String, Object> data = new LinkedHashMap<>();
-        data.put("items", items);
+        data.put("items", hits.subList(from, Math.min(from + limit, hits.size())));
         data.put("next_cursor", from + limit < hits.size() ? Base64.getUrlEncoder().encodeToString(
                 (from + limit + " " + key).getBytes(StandardCharsets.UTF_8)) : null);
         return data;
@@ -333,7 +347,7 @@ final class Elements {
     }
 
     /** G-019: goes by where the stereotype and what it specializes are, not by its name. */
-    private static void refuseProtected(Element element) {
+    static void refuseProtected(Element element) {
         for (Element e = element; e != null; e = e.getOwner()) {
             for (String name : new TreeSet<>(stereotypes(e))) {
                 boolean held = StereotypesHelper.getStereotypes(e).stream().anyMatch(s -> s.getName().equals(name)

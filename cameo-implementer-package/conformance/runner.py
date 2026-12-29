@@ -17,15 +17,15 @@ class Recorder(unittest.TextTestResult):
         self.passed.append(test.id())
 
 
-def discover():
+def discover(pattern="test_*.py"):
     return unittest.defaultTestLoader.discover(
-        os.path.join(ROOT, "conformance"), pattern="test_*.py", top_level_dir=ROOT)
+        os.path.join(ROOT, "conformance"), pattern=pattern, top_level_dir=ROOT)
 
 
-def run_against(url, scenario, api=1, suite_id=None):
-    """Every test of the suite against a disposable target; returns the Recorder."""
+def run_against(url, scenario, api=1, suite_id=None, pattern="test_*.py"):
+    """Every test of the suite, or of the files that match, against a disposable target; returns the Recorder."""
     env = {"CAMEO_CONFORMANCE_URL": url, "CAMEO_CONFORMANCE_SCENARIO": scenario,
            "CAMEO_CONFORMANCE_DISPOSABLE": "yes", "CAMEO_CONFORMANCE_API": str(api),
            "CAMEO_CONFORMANCE_SUITE_ID": suite_id or ""}
     with mock.patch.dict(os.environ, env):
-        return unittest.TextTestRunner(stream=io.StringIO(), resultclass=Recorder, verbosity=0).run(discover())
+        return unittest.TextTestRunner(stream=io.StringIO(), resultclass=Recorder, verbosity=0).run(discover(pattern))

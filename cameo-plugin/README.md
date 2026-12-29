@@ -49,7 +49,7 @@ Close Cameo and delete `plugins\cameo.mcp.bridge`.
 
 From `cameo-implementer-package/`, after `py -m fake_cameo build --out FAKE` and a build of this plugin against the jar in FAKE:
 set `CAMEO_PLUGIN_CLASS=cameomcp.BridgePlugin` and `CAMEO_PLUGIN_CLASSPATH` to this plugin's jar, and run
-`py -m unittest discover -s plugin_conformance -t . -v`. All 26 tests pass.
+`py -m unittest discover -s plugin_conformance -t . -v`. All 26 tests of api_version 1 pass; the later ones are skipped.
 
 ## Test in a live Cameo
 

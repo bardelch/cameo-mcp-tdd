@@ -43,18 +43,39 @@ FAULTS = {
     "delete_in_many_sessions": ELM3 + "test_t_elm_003_11_a_delete_is_one_session_or_nothing",
 }
 
+REL = "test_rel_001.RelationshipTests."
+# The same for api_version 2, of which the test plugin has the relationships.
+FAULTS_2 = {
+    "rel_in_two_sessions": REL + "test_t_rel_001_12_one_session_and_one_undo_step",
+    "failure_is_committed": REL + "test_t_rel_001_13_a_failure_at_any_step_leaves_nothing",
+    "rel_part_not_composite": REL + "test_t_rel_001_14_what_a_composition_is_in_the_model",
+    "rel_parent_is_the_owner": REL + "test_t_rel_001_14_what_a_composition_is_in_the_model",
+    "rel_checks_in_a_session": REL + "test_t_rel_001_15_refused_before_any_session",
+    "rel_ignores_read_only": REL + "test_t_rel_001_16_only_what_changes_must_be_editable",
+    "rel_needs_an_editable_target": REL + "test_t_rel_001_16_only_what_changes_must_be_editable",
+    "rel_second_end_is_the_part": REL + "test_t_rel_002_06_relationships_that_somebody_drew",
+    "rel_reports_every_association": REL + "test_t_rel_002_06_relationships_that_somebody_drew",
+    "rel_uses_move": REL + "test_the_black_box_tests_of_relationships",
+}
+
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual(result.skipped, [])
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001"})
         self.assertGreater(len(result.passed), 0)
 
+    def test_the_test_plugin_passes_the_relationship_tests(self):
+        result = run_layer_j("test_rel_001", api=2)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 7)
+
     def test_every_mistake_is_caught(self):
-        for fault, test in FAULTS.items():
-            with self.subTest(fault=fault):
-                result = run_layer_j(test, faults=fault)
+        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()]:
+            with self.subTest(fault=fault, api=api):
+                result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")
                 self.assertEqual(result.errors, [], problems(result))
 

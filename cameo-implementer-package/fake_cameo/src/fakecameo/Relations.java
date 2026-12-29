@@ -7,6 +7,7 @@ import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow;
 import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ObjectFlow;
 import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity;
 import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
@@ -57,6 +58,11 @@ final class Relations {
     private static void compose(FakeElement whole, FakeElement part, String prefix, FakeElement owner) {
         FakeElement property = add(Property.class, prefix + " part", whole);
         property.link("type", part);
+        property.aggregation = AggregationKindEnum.COMPOSITE;
+        FakeElement partProperty = World.anywhere("PartProperty");
+        if (prefix.equals("block") && partProperty != null) {
+            property.stereotypes.add(partProperty);                       // P-REL-005
+        }
         FakeElement association = add(Association.class, prefix + " association", owner);
         FakeElement end = add(Property.class, prefix + " whole", association);
         end.link("type", whole);
@@ -78,6 +84,20 @@ final class Relations {
             whole.stereotypes.add(block);
             part.stereotypes.add(block);
             compose(whole, part, "block", pkg);
+        }
+
+        FakeElement near = cls("Near", pkg);
+        FakeElement far = cls("Far", pkg);
+        for (String name : new String[] {"no whole", "shared", "part first"}) {
+            FakeElement line = add(Association.class, name, pkg);
+            FakeElement one = add(Property.class, name + " near", line);
+            FakeElement other = add(Property.class, name + " far", line);
+            one.link("type", near);
+            other.link("type", far);
+            line.link("memberEnd", one, other);
+            // "part first": Far is the whole and Near its part, whatever the order of the ends.
+            one.aggregation = name.equals("part first") ? AggregationKindEnum.COMPOSITE : one.aggregation;
+            other.aggregation = name.equals("shared") ? AggregationKindEnum.SHARED : other.aggregation;
         }
 
         FakeElement system = cls("System", pkg);

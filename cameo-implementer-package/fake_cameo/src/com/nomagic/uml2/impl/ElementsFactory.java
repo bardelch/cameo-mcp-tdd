@@ -135,4 +135,12 @@ public class ElementsFactory {
     public com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Operation createOperationInstance() {
         return World.create(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Operation.class);
     }
+
+    public com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization createGeneralizationInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association createAssociationInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association.class);
+    }
 }

@@ -19,6 +19,7 @@ method static boolean isElementInAttachedProject(com.nomagic.uml2.ext.magicdraw.
 type com.nomagic.magicdraw.openapi.uml.ModelElementsManager class -
 method static com.nomagic.magicdraw.openapi.uml.ModelElementsManager getInstance() -
 method void addElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method void moveElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void removeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 type com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException class java.lang.Exception
 type com.nomagic.magicdraw.openapi.uml.SessionManager class -
@@ -60,11 +61,20 @@ type com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.Model interface
 type com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction interface com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Dependency
 type com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Dependency interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship
 type com.nomagic.uml2.ext.magicdraw.classes.mdinterfaces.Interface interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind interface -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum class com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind
+constant NONE
+constant SHARED
+constant COMPOSITE
+method java.lang.String toString() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship
 method java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property> getMemberEnd() -
+method java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property> getOwnedEnd() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier> getGeneral() -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization> getGeneralization() -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization> get_generalizationOfGeneral() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getAnnotatedElement() -
 method java.lang.String getBody() -
@@ -72,16 +82,23 @@ method void setBody(java.lang.String) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getSource() -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getTarget() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element interface com.nomagic.magicdraw.uml.BaseElement
 method java.lang.String getID() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getOwner() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getOwnedElement() -
 method org.eclipse.emf.ecore.EClass eClass() -
 method boolean isEditable() -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship> get_relationshipOfRelatedElement() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship> get_directedRelationshipOfSource() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship> get_directedRelationshipOfTarget() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Enumeration interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier getSpecific() -
+method void setSpecific(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier) -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier getGeneral() -
+method void setGeneral(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 method java.lang.String getName() -
 method void setName(java.lang.String) -
@@ -93,6 +110,9 @@ type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package interface com.nomag
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property interface com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association getAssociation() -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind getAggregation() -
+method void setAggregation(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind) -
+method boolean isComposite() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
@@ -100,6 +120,7 @@ type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type interface com.nomagic.
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TypedElement> get_typedElementOfType() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TypedElement interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type getType() -
+method void setType(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class
 type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Event interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
@@ -174,6 +195,8 @@ method com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.JoinNo
 method com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.InputPin createInputPinInstance() -
 method com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OutputPin createOutputPinInstance() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Operation createOperationInstance() -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization createGeneralizationInstance() -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association createAssociationInstance() -
 type org.eclipse.emf.ecore.EClass interface -
 method java.lang.String getName() -
 """

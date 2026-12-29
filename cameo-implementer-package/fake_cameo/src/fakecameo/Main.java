@@ -100,6 +100,9 @@ public final class Main {
             case "relations":                            // a package "Wired" with one of every relationship in it
                 SwingUtilities.invokeAndWait(World::plantRelations);
                 break;
+            case "library":                              // a used "Library" with the classes "Library base" and "Library part"
+                SwingUtilities.invokeAndWait(World::plantLibrary);
+                break;
             case "own-rule":                             // a Constraint "Own rule", whose stereotype specializes validationRule
                 SwingUtilities.invokeAndWait(World::plantOwnRule);
                 break;

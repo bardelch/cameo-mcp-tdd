@@ -36,7 +36,7 @@ The shim is in `shim/` (see `shim/README.md`).
 ### All waiting probes in one go
 
 `live_session.ps1` runs the probes that still wait for a live run and zips the evidence. Since the blind build of
-2026-12-28 these are P-REL-010 and P-ENV-002, and P-PRJ-002, which saves the project. Start `shim/probe_shim.groovy` in Cameo, have a disposable project ready that you have saved once by hand, then:
+2026-12-28 these are P-REL-010, P-REL-011 and P-ENV-002, and P-PRJ-002, which saves the project. Start `shim/probe_shim.groovy` in Cameo, have a disposable project ready that you have saved once by hand, then:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\live_session.ps1

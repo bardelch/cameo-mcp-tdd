@@ -35,7 +35,7 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 ```
 
 - The files are paths on Cameo's computer. Naming one says that it is disposable: the tests write to it.
-- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the two probes.
+- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the three probes.
 - It never saves or closes a project, and removes only the package it made. It stops deleting as soon as one undo does not restore the model.
 - It leaves out P-PRJ-002, which saves the project. Do not use Cameo while it runs.
 - `--stage deletes` runs one stage alone.
@@ -74,8 +74,8 @@ You can skip elements or stop at any point. The blocks, the requirement and the 
 
 ## 5. Two probes
 
-With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-REL-010 (deletes nobody has tried) and
-P-ENV-002 (the names of Cameo's classes). Say no to P-PRJ-002, unless the project may be saved.
+With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-REL-010 (deletes nobody has tried), P-REL-011 (new
+compositions) and P-ENV-002 (the names of Cameo's classes). Say no to P-PRJ-002, unless the project may be saved.
 
 ## Afterwards
 
