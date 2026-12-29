@@ -31,6 +31,10 @@ class ConformanceHasTeeth(unittest.TestCase):
         self.assert_detected("any_host", "no-project", "t_glb_001_06")
         self.assert_detected("host_by_prefix", "no-project", "t_glb_001_06")
 
+    def test_accepting_a_large_body_is_caught(self):
+        self.assert_detected("any_size", "no-project", "t_glb_001_07")
+        self.assert_detected("declared_size_only", "no-project", "t_glb_001_07")
+
     def test_losing_a_comment_s_text_is_caught(self):
         self.assert_detected("comment_text_lost", "uml-project", "t_elm_001_20", api=3)
         self.assert_detected("comment_text_as_name", "uml-project", "t_elm_001_20")

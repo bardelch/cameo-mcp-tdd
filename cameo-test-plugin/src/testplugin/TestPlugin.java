@@ -71,6 +71,19 @@ public final class TestPlugin extends Plugin {
         return true;
     }
 
+    /** G-021. A chunked request declares no size, so what arrives is counted too. */
+    private static byte[] body(HttpExchange exchange) throws java.io.IOException {
+        String declared = exchange.getRequestHeaders().getFirst("Content-Length");
+        if (declared != null && Long.parseLong(declared.trim()) > 1_048_576) {
+            throw ApiError.invalid("too_large");
+        }
+        byte[] body = exchange.getRequestBody().readNBytes(1_048_576 + 1);
+        if (body.length > 1_048_576) {
+            throw ApiError.invalid("too_large");
+        }
+        return body;
+    }
+
     private void handle(HttpExchange exchange) throws java.io.IOException {
         Map<String, Object> reply = new LinkedHashMap<>();
         int status = 200;
@@ -79,7 +92,7 @@ public final class TestPlugin extends Plugin {
             if (host == null || !host.toLowerCase(java.util.Locale.ROOT).matches("(127\\.0\\.0\\.1|localhost)(:[0-9]{1,5})?")) {
                 throw ApiError.invalid("host");                                           // G-020
             }
-            byte[] body = exchange.getRequestBody().readAllBytes();
+            byte[] body = body(exchange);
             Object data = route(exchange, body);
             reply.put("ok", true);
             reply.put("data", data);

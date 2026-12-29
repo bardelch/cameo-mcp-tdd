@@ -17,6 +17,8 @@ final class HttpBridge {
     private static final Pattern OWN_HOST =
             Pattern.compile("(127\\.0\\.0\\.1|localhost)(:[0-9]{1,5})?", Pattern.CASE_INSENSITIVE);
 
+    private static final int MAX_BODY = 1_048_576;
+
     private final HttpServer server;
     private final ExecutorService threads;
     private final Api api;
@@ -64,6 +66,19 @@ final class HttpBridge {
         return host != null && OWN_HOST.matcher(host).matches();
     }
 
+    /** G-021. A chunked request declares no size, so what arrives is counted too. */
+    private static byte[] body(HttpExchange exchange) throws IOException {
+        String declared = exchange.getRequestHeaders().getFirst("Content-Length");
+        if (declared != null && Long.parseLong(declared.trim()) > MAX_BODY) {
+            throw ApiError.invalid("too_large");
+        }
+        byte[] body = exchange.getRequestBody().readNBytes(MAX_BODY + 1);
+        if (body.length > MAX_BODY) {
+            throw ApiError.invalid("too_large");
+        }
+        return body;
+    }
+
     private void serve(HttpExchange exchange) {
         try (exchange) {
             int status = 200;
@@ -72,7 +87,7 @@ final class HttpBridge {
                 if (!isOwnHost(exchange.getRequestHeaders().getFirst("Host"))) {
                     throw ApiError.invalid("host");
                 }
-                byte[] body = exchange.getRequestBody().readAllBytes();
+                byte[] body = body(exchange);
                 reply = Json.object("ok", true, "data", api.call(exchange.getRequestMethod(), rawPath(exchange),
                         exchange.getRequestHeaders().getFirst("Content-Type"), body));
             } catch (Throwable failure) {

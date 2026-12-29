@@ -35,7 +35,7 @@ FAULTS = (
     "capabilities_missing_route", "decode_before_split", "template_shadows_literal",
     "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
-    "any_content_type", "any_host", "host_by_prefix",
+    "any_content_type", "any_host", "host_by_prefix", "any_size", "declared_size_only",
     # v0.5
     "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
 ) + PHASE2_FAULTS + PHASE3_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
@@ -406,6 +406,35 @@ def own_host(value: Optional[str], faults: frozenset = frozenset()) -> bool:
     return re.fullmatch(r"(127\.0\.0\.1|localhost)(:[0-9]{1,5})?", value or "", re.IGNORECASE | re.ASCII) is not None
 
 
+MAX_BODY = 1_048_576    # G-021
+
+
+def read_body(headers: Any, stream: Any, faults: frozenset = frozenset()) -> bytes:
+    """The body, declared or chunked. Never holds more than the limit."""
+    limit = 10 ** 9 if "any_size" in faults else MAX_BODY
+    if (headers.get("Transfer-Encoding") or "").strip().lower() != "chunked":
+        length = int(headers.get("Content-Length") or 0)
+        if length > limit:
+            raise _invalid("too_large")
+        return stream.read(length) if length else b""
+    if "declared_size_only" in faults:
+        limit = 10 ** 9
+    body, too_large = b"", False
+    while True:
+        size = int(stream.readline(100).split(b";")[0], 16)
+        if size > limit:
+            raise _invalid("too_large")
+        chunk = stream.read(size)
+        stream.readline(100)
+        if size == 0:
+            break
+        too_large = too_large or len(body) + size > limit
+        body = b"" if too_large else body + chunk
+    if too_large:
+        raise _invalid("too_large")
+    return body
+
+
 class _Handler(BaseHTTPRequestHandler):
     server_version = "FakeCameoPlugin/0.2"
 
@@ -421,12 +450,11 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _dispatch(self, method: str) -> None:
         model = self.server.model
-        length = int(self.headers.get("Content-Length") or 0)
-        raw = self.rfile.read(length) if length else b""
         raw_path = urlparse(self.path).path
         try:
             if not own_host(self.headers.get("Host"), model.faults):
                 raise _invalid("host")
+            raw = read_body(self.headers, self.rfile, model.faults)
             match = resolve(raw_path, model.faults, model.api_version)
             if match is None:
                 if "html_404" in model.faults:

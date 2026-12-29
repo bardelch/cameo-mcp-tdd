@@ -1,6 +1,12 @@
 """CL-GLB-001 Envelope and routing (G-001, G-002)."""
+import http.client
+from urllib.parse import urlsplit
+
 from . import client
 from .base import ConformanceCase, needs, target_url
+
+
+MAX_BODY = 1_048_576
 
 
 class EnvelopeAndRoutingTests(ConformanceCase):
@@ -46,3 +52,33 @@ class EnvelopeAndRoutingTests(ConformanceCase):
         for right in ("127.0.0.1", "127.0.0.1:1", "localhost", "LocalHost:18750"):
             with self.subTest(host=right):
                 self.assert_ok(send(right))
+
+    def send_body(self, headers, chunks=()):
+        """A request whose size is declared or not, as the headers say; the body may be missing."""
+        connection = http.client.HTTPConnection(urlsplit(target_url()).netloc, timeout=15)
+        try:
+            connection.putrequest("POST", "/api/v1/elements/query")
+            for name, value in {"Content-Type": "application/json", **headers}.items():
+                connection.putheader(name, value)
+            connection.endheaders()
+            for chunk in chunks:
+                connection.send(chunk)
+            reply = connection.getresponse()
+            return client.Response(reply.status, client.json.loads(reply.read()), b"")
+        finally:
+            connection.close()
+
+    @needs()
+    def test_t_glb_001_07_large_bodies_are_refused(self):
+        """G-021: at most 1 MiB, whether the size is declared or not, and a declared size is enough to refuse."""
+        fits, too_long = b"{}".ljust(MAX_BODY), b"{}".ljust(MAX_BODY + 1)
+        chunked = lambda body: [b"%x\r\n" % len(body) + body + b"\r\n", b"0\r\n\r\n"]  # noqa: E731
+        for name, headers, chunks in (("declared", {"Content-Length": str(len(fits))}, [fits]),
+                                      ("chunked", {"Transfer-Encoding": "chunked"}, chunked(fits))):
+            with self.subTest(fits=name):
+                self.assert_error(self.send_body(headers, chunks), "INVALID_REQUEST", details={"field": "parent_id", "reason": "missing"})
+        for name, headers, chunks in (("declared", {"Content-Length": str(len(too_long))}, [too_long]),
+                                      ("chunked", {"Transfer-Encoding": "chunked"}, chunked(too_long)),
+                                      ("declared, never sent", {"Content-Length": str(10 ** 10)}, [])):
+            with self.subTest(refused=name):
+                self.assert_error(self.send_body(headers, chunks), "INVALID_REQUEST", details={"reason": "too_large"})

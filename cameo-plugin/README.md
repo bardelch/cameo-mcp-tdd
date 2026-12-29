@@ -57,11 +57,11 @@ See [LIVE-TEST.md](LIVE-TEST.md).
 
 ## Known limits
 
-- A request body has no size limit, so a program on this computer could exhaust Cameo's memory.
+- Many large requests at the same time are not limited, only the size of each (G-021).
 - It serves api_version 1 only: no relationships, diagrams or properties yet.
 
 ## Where it comes from
 
 Blind build 3 (`review/blind-builds/2026-12-28-phase1-plugin/`), corrected for the contract changes that build led to: the `Host` check
 (G-020), a Comment's text and null names (CL-ELM-001 B8), a counted `deleted_count` (CL-ELM-003 B7), and direct calls
-instead of reflection (CL-ELM-003 B12), so that a call Cameo does not have fails when compiling.
+instead of reflection (CL-ELM-003 B12), and a size limit (G-021), so that a call Cameo does not have fails when compiling.

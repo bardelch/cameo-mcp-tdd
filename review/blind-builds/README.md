@@ -15,7 +15,7 @@ from the paths in the plugin's `first_run.txt`. The first fails T-MCP-002-19, T-
 The second fails 7 of today's 72 tests, all on rules that its notes led to: T-MCP-001-07 and T-VER-007-06 (the time limit
 for a check), T-VER-002-03, T-VER-003-04, T-VER-007-02, T-VER-007-05 and T-VER-007-07.
 
-The plugin fails T-GLB-001-06, T-ELM-001-20, T-ELM-001-21 and T-ELM-002-13 of today's tests, again on rules that its notes led to. Its
+The plugin fails T-GLB-001-06, T-GLB-001-07, T-ELM-001-20, T-ELM-001-21 and T-ELM-002-13 of today's tests, again on rules that its notes led to. Its
 corrected copy is `cameo-plugin/`.
 
 `python3 review/make_handoff.py OUT` makes the folder for a blind build of the plugin, outside this repository, and
