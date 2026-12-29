@@ -74,16 +74,29 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual(self.assert_tool_ok(client.call_tool("cameo_get_capabilities")), caps)
 
 
+    def caller(self, client):
+        """Calls a tool that must succeed, and names the open project where the tool wants it (G-023)."""
+        project_id = self.assert_tool_ok(client.call_tool("cameo_get_project"))["project_id"]
+
+        def call(tool, **args):
+            meant = call.meant if "project_id" in TOOLS[tool][0] else {}
+            return self.assert_tool_ok(client.call_tool(tool, {**args, **meant}))
+        call.meant = {"project_id": project_id}
+        return call
+
     def test_t_mcp_002_03_plugin_errors_pass_through_unchanged(self):
         fake, client = self._fake_client("sysml-project")
-        root = self.assert_tool_ok(client.call_tool("cameo_get_project"))["root_model_id"]
+        project = self.assert_tool_ok(client.call_tool("cameo_get_project"))
+        root, meant = project["root_model_id"], {"project_id": project["project_id"]}
         cases = [
-            ("cameo_create_element", {"type": "Block", "parent_id": root}, "POST", "/api/v1/elements"),
-            ("cameo_create_element", {"type": "Widget", "name": "w", "parent_id": root}, "POST", "/api/v1/elements"),
+            ("cameo_create_element", {"type": "Block", "parent_id": root, **meant}, "POST", "/api/v1/elements"),
+            ("cameo_create_element", {"type": "Widget", "name": "w", "parent_id": root, **meant}, "POST", "/api/v1/elements"),
+            ("cameo_create_element", {"type": "Block", "name": "w", "parent_id": root}, "POST", "/api/v1/elements"),
+            ("cameo_create_element", {"type": "Block", "name": "w", "parent_id": root, "project_id": "another"}, "POST", "/api/v1/elements"),
             ("cameo_query_elements", {"parent_id": root, "limit": 0}, "POST", "/api/v1/elements/query"),
             ("cameo_get_element", {"id": "nope"}, "GET", "/api/v1/elements/nope"),
-            ("cameo_delete_element", {"id": root}, "POST", f"/api/v1/elements/{quote(root, safe='')}/delete"),
-            ("cameo_delete_element", {"id": "x", "allow_write": "true"}, "POST", "/api/v1/elements/x/delete"),
+            ("cameo_delete_element", {"id": root, **meant}, "POST", f"/api/v1/elements/{quote(root, safe='')}/delete"),
+            ("cameo_delete_element", {"id": "x", "allow_write": "true", **meant}, "POST", "/api/v1/elements/x/delete"),
         ]
         for tool, args, method, path in cases:
             with self.subTest(tool=tool, args=args):
@@ -121,6 +134,7 @@ class ToolSurfaceTests(ServerCase):
                                                           "metaclasses": ["Class"]}),
             ("cameo_create_element", "/api/v1/elements", {"name": 5, "zzz": None, "aaa": [1]}),
             ("cameo_create_element", "/api/v1/elements", {}),
+            ("cameo_create_element", "/api/v1/elements", {"type": "Block", "name": "b", "parent_id": "p", "project_id": "one"}),
             ("cameo_query_elements", "/api/v1/elements/query", {"parent_id": "p", "limit": 1.5, "cursor": None}),
             ("cameo_query_elements", "/api/v1/elements/query", {"parent_id": "p", "type": "Block", "extra": True}),
         ]
@@ -136,7 +150,8 @@ class ToolSurfaceTests(ServerCase):
     def test_t_mcp_002_06_delete_sends_the_remaining_arguments(self):
         stub = self.stub()
         client = self.server(stub.port)
-        for args, body in [({"id": "e1"}, {}), ({"id": "e1", "allow_write": True}, {"allow_write": True}),
+        for args, body in [({"id": "e1"}, {}), ({"id": "e1", "project_id": "one"}, {"project_id": "one"}),
+                           ({"id": "e1", "allow_write": True}, {"allow_write": True}),
                            ({"id": "e1", "allow_write": "true"}, {"allow_write": "true"}),
                            ({"id": "e1", "allow_write": None}, {"allow_write": None})]:
             with self.subTest(args=args):
@@ -186,19 +201,20 @@ class ToolSurfaceTests(ServerCase):
         status = self.assert_tool_ok(client.call_tool("cameo_status"))
         self.assertIs(status["compatibility"]["clientCompatible"], True)
         self.assert_tool_ok(client.call_tool("cameo_get_capabilities"))
-        root = self.assert_tool_ok(client.call_tool("cameo_get_project"))["root_model_id"]
+        project = self.assert_tool_ok(client.call_tool("cameo_get_project"))
+        root, meant = project["root_model_id"], {"project_id": project["project_id"]}
         pkg = self.assert_tool_ok(client.call_tool("cameo_create_element",
-                                                   {"type": "Package", "name": "mcp-e2e", "parent_id": root}))
+                                                   {"type": "Package", "name": "mcp-e2e", "parent_id": root, **meant}))
         block = self.assert_tool_ok(client.call_tool("cameo_create_element",
-                                                     {"type": "Block", "name": "Sensor", "parent_id": pkg["id"]}))
+                                                     {"type": "Block", "name": "Sensor", "parent_id": pkg["id"], **meant}))
         self.assertEqual(block["applied_stereotypes"], ["Block"])
         self.assertEqual(self.assert_tool_ok(client.call_tool("cameo_get_element", {"id": pkg["id"]})), pkg)
         self.assertEqual(self.assert_tool_ok(client.call_tool("cameo_get_element", {"id": block["id"]})), block)
         page = self.assert_tool_ok(client.call_tool("cameo_query_elements", {"parent_id": pkg["id"]}))
         self.assertEqual(page, {"items": [{**block, "child_count": 0}], "next_cursor": None})
-        preview = self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": pkg["id"]}))
+        preview = self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": pkg["id"], **meant}))
         self.assertEqual((preview["preview"], preview["count"]), (True, 2))
-        commit = self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": pkg["id"], "allow_write": True}))
+        commit = self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": pkg["id"], "allow_write": True, **meant}))
         self.assertEqual(commit, {"preview": False, "deleted_count": 2})
         for gone in (pkg["id"], block["id"]):
             self.assert_tool_error(client.call_tool("cameo_get_element", {"id": gone}), "ELEMENT_NOT_FOUND", {"id": gone})
@@ -286,7 +302,7 @@ class ToolSurfaceTests(ServerCase):
     @needs_api(2)
     def test_t_mcp_002_12_phase_two_scenario_through_the_tools(self):
         _, client = self._fake_client("sysml-project")
-        call = lambda tool, **args: self.assert_tool_ok(client.call_tool(tool, args))  # noqa: E731
+        call = self.caller(client)
         root = call("cameo_get_project")["root_model_id"]
         pkg = call("cameo_create_element", type="Package", name="mcp-ph2", parent_id=root)["id"]
         vehicle, car, engine = (call("cameo_create_element", type="Block", name=n, parent_id=pkg)["id"]
@@ -303,7 +319,7 @@ class ToolSurfaceTests(ServerCase):
         by_id = lambda items: sorted(items, key=lambda i: i["id"])  # noqa: E731
         self.assertEqual(call("cameo_get_diagram", diagram_id=dgm["id"]),
                          {**dgm, "shapes": by_id(shapes), "paths": by_id(paths)})
-        self.assert_tool_error(client.call_tool("cameo_add_to_diagram", {"diagram_id": dgm["id"], "element_id": car, "x": 0, "y": 0}),
+        self.assert_tool_error(client.call_tool("cameo_add_to_diagram", {"diagram_id": dgm["id"], "element_id": car, "x": 0, "y": 0, **call.meant}),
                                "ALREADY_ON_DIAGRAM", {"element_id": car, "presentation_id": shapes[1]["id"]})
         call("cameo_delete_element", id=pkg, allow_write=True)
         self.assert_tool_error(client.call_tool("cameo_get_diagram", {"diagram_id": dgm["id"]}), "DIAGRAM_NOT_FOUND",
@@ -337,7 +353,7 @@ class ToolSurfaceTests(ServerCase):
     @needs_api(3)
     def test_t_mcp_002_14_phase_three_scenario_through_the_tools(self):
         _, client = self._fake_client("sysml-project")
-        call = lambda tool, **args: self.assert_tool_ok(client.call_tool(tool, args))  # noqa: E731
+        call = self.caller(client)
         pkg = call("cameo_create_element", type="Package", name="mcp-ph3", parent_id=call("cameo_get_project")["root_model_id"])["id"]
         req = call("cameo_create_element", type="Requirement", name="Start", parent_id=pkg)["id"]
         call("cameo_apply_stereotype", id=req, stereotype="Requirement", values={"Id": "R-1", "Text": "It shall start."})
@@ -354,7 +370,7 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual(call("cameo_get_state_behaviors", id=on), entry)
         tree = call("cameo_get_containment_tree", root_id=machine, depth=20)
         self.assertEqual([i["name"] for i in tree["items"]], ["M", "M region", "Off", "On", "Off to On"])
-        self.assert_tool_error(client.call_tool("cameo_save_project", {"allow_write": True}), "PROJECT_NOT_SAVABLE", {"reason": "no_file"})
+        self.assert_tool_error(client.call_tool("cameo_save_project", {"allow_write": True, **call.meant}), "PROJECT_NOT_SAVABLE", {"reason": "no_file"})
 
     # ---- version 4 servers (contract 5.6.8)
     @needs_api(4)
@@ -399,7 +415,7 @@ class ToolSurfaceTests(ServerCase):
     @needs_api(4)
     def test_t_mcp_002_17_phase_four_scenario_through_the_tools(self):
         _, client = self._fake_client("sysml-project")
-        call = lambda tool, **args: self.assert_tool_ok(client.call_tool(tool, args))  # noqa: E731
+        call = self.caller(client)
         pkg = call("cameo_create_element", type="Package", name="mcp-ph4", parent_id=call("cameo_get_project")["root_model_id"])["id"]
         vehicle, car = (call("cameo_create_element", type="Block", name=n, parent_id=pkg)["id"] for n in ("Vehicle", "Car"))
         gen = call("cameo_create_relationship", type="Generalization", source_id=car, target_id=vehicle)["id"]
@@ -415,7 +431,7 @@ class ToolSurfaceTests(ServerCase):
         flag = next(s for s in call("cameo_get_display_settings", diagram_id=dgm, presentation_id=top)["settings"] if s["kind"] == "boolean")
         shown = call("cameo_set_display_settings", diagram_id=dgm, presentation_id=top, values={flag["id"]: not flag["value"]})
         self.assertEqual(call("cameo_get_display_settings", diagram_id=dgm, presentation_id=top), shown)
-        image = self.tool_result(client.call_tool(IMAGE_TOOL, {"diagram_id": dgm}))
+        image = self.tool_result(client.call_tool(IMAGE_TOOL, {"diagram_id": dgm, **call.meant}))
         self.assertEqual(base64.b64decode(image["content"][1]["data"])[:4], b"\x89PNG")
         self.assertEqual(call("cameo_remove_from_diagram", diagram_id=dgm, ids=[bottom])["removed_ids"], sorted([bottom, path]))
         self.assertIsNone(call("cameo_get_ui_state")["active_diagram"])

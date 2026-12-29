@@ -43,6 +43,9 @@ final class Writes {
     }
 
     private static <T> T inSession(Project project, Callable<T> work) throws Exception {
+        if (com.nomagic.magicdraw.core.Application.getInstance().getProject() != project && !Faults.on("project_checked_too_early")) {
+            throw new ApiError(409, "PROJECT_CHANGED");            // G-023: somebody opened another one while this write waited
+        }
         SessionManager sessions = SessionManager.getInstance();
         if (sessions.isSessionCreated(project)) {
             if (Faults.on("cancels_their_session")) {

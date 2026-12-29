@@ -68,6 +68,15 @@ final class Model {
         return new Model(project);
     }
 
+    /** The open project, if it is the one a changing request is meant for (G-023). A write asks this on the EDT. */
+    static Model open(String projectId) {
+        Model model = open();
+        if (!ProjectIds.of(model.project).equals(projectId)) {
+            throw ApiError.projectChanged();
+        }
+        return model;
+    }
+
     /** The element with this ID, or null. Cameo's bookkeeping elements do not count (CL-ELM-002 B13). */
     Element find(String id) {
         BaseElement found = project.getElementByID(id);

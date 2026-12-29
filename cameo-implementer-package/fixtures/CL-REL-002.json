@@ -1,7 +1,7 @@
 {
   "clause": "CL-REL-002",
   "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
-  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <GEN>, <DGM>, <SHAPE-A>, <SHAPE-B> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <GEN>, <DGM>, <SHAPE-A>, <SHAPE-B> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
   "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
   "fixtures": [
     {
@@ -14,6 +14,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Package",
               "name": "Pkg",
               "parent_id": "<ROOT>"
@@ -26,6 +27,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Class",
               "name": "A",
               "parent_id": "<PKG>"
@@ -38,6 +40,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Class",
               "name": "B",
               "parent_id": "<PKG>"
@@ -50,6 +53,7 @@
             "method": "POST",
             "path": "/api/v1/relationships",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Generalization",
               "source_id": "<B>",
               "target_id": "<A>"

@@ -1,7 +1,7 @@
 {
   "clause": "CL-STM-001",
   "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
-  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <PART>, <REGION>, <OFF>, <ON>, <GO> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <PART>, <REGION>, <OFF>, <ON>, <GO> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
   "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
   "fixtures": [
     {
@@ -14,6 +14,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Package",
               "name": "Pkg",
               "parent_id": "<ROOT>"
@@ -26,6 +27,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "StateMachine",
               "name": "M",
               "parent_id": "<PKG>"
@@ -38,6 +40,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Region",
               "name": "R",
               "parent_id": "<A>"
@@ -50,6 +53,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "State",
               "name": "Off",
               "parent_id": "<REGION>"
@@ -62,6 +66,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "State",
               "name": "On",
               "parent_id": "<REGION>"
@@ -74,6 +79,7 @@
             "method": "POST",
             "path": "/api/v1/relationships",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Transition",
               "source_id": "<OFF>",
               "target_id": "<ON>"
@@ -85,6 +91,7 @@
         "method": "POST",
         "path": "/api/v1/transitions/<GO>",
         "body": {
+          "project_id": "<PROJECT>",
           "guard": "fuel > 0",
           "triggers": [
             {

@@ -39,6 +39,12 @@ class ConformanceHasTeeth(unittest.TestCase):
         self.assert_detected("any_character", "no-project", "t_glb_001_08")
         self.assert_detected("flat_character_check", "no-project", "t_glb_001_08")
 
+    def test_writing_to_another_project_is_caught(self):
+        self.assert_detected("project_id_optional", "no-project", "t_glb_003_01")
+        self.assert_detected("any_project", "uml-project", "t_glb_003_02")
+        self.assert_detected("any_project_for_previews", "uml-project", "t_glb_003_03")
+        self.assert_detected("project_id_changes", "uml-project", "t_prj_001_01")
+
     def test_losing_a_comment_s_text_is_caught(self):
         self.assert_detected("comment_text_lost", "uml-project", "t_elm_001_20", api=3)
         self.assert_detected("comment_text_as_name", "uml-project", "t_elm_001_20")

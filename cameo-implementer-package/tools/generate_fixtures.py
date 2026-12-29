@@ -13,7 +13,7 @@ import sys
 from typing import Any, Dict, List
 
 from conformance import client
-from contract_constants import DEFAULT_PORT
+from contract_constants import DEFAULT_PORT, names_project
 from fake_plugin.server import FakePlugin
 
 E = "/api/v1/elements"
@@ -90,6 +90,8 @@ FIXTURES = [
      ("POST", E + "/<ROOT>/delete", {"allow_write": True})),
     ("F-ELM-003-d", "CL-ELM-003", "sysml-project", [],
      ("POST", E + "/missing-id/delete", {"allow_write": "true"})),
+    ("F-ELM-003-e", "CL-ELM-003", "sysml-project", TREE,
+     ("POST", E + "/<PKG>/delete", {"allow_write": True, "project_id": "another-project"})),
     ("F-REL-001-a", "CL-REL-001", "sysml-project", TREE, ("POST", R, GEN[3])),
     ("F-REL-001-b", "CL-REL-001", "sysml-project", TREE,
      ("POST", R, {"type": "Composition", "source_id": "<A>", "target_id": "<B>", "part_name": "b"})),
@@ -178,19 +180,26 @@ def _scrub(body: Any) -> Any:
     return body
 
 
+def _meant(method: str, path: str, body: Any) -> Any:
+    """G-023: a changing request names the open project, unless the fixture names another."""
+    return {"project_id": "<PROJECT>", **body} if names_project(method, path) else body
+
+
 def _build_one(scenario: str, setup: List[tuple], request: tuple, api_version: int = 1) -> Dict[str, Any]:
     fake = FakePlugin(scenario, api_version=api_version).start()
     try:
-        tokens: Dict[str, str] = {}          # token -> real id
+        tokens: Dict[str, str] = {"<PROJECT>": fake.model.project_id}          # token -> real id
         if fake.model.root_id:
             tokens["<ROOT>"] = fake.model.root_id
         given = []
         for token, method, path, body in setup:
+            body = _meant(method, path, body)
             real_body = _replace(body, tokens)
             reply = client.request(fake.url, method, _replace(path, tokens), json_body=real_body)
             tokens[token] = reply.body["data"]["id"]
             given.append({"as": token, "request": {"method": method, "path": path, "body": body}})
         method, path, body = request
+        body = _meant(method, path, body)
         real_path = _replace(path, tokens)
         real_body = _replace(body, tokens) if body is not None else None
         reply = client.request(fake.url, method, real_path, json_body=real_body)
@@ -229,7 +238,7 @@ def build_all() -> Dict[str, Dict[str, Any]]:
             "clause": clause,
             "provenance": ("Produced by fake_plugin from the DECISION-level contract; illustrative until "
                            "replaced by live captures (contract section 2.1)."),
-            "placeholders": ("<ROOT>, <PKG>, <A>, <B>" + (CLAUSES_BY_API[api_of(clause)][1] if api_of(clause) > 1 else "") + " are IDs created by the 'given' steps; <NEW:n> is an ID "
+            "placeholders": ("<PROJECT>, <ROOT>, <PKG>, <A>, <B>" + (CLAUSES_BY_API[api_of(clause)][1] if api_of(clause) > 1 else "") + " are IDs created by the 'given' steps; <NEW:n> is an ID "
                              "first seen in the response; <CURSOR> is an opaque cursor."),
             "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
             "fixtures": [],

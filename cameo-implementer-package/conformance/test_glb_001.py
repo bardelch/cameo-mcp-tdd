@@ -57,7 +57,7 @@ class EnvelopeAndRoutingTests(ConformanceCase):
     def test_t_glb_001_08_only_characters_that_xml_can_hold(self):
         """G-022: Cameo saves a project as XML, which cannot hold the others. They are refused wherever they are in a body."""
         def send(text, path="/api/v1/elements"):
-            body = '{"type": "Class", "name": "a%sb", "parent_id": "no-such-parent"}' % text
+            body = '{"project_id": "%s", "type": "Class", "name": "a%sb", "parent_id": "no-such-parent"}' % (self.project_id(), text)
             return client.request(target_url(), "POST", path, raw_body=body.encode())
 
         for wrong in ("\\u0000", "\\u0001", "\\u000b", "\\u001f", "\\ud800", "\\udc00x", "\\ufffe", "\\uffff"):

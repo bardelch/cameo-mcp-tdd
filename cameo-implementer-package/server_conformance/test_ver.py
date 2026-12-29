@@ -7,7 +7,7 @@ import json
 import time
 
 from contract_constants import (CHECK_ELEMENTS_MAX, CHECK_FIELDS, CHECK_FINDINGS_MAX, CHECK_RULES, CHECK_TIMEOUT_ENV, FINDING_FIELDS,
-                                GRAPH_FIELDS, GRAPH_NODE_FIELDS, VAGUE_TERMS)
+                                GRAPH_FIELDS, GRAPH_NODE_FIELDS, VAGUE_TERMS, names_project)
 from conformance import client as http
 
 from .base import ServerCase, fake_port, needs_api
@@ -24,7 +24,8 @@ class CheckCase(ServerCase):
         self.pkg = self.make("Package", "checked", self.plugin.model.root_id)
 
     def post(self, path, body):
-        reply = http.request(self.plugin.url, "POST", path, json_body=body).body
+        meant = {"project_id": self.plugin.model.project_id} if names_project("POST", path) else {}
+        reply = http.request(self.plugin.url, "POST", path, json_body={**body, **meant}).body
         self.assertIs(reply["ok"], True, reply)
         return reply["data"]
 

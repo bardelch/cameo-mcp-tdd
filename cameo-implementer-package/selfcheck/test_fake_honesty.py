@@ -10,8 +10,11 @@ class FakeHonesty(unittest.TestCase):
         self.fake = FakePlugin("sysml-project").start()
         self.addCleanup(self.fake.stop)
 
+    def post(self, path, **body):
+        return client.request(self.fake.url, "POST", path, json_body={"project_id": self.fake.model.project_id, **body})
+
     def create(self, **body):
-        return client.request(self.fake.url, "POST", "/api/v1/elements", json_body=body)
+        return self.post("/api/v1/elements", **body)
 
     def root(self):
         return client.request(self.fake.url, "GET", "/api/v1/project").body["data"]["root_model_id"]
@@ -31,13 +34,12 @@ class FakeHonesty(unittest.TestCase):
         self.addCleanup(self.fake.stop)
         root = self.root()
         whole, part = (self.create(type="Class", name=n, parent_id=root).body["data"]["id"] for n in "WP")
-        made = client.request(self.fake.url, "POST", "/api/v1/relationships", json_body={
-            "type": "Composition", "source_id": whole, "target_id": part, "part_name": "p"})
+        made = self.post("/api/v1/relationships", type="Composition", source_id=whole, target_id=part, part_name="p")
         self.assertEqual(made.status, 200)
         # Both ends had the same type when it was made (CL-REL-001 B4); one becomes a Block later.
-        applied = client.request(self.fake.url, "POST", f"/api/v1/elements/{whole}/stereotypes", json_body={"stereotype": "Block"})
+        applied = self.post(f"/api/v1/elements/{whole}/stereotypes", stereotype="Block")
         self.assertEqual(applied.status, 200)
-        resp = client.request(self.fake.url, "POST", f"/api/v1/elements/{part}/delete", json_body={})
+        resp = self.post(f"/api/v1/elements/{part}/delete")
         self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "CL-ELM-003 B3"}))
 
 

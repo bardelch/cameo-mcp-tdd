@@ -1,7 +1,7 @@
 {
   "clause": "CL-ELM-003",
   "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
-  "placeholders": "<ROOT>, <PKG>, <A>, <B> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
   "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
   "fixtures": [
     {
@@ -14,6 +14,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Package",
               "name": "Pkg",
               "parent_id": "<ROOT>"
@@ -26,6 +27,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Class",
               "name": "A",
               "parent_id": "<PKG>"
@@ -38,6 +40,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Class",
               "name": "B",
               "parent_id": "<PKG>"
@@ -48,7 +51,9 @@
       "request": {
         "method": "POST",
         "path": "/api/v1/elements/<PKG>/delete",
-        "body": {}
+        "body": {
+          "project_id": "<PROJECT>"
+        }
       },
       "response": {
         "status": 200,
@@ -89,6 +94,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Package",
               "name": "Pkg",
               "parent_id": "<ROOT>"
@@ -101,6 +107,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Class",
               "name": "A",
               "parent_id": "<PKG>"
@@ -113,6 +120,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Class",
               "name": "B",
               "parent_id": "<PKG>"
@@ -124,6 +132,7 @@
         "method": "POST",
         "path": "/api/v1/elements/<PKG>/delete",
         "body": {
+          "project_id": "<PROJECT>",
           "allow_write": true
         }
       },
@@ -146,6 +155,7 @@
         "method": "POST",
         "path": "/api/v1/elements/<ROOT>/delete",
         "body": {
+          "project_id": "<PROJECT>",
           "allow_write": true
         }
       },
@@ -170,6 +180,7 @@
         "method": "POST",
         "path": "/api/v1/elements/missing-id/delete",
         "body": {
+          "project_id": "<PROJECT>",
           "allow_write": "true"
         }
       },
@@ -183,6 +194,69 @@
               "field": "allow_write",
               "reason": "wrong_type"
             }
+          }
+        }
+      }
+    },
+    {
+      "id": "F-ELM-003-e",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Class",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Class",
+              "name": "B",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/elements/<PKG>/delete",
+        "body": {
+          "project_id": "another-project",
+          "allow_write": true
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "PROJECT_CHANGED",
+            "details": {}
           }
         }
       }

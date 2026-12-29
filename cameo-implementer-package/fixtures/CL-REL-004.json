@@ -1,7 +1,7 @@
 {
   "clause": "CL-REL-004",
   "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
-  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <REQ>, <START>, <STEP> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <REQ>, <START>, <STEP> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
   "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
   "fixtures": [
     {
@@ -14,6 +14,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Package",
               "name": "Pkg",
               "parent_id": "<ROOT>"
@@ -26,6 +27,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "Activity",
               "name": "Drive",
               "parent_id": "<PKG>"
@@ -38,6 +40,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "InitialNode",
               "name": "start",
               "parent_id": "<A>"
@@ -50,6 +53,7 @@
             "method": "POST",
             "path": "/api/v1/elements",
             "body": {
+              "project_id": "<PROJECT>",
               "type": "OpaqueAction",
               "name": "step",
               "parent_id": "<A>"
@@ -61,6 +65,7 @@
         "method": "POST",
         "path": "/api/v1/relationships",
         "body": {
+          "project_id": "<PROJECT>",
           "type": "ControlFlow",
           "source_id": "<START>",
           "target_id": "<STEP>"

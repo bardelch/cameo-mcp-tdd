@@ -40,7 +40,7 @@ final class Writes {
     }
 
     static Map<String, Object> create(Requests.Create request) {
-        Model model = Model.open();
+        Model model = Model.open(request.projectId());
         String type = request.type();
         if (!Api.ELEMENT_TYPES.contains(type)) {
             throw ApiError.unsupportedType(type);
@@ -170,8 +170,8 @@ final class Writes {
         };
     }
 
-    static Map<String, Object> delete(String id) {
-        Model model = Model.open();
+    static Map<String, Object> delete(String id, String projectId) {
+        Model model = Model.open(projectId);
         List<Element> plan = Reads.deletable(model, id);
         Element target = plan.get(0);
         List<String> ids = plan.stream().map(Element::getID).toList();      // a deleted element may not say its ID

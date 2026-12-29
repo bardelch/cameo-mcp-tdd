@@ -51,8 +51,8 @@ def _storable(value: Any) -> bool:
     return not isinstance(value, str) or not _NOT_XML.search(value)
 
 
-def _json_object(raw: bytes, allowed: Iterable[str], faults: frozenset = frozenset()) -> Dict[str, Any]:
-    """Body must be a JSON object; the alphabetically first unknown field is reported (G-014)."""
+def _any_object(raw: bytes, faults: frozenset = frozenset()) -> Dict[str, Any]:
+    """A JSON object, with only characters that Cameo can save."""
     try:
         body = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
@@ -62,6 +62,20 @@ def _json_object(raw: bytes, allowed: Iterable[str], faults: frozenset = frozens
     checked = [v for v in body.values() if isinstance(v, str)] if "flat_character_check" in faults else body
     if "any_character" not in faults and not _storable(checked):
         raise _invalid("invalid_character")
+    return body
+
+
+def _take_project_id(raw: bytes, faults: frozenset = frozenset()) -> Tuple[Any, bytes]:
+    """G-023: the project a changing request is meant for, and the rest of its body. Checked before any other field."""
+    body = _any_object(raw, faults)
+    if "project_id" in body or "project_id_optional" not in faults:
+        _required_string(body, "project_id")
+    return body.pop("project_id", None), json.dumps(body).encode("utf-8")
+
+
+def _json_object(raw: bytes, allowed: Iterable[str], faults: frozenset = frozenset()) -> Dict[str, Any]:
+    """Body must be a JSON object; the alphabetically first unknown field is reported (G-014)."""
+    body = _any_object(raw, faults)
     unknown = sorted(k for k in body if k not in allowed)
     if unknown:
         raise _invalid("unknown", unknown[0])

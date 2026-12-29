@@ -40,6 +40,7 @@ public final class World {
     private static final long HOLD_LIMIT_S = 120;
 
     private static Project project;
+    private static Project otherProject;
     private static FakeElement root;
     static final String[] DIRECTED = {"Generalization", "Abstraction", "Dependency", "PackageImport", "ProfileApplication"};
     static final String[] EDGES = {"ControlFlow", "ObjectFlow", "Transition"};
@@ -105,6 +106,18 @@ public final class World {
                 }
             }
             project = new Project(sysml ? "sysml-project" : "uml-project", fileName);
+        }
+    }
+
+    /**
+     * What a user does who opens another project, or goes back to the first one: getProject() gives another object.
+     * Both have the same elements with the same IDs, as a project and a copy of its file would have.
+     */
+    static void switchProject() {
+        synchronized (LOCK) {
+            Project next = otherProject != null ? otherProject : new Project(project.getName() + " copy", project.getFileName());
+            otherProject = project;
+            project = next;
         }
     }
 

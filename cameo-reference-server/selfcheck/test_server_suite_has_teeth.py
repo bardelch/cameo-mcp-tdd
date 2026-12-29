@@ -36,6 +36,7 @@ EXPECTED = {
     "phase2_needed_by_all": "t_mcp_003_09",
     "phase2_unchecked": "t_mcp_003_10",
     "path_id_in_body": "t_mcp_002_11",
+    "guesses_the_project": "t_mcp_002_05",
     "no_unavailable_tools": "t_mcp_003_09",
     "phase2_read_timeout": "t_mcp_003_11",
     "image_bytes_in_text": "t_mcp_002_16",

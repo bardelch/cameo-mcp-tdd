@@ -46,9 +46,12 @@ final class Api {
         });
         add("POST", "/api/v1/elements/query", (id, body) -> reads.query(Requests.query(body)));
         add("GET", "/api/v1/elements/{id}", (id, body) -> reads.element(id));
-        add("POST", "/api/v1/elements/{id}/delete", (id, body) -> Requests.allowWrite(body)
-                ? writer.run(() -> Writes.delete(id))
-                : reads.preview(id));
+        add("POST", "/api/v1/elements/{id}/delete", (id, body) -> {
+            Requests.Delete request = Requests.delete(body);
+            return request.allowWrite()
+                    ? writer.run(() -> Writes.delete(id, request.projectId()))
+                    : reads.preview(id, request.projectId());
+        });
     }
 
     private void add(String method, String path, Handler handler) {

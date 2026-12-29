@@ -42,6 +42,11 @@ final class ApiError extends RuntimeException {
         return new ApiError(409, "NO_ACTIVE_PROJECT", "No project is open", Json.object());
     }
 
+    static ApiError projectChanged() {
+        return new ApiError(409, "PROJECT_CHANGED",
+                "Another project is open now; read the project and its elements again", Json.object());
+    }
+
     static ApiError sessionConflict() {
         return new ApiError(409, "SESSION_CONFLICT", "A session is already open in Cameo", Json.object());
     }

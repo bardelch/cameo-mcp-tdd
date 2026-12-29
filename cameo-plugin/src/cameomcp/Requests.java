@@ -12,14 +12,31 @@ final class Requests {
     }
 
     /** {@code metaclasses} is always absent or empty in api_version 1. */
-    record Create(String type, String name, String parentId) {
+    record Create(String projectId, String type, String name, String parentId) {
+    }
+
+    record Delete(String projectId, boolean allowWrite) {
     }
 
     record Query(String parentId, String type, String name, String stereotype, int limit, String cursor) {
     }
 
-    /** The body as an object with only known fields. */
-    private static Map<?, ?> object(byte[] body, Set<String> fields) {
+    /** The body of a request that may change something: it must name its project, before anything else (G-023). */
+    private static Map<?, ?> changing(byte[] body, Set<String> fields) {
+        Map<?, ?> map = object(body);
+        required(map, "project_id");
+        requireKnown(map, fields);
+        return map;
+    }
+
+    /** The body of a reading request. */
+    private static Map<?, ?> reading(byte[] body, Set<String> fields) {
+        Map<?, ?> map = object(body);
+        requireKnown(map, fields);
+        return map;
+    }
+
+    private static Map<?, ?> object(byte[] body) {
         Object value;
         try {
             value = Json.parse(body);
@@ -32,6 +49,10 @@ final class Requests {
         if (!isStorable(map)) {
             throw ApiError.invalid("invalid_character");
         }
+        return map;
+    }
+
+    private static void requireKnown(Map<?, ?> map, Set<String> fields) {
         TreeSet<String> unknown = new TreeSet<>(Model::codePointOrder);
         for (Object key : map.keySet()) {
             if (!fields.contains((String) key)) {
@@ -41,7 +62,6 @@ final class Requests {
         if (!unknown.isEmpty()) {
             throw ApiError.invalid(unknown.first(), "unknown");
         }
-        return map;
     }
 
     /** G-022: only what XML 1.0 can hold, because Cameo saves a project as XML. */
@@ -83,8 +103,8 @@ final class Requests {
     }
 
     static Create create(byte[] body) {
-        Map<?, ?> map = object(body, Set.of("type", "name", "parent_id", "metaclasses"));
-        Create create = new Create(required(map, "type"), required(map, "name"), required(map, "parent_id"));
+        Map<?, ?> map = changing(body, Set.of("project_id", "type", "name", "parent_id", "metaclasses"));
+        Create create = new Create((String) map.get("project_id"), required(map, "type"), required(map, "name"), required(map, "parent_id"));
         if (map.containsKey("metaclasses")) {
             if (!"Stereotype".equals(create.type())) {
                 throw ApiError.invalid("metaclasses", "not_allowed");
@@ -101,7 +121,7 @@ final class Requests {
     }
 
     static Query query(byte[] body) {
-        Map<?, ?> map = object(body, Set.of("parent_id", "type", "name", "stereotype", "limit", "cursor"));
+        Map<?, ?> map = reading(body, Set.of("parent_id", "type", "name", "stereotype", "limit", "cursor"));
         String parentId = required(map, "parent_id");
         String type = optional(map, "type");
         String name = optional(map, "name");
@@ -123,15 +143,13 @@ final class Requests {
         return new Query(parentId, type, name, stereotype, limit, (String) cursor);
     }
 
-    /** True when the delete is to be committed (CL-ELM-003 B10). */
-    static boolean allowWrite(byte[] body) {
-        Map<?, ?> map = object(body, Set.of("allow_write"));
-        if (!map.containsKey("allow_write")) {
-            return false;
-        }
-        if (!(map.get("allow_write") instanceof Boolean allow)) {
+    /** Commits only with a JSON true (CL-ELM-003 B10). */
+    static Delete delete(byte[] body) {
+        Map<?, ?> map = changing(body, Set.of("project_id", "allow_write"));
+        Object allow = map.containsKey("allow_write") ? map.get("allow_write") : Boolean.FALSE;
+        if (!(allow instanceof Boolean allowWrite)) {
             throw ApiError.invalid("allow_write", "wrong_type");
         }
-        return allow;
+        return new Delete((String) map.get("project_id"), allowWrite);
     }
 }

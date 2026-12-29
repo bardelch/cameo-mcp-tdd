@@ -1,7 +1,7 @@
 {
   "clause": "CL-PRJ-002",
   "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
-  "placeholders": "<ROOT>, <PKG>, <A>, <B>, <PART>, <REGION>, <OFF>, <ON>, <GO> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <PART>, <REGION>, <OFF>, <ON>, <GO> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor.",
   "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
   "fixtures": [
     {
@@ -11,7 +11,9 @@
       "request": {
         "method": "POST",
         "path": "/api/v1/project/save",
-        "body": {}
+        "body": {
+          "project_id": "<PROJECT>"
+        }
       },
       "response": {
         "status": 409,

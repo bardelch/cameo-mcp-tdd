@@ -59,12 +59,22 @@ final class Elements {
     private static final List<String> PROTECTED = List.of("UML Standard Profile::Validation Profile::",
             "UML Standard Profile::MagicDraw Profile::DSL Customization::");
     private static final int PREVIEW_LIMIT = 500;
+    private static final Map<Project, String> PROJECT_IDS = new java.util.WeakHashMap<>();
 
     static final class Request {
         final Map<String, Object> body;
 
         /** G-014: an object, and no field but these; the alphabetically first unknown one is reported. */
         Request(byte[] raw, String... allowed) {
+            this(false, raw, allowed);
+        }
+
+        /** G-023: a request that may change something names its project, before any other field. */
+        static Request changing(byte[] raw, String... allowed) {
+            return new Request(true, raw, allowed);
+        }
+
+        private Request(boolean changing, byte[] raw, String... allowed) {
             Object parsed;
             try {
                 parsed = Json.parse(StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(raw)).toString());
@@ -81,9 +91,21 @@ final class Elements {
             ((Map<?, ?>) parsed).forEach((k, v) -> body.put((String) k, v));
             TreeSet<String> unknown = new TreeSet<>(body.keySet());
             unknown.removeAll(Arrays.asList(allowed));
+            if (changing) {
+                text("project_id", true);
+                unknown.remove("project_id");
+            }
             if (!unknown.isEmpty()) {
                 throw ApiError.invalid("unknown", unknown.first());
             }
+        }
+
+        Project project() {
+            Project project = openProject();
+            if (!projectId(project).equals(body.get("project_id")) && !Faults.on("writes_to_any_project")) {
+                throw new ApiError(409, "PROJECT_CHANGED");
+            }
+            return project;
         }
 
         /** G-022 */
@@ -147,12 +169,19 @@ final class Elements {
         return project;
     }
 
+    /** G-023: random, and the same for as long as the project is open. */
+    static synchronized String projectId(Project project) {
+        return Faults.on("root_id_is_the_project_id") ? project.getPrimaryModel().getID()
+                : PROJECT_IDS.computeIfAbsent(project, p -> java.util.UUID.randomUUID().toString());
+    }
+
     Object project() {
         Project project = openProject();
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("name", project.getName());
         data.put("file_path", project.getFileName());
         data.put("root_model_id", project.getPrimaryModel().getID());
+        data.put("project_id", projectId(project));
         return data;
     }
 
@@ -270,7 +299,7 @@ final class Elements {
 
     // ---- creating
     Object create(byte[] raw) throws Exception {
-        Request request = new Request(raw, "type", "name", "parent_id", "metaclasses");
+        Request request = Request.changing(raw, "type", "name", "parent_id", "metaclasses");
         String type = request.text("type", true);
         String name = request.text("name", true);
         String parentId = request.text("parent_id", true);
@@ -286,7 +315,7 @@ final class Elements {
                 throw ApiError.invalid("not_supported", "metaclasses");                 // B13 (D-067)
             }
         }
-        Project project = openProject();
+        Project project = request.project();
         if (!Arrays.asList(TYPES).contains(type)) {
             throw new ApiError(400, "UNSUPPORTED_TYPE", "type", type);
         }
@@ -376,12 +405,12 @@ final class Elements {
 
     // ---- deleting
     Object delete(String id, byte[] raw) throws Exception {
-        Request request = new Request(raw, "allow_write");
+        Request request = Request.changing(raw, "allow_write");
         Object allow = request.body.getOrDefault("allow_write", false);
         if (!(allow instanceof Boolean)) {
             throw ApiError.invalid("wrong_type", "allow_write");
         }
-        Project project = openProject();
+        Project project = request.project();
         Element target = mustFind(project, id);
         if (target == project.getPrimaryModel()) {
             throw new ApiError(422, "PROTECTED_ELEMENT", "id", id);

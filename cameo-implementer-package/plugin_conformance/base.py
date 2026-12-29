@@ -92,6 +92,7 @@ class PluginCase(ConformanceCase):
     def launch(self, scenario: str = "sysml-project", jar: Optional[str] = None, jvm_args=(), boot: bool = False,
                port: Optional[int] = None) -> FakeCameo:
         extra = os.environ.get("CAMEO_PLUGIN_JVM_ARGS", "").split()
+        self._project_id = None
         self.cameo = cameo = FakeCameo(jar or cameo_jar(), plugin_class(), os.environ.get("CAMEO_PLUGIN_CLASSPATH", ""),
                                        port or free_port(), scenario, suite=True, jvm_args=[*extra, *jvm_args], boot=boot)
         self.addCleanup(cameo.stop)
@@ -114,14 +115,16 @@ class PluginCase(ConformanceCase):
         return self.request("GET", path)
 
     def post(self, path: str, body: Any = None, raw: Optional[bytes] = None) -> client.Response:
-        return self.request("POST", path, json_body=body, raw_body=raw)
+        return self.request("POST", path, json_body=self.meant(path, body), raw_body=raw)
 
     def create(self, type_: str, name: str = "New", parent_id: Optional[str] = None) -> client.Response:
         return self.post(ELEMENTS, {"type": type_, "name": name, "parent_id": parent_id or self.cameo.root_id})
 
     def start_create(self, name: str) -> Pending:
-        return Pending(self.cameo.url, "POST", ELEMENTS,
-                       {"type": "Class", "name": name, "parent_id": self.cameo.root_id})
+        return self.start(ELEMENTS, {"type": "Class", "name": name, "parent_id": self.cameo.root_id})
+
+    def start(self, path: str, body: Dict[str, Any]) -> Pending:
+        return Pending(self.cameo.url, "POST", path, self.meant(path, body))
 
     @staticmethod
     def delete_path(element_id: str) -> str:

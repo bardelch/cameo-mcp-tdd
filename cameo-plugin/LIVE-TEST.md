@@ -36,6 +36,7 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 
 - The files are paths on Cameo's computer. Naming one says that it is disposable: the tests write to it.
 - It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the three probes.
+- It stops before writing if both projects have the same `project_id`, and every write names the project it is meant for (G-023).
 - It never saves or closes a project, and removes only the package it made. It stops deleting as soon as one undo does not restore the model.
 - It leaves out P-PRJ-002, which saves the project. Do not use Cameo while it runs.
 - `--stage deletes` runs one stage alone.

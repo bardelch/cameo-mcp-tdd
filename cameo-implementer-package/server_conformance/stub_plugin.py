@@ -137,7 +137,7 @@ class StubPlugin:
         if template == "/api/v1/capabilities":
             return ok(self.capabilities)
         if template == "/api/v1/project":
-            return ok({"name": "Stub", "file_path": None, "root_model_id": "root"})
+            return ok({"name": "Stub", "file_path": None, "root_model_id": "root", "project_id": "stub-project"})
         if template == "/api/v1/elements":
             return ok(ELEMENT)
         if template == "/api/v1/elements/{id}":

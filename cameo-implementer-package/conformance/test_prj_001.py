@@ -13,6 +13,9 @@ class ProjectTests(ConformanceCase):
         self.assertTrue(data["file_path"] is None or isinstance(data["file_path"], str))
         self.assertIsInstance(data["root_model_id"], str)
         self.assertTrue(data["root_model_id"])
+        self.assertIsInstance(data["project_id"], str)
+        self.assertTrue(data["project_id"].strip())
+        self.assertEqual(self.assert_ok(self.get("/api/v1/project"))["project_id"], data["project_id"], "it stays while the project is open")
 
     @needs("no-project")
     def test_t_prj_001_02_no_project_is_a_409(self):

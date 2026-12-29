@@ -100,6 +100,9 @@ public final class Main {
             case "close-session":
                 SwingUtilities.invokeAndWait(() -> SessionManager.getInstance().closeSession(World.project()));
                 break;
+            case "switch-project":                       // to another project with the same IDs, and back; also while the thread is held
+                World.switchProject();
+                break;
             case "own-stereotype":                       // the user's own, with the name of one of SysML's
                 SwingUtilities.invokeAndWait(() -> World.plantStereotype(command[1]));
                 break;

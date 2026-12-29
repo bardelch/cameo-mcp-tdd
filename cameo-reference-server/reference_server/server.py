@@ -118,6 +118,9 @@ LATER_TOOLS = {**(PHASE2_TOOLS if CLIENT_API_VERSION >= 2 else {}), **(PHASE3_TO
                **(PHASE4_TOOLS if CLIENT_API_VERSION >= 4 else {}),
                **(PHASE5_TOOLS if CLIENT_API_VERSION >= 5 else {})}
 TOOLS.update(LATER_TOOLS)
+for _name, (_props, _required, _route, _kind) in list(TOOLS.items()):   # G-023: what may change something names its project
+    if _route[0] == "POST" and not _route[1].endswith(("/query", "/tree")):
+        TOOLS[_name] = ({**_props, "project_id": STR}, _required + ("project_id",), _route, _kind)
 ROUTES_OF = {**{n: (t[2],) for n, t in TOOLS.items()}, **{n: t[2] for n, t in CHECK_TOOLS.items()}}
 # CL-MCP-002 B2: POST tools with no ID in their path send their arguments unchanged.
 PASS_THROUGH = tuple(n for n, (_, _, (m, path), _) in TOOLS.items() if m == "POST" and "{id}" not in path)
@@ -132,7 +135,7 @@ FAULTS = (
     "hold_failed_check", "status_keeps_result", "no_sent_flag", "connect_timeout_code", "limit_per_read", "loose_envelope",
     "wrong_content_type", "query_out_of_sync", "exit_waits_for_request", "ignore_malformed", "run_notifications",
     # version 2
-    "phase2_needed_by_all", "phase2_unchecked", "path_id_in_body", "no_unavailable_tools", "phase2_read_timeout",
+    "phase2_needed_by_all", "phase2_unchecked", "path_id_in_body", "guesses_the_project", "no_unavailable_tools", "phase2_read_timeout",
     # version 4
     "image_bytes_in_text", "unchecked_image",
     # version 5
@@ -313,6 +316,8 @@ class Bridge:
         if name in CHECK_TOOLS:
             return self.run_check(name, args)
         props, required, (method, template), kind = TOOLS[name]
+        if "guesses_the_project" in self.faults and "project_id" in props:
+            args = {"project_id": "guessed", **args}
         timeout_s = self.write_s if kind == "write" and "single_timeout" not in self.faults else self.read_s
         if "phase2_read_timeout" in self.faults and name in LATER_TOOLS:
             timeout_s = self.read_s

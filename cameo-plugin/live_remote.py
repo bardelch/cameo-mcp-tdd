@@ -167,7 +167,9 @@ class Remote(Session):
     def confirm_project(self):
         if not self.is_active():
             raise Stop("the active project is not the one that was named; nothing was written")
-        return self.call("GET", "/project")
+        project = self.call("GET", "/project")
+        self.project_id = project["project_id"]
+        return project
 
     def delete_package(self, root):
         name = "Live deletes " + time.strftime("%H%M%S")

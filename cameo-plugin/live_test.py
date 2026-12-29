@@ -40,6 +40,8 @@ class Session:
     def __init__(self, url, out, suite_id):
         self.url, self.out, self.suite_id = url, out, suite_id
         self.results = {}
+        self.project_id = None      # of the project that was confirmed; every write names it, so none can reach another one
+        self.seen = {}              # project ID -> the situation it was seen in
 
     def call(self, method, path, body=None):
         try:
@@ -68,6 +70,8 @@ class Session:
                "CAMEO_CONFORMANCE_API": "1", "CAMEO_CONFORMANCE_SUITE_ID": self.suite_id if scenario == "sysml-project" else ""}
         if scenario != "no-project":
             self.confirm_project()
+            if self.seen.setdefault(self.project_id, scenario) != scenario:
+                raise Stop(f"this project has the same project_id as the one of {self.seen[self.project_id]} (G-023); nothing was written")
         with mock.patch.dict(os.environ, env):
             result = unittest.TextTestRunner(stream=sys.stdout, resultclass=Recorder, verbosity=1).run(discover())
         bad = result.failures + result.errors
@@ -81,6 +85,7 @@ class Session:
         print("Open project: " + json.dumps(project))
         if input("The tests write to it. Is it disposable? Type yes to go on: ").strip().lower() != "yes":
             raise Stop("not confirmed; nothing was written")
+        self.project_id = project["project_id"]
         return project
 
     # ---- deletes
@@ -107,7 +112,7 @@ class Session:
         return request(self.url, "GET", "/api/v1/elements/" + quote(element, safe=""), timeout=40).status == 200
 
     def delete(self, element, body):
-        return self.call("POST", "/elements/" + quote(element, safe="") + "/delete", body)
+        return self.call("POST", "/elements/" + quote(element, safe="") + "/delete", {**body, "project_id": self.project_id})
 
     def deletes(self):
         root = self.confirm_project()["root_model_id"]

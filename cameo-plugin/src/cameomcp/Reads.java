@@ -62,7 +62,7 @@ final class Reads {
         Project project = model.project;
         String file = project.getFileName();
         return Json.object("name", project.getName(), "file_path", file == null || file.isEmpty() ? null : file,
-                "root_model_id", model.root.getID());
+                "root_model_id", model.root.getID(), "project_id", ProjectIds.of(project));
     }
 
     Map<String, Object> element(String id) {
@@ -113,9 +113,9 @@ final class Reads {
     }
 
     /** What a delete would remove. Opens no session (CL-ELM-003 B1). */
-    Map<String, Object> preview(String id) {
+    Map<String, Object> preview(String id, String projectId) {
         return retrying(() -> {
-            Model model = Model.open();
+            Model model = Model.open(projectId);
             List<Element> plan = deletable(model, id);
             List<Object> listed = new ArrayList<>();
             for (Element element : plan.subList(0, Math.min(plan.size(), PREVIEW_LIMIT))) {

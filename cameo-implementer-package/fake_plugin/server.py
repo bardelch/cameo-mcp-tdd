@@ -17,10 +17,10 @@ from urllib.parse import unquote, urlparse
 from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_5, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT,
                                 MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
-                                SUPPORTED_TYPES, SYSML_TYPES)
+                                SUPPORTED_TYPES, SYSML_TYPES, names_project)
 
 from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
-                     _optional_string, _required_string, _unmodeled)
+                     _optional_string, _required_string, _take_project_id, _unmodeled)
 from .phase2 import PHASE2_FAULTS, PHASE2_ROUTES, Phase2Mixin
 from .phase3 import PHASE3_FAULTS, PHASE3_ROUTES, Phase3Mixin
 from .phase4 import PHASE4_FAULTS, PHASE4_ROUTES, Phase4Mixin
@@ -36,6 +36,7 @@ FAULTS = (
     "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     "any_content_type", "any_host", "host_by_prefix", "any_size", "declared_size_only", "any_character", "flat_character_check",
+    "any_project", "project_id_optional", "any_project_for_previews", "project_id_changes",
     # v0.5
     "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
 ) + PHASE2_FAULTS + PHASE3_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
@@ -115,6 +116,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
         self.display: Dict[str, Dict[str, Any]] = {}         # Phase 4a: settings changed, by presentation or diagram ID
         self.active_diagram_id: Optional[str] = None         # nobody is at the fake's screen
         self.root_id: Optional[str] = None
+        self.project_id = _new_id()                          # G-023
+        self.meant_for = threading.local()                   # .project_id: what the request on this thread names
         if self.project_open:
             self.root_id = _new_id()
             self.elements[self.root_id] = {"type": ROOT_TYPE, "name": "Model", "parent_id": None,
@@ -140,6 +143,9 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
     def _require_project(self) -> None:
         if not self.project_open:
             raise ApiError("NO_ACTIVE_PROJECT", "no project is open")
+        meant = getattr(self.meant_for, "project_id", None)
+        if meant not in (None, self.project_id) and "any_project" not in self.faults:                  # G-023
+            raise ApiError("PROJECT_CHANGED", "another project is open now; read the project and its elements again")
 
     def _public(self, element_id: str) -> Dict[str, Any]:
         e = self.elements[element_id]
@@ -179,7 +185,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
     # -- CL-PRJ-001
     def project(self) -> Tuple[int, Dict[str, Any]]:
         self._require_project()
-        return _ok({"name": "Fake Project", "file_path": self.file_path, "root_model_id": self.root_id})
+        project_id = _new_id() if "project_id_changes" in self.faults else self.project_id
+        return _ok({"name": "Fake Project", "file_path": self.file_path, "root_model_id": self.root_id, "project_id": project_id})
 
     # -- CL-ELM-001
     def create_element(self, raw: bytes) -> Tuple[int, Dict[str, Any]]:
@@ -305,6 +312,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
     # -- CL-ELM-003
     def delete_element(self, element_id: str, raw: bytes) -> Tuple[int, Dict[str, Any]]:
         allow_write = validate_delete(raw, self.faults)               # B10
+        if not allow_write and "any_project_for_previews" in self.faults:
+            self.meant_for.project_id = None
         self._require_project()
         with self.lock:                                               # G-004: serialized with writes
             self._find(element_id)                                    # B6
@@ -466,6 +475,9 @@ class _Handler(BaseHTTPRequestHandler):
             ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
             if raw and ctype != "application/json" and "any_content_type" not in model.faults:   # G-013
                 raise _invalid("content_type")
+            model.meant_for.project_id = None
+            if names_project(method, raw_path):
+                model.meant_for.project_id, raw = _take_project_id(raw, model.faults)
             status, payload = methods[method](model, params, raw)
             if method == "POST" and not raw_path.endswith(("/query", "/tree", "/save", "/image", "/run")) and payload["data"].get("preview") is not True:
                 model.unsaved = True

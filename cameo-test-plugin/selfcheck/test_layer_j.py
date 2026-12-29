@@ -4,6 +4,7 @@ import unittest
 from .helpers import problems, run_layer_j
 
 GLB = "test_glb_002.ProtectedStereotypeTests."
+GLB3 = "test_glb_003.ExpectedProjectTests."
 HSK, ELM1, ELM2, ELM3 = ("test_hsk_001.StatusTests.", "test_elm_001.CreateTests.", "test_elm_002.ReadTests.", "test_elm_003.DeleteTests.")
 # fault in src/testplugin -> the layer-J test that must fail
 FAULTS = {
@@ -38,6 +39,9 @@ FAULTS = {
     "hides_every_comment": ELM2 + "test_t_elm_002_12_cameo_s_bookkeeping_is_not_there",
     "empty_name_for_unnamed": ELM2 + "test_t_elm_002_13_what_has_no_name_says_null",
     "specializing_is_free": GLB + "test_t_glb_002_05_a_specializing_stereotype_is_protected",
+    "writes_to_any_project": GLB3 + "test_t_glb_003_05_another_project_with_the_same_ids",
+    "root_id_is_the_project_id": GLB3 + "test_t_glb_003_05_another_project_with_the_same_ids",
+    "project_checked_too_early": GLB3 + "test_t_glb_003_06_a_switch_while_a_write_waits_for_its_turn",
     "preview_forgets_the_rest": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
     "preview_forgets_connectors": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
     "preview_forgets_events": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",

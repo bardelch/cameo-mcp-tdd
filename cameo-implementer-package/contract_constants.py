@@ -10,7 +10,7 @@ STATUS_FIELDS = ("plugin_version", "api_version", "cameo_version", "project_open
 # CL-HSK-001 B5: the file name (not the path) of the jar that holds com.nomagic.magicdraw.core.Application.
 # A full match gives cameo_version = group 1 + "-" + group 2, e.g. core-2024.3.0-36-a3eb0400.jar -> "2024.3.0-36".
 CAMEO_VERSION_JAR_RE = r"core-(\d+(?:\.\d+)*)-(\d+)-[0-9a-f]+\.jar"
-PROJECT_FIELDS = ("name", "file_path", "root_model_id")                                     # CL-PRJ-001 T2
+PROJECT_FIELDS = ("name", "file_path", "root_model_id", "project_id")                       # CL-PRJ-001 T2
 ELEMENT_FIELDS = ("id", "type", "name", "parent_id", "applied_stereotypes")                 # CL-ELM-001 7.2
 QUERY_ITEM_FIELDS = ELEMENT_FIELDS + ("child_count",)                                         # CL-ELM-002 (D-050)
 REQUEST_FIELDS = ("type", "name", "parent_id", "metaclasses")                               # CL-ELM-001 7.2
@@ -347,6 +347,7 @@ ERROR_STATUS = {
     "ROUTE_NOT_FOUND": 404,
     "METHOD_NOT_ALLOWED": 405,
     "NO_ACTIVE_PROJECT": 409,
+    "PROJECT_CHANGED": 409,                    # G-023
     "SESSION_CONFLICT": 409,
     "REQUIRED_PROFILE_MISSING": 422,
     "INVALID_PARENT_FOR_TYPE": 422,
@@ -469,6 +470,20 @@ TOOLS_V5 = {
     **CHECK_TOOLS,
 }
 TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5}
+
+
+# G-023: every POST that is not one of these names the project it is meant for, in the required body field project_id.
+READING_POSTS = ("/query", "/tree")
+
+
+def names_project(method: str, path: str) -> bool:
+    return method == "POST" and not path.endswith(READING_POSTS)
+
+
+for _tools in TOOLS_BY_API.values():       # so every such tool has it as a required argument, and it is not repeated above
+    for _name, (_fields, _required, _routes, _kind) in _tools.items():
+        if any(names_project(*route) for route in _routes):
+            _tools[_name] = (_fields + ("project_id",), _required + ("project_id",), _routes, _kind)
 IMAGE_TOOL = "cameo_get_diagram_image"   # CL-MCP-002 B10: its result carries an MCP image item, not base64 text
 PATH_ARGUMENT = {"cameo_get_element": "id", "cameo_delete_element": "id", "cameo_get_diagram": "diagram_id",
                  "cameo_add_to_diagram": "diagram_id", "cameo_add_diagram_path": "diagram_id",

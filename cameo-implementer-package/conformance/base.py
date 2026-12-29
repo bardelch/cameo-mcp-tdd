@@ -16,7 +16,7 @@ import socket
 import unittest
 from typing import Any, Dict, Optional
 
-from contract_constants import ERROR_STATUS
+from contract_constants import ERROR_STATUS, names_project
 
 from . import client
 
@@ -88,7 +88,20 @@ class ConformanceCase(unittest.TestCase):
         return client.request(target_url(), "GET", path)
 
     def post(self, path: str, body: Any = None, raw: Optional[bytes] = None) -> client.Response:
-        return client.request(target_url(), "POST", path, json_body=body, raw_body=raw)
+        return client.request(target_url(), "POST", path, json_body=self.meant(path, body), raw_body=raw)
+
+    def meant(self, path: str, body: Any) -> Any:
+        """G-023: a changing request names the open project. Added here, unless the test names one itself or sends raw bytes."""
+        if isinstance(body, dict) and "project_id" not in body and names_project("POST", path):
+            return {**body, "project_id": self.project_id()}
+        return body
+
+    def project_id(self) -> str:
+        """Asked for once per test; with no project open any ID will do."""
+        if getattr(self, "_project_id", None) is None:
+            reply = self.get("/api/v1/project")
+            self._project_id = reply.body["data"]["project_id"] if reply.status == 200 else "no-project-is-open"
+        return self._project_id
 
     # ---- contract assertions ----
     def assert_envelope(self, resp: client.Response) -> Dict[str, Any]:

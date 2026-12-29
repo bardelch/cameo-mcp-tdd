@@ -30,7 +30,7 @@ final class Relationships {
             "Composition", List.of("Class", "Block"));
 
     Object create(byte[] raw) throws Exception {
-        Elements.Request request = new Elements.Request(raw, "type", "source_id", "target_id", "part_name");
+        Elements.Request request = Elements.Request.changing(raw, "type", "source_id", "target_id", "part_name");
         String type = request.text("type", true);
         String sourceId = request.text("source_id", true);
         String targetId = request.text("target_id", true);
@@ -39,7 +39,7 @@ final class Relationships {
             throw ApiError.invalid("not_allowed", "part_name");
         }
         String partName = composition ? request.text("part_name", true) : null;
-        Project project = Elements.openProject();
+        Project project = request.project();
         if (!ENDS.containsKey(type)) {
             throw new ApiError(400, "UNSUPPORTED_TYPE", "type", type);
         }
