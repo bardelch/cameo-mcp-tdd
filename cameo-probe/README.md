@@ -42,6 +42,9 @@ The shim is in `shim/` (see `shim/README.md`).
 powershell -ExecutionPolicy Bypass -File .\live_session.ps1
 ```
 
+With `-Limits` it runs only the plugin's test of time limits and simultaneous requests (T-GLB-001-09), which a run through a tunnel
+leaves out. That needs the plugin, but no shim or token.
+
 It asks for the token, runs `doctor`, shows the open project's name and starts only after you type `yes`.
 Each probe is its own command, so a crash loses at most one result. P-PRJ-002, which **saves the open
 project**, runs only if you type the project's name. The result is `evidence/session-<time>.zip`; nothing is

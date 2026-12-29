@@ -19,12 +19,20 @@
 .PARAMETER Probe
   Run only these probes, for example -Probe P-DGM-005,P-VAL-002 (after a crash, or to repeat some).
   They run on the project that is open now; P-PRJ-002's question is left out.
+.PARAMETER Limits
+  Run only the plugin's test of time limits and simultaneous requests (T-GLB-001-09). It needs the plugin
+  but not the shim or a token, takes about 15 seconds and changes nothing. A run through an SSH tunnel
+  (cameo-plugin/live_remote.py) leaves it out, because it would test the tunnel too.
+.PARAMETER PluginUrl
+  Address of the plugin, for that test.
 #>
 [CmdletBinding()]
 param(
     [string]$Url = 'http://127.0.0.1:18750/probe',
     [ValidateRange(1, 20)][int]$Repeat = 3,
-    [string[]]$Probe = @()
+    [string[]]$Probe = @(),
+    [switch]$Limits,
+    [string]$PluginUrl = 'http://127.0.0.1:18740'
 )
 
 # Windows PowerShell 5.1 turns a program's error output into a terminating error under 'Stop', so this
@@ -125,6 +133,30 @@ function Invoke-Stage([string]$Stage, [string[]]$Ids) {
     return $true
 }
 
+# The plugin's own test of G-024, from the implementer package next to this folder. Returns $true if it passed.
+function Test-Limits {
+    $package = Join-Path (Split-Path -Parent $PSScriptRoot) 'cameo-implementer-package'
+    if (-not (Test-Path -LiteralPath $package)) { Say "Not found: $package" 'Red'; return $false }
+    $before = $env:CAMEO_CONFORMANCE_URL
+    Push-Location -LiteralPath $package
+    try {
+        $env:CAMEO_CONFORMANCE_URL = $PluginUrl
+        $rest = @($script:Python | Select-Object -Skip 1) + @('-m', 'unittest', '-v', '-k', 'test_t_glb_001_09', 'conformance.test_glb_001')
+        $lines = @(& $script:Python[0] @rest 2>&1 | ForEach-Object { "$_" })
+        $code = $LASTEXITCODE
+    }
+    finally {
+        if ($null -eq $before) { Remove-Item Env:CAMEO_CONFORMANCE_URL -ErrorAction SilentlyContinue } else { $env:CAMEO_CONFORMANCE_URL = $before }
+        Pop-Location
+    }
+    [System.IO.File]::WriteAllLines((Join-Path $script:Session 'limits.txt'), [string[]]$lines, $script:Utf8)
+    # Ran, and was not skipped: an exit code of 0 alone does not say so.
+    $passed = ($code -eq 0) -and [bool]($lines -match '^Ran 1 test') -and [bool]($lines -match '^OK\s*$')
+    if ($passed) { Say '  T-GLB-001-09 passed.' 'Green' }
+    else { Say '  T-GLB-001-09 FAILED. Is the plugin running? The end of limits.txt:' 'Red'; $lines | Select-Object -Last 12 | ForEach-Object { Say "    $_" } }
+    return $passed
+}
+
 # Checks the shim, shows the open project and asks for confirmation. Returns the project's name, or $null.
 function Confirm-Project([string]$Stage, [string]$Kind) {
     $lines = Invoke-Harness @('doctor', '--url', $Url, '--expect-project', 'yes')
@@ -173,7 +205,7 @@ try {
     if (-not $script:Python) { Say 'Python 3.10 or newer was not found (tried py, python and python3).' 'Red'; exit 2 }
     # "-Probe a,b" arrives as one string when the script is started with -File.
     $Probe = @($Probe | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToUpperInvariant() } | Where-Object { $_ })
-    if (-not $tokenWasSet) {
+    if (-not $tokenWasSet -and -not $Limits) {
         $secret = Read-Host "Paste the token that probe_shim.groovy printed in Cameo" -AsSecureString
         $env:CAMEO_PROBE_TOKEN = (New-Object System.Net.NetworkCredential('', $secret)).Password.Trim()
     }
@@ -181,6 +213,14 @@ try {
     New-Item -ItemType Directory -Force -Path $script:Session | Out-Null
     $script:Log = Join-Path $script:Session 'log.txt'
     Add-LogLine ('PowerShell {0}, {1} runs per probe' -f $PSVersionTable.PSVersion, $Repeat)
+
+    if ($Limits) {
+        Say "`nThe plugin's limits (about 15 seconds)" 'White'
+        if (Test-Limits) { $exitCode = 0 }
+        Hide-HomeFolder
+        Say "  Details: $(Join-Path $script:Session 'limits.txt')"
+        exit $exitCode
+    }
 
     try {
         if ($Probe.Count) {

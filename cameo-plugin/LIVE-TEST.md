@@ -35,11 +35,21 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 ```
 
 - The files are paths on Cameo's computer. Naming one says that it is disposable: the tests write to it.
-- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the three probes.
+- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the four probes.
 - It stops before writing if both projects have the same `project_id`, and every write names the project it is meant for (G-023).
 - It never saves or closes a project, and removes only the package it made. It stops deleting as soon as one undo does not restore the model.
 - It leaves out P-PRJ-002, which saves the project. Do not use Cameo while it runs.
 - `--stage deletes` runs one stage alone.
+- **If the tunnel drops,** open it again; the script waits 10 minutes for it (`--reconnect MINUTES`). It then checks that the same project
+  is still open, compares the model with what it recorded and undoes a delete only if the elements are still gone. An interrupted suite
+  or probe is run again. If anything is unclear it stops and changes nothing more. `summary.json` lists every loss (`connection_lost`)
+  and names a package it could not remove (`left_behind`). Closing the project without saving always brings back the file as it was.
+- One test, T-GLB-001-09, is left out, because stalled connections and time limits would test the tunnel too. Run it on Cameo's computer,
+  not at the same time as the script (about 15 seconds, changes nothing, needs no token):
+
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File ..\cameo-probe\live_session.ps1 -Limits
+  ```
 
 ## 3. The contract's tests
 

@@ -55,6 +55,9 @@ set `CAMEO_PLUGIN_CLASS=cameomcp.BridgePlugin` and `CAMEO_PLUGIN_CLASSPATH` to t
 
 See [LIVE-TEST.md](LIVE-TEST.md).
 
+`python -m unittest discover -s selfcheck -t . -v` checks, in the fake Cameo, that `live_remote.py` puts everything right when the tunnel
+breaks at any kind of request. It takes about two minutes.
+
 ## Known limits
 
 - A write runs even while a dialog is open in Cameo. Whether to refuse it is decided after the live test.

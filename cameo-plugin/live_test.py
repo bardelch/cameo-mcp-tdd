@@ -7,6 +7,7 @@
 Results go to live-results/<time>/ and nowhere else, with the home folder written as ~.
 """
 import argparse
+import http.client
 import json
 import os
 import sys
@@ -28,13 +29,30 @@ PREPARE = {
     "deletes": 'In that SysML project, have the package "Live deletes" ready (LIVE-TEST.md, section 4).',
 }
 PACKAGE = "Live deletes"
+NO_REPLY = (OSError, http.client.HTTPException)     # refused, dropped, cut off half-way, or too late
 
 
 class Stop(Exception):
     """This stage cannot go on."""
 
 
+class Lost(Stop):
+    """The connection broke before a reply came: what was asked for may have been done, or not."""
+
+
+def without(suite, names):
+    """The suite, less the tests whose name has one of these parts."""
+    kept = unittest.TestSuite()
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            kept.addTest(without(item, names))
+        elif not any(name in item.id() for name in names):
+            kept.addTest(item)
+    return kept
+
+
 class Session:
+    LEFT_OUT = ()       # tests that are run in another way
     DELETE_HELP = "Now one real delete at a time, each undone by you with Ctrl+Z ONCE. Enter: delete, s: skip, q: stop here."
 
     def __init__(self, url, out, suite_id):
@@ -43,11 +61,20 @@ class Session:
         self.project_id = None      # of the project that was confirmed; every write names it, so none can reach another one
         self.seen = {}              # project ID -> the situation it was seen in
 
-    def call(self, method, path, body=None):
+    def ask(self, method, path, body=None):
         try:
-            reply = request(self.url, method, "/api/v1" + path, body, timeout=40)
-        except OSError as exc:
-            raise Stop(f"no answer from the plugin at {self.url}: {exc}")
+            return request(self.url, method, "/api/v1" + path, body, timeout=40)
+        except NO_REPLY as exc:
+            raise Lost(f"no answer from the plugin at {self.url}: {exc}") from exc
+
+    def answers(self):
+        try:
+            return bool(request(self.url, "GET", "/api/v1/status", timeout=10))
+        except NO_REPLY:
+            return False
+
+    def call(self, method, path, body=None):
+        reply = self.ask(method, path, body)
         if not isinstance(reply.body, dict) or reply.body.get("ok") is not True:
             raise Stop(f"{method} {path}: {reply.status} {reply.raw.decode('utf-8', 'replace')[:500]}")
         return reply.body["data"]
@@ -72,13 +99,35 @@ class Session:
             self.confirm_project()
             if self.seen.setdefault(self.project_id, scenario) != scenario:
                 raise Stop(f"this project has the same project_id as the one of {self.seen[self.project_id]} (G-023); nothing was written")
-        with mock.patch.dict(os.environ, env):
-            result = unittest.TextTestRunner(stream=sys.stdout, resultclass=Recorder, verbosity=1).run(discover())
+        lost = []       # the test during which the plugin stopped answering
+
+        def watched(*args, **kwargs):
+            try:
+                return request(*args, **kwargs)
+            except NO_REPLY:
+                if not lost and not self.answers():
+                    lost.append("")
+                raise
+
+        class Watching(Recorder):
+            def stopTest(self, test):
+                super().stopTest(test)
+                if lost:
+                    lost[0] = lost[0] or test.id()
+                    self.stop()     # the rest could only fail too
+
+        with mock.patch.dict(os.environ, env), mock.patch("conformance.client.request", watched):
+            result = unittest.TextTestRunner(stream=sys.stdout, resultclass=Watching, verbosity=1).run(without(discover(), self.LEFT_OUT))
         bad = result.failures + result.errors
-        self.save(f"tests-{scenario}.txt", "\n".join(
+        if bad and not lost and not self.answers():
+            lost.append(bad[-1][0].id())
+        self.save(f"tests-{scenario}{'-interrupted' if lost else ''}.txt", "\n".join(
             [f"passed   {name}" for name in result.passed] + [f"skipped  {t.id()}: {why}" for t, why in result.skipped] +
             [f"FAILED   {t.id()}\n{trace}" for t, trace in bad]) + "\n")
-        self.results[scenario] = {"passed": len(result.passed), "skipped": len(result.skipped), "failed": [t.id() for t, _ in bad]}
+        if lost:
+            raise Lost(f"the connection was lost during {lost[0]}; this says nothing about the tests, so run {scenario} again")
+        self.results[scenario] = {"passed": len(result.passed), "skipped": len(result.skipped), "failed": [t.id() for t, _ in bad],
+                                  **({"left_out": list(self.LEFT_OUT)} if self.LEFT_OUT else {})}
 
     def confirm_project(self):
         project = self.call("GET", "/project")
@@ -109,7 +158,7 @@ class Session:
         return found
 
     def exists(self, element):
-        return request(self.url, "GET", "/api/v1/elements/" + quote(element, safe=""), timeout=40).status == 200
+        return self.ask("GET", "/elements/" + quote(element, safe="")).status == 200
 
     def delete(self, element, body):
         return self.call("POST", "/elements/" + quote(element, safe="") + "/delete", {**body, "project_id": self.project_id})
@@ -150,7 +199,7 @@ class Session:
         return input(f"\nDelete {label}, with {others} more? ").strip().lower()
 
     def undo_once(self, gone):
-        input(f"  Gone: {gone}. Press Ctrl+Z once in Cameo, then Enter here. ")
+        input(f"  Gone: {len(gone)}. Press Ctrl+Z once in Cameo, then Enter here. ")
 
     def look_again(self):
         return input("  The model is not as before. Enter: look again, n: record that one undo was not enough. ").strip().lower() != "n"
@@ -170,7 +219,7 @@ class Session:
             wrong.append(f"deleted_count {reply['deleted_count']}, but {len(announced & gone)} of the announced went")
         for line in wrong + stayed:
             print("  " + line)
-        self.undo_once(len(gone))
+        self.undo_once(gone)
         while self.tree(package) != before:
             if not self.look_again():
                 wrong.append("one undo did not restore the model")
