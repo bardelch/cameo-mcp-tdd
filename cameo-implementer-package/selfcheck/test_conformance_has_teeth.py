@@ -13,7 +13,7 @@ from .helpers import run_suite
 
 class ConformanceHasTeeth(unittest.TestCase):
     def assert_detected(self, fault, scenario, expected_test, api=1, **target):
-        result = run_suite(scenario, faults=(fault,), api=api, **target)
+        result = run_suite(scenario, faults=(fault,), api=api, only=expected_test, **target)
         failing = [t.id() for t, _ in result.failures + result.errors]
         self.assertTrue(any(expected_test in f for f in failing),
                         f"fault {fault!r} was not caught by {expected_test}; failing: {failing}")
@@ -35,9 +35,13 @@ class ConformanceHasTeeth(unittest.TestCase):
         self.assert_detected("any_size", "no-project", "t_glb_001_07")
         self.assert_detected("declared_size_only", "no-project", "t_glb_001_07")
 
-    def test_unlimited_or_stalled_requests_are_caught(self):
-        for fault in ("any_number_at_once", "busy_after_waiting", "stalled_clients_stay", "stalled_headers_stay"):
-            self.assert_detected(fault, "no-project", "t_glb_001_09")
+    def test_unlimited_requests_are_caught(self):
+        self.assert_detected("any_number_at_once", "no-project", "t_glb_001_09")
+        self.assert_detected("busy_after_waiting", "no-project", "t_glb_001_09")
+
+    def test_stalled_requests_are_caught(self):
+        self.assert_detected("stalled_clients_stay", "no-project", "t_glb_001_09")
+        self.assert_detected("stalled_headers_stay", "no-project", "t_glb_001_09")
 
     def test_accepting_what_xml_cannot_hold_is_caught(self):
         self.assert_detected("any_character", "no-project", "t_glb_001_08")

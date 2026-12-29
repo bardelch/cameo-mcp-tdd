@@ -58,6 +58,7 @@ REL = "test_rel_001.RelationshipTests."
 FAULTS_2 = {
     "rel_in_two_sessions": REL + "test_t_rel_001_12_one_session_and_one_undo_step",
     "failure_is_committed": REL + "test_t_rel_001_13_a_failure_at_any_step_leaves_nothing",
+    "failed_close_is_kept": REL + "test_t_rel_001_17_a_failed_close_leaves_nothing",
     "rel_part_not_composite": REL + "test_t_rel_001_14_what_a_composition_is_in_the_model",
     "rel_parent_is_the_owner": REL + "test_t_rel_001_14_what_a_composition_is_in_the_model",
     "rel_checks_in_a_session": REL + "test_t_rel_001_15_refused_before_any_session",
@@ -80,7 +81,7 @@ class LayerJTests(unittest.TestCase):
         result = run_layer_j("test_rel_001", api=2)
         self.assertEqual(problems(result), "", "\n" + problems(result))
         self.assertEqual(result.skipped, [])
-        self.assertEqual(len(result.passed), 7)
+        self.assertEqual(len(result.passed), 8)
 
     def test_every_mistake_is_caught(self):
         for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()]:

@@ -11,7 +11,7 @@ final class Requests {
     private Requests() {
     }
 
-    /** {@code metaclasses} is always absent or empty in api_version 1. */
+    /** {@code metaclasses} is always absent or empty before api_version 3. */
     record Create(String projectId, String type, String name, String parentId) {
     }
 
@@ -20,6 +20,13 @@ final class Requests {
     }
 
     record Query(String parentId, String type, String name, String stereotype, int limit, String cursor) {
+    }
+
+    /** {@code partName} is null for a Generalization. */
+    record Relate(String projectId, String type, String sourceId, String targetId, String partName) {
+    }
+
+    record Related(String elementId, String direction, String type, int limit, String cursor) {
     }
 
     /** The body of a request that may change something: it must name its project, before anything else (G-023). */
@@ -127,6 +134,10 @@ final class Requests {
         String type = optional(map, "type");
         String name = optional(map, "name");
         String stereotype = optional(map, "stereotype");
+        return new Query(parentId, type, name, stereotype, limit(map), cursor(map));
+    }
+
+    private static int limit(Map<?, ?> map) {
         int limit = 100;
         if (map.containsKey("limit")) {
             if (!(map.get("limit") instanceof BigInteger number)) {
@@ -137,11 +148,41 @@ final class Requests {
             }
             limit = number.intValue();
         }
+        return limit;
+    }
+
+    private static String cursor(Map<?, ?> map) {
         Object cursor = map.get("cursor");
         if (cursor != null && !(cursor instanceof String)) {
             throw ApiError.invalid("cursor", "wrong_type");
         }
-        return new Query(parentId, type, name, stereotype, limit, (String) cursor);
+        return (String) cursor;
+    }
+
+    static Relate relate(byte[] body) {
+        Map<?, ?> map = changing(body, Set.of("project_id", "type", "source_id", "target_id", "part_name"));
+        String type = required(map, "type");
+        String sourceId = required(map, "source_id");
+        String targetId = required(map, "target_id");
+        boolean composition = type.equals(Relations.COMPOSITION);
+        if (!composition && map.containsKey("part_name")) {
+            throw ApiError.invalid("part_name", "not_allowed");
+        }
+        return new Relate((String) map.get("project_id"), type, sourceId, targetId,
+                composition ? required(map, "part_name") : null);
+    }
+
+    static Related related(byte[] body) {
+        Map<?, ?> map = reading(body, Set.of("element_id", "direction", "type", "limit", "cursor"));
+        String elementId = required(map, "element_id");
+        Object direction = map.containsKey("direction") ? map.get("direction") : "both";
+        if (!(direction instanceof String way)) {
+            throw ApiError.invalid("direction", "wrong_type");
+        }
+        if (!Set.of("in", "out", "both").contains(way)) {
+            throw ApiError.invalid("direction", "not_allowed");
+        }
+        return new Related(elementId, way, optional(map, "type"), limit(map), cursor(map));
     }
 
     /** Commits only with a JSON true (CL-ELM-003 B10). */

@@ -4,9 +4,13 @@ import com.nomagic.magicdraw.openapi.uml.ModelElementsManager;
 import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
 import com.nomagic.magicdraw.openapi.uml.SessionManager;
 import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
@@ -105,6 +109,57 @@ final class Writes {
                 takeBack(model, () -> id != null && model.project.getElementByID(id) != null);
             }
         }
+    }
+
+    static Map<String, Object> relate(Requests.Relate request) {
+        Model model = Model.open(request.projectId());
+        String type = request.type();
+        if (!Relations.TYPES.contains(type)) {
+            throw ApiError.unsupportedType(type);
+        }
+        Element source = found(model, request.sourceId());
+        Element target = found(model, request.targetId());
+        model.requireUnprotected(source);
+        Relations.requireEnds(model, type, source, target);
+        if (!source.isEditable()) {                       // the target need not be (CL-REL-001 B9)
+            throw ApiError.readOnly(request.sourceId());
+        }
+        openSession(model, "MCP create " + type);
+        boolean closed = false;
+        String id = null;
+        try {
+            Element made;
+            if (type.equals(Relations.GENERALIZATION)) {
+                Generalization generalization = model.project.getElementsFactory().createGeneralizationInstance();
+                made = generalization;
+                id = made.getID();
+                Relations.addGeneralization(generalization, (Classifier) source, (Classifier) target);
+            } else {
+                Association association = model.project.getElementsFactory().createAssociationInstance();
+                made = association;
+                id = made.getID();
+                Relations.addComposition(association, (Type) source, (Type) target, request.partName());
+            }
+            SessionManager.getInstance().closeSession(model.project);
+            closed = true;
+            return Relations.describe(model, made);
+        } catch (ReadOnlyElementException e) {
+            throw ApiError.readOnly(request.sourceId());
+        } finally {
+            // Only additions, so cancelling restores the model exactly (G-006).
+            if (!closed) {
+                String added = id;
+                takeBack(model, () -> added != null && model.project.getElementByID(added) != null);
+            }
+        }
+    }
+
+    private static Element found(Model model, String id) {
+        Element element = model.find(id);
+        if (element == null) {
+            throw ApiError.elementNotFound(id);
+        }
+        return element;
     }
 
     /**

@@ -27,7 +27,7 @@ final class ApiError extends RuntimeException {
     }
 
     static ApiError unsupportedType(String type) {
-        return new ApiError(400, "UNSUPPORTED_TYPE", "Unsupported element type", Json.object("type", type));
+        return new ApiError(400, "UNSUPPORTED_TYPE", "Unsupported type", Json.object("type", type));
     }
 
     static ApiError routeNotFound() {
@@ -72,6 +72,12 @@ final class ApiError extends RuntimeException {
     static ApiError invalidParent(String type, String parentType) {
         return new ApiError(422, "INVALID_PARENT_FOR_TYPE", "A " + type + " cannot be owned by a " + parentType,
                 Json.object("type", type, "parent_type", parentType));
+    }
+
+    static ApiError invalidEndpoints(String type, String sourceType, String targetType, String reason) {
+        return new ApiError(422, "INVALID_ENDPOINTS", reason.equals("cycle")
+                ? "An element would become its own ancestor" : "A " + type + " cannot join these two types",
+                Json.object("type", type, "source_type", sourceType, "target_type", targetType, "reason", reason));
     }
 
     static ApiError protectedElement(String id) {

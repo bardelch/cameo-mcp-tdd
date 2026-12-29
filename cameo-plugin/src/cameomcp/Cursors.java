@@ -4,13 +4,14 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-/** A cursor is an offset, signed together with the parent and filters it belongs to (CL-ELM-002 B8). */
+/** A cursor is an offset, signed together with the query it belongs to (CL-ELM-002 B8, CL-REL-002 B3). */
 final class Cursors {
     private final byte[] key = new byte[32];
 
@@ -18,13 +19,12 @@ final class Cursors {
         new SecureRandom().nextBytes(key);
     }
 
-    String issue(Requests.Query query, int offset) {
+    String issue(List<String> query, int offset) {
         return offset + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(sign(query, offset));
     }
 
-    /** The offset to start at. */
-    int offset(Requests.Query query) {
-        String cursor = query.cursor();
+    /** The offset to start at. {@code query} holds the route and every filter, null for one not given. */
+    int offset(List<String> query, String cursor) {
         if (cursor == null) {
             return 0;
         }
@@ -39,10 +39,11 @@ final class Cursors {
         throw ApiError.invalid("cursor", "invalid");
     }
 
-    private byte[] sign(Requests.Query query, int offset) {
+    private byte[] sign(List<String> query, int offset) {
         // As JSON, so that no two different filter sets give the same text.
-        String bound = Json.write(Arrays.asList(query.parentId(), query.type(), query.name(), query.stereotype(),
-                String.valueOf(offset)));
+        List<Object> parts = new ArrayList<>(query);
+        parts.add(String.valueOf(offset));
+        String bound = Json.write(parts);
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(key, "HmacSHA256"));

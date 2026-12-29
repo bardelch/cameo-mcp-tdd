@@ -1,4 +1,3 @@
-import itertools
 import unittest
 
 from conformance.base import non_loopback_ip
@@ -12,12 +11,27 @@ def describe(result):
 
 
 class FakePassesConformance(unittest.TestCase):
-    def test_every_scenario_passes(self):
-        for scenario, api in itertools.product(SCENARIOS, (1, 2, 3, 4, 5)):
-            with self.subTest(scenario=scenario, api=api):
+    def every_scenario_passes(self, api):
+        for scenario in SCENARIOS:
+            with self.subTest(scenario=scenario):
                 result = run_suite(scenario, api=api)
                 self.assertTrue(result.wasSuccessful(), describe(result))
                 self.assertGreaterEqual(len(result.passed), 8)
+
+    def test_every_scenario_passes_at_version_1(self):
+        self.every_scenario_passes(1)
+
+    def test_every_scenario_passes_at_version_2(self):
+        self.every_scenario_passes(2)
+
+    def test_every_scenario_passes_at_version_3(self):
+        self.every_scenario_passes(3)
+
+    def test_every_scenario_passes_at_version_4(self):
+        self.every_scenario_passes(4)
+
+    def test_every_scenario_passes_at_version_5(self):
+        self.every_scenario_passes(5)
 
     def test_a_project_with_a_file_passes(self):
         result = run_suite("sysml-project", api=5, file_path="C:/work/demo.mdzip")

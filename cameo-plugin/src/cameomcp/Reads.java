@@ -7,6 +7,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import java.net.URL;
 import java.security.CodeSource;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.ConcurrentModificationException;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +36,8 @@ final class Reads {
         }
     }
 
-    Map<String, Object> status(int port) {
-        return Json.object("plugin_version", Api.PLUGIN_VERSION, "api_version", Api.VERSION,
+    Map<String, Object> status(int port, int version) {
+        return Json.object("plugin_version", Api.PLUGIN_VERSION, "api_version", version,
                 "cameo_version", cameoVersion(), "project_open", Application.getInstance().getProject() != null,
                 "port", port);
     }
@@ -83,7 +84,8 @@ final class Reads {
             if (parent == null) {
                 throw ApiError.parentNotFound(query.parentId());
             }
-            int from = cursors.offset(query);
+            List<String> bound = Arrays.asList("elements", query.parentId(), query.type(), query.name(), query.stereotype());
+            int from = cursors.offset(bound, query.cursor());
             List<Object> items = new ArrayList<>();
             int matched = 0;
             String next = null;
@@ -95,7 +97,7 @@ final class Reads {
                     continue;
                 }
                 if (items.size() == query.limit()) {
-                    next = cursors.issue(query, from + items.size());
+                    next = cursors.issue(bound, from + items.size());
                     break;
                 }
                 Map<String, Object> item = model.describe(child);
@@ -104,6 +106,26 @@ final class Reads {
             }
             return Json.object("items", items, "next_cursor", next);
         });
+    }
+
+    Map<String, Object> related(Requests.Related asked) {
+        return retrying(() -> {
+            Model model = Model.open();
+            Element element = model.find(asked.elementId());
+            if (element == null) {
+                throw ApiError.elementNotFound(asked.elementId());
+            }
+            return page(Relations.of(model, element, asked),
+                    Arrays.asList("relationships", asked.elementId(), asked.direction(), asked.type()),
+                    asked.limit(), asked.cursor());
+        });
+    }
+
+    private Map<String, Object> page(List<Map<String, Object>> all, List<String> bound, int limit, String cursor) {
+        int from = Math.min(cursors.offset(bound, cursor), all.size());
+        int to = Math.min(from + limit, all.size());
+        return Json.object("items", new ArrayList<Object>(all.subList(from, to)),
+                "next_cursor", to < all.size() ? cursors.issue(bound, to) : null);
     }
 
     private static boolean matches(Model model, Element element, Requests.Query query) {

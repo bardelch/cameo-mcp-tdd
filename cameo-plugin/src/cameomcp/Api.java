@@ -8,10 +8,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** The route catalogue of api_version 1 (CL-HSK-002 5.2.1) and what each route does. */
+/** The route catalogue (CL-HSK-002, 5.2.1 and 5.4) and what each route does. */
 final class Api {
     static final String PLUGIN_VERSION = "0.1.0";
-    static final int VERSION = 1;
+    /**
+     * 1 unless {@code -Dcameo.mcp.api=2} asks for the relationships of api_version 2, which no live Cameo has run.
+     * The diagrams of version 2 are not built yet.
+     */
+    private final int version = "2".equals(System.getProperty("cameo.mcp.api")) ? 2 : 1;
 
     static final List<String> ELEMENT_TYPES = List.of(
             "Package", "Profile", "Stereotype", "Class", "Block", "Property", "FlowProperty", "Port", "Interface",
@@ -37,7 +41,7 @@ final class Api {
     private final EdtWriter writer = new EdtWriter();
 
     Api(int port) {
-        add("GET", "/api/v1/status", (id, body) -> reads.status(port));
+        add("GET", "/api/v1/status", (id, body) -> reads.status(port, version));
         add("GET", "/api/v1/capabilities", (id, body) -> capabilities());
         add("GET", "/api/v1/project", (id, body) -> reads.project());
         add("POST", "/api/v1/elements", (id, body) -> {
@@ -52,6 +56,13 @@ final class Api {
                     ? writer.run(() -> Writes.delete(id, request))
                     : reads.preview(id, request.projectId());
         });
+        if (version >= 2) {
+            add("POST", "/api/v1/relationships", (id, body) -> {
+                Requests.Relate request = Requests.relate(body);
+                return writer.run(() -> Writes.relate(request));
+            });
+            add("POST", "/api/v1/relationships/query", (id, body) -> reads.related(Requests.related(body)));
+        }
     }
 
     private void add(String method, String path, Handler handler) {
@@ -67,8 +78,13 @@ final class Api {
         for (Route route : routes) {
             list.add(Json.object("method", route.method(), "path", route.path()));
         }
-        return Json.object("plugin_version", PLUGIN_VERSION, "api_version", VERSION,
+        Map<String, Object> capabilities = Json.object("plugin_version", PLUGIN_VERSION, "api_version", version,
                 "min_client_api_version", 1, "routes", list, "element_types", ELEMENT_TYPES);
+        if (version >= 2) {
+            capabilities.put("relationship_types", Relations.TYPES);
+            capabilities.put("diagram_types", List.of());
+        }
+        return capabilities;
     }
 
     /**

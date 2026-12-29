@@ -108,6 +108,20 @@ class RelationshipTests(PluginCase):
             with self.subTest(accepted=request):
                 self.assertEqual(self.assert_ok(self.relate(*request))["target_id"], request[2])
 
+    def test_t_rel_001_17_a_failed_close_leaves_nothing(self):
+        """G-006: whatever the failed close did with the session; the user's own last step stays."""
+        cameo = self.launch()
+        pkg = self.make("Package", "P")
+        whole, part = (self.make("Block", n, pkg) for n in ("Vehicle", "Engine"))
+        for request in (("Generalization", whole, part), ("Composition", whole, part, "engine")):
+            for how in ("open", "closed", "rolled-back"):
+                with self.subTest(type=request[0], session=how):
+                    before = cameo.state()
+                    cameo.command("fail-close", how)
+                    self.assert_error(self.relate(*request), "INTERNAL_ERROR")
+                    self.assert_untouched(before, cameo.state())
+            self.assert_ok(self.relate(*request))
+
     def test_t_rel_002_06_relationships_that_somebody_drew(self):
         """CL-REL-002 B2: only Generalizations and Compositions, and the composite end is the part, in either order."""
         cameo = self.launch()
