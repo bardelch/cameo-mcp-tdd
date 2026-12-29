@@ -75,6 +75,10 @@ public final class TestPlugin extends Plugin {
         Map<String, Object> reply = new LinkedHashMap<>();
         int status = 200;
         try {
+            String host = exchange.getRequestHeaders().getFirst("Host");
+            if (host == null || !host.toLowerCase(java.util.Locale.ROOT).matches("(127\\.0\\.0\\.1|localhost)(:[0-9]{1,5})?")) {
+                throw ApiError.invalid("host");                                           // G-020
+            }
             byte[] body = exchange.getRequestBody().readAllBytes();
             Object data = route(exchange, body);
             reply.put("ok", true);

@@ -11,4 +11,8 @@ public interface Element extends com.nomagic.magicdraw.uml.BaseElement {
     org.eclipse.emf.ecore.EClass eClass();
 
     boolean isEditable();
+
+    java.util.Collection<DirectedRelationship> get_directedRelationshipOfSource();
+
+    java.util.Collection<DirectedRelationship> get_directedRelationshipOfTarget();
 }

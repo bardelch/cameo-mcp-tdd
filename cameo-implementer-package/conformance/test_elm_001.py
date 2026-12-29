@@ -40,6 +40,15 @@ class CreateElementTests(ConformanceCase):
         self.assertEqual(data["name"], name)
 
     @needs("uml-project", "sysml-project", mutates=True)
+    def test_t_elm_001_20_a_comment_has_a_text_and_no_name(self):
+        """B8: `name` is what a Comment says, and is read back as its body."""
+        made = self.assert_ok(self.create(type="Comment", name="  Check this.  ", parent_id=self.fresh_package()))
+        self.assertIsNone(made["name"])
+        self.assertEqual(self.assert_ok(self.get_element(made["id"])), made)
+        if declared_api() >= 3:
+            self.assertEqual(self.specification(made["id"])["properties"]["body"], "  Check this.  ")
+
+    @needs("uml-project", "sysml-project", mutates=True)
     def test_t_elm_001_19_metaclasses_are_bound_or_refused(self):
         """B13: never silently dropped."""
         pkg = self.assert_ok(self.create(type="Package", name=unique(), parent_id=self.root_id()))["id"]

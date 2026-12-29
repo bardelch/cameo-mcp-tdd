@@ -13,7 +13,7 @@ you must not look for them.
 | `server_conformance/` | Layer-C tests of your Python MCP server (contract Section 5.3: CL-MCP-001 to -003, plus T-HSK-001-04 and T-HSK-002-05; for version 5 servers also CL-VER-001 to -006). They launch your server over stdio and point it at the fake plugin or a scripted stub plugin. |
 | `fake_plugin/` | A contract-derived fake of the plugin, for building the Python MCP server without Cameo. |
 | `fake_cameo/` | A stand-in for the parts of Cameo a Phase 1 plugin uses, so that your Java plugin runs without Cameo. Its own `README.md` lists what it does and on what evidence. Needs a JDK 17 or later. |
-| `plugin_conformance/` | Layer-J tests of your plugin inside the fake Cameo: sessions, threads, time limits, failures midway and read-only elements, and then the whole black-box suite in each scenario. |
+| `plugin_conformance/` | Layer-J tests of your plugin inside the fake Cameo: sessions, threads, time limits, failures midway, read-only elements and what a delete takes with it, and then the whole black-box suite in each scenario. |
 | `fixtures/` | Request/response pairs per clause (illustrative until replaced by live captures). |
 | `selfcheck/` | Tests of this package itself: the fake passes the suite in every scenario, every test runs in at least one scenario, the suite catches every injected fault, fixtures match the fake. |
 
@@ -125,11 +125,11 @@ py -m unittest discover -s selfcheck -t .
 - The fake plugin answers `501 UNMODELED` where the contract still lists behaviour as OPEN
   (duplicate sibling names, parent/type compatibility). Do not rely on or reproduce it.
 - The fake plugin never models read-only elements (CL-ELM-003 B8) or references owned elsewhere
-  (B3). The fake Cameo has read-only elements.
+  (B3), except the relationships it can create. The fake Cameo has both.
 - Error `message` text is informative; tests assert `code` and `details` only.
 
 ## Not in this package yet
 
-- The fake Cameo beyond Phase 1: diagrams, relationships, specifications, saving and validation. Layer-J tests of
+- The fake Cameo beyond Phase 1: diagrams, making relationships, specifications, saving and validation. Layer-J tests of
   those phases, such as CL-DGM-002 B7, wait for it.
 - Phases 4b, 6 and 7 (contract 5.1).

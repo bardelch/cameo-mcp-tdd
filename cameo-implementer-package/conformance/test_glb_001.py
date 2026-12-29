@@ -33,3 +33,16 @@ class EnvelopeAndRoutingTests(ConformanceCase):
         for right in ("application/json", "Application/JSON; charset=utf-8"):
             with self.subTest(content_type=right):
                 self.assert_error(send(right), "INVALID_REQUEST", details={"field": "parent_id", "reason": "missing"})
+
+    @needs()
+    def test_t_glb_001_06_only_this_computer_s_own_names_are_served(self):
+        """G-020: a web page whose host name was made to point here sends that name, and gets nothing, on any route."""
+        send = lambda host, path="/api/v1/status": client.request(target_url(), "GET", path, host=host)  # noqa: E731
+        for wrong in ("evil.example", "evil.example:18740", "127.0.0.1.evil.example", "localhost.evil.example:18740",
+                      "127.0.0.2", "evil.example@127.0.0.1", "127.0.0.1:evil"):
+            with self.subTest(host=wrong):
+                self.assert_error(send(wrong), "INVALID_REQUEST", details={"reason": "host"})
+        self.assert_error(send("evil.example", "/api/v1/no-such-route"), "INVALID_REQUEST", details={"reason": "host"})
+        for right in ("127.0.0.1", "127.0.0.1:1", "localhost", "LocalHost:18750"):
+            with self.subTest(host=right):
+                self.assert_ok(send(right))

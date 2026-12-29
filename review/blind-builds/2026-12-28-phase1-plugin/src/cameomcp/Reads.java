@@ -1,0 +1,148 @@
+package cameomcp;
+
+import com.nomagic.magicdraw.core.Application;
+import com.nomagic.magicdraw.core.Project;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+
+import java.net.URL;
+import java.security.CodeSource;
+import java.util.ArrayList;
+import java.util.ConcurrentModificationException;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/** The routes that change nothing. They run on the server's threads, never on the EDT (G-005). */
+final class Reads {
+    private static final Pattern CAMEO_JAR = Pattern.compile("core-(\\d+(?:\\.\\d+)*)-(\\d+)-[0-9a-f]+\\.jar");
+    private static final int PREVIEW_LIMIT = 500;
+
+    private final Cursors cursors = new Cursors();
+
+    /** A read that collides with a write in progress is tried again (G-005: reads are not isolated). */
+    private static <T> T retrying(Supplier<T> read) {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return read.get();
+            } catch (ConcurrentModificationException e) {
+                if (attempt == 5) {
+                    throw e;
+                }
+                Thread.yield();
+            }
+        }
+    }
+
+    Map<String, Object> status(int port) {
+        return Json.object("plugin_version", Api.PLUGIN_VERSION, "api_version", Api.VERSION,
+                "cameo_version", cameoVersion(), "project_open", Application.getInstance().getProject() != null,
+                "port", port);
+    }
+
+    /** From the file name of Cameo's core jar, or null (CL-HSK-001 B6). */
+    private static String cameoVersion() {
+        try {
+            CodeSource source = Application.class.getProtectionDomain().getCodeSource();
+            URL location = source == null ? null : source.getLocation();
+            if (location == null) {
+                return null;
+            }
+            String path = location.getPath();
+            Matcher name = CAMEO_JAR.matcher(path.substring(path.lastIndexOf('/') + 1));
+            return name.matches() ? name.group(1) + "-" + name.group(2) : null;
+        } catch (Throwable failure) {
+            return null;
+        }
+    }
+
+    Map<String, Object> project() {
+        Model model = Model.open();
+        Project project = model.project;
+        String file = project.getFileName();
+        return Json.object("name", project.getName(), "file_path", file == null || file.isEmpty() ? null : file,
+                "root_model_id", model.root.getID());
+    }
+
+    Map<String, Object> element(String id) {
+        return retrying(() -> {
+            Model model = Model.open();
+            Element element = model.find(id);
+            if (element == null) {
+                throw ApiError.elementNotFound(id);
+            }
+            return model.describe(element);
+        });
+    }
+
+    Map<String, Object> query(Requests.Query query) {
+        return retrying(() -> {
+            Model model = Model.open();
+            Element parent = model.find(query.parentId());
+            if (parent == null) {
+                throw ApiError.parentNotFound(query.parentId());
+            }
+            int from = cursors.offset(query);
+            List<Object> items = new ArrayList<>();
+            int matched = 0;
+            String next = null;
+            for (Element child : model.children(parent)) {
+                if (!matches(model, child, query)) {
+                    continue;
+                }
+                if (matched++ < from) {
+                    continue;
+                }
+                if (items.size() == query.limit()) {
+                    next = cursors.issue(query, from + items.size());
+                    break;
+                }
+                Map<String, Object> item = model.describe(child);
+                item.put("child_count", model.children(child).size());
+                items.add(item);
+            }
+            return Json.object("items", items, "next_cursor", next);
+        });
+    }
+
+    private static boolean matches(Model model, Element element, Requests.Query query) {
+        return (query.type() == null || query.type().equals(model.type(element)))
+                && (query.name() == null || query.name().equals(Model.name(element)))
+                && (query.stereotype() == null || Model.stereotypeNames(element).contains(query.stereotype()));
+    }
+
+    /** What a delete would remove. Opens no session (CL-ELM-003 B1). */
+    Map<String, Object> preview(String id) {
+        return retrying(() -> {
+            Model model = Model.open();
+            List<Element> plan = deletable(model, id);
+            List<Object> listed = new ArrayList<>();
+            for (Element element : plan.subList(0, Math.min(plan.size(), PREVIEW_LIMIT))) {
+                listed.add(Json.object("id", element.getID(), "type", model.type(element),
+                        "name", Model.name(element)));
+            }
+            return Json.object("preview", true, "would_delete", listed, "count", plan.size(),
+                    "truncated", plan.size() > PREVIEW_LIMIT);
+        });
+    }
+
+    /** The checks of CL-ELM-003 B11, shared by preview and commit so that they agree. */
+    static List<Element> deletable(Model model, String id) {
+        Element target = model.find(id);
+        if (target == null) {
+            throw ApiError.elementNotFound(id);
+        }
+        if (target.equals(model.root)) {
+            throw ApiError.protectedElement(id);
+        }
+        if (model.isReadOnly(target)) {
+            throw ApiError.readOnly(id);
+        }
+        List<Element> plan = DeletePlan.of(model, target);
+        if (plan.stream().anyMatch(model::isReadOnly)) {
+            throw ApiError.readOnly(id);
+        }
+        return plan;
+    }
+}

@@ -139,5 +139,11 @@ class PluginCase(ConformanceCase):
         for key in ("elements", "undo_steps", "session_open"):
             self.assertEqual(after[key], before[key], key)
 
+    def named(self, state: Dict[str, Any], name: str) -> Dict[str, Any]:
+        """The only element with this name."""
+        found = [e for e in state["elements"] if e["name"] == name]
+        self.assertEqual(len(found), 1, name)
+        return found[0]
+
     def names(self, state: Dict[str, Any]) -> list:
         return [e["name"] for e in state["elements"]]

@@ -1,0 +1,195 @@
+package cameomcp;
+
+import com.nomagic.magicdraw.openapi.uml.ModelElementsManager;
+import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
+import com.nomagic.magicdraw.openapi.uml.SessionManager;
+import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine;
+import com.nomagic.uml2.impl.ElementsFactory;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+/** The routes that change the model. Every method here runs on the EDT, in one session (G-004). */
+final class Writes {
+    private Writes() {
+    }
+
+    private static void requireNoSession(Model model) {
+        if (SessionManager.getInstance().isSessionCreated(model.project)) {
+            throw ApiError.sessionConflict();
+        }
+    }
+
+    private static void openSession(Model model, String name) {
+        requireNoSession(model);
+        try {
+            SessionManager.getInstance().createSession(model.project, name);
+        } catch (IllegalStateException e) {
+            throw ApiError.sessionConflict();
+        }
+    }
+
+    static Map<String, Object> create(Requests.Create request) {
+        Model model = Model.open();
+        String type = request.type();
+        if (!Api.ELEMENT_TYPES.contains(type)) {
+            throw ApiError.unsupportedType(type);
+        }
+        Element parent = model.find(request.parentId());
+        if (parent == null) {
+            throw ApiError.parentNotFound(request.parentId());
+        }
+        model.requireUnprotected(parent);
+        Stereotype stereotype = null;
+        if (Api.SYSML_TYPES.contains(type)) {
+            stereotype = model.sysmlStereotype(type);
+            if (stereotype == null) {
+                throw ApiError.profileMissing(type);
+            }
+        }
+        if (!parent.isEditable()) {
+            throw ApiError.readOnly(request.parentId());
+        }
+        String parentType = model.type(parent);
+        boolean initial = type.equals("Pseudostate") || type.equals("InitialState");
+        String parentMetaclass = Model.metaclass(parent);
+        if (initial && (parentMetaclass.equals("StateMachine") || parentMetaclass.equals("State"))) {
+            throw ApiError.invalidParent(type, parentType);
+        }
+
+        openSession(model, "MCP create " + type);
+        boolean closed = false;
+        try {
+            Element element = make(model.project.getElementsFactory(), type);
+            if (element instanceof NamedElement named) {
+                named.setName(request.name());
+            }
+            if (element instanceof Comment comment) {
+                comment.setBody(request.name());          // it has no name (B8)
+            }
+            if (element instanceof Pseudostate pseudostate) {
+                pseudostate.setKind(PseudostateKindEnum.INITIAL);
+            }
+            try {
+                ModelElementsManager.getInstance().addElement(element, parent);
+            } catch (IllegalArgumentException e) {
+                throw ApiError.invalidParent(type, parentType);
+            }
+            if (stereotype != null) {
+                StereotypesHelper.addStereotype(element, stereotype);
+            }
+            if (element instanceof StateMachine machine) {
+                nameRegion(model, machine, request.name() + " region");
+            }
+            SessionManager.getInstance().closeSession(model.project);
+            closed = true;
+            return model.describe(element);
+        } catch (ReadOnlyElementException e) {
+            throw ApiError.readOnly(request.parentId());
+        } finally {
+            // A create only adds, so cancelling restores the model exactly (G-006).
+            if (!closed) {
+                SessionManager.getInstance().cancelSession(model.project);
+            }
+        }
+    }
+
+    /** A new StateMachine has one Region, named after it (CL-ELM-001 B12). */
+    private static void nameRegion(Model model, StateMachine machine, String name) throws ReadOnlyElementException {
+        Collection<?> regions = machine.getRegion();
+        if (regions.isEmpty()) {
+            Region region = model.project.getElementsFactory().createRegionInstance();
+            region.setName(name);
+            ModelElementsManager.getInstance().addElement(region, machine);
+        } else {
+            ((Region) regions.iterator().next()).setName(name);
+        }
+    }
+
+    private static Element make(ElementsFactory factory, String type) {
+        return switch (type) {
+            case "Package" -> factory.createPackageInstance();
+            case "Profile" -> factory.createProfileInstance();
+            case "Stereotype" -> factory.createStereotypeInstance();
+            case "Class", "Block", "Requirement", "InterfaceBlock", "ConstraintBlock" -> factory.createClassInstance();
+            case "Property", "FlowProperty" -> factory.createPropertyInstance();
+            case "Port" -> factory.createPortInstance();
+            case "Interface" -> factory.createInterfaceInstance();
+            case "Activity" -> factory.createActivityInstance();
+            case "UseCase" -> factory.createUseCaseInstance();
+            case "Actor" -> factory.createActorInstance();
+            case "StateMachine" -> factory.createStateMachineInstance();
+            case "Region" -> factory.createRegionInstance();
+            case "State" -> factory.createStateInstance();
+            case "Pseudostate", "InitialState" -> factory.createPseudostateInstance();
+            case "ValueType", "DataType" -> factory.createDataTypeInstance();
+            case "Signal" -> factory.createSignalInstance();
+            case "Enumeration" -> factory.createEnumerationInstance();
+            case "Component" -> factory.createComponentInstance();
+            case "Comment" -> factory.createCommentInstance();
+            case "Constraint" -> factory.createConstraintInstance();
+            case "CallBehaviorAction" -> factory.createCallBehaviorActionInstance();
+            case "OpaqueAction" -> factory.createOpaqueActionInstance();
+            case "ActivityPartition" -> factory.createActivityPartitionInstance();
+            case "InitialNode" -> factory.createInitialNodeInstance();
+            case "ActivityFinalNode" -> factory.createActivityFinalNodeInstance();
+            case "FlowFinalNode" -> factory.createFlowFinalNodeInstance();
+            case "DecisionNode" -> factory.createDecisionNodeInstance();
+            case "MergeNode" -> factory.createMergeNodeInstance();
+            case "ForkNode" -> factory.createForkNodeInstance();
+            case "JoinNode" -> factory.createJoinNodeInstance();
+            case "InputPin" -> factory.createInputPinInstance();
+            case "OutputPin" -> factory.createOutputPinInstance();
+            case "Operation" -> factory.createOperationInstance();
+            default -> throw new IllegalStateException("no factory for " + type);
+        };
+    }
+
+    static Map<String, Object> delete(String id) {
+        Model model = Model.open();
+        List<Element> plan = Reads.deletable(model, id);
+        Element target = plan.get(0);
+        List<String> ids = plan.stream().map(Element::getID).toList();      // a deleted element may not say its ID
+        openSession(model, "MCP delete element");
+        boolean removed = false;
+        try {
+            ModelElementsManager.getInstance().removeElement(target);
+            removed = true;
+        } catch (ReadOnlyElementException e) {
+            throw ApiError.readOnly(id);
+        } finally {
+            closeDeletion(model, removed);
+        }
+        return Json.object("preview", false, "deleted_count",
+                (int) ids.stream().filter(gone -> model.project.getElementByID(gone) == null).count());
+    }
+
+    /**
+     * A removal is never cancelled, which would lose shapes for good. A failed one is closed and then undone
+     * (G-006). Cancelling is the last resort when the session cannot be closed at all.
+     */
+    private static void closeDeletion(Model model, boolean succeeded) {
+        SessionManager sessions = SessionManager.getInstance();
+        boolean closed = false;
+        try {
+            sessions.closeSession(model.project);
+            closed = true;
+        } finally {
+            if (!closed && sessions.isSessionCreated(model.project)) {
+                sessions.cancelSession(model.project);
+            }
+        }
+        if (!succeeded) {
+            model.project.getCommandHistory().undo();
+        }
+    }
+}

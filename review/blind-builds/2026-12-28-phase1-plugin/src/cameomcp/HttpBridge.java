@@ -1,0 +1,93 @@
+package cameomcp;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** The HTTP server on 127.0.0.1 (A-003) and the reply envelope (G-001). */
+final class HttpBridge {
+    private final HttpServer server;
+    private final ExecutorService threads;
+    private final Api api;
+
+    private HttpBridge(HttpServer server, ExecutorService threads, Api api) {
+        this.server = server;
+        this.threads = threads;
+        this.api = api;
+    }
+
+    static HttpBridge start(int port) throws IOException {
+        InetAddress loopback = InetAddress.getByAddress(new byte[] {127, 0, 0, 1});
+        HttpServer server = HttpServer.create(new InetSocketAddress(loopback, port), 0);
+        // Not a fixed pool: writes waiting for a busy EDT must not keep status and reads waiting too.
+        ExecutorService threads = Executors.newCachedThreadPool(task -> {
+            Thread thread = new Thread(task, "cameo-mcp-http");
+            thread.setDaemon(true);
+            return thread;
+        });
+        HttpBridge bridge = new HttpBridge(server, threads, new Api(port));
+        server.createContext("/", bridge::serve);
+        server.setExecutor(threads);
+        server.start();
+        return bridge;
+    }
+
+    void stop() {
+        api.stop();
+        server.stop(0);
+        threads.shutdownNow();
+    }
+
+    private static String rawPath(HttpExchange exchange) {
+        // getRawPath would take the first segment of "//a/b" for a host name.
+        String target = exchange.getRequestURI().toString();
+        if (!target.startsWith("/")) {
+            return exchange.getRequestURI().getRawPath();
+        }
+        int query = target.indexOf('?');
+        return query < 0 ? target : target.substring(0, query);
+    }
+
+    private void serve(HttpExchange exchange) {
+        try (exchange) {
+            int status = 200;
+            Object reply;
+            try {
+                byte[] body = exchange.getRequestBody().readAllBytes();
+                reply = Json.object("ok", true, "data", api.call(exchange.getRequestMethod(), rawPath(exchange),
+                        exchange.getRequestHeaders().getFirst("Content-Type"), body));
+            } catch (Throwable failure) {
+                ApiError error;
+                if (failure instanceof ApiError refusal) {
+                    error = refusal;
+                } else {
+                    Log.say("request failed: " + exchange.getRequestMethod() + " " + exchange.getRequestURI(),
+                            failure);
+                    error = ApiError.internal();
+                }
+                status = error.status;
+                reply = Json.object("ok", false, "error",
+                        Json.object("code", error.code, "message", error.getMessage(), "details", error.details));
+            }
+            byte[] bytes = Json.write(reply).getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+            if (exchange.getRequestMethod().equals("HEAD")) {
+                exchange.sendResponseHeaders(status, -1);
+                return;
+            }
+            exchange.sendResponseHeaders(status, bytes.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(bytes);
+            }
+        } catch (IOException e) {
+            Log.say("could not reply: " + e.getMessage());
+        }
+    }
+}

@@ -97,6 +97,12 @@ public final class Main {
             case "own-stereotype":                       // the user's own, with the name of one of SysML's
                 SwingUtilities.invokeAndWait(() -> World.plantStereotype(command[1]));
                 break;
+            case "relations":                            // a package "Wired" with one of every relationship in it
+                SwingUtilities.invokeAndWait(World::plantRelations);
+                break;
+            case "own-rule":                             // a Constraint "Own rule", whose stereotype specializes validationRule
+                SwingUtilities.invokeAndWait(World::plantOwnRule);
+                break;
             case "close-plugin":                         // what Cameo does when it exits
                 if (!plugin.close()) {
                     throw new IllegalStateException("the plugin's close() returned false");

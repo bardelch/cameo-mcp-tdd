@@ -650,6 +650,42 @@ if (all instanceof String) { out.stereotypes = all } else {
   def rule = helper.getStereotype(project, "validationRule")
   out.ruleLanguages = read { helper.getExtendedElements(rule).findAll { !path(it).contains("__probe_") }.collectMany { k -> def x = k.getSpecification(); x == null ? ["no text"] : x.eClass().getName() == "OpaqueExpression" ? x.getLanguage().collect { String.valueOf(it) } : [x.eClass().getName()] }.countBy { it }.sort() }
 }"""))),
+    _probe("P-REL-010", ("CL-ELM-003",),
+           "Real deletes that no earlier probe tried: Compositions between a Block and a plain Class and with other SysML types, plain "
+           "Associations, a Transition, a Trigger, one of two triggers of an event, one of two clients of a Dependency. Also whether the calls "
+           "of CL-ELM-003 B12 find what goes, and whether a deleted element's ID still finds it.", r"""
+def typed = { String kind, String n, Object pkg -> if (kind == "Class") { return makeClass(n, pkg) }; def c = makeClass(n, pkg); helper.addStereotype(c, st(kind)); return c }
+def real = { Closure build ->
+  def pkg = null; def victim = null
+  def made = inSession { pkg = add("Package", "__probe_rel010__", primaryModel); victim = build(pkg) }
+  if (made != "ok") { inSession { if (pkg != null) { mem.removeElement(pkg) } }; return [build: made] }
+  def id = victim.getID(); def before = tree(pkg); def r = [target: label(victim)]
+  r.result = inSession { mem.removeElement(victim) }; r.gone = diff(before, tree(pkg)).gone; r.stillFound = read { project.getElementByID(id) != null }
+  r.undo = undo(); r.restored = tree(pkg) == before; r.foundAfterUndo = read { project.getElementByID(id) != null }
+  inSession { mem.removeElement(pkg) }; return r }
+def pieces = ["whole", "part", "association", "part property"]
+def piece = { Object c, Object w, Object p, String which -> [whole: w, part: p, association: c.association, "part property": c.partEnd][which] }
+[["Block", "Class"], ["Class", "Block"], ["Block", "InterfaceBlock"], ["Block", "ConstraintBlock"], ["ConstraintBlock", "ConstraintBlock"], ["Block", "Requirement"]].each { w, p ->
+  out["composition " + w + " of " + p] = pieces.collectEntries { which -> [(which): real { pkg -> def a = typed(w, "Whole", pkg); def b = typed(p, "Part", pkg); piece(compose(a, b, pkg), a, b, which) }] } }
+// The part property keeps its type but not its aggregation: an ordinary, one-way Association.
+["Class", "Block"].each { k -> out["association between two " + k] = pieces.collectEntries { which -> [(which): real { pkg -> def a = typed(k, "Whole", pkg); def b = typed(k, "Part", pkg); def c = compose(a, b, pkg)
+  c.partEnd.setAggregation(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum.NONE); piece(c, a, b, which) }] } }
+def machine = { pkg, int triggers -> def m = add("StateMachine", "M", pkg); def r = m.getRegion().isEmpty() ? add("Region", "x", m) : m.getRegion().iterator().next(); r.setName("M region")
+  def a = add("State", "Off", r); def b = add("State", "On", r); def e = add("SignalEvent", "Go event", pkg); e.setSignal(add("Signal", "Go", pkg)); def made = [event: e, triggers: [], transitions: []]
+  (1..triggers).each { i -> def t = ef.createTransitionInstance(); t.setName("t" + i); mem.addElement(t, r); t.setSource(a); t.setTarget(b); def g = ef.createTriggerInstance(); g.setName("g" + i); g.setEvent(e); mem.addElement(g, t); made.triggers << g; made.transitions << t }
+  return made }
+out.transition = real { pkg -> machine(pkg, 1).transitions[0] }; out.trigger = real { pkg -> machine(pkg, 1).triggers[0] }
+out.oneOfTwoTriggers = real { pkg -> machine(pkg, 2).triggers[0] }; out.event = real { pkg -> machine(pkg, 1).event }
+def dependency = { pkg -> def a = makeClass("A", pkg); def b = makeClass("B", pkg); def c = makeClass("C", pkg); def d = ef.createDependencyInstance(); d.setName("needs"); d.getClient().add(a); d.getClient().add(b); d.getSupplier().add(c); mem.addElement(d, pkg); return [a, c] }
+out.oneOfTwoClients = real { pkg -> dependency(pkg)[0] }; out.onlySupplier = real { pkg -> dependency(pkg)[1] }
+// The calls of B12 that P-REL-006 did not try.
+def m = null; def c = null; def k = null; def l = null; def n = []; def note = null
+out.build = inSession { def pkg = add("Package", "__probe_rel010_calls__", primaryModel); m = machine(pkg, 1); def a = makeBlock("A", pkg); def b = makeBlock("B", pkg); c = compose(a, b, pkg); generalize(a, b); k = a
+  l = add("Property", "left", a); l.setType(b); def r = add("Property", "right", a); r.setType(b); def j = ef.createConnectorInstance(); j.setName("link"); mem.addElement(j, a); def ends = j.getEnd(); while (ends.size() < 2) { ends.add(ef.createConnectorEndInstance()) }; ends[0].setRole(l); ends[1].setRole(r)
+  def y = add("Activity", "Y", pkg); n = [add("OpaqueAction", "first", y), add("OpaqueAction", "second", y)]; def f = ef.createControlFlowInstance(); f.setName("flow"); f.setSource(n[0]); f.setTarget(n[1]); mem.addElement(f, y)
+  note = ef.createCommentInstance(); note.setBody("a text"); mem.addElement(note, pkg) }
+out.calls = [nodeOutgoing: read { n[0].getOutgoing().collect { label(it) } }, nodeIncoming: read { n[1].getIncoming().collect { label(it) } }, commentBody: read { note.getBody() }, getEvent: read { label(m.triggers[0].getEvent()) }, get_triggerOfEvent: read { m.event.get_triggerOfEvent().collect { label(it) } }, getTrigger: read { m.transitions[0].getTrigger().collect { label(it) } },
+  getAssociation: read { label(c.partEnd.getAssociation()) }, getMemberEnd: read { c.association.getMemberEnd().collect { label(it) } }, getEnd: read { l.getEnd().collect { label(it.getOwner()) } }, getGeneral: read { k.getGeneral().collect { label(it) } }]"""),
     # ---- the user interface, without needing the user ----
     _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
            "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "

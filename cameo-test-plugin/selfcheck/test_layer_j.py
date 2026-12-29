@@ -3,6 +3,7 @@ import unittest
 
 from .helpers import problems, run_layer_j
 
+GLB = "test_glb_002.ProtectedStereotypeTests."
 HSK, ELM1, ELM2, ELM3 = ("test_hsk_001.StatusTests.", "test_elm_001.CreateTests.", "test_elm_002.ReadTests.", "test_elm_003.DeleteTests.")
 # fault in src/testplugin -> the layer-J test that must fail
 FAULTS = {
@@ -29,6 +30,16 @@ FAULTS = {
     "preview_deletes_and_cancels": ELM3 + "test_t_elm_003_09_a_preview_opens_no_session",
     "read_only_is_internal_error": ELM3 + "test_t_elm_003_10_an_element_of_a_used_profile_is_read_only",
     "preview_ignores_read_only": ELM3 + "test_t_elm_003_10_an_element_of_a_used_profile_is_read_only",
+    "comment_text_lost": ELM1 + "test_t_elm_001_21_a_comment_keeps_the_text",
+    "read_only_parent_ignored": ELM1 + "test_t_elm_001_22_a_read_only_parent",
+    "lists_bookkeeping": ELM2 + "test_t_elm_002_12_cameo_s_bookkeeping_is_not_there",
+    "hides_every_comment": ELM2 + "test_t_elm_002_12_cameo_s_bookkeeping_is_not_there",
+    "empty_name_for_unnamed": ELM2 + "test_t_elm_002_13_what_has_no_name_says_null",
+    "specializing_is_free": GLB + "test_t_glb_002_05_a_specializing_stereotype_is_protected",
+    "preview_forgets_the_rest": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
+    "preview_forgets_connectors": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
+    "preview_forgets_events": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
+    "preview_takes_block_parts": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
     "delete_in_many_sessions": ELM3 + "test_t_elm_003_11_a_delete_is_one_session_or_nothing",
 }
 

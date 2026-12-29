@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import javax.swing.SwingUtilities;
@@ -37,7 +38,9 @@ public final class World {
 
     private static Project project;
     private static FakeElement root;
-    private static final Map<String, FakeElement> BY_ID = new HashMap<>();
+    static final String[] DIRECTED = {"Generalization", "Abstraction", "Dependency", "PackageImport", "ProfileApplication"};
+    static final String[] EDGES = {"ControlFlow", "ObjectFlow", "Transition"};
+    private static final Map<String, FakeElement> BY_ID = new LinkedHashMap<>();
     private static final Map<String, Boolean> PARENT_RULES = loadRules();
     private static int nextId = 1;
 
@@ -105,7 +108,7 @@ public final class World {
         return e;
     }
 
-    private static FakeElement plant(Class<? extends Element> type, String name, FakeElement owner) {
+    static FakeElement plant(Class<? extends Element> type, String name, FakeElement owner) {
         FakeElement e = newElement(type);
         e.name = name;
         e.owner = owner;
@@ -121,6 +124,25 @@ public final class World {
             FakeElement rule = plant(Constraint.class, "Has an owner", suite);
             rule.stereotypes.add(find("validationRule", "Validation Profile"));
             return suite.id;
+        }
+    }
+
+    /** One of every relationship a Phase 1 plugin can meet, as somebody could have drawn them in Cameo. */
+    static void plantRelations() {
+        synchronized (LOCK) {
+            Relations.plant(plant(Package.class, "Wired", root));
+        }
+    }
+
+    /** A Constraint with a stereotype of the user's own that specializes validationRule through another one (G-019). */
+    static void plantOwnRule() {
+        synchronized (LOCK) {
+            FakeElement profile = plant(Profile.class, "House profile", root);
+            FakeElement middle = plant(Stereotype.class, "houseBase", profile);
+            FakeElement own = plant(Stereotype.class, "houseRule", profile);
+            Relations.generalize(middle, find("validationRule", "Validation Profile"));
+            Relations.generalize(own, middle);
+            plant(Constraint.class, "Own rule", root).stereotypes.add(own);
         }
     }
 
@@ -305,6 +327,16 @@ public final class World {
         }
     }
 
+    static void setBody(FakeElement e, String body) {
+        beforeEdit("setBody");
+        synchronized (LOCK) {
+            mustBeOurs(e, "setBody");
+            String before = e.body;
+            e.body = body;
+            did(() -> e.body = before);
+        }
+    }
+
     static void setKind(FakeElement e, PseudostateKind kind) {
         beforeEdit("setKind");
         synchronized (LOCK) {
@@ -350,15 +382,42 @@ public final class World {
             if (e.attached) {
                 throw new ReadOnlyElementException();                     // P-ELM-021
             }
-            FakeElement p = e.owner;
-            int at = p.children.indexOf(e);
-            p.children.remove(at);
-            e.owner = null;
-            did(() -> {
-                p.children.add(at, e);
-                e.owner = p;
-            });
+            Set<FakeElement> gone = Deletion.of(e);
+            for (FakeElement typed : List.copyOf(BY_ID.values())) {       // P-ELM-018: it stays and has no type
+                List<FakeElement> type = typed.linked("type");
+                if (!gone.contains(typed) && !type.isEmpty() && gone.contains(type.get(0))) {
+                    typed.links.remove("type");
+                    did(() -> typed.links.put("type", type));
+                }
+            }
+            for (FakeElement one : gone) {
+                if (!gone.contains(one.owner)) {
+                    detach(one);
+                }
+            }
         }
+    }
+
+    private static void detach(FakeElement e) {
+        FakeElement p = e.owner;
+        int at = p.children.indexOf(e);
+        p.children.remove(at);
+        e.owner = null;
+        did(() -> {
+            p.children.add(at, e);
+            e.owner = p;
+        });
+    }
+
+    /** The elements in the model that point at e in this role, of any of these kinds, or of every kind. */
+    static List<FakeElement> pointingAt(FakeElement e, String role, String... kinds) {
+        List<FakeElement> found = new ArrayList<>();
+        for (FakeElement other : BY_ID.values()) {
+            if (other.linked(role).contains(e) && (kinds.length == 0 || List.of(kinds).contains(other.kind)) && inModel(other)) {
+                found.add(other);
+            }
+        }
+        return found;
     }
 
     private static void mustBeOurs(FakeElement e, String what) {
@@ -390,7 +449,7 @@ public final class World {
         }
     }
 
-    private static FakeElement find(String name, String profileName) {
+    static FakeElement find(String name, String profileName) {
         return find(root, name, profileName, false);
     }
 
@@ -529,6 +588,12 @@ public final class World {
         List<Object> stereotypes = new ArrayList<>();
         e.stereotypes.forEach(s -> stereotypes.add(s.name));
         one.put("stereotypes", stereotypes);
+        if (e.kind.equals("Comment")) {
+            one.put("body", e.body);
+        }
+        if (!e.linked("type").isEmpty()) {
+            one.put("typed_by", e.linked("type").get(0).id);
+        }
         if (e.kind.equals("Pseudostate")) {
             one.put("pseudostate_kind", e.pseudostateKind.toString());
         }

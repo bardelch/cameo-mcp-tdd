@@ -13,7 +13,7 @@ REPO = Path(__file__).resolve().parent.parent
 PACKAGE = "cameo-implementer-package"
 LEFT_OUT = {"fake_plugin", "server_conformance", "selfcheck", "tools"}
 # Nothing that leads to the authors' side may be in a handoff.
-FORBIDDEN = re.compile(r"ajhcs|cameo-mcp-bridge|cameo-mcp-tdd|c00f0cf|cameo-probe/|cameo-reference-server|cameo-test-plugin|"
+FORBIDDEN = re.compile(r"ajhcs|cameo-mcp-bridge|cameo-mcp-tdd|c00f0cf|cameo-probe/|cameo-reference-server|cameo-test-plugin|cameo-plugin/|"
                        r"testplugin|/home/|C:\\Users", re.IGNORECASE)
 
 

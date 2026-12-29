@@ -27,6 +27,14 @@ class ConformanceHasTeeth(unittest.TestCase):
     def test_accepting_any_content_type_is_caught(self):
         self.assert_detected("any_content_type", "no-project", "t_glb_001_05")
 
+    def test_serving_another_host_name_is_caught(self):
+        self.assert_detected("any_host", "no-project", "t_glb_001_06")
+        self.assert_detected("host_by_prefix", "no-project", "t_glb_001_06")
+
+    def test_losing_a_comment_s_text_is_caught(self):
+        self.assert_detected("comment_text_lost", "uml-project", "t_elm_001_20", api=3)
+        self.assert_detected("comment_text_as_name", "uml-project", "t_elm_001_20")
+
     def test_wrong_error_precedence_is_caught(self):
         self.assert_detected("check_parent_before_type", "sysml-project", "t_elm_001_10b")
 

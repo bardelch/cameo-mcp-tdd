@@ -225,7 +225,7 @@ PROBES = (
         observe=(ROOT_CHILDREN,),
         teardown=(CLEANUP,),
         clauses=("CL-ELM-001", "CL-ELM-002", "CL-ELM-003"),
-        # Reviewed 2026-12-28, r4, after the fake was corrected. A change of the fake's classes needs another live run.
-        status="reviewed",
+        # Reviewed 2026-12-28, r4. Draft again since: the fake got the relationship classes, which need another live run.
+        status="draft",
     ),
 )

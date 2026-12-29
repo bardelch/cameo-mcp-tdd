@@ -9,6 +9,19 @@ import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
+import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
+import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Trigger;
+import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement;
+import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectorEnd;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Extension;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.ExtensionEnd;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.ProfileApplication;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
@@ -23,9 +36,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 
 /** CL-PRJ-001 and CL-ELM-001 to CL-ELM-003. */
@@ -102,9 +119,15 @@ final class Elements {
         return data;
     }
 
-    /** CL-ELM-002 B13: Cameo's own bookkeeping, as far as Phase 1 can meet it. */
+    /** CL-ELM-002 B13: Cameo's own bookkeeping. */
     private static boolean isBookkeeping(Element e) {
-        return e instanceof TaggedValue || e instanceof ValueSpecification || e instanceof PackageImport;
+        if (Faults.on("lists_bookkeeping")) {
+            return false;
+        }
+        return e instanceof TaggedValue || e instanceof ValueSpecification || e instanceof PackageImport
+                || e instanceof ProfileApplication || e instanceof ConnectorEnd || e instanceof Extension || e instanceof ExtensionEnd
+                || e instanceof Property && ((Property) e).getAssociation() instanceof Extension
+                || e instanceof Comment && (Faults.on("hides_every_comment") || ((Comment) e).getAnnotatedElement().contains(e.getOwner()));
     }
 
     private static Element find(Project project, String id) {
@@ -144,7 +167,7 @@ final class Elements {
     }
 
     private static String nameOf(Element e) {
-        return e instanceof NamedElement ? ((NamedElement) e).getName() : null;
+        return e instanceof NamedElement ? ((NamedElement) e).getName() : Faults.on("empty_name_for_unnamed") ? "" : null;
     }
 
     private static Map<String, Object> describe(Element e) {
@@ -247,6 +270,9 @@ final class Elements {
         if (SYSML.containsKey(type) && stereotype == null && !Faults.on("falls_back_to_plain_uml")) {
             throw new ApiError(422, "REQUIRED_PROFILE_MISSING", "stereotype", type);
         }
+        if (!parent.isEditable() && !Faults.on("read_only_parent_ignored")) {
+            throw new ApiError(422, "ELEMENT_READ_ONLY", "id", parentId);
+        }
         boolean initial = type.equals("Pseudostate") || type.equals("InitialState");
         if (initial && !(parent instanceof Region)) {                                   // CL-ELM-001 B12
             throw wrongParent(type, parent);
@@ -255,6 +281,9 @@ final class Elements {
             Element e = make(project.getElementsFactory(), initial ? "Pseudostate" : SYSML.getOrDefault(type, type));
             if (e instanceof NamedElement) {
                 ((NamedElement) e).setName(name);
+            }
+            if (e instanceof Comment && !Faults.on("comment_text_lost")) {
+                ((Comment) e).setBody(name);
             }
             if (initial) {
                 ((Pseudostate) e).setKind(PseudostateKindEnum.INITIAL);
@@ -298,12 +327,17 @@ final class Elements {
         return new ApiError(422, "INVALID_PARENT_FOR_TYPE", "type", type, "parent_type", typeOf(parent));
     }
 
-    /** G-019: goes by where the stereotype is, not by its name. A specializing stereotype is not looked for here. */
+    private static boolean isProtected(Classifier stereotype) {
+        return PROTECTED.stream().anyMatch(stereotype.getQualifiedName()::startsWith)
+                || !Faults.on("specializing_is_free") && stereotype.getGeneral().stream().anyMatch(Elements::isProtected);
+    }
+
+    /** G-019: goes by where the stereotype and what it specializes are, not by its name. */
     private static void refuseProtected(Element element) {
         for (Element e = element; e != null; e = e.getOwner()) {
             for (String name : new TreeSet<>(stereotypes(e))) {
                 boolean held = StereotypesHelper.getStereotypes(e).stream().anyMatch(s -> s.getName().equals(name)
-                        && PROTECTED.stream().anyMatch(s.getQualifiedName()::startsWith));
+                        && isProtected(s));
                 if (held) {
                     throw new ApiError(422, "PROTECTED_STEREOTYPE", "stereotype", name, "id", e.getID());
                 }
@@ -328,7 +362,7 @@ final class Elements {
             throw new ApiError(422, "ELEMENT_READ_ONLY", "id", id);
         }
         List<Object> doomed = new ArrayList<>();
-        list(target, doomed);
+        goesWith(target).forEach(e -> doomed.add(entry(e)));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("preview", !commit);
         if (!commit) {
@@ -355,13 +389,72 @@ final class Elements {
         return null;
     }
 
-    private static void list(Element e, List<Object> into) {
+    /** CL-ELM-003 B2, B3 and B9: the target, what it owns, and what Cameo removes elsewhere, sorted by ID. */
+    private static List<Element> goesWith(Element target) {
+        Set<Element> all = new LinkedHashSet<>();
+        take(target, all);
+        List<Element> owned = new ArrayList<>(all);
+        for (List<Element> todo = owned; !todo.isEmpty() && !Faults.on("preview_forgets_the_rest");) {
+            Set<Element> before = new LinkedHashSet<>(all);
+            todo.forEach(e -> elsewhere(e).forEach(o -> take(o, all)));
+            todo = new ArrayList<>(all);
+            todo.removeAll(before);
+        }
+        List<Element> rest = new ArrayList<>(all);
+        rest.removeAll(owned);
+        rest.removeIf(Elements::isBookkeeping);
+        rest.sort(Comparator.comparing(Element::getID));
+        owned.removeIf(Elements::isBookkeeping);
+        owned.addAll(rest);
+        return owned;
+    }
+
+    private static void take(Element e, Set<Element> all) {
+        if (all.add(e)) {
+            e.getOwnedElement().forEach(c -> take(c, all));
+        }
+    }
+
+    private static Collection<Element> elsewhere(Element e) {
+        List<Element> out = new ArrayList<>(e.get_directedRelationshipOfSource());
+        out.addAll(e.get_directedRelationshipOfTarget());
+        if (e instanceof ActivityNode) {
+            out.addAll(((ActivityNode) e).getIncoming());
+            out.addAll(((ActivityNode) e).getOutgoing());
+        }
+        if (e instanceof Vertex) {
+            out.addAll(((Vertex) e).getIncoming());
+            out.addAll(((Vertex) e).getOutgoing());
+        }
+        if (e instanceof ConnectableElement && !Faults.on("preview_forgets_connectors")) {
+            ((ConnectableElement) e).getEnd().forEach(end -> out.add(end.getOwner()));
+        }
+        if (e instanceof Property) {
+            out.add(((Property) e).getAssociation());
+        }
+        if (e instanceof Type) {
+            ((Type) e).get_typedElementOfType().forEach(t -> out.add(t instanceof Property ? ((Property) t).getAssociation() : null));
+        }
+        if (e instanceof Association) {
+            List<Property> ends = ((Association) e).getMemberEnd();
+            boolean blocks = ends.stream().allMatch(end -> end.getType() != null && stereotypes(end.getType()).contains("Block"));
+            if (!blocks || Faults.on("preview_takes_block_parts")) {
+                out.addAll(ends);
+            }
+        }
+        if (e instanceof Trigger && !Faults.on("preview_forgets_events")) {
+            out.add(((Trigger) e).getEvent());
+        }
+        out.removeIf(java.util.Objects::isNull);
+        return out;
+    }
+
+    private static Map<String, Object> entry(Element e) {
         Map<String, Object> one = new LinkedHashMap<>();
         one.put("id", e.getID());
         one.put("type", typeOf(e));
         one.put("name", nameOf(e));
-        into.add(one);
-        children(e).forEach(c -> list(c, into));
+        return one;
     }
 
     private static void previewByDeleting(Project project, Element target) throws Exception {

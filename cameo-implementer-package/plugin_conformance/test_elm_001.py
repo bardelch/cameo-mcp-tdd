@@ -24,6 +24,25 @@ class CreateTests(PluginCase):
         self.assert_error(self.create("Block"), "REQUIRED_PROFILE_MISSING", details={"stereotype": "Block"})
         self.assert_untouched(before, cameo.state())
 
+    def test_t_elm_001_21_a_comment_keeps_the_text(self):
+        """B8: a Comment has no name, so the text it was given must not get lost."""
+        cameo = self.launch()
+        made = self.assert_ok(self.create("Comment", "  Check this.  "))
+        self.assertIsNone(made["name"])
+        (comment,) = [e for e in cameo.state()["elements"] if e["id"] == made["id"]]
+        self.assertEqual(comment["body"], "  Check this.  ")
+
+    def test_t_elm_001_22_a_read_only_parent(self):
+        """B11: checked before Cameo is asked, and before anything changes."""
+        cameo = self.launch()
+        before = cameo.state()
+        for type_ in ("Constraint", "Block"):
+            with self.subTest(type=type_):
+                self.assert_error(self.create(type_, parent_id=cameo.read_only_id), "ELEMENT_READ_ONLY",
+                                  details={"id": cameo.read_only_id})
+                self.assert_untouched(before, cameo.state())
+        self.assertEqual(cameo.state()["sessions"], before["sessions"])
+
     def test_t_elm_001_05_a_failure_midway_leaves_nothing(self):
         """B2, G-006: whichever change of the model fails, the first, the second and so on."""
         cameo = self.launch()
@@ -106,6 +125,7 @@ class CreateTests(PluginCase):
         """G-004: also by a delete."""
         cameo = self.launch()
         mine = self.assert_ok(self.create("Class", "Mine"))["id"]
+        machine = self.assert_ok(self.create("StateMachine", "M"))["id"]
         before = cameo.command("open-session")
         self.assertIn("Theirs", self.names(before))
         for path, body in (("/api/v1/elements", {"type": "Class", "name": "New", "parent_id": cameo.root_id}),
@@ -114,5 +134,8 @@ class CreateTests(PluginCase):
             after = cameo.state()
             self.assert_untouched(before, after)
             self.assertEqual(after["sessions"], before["sessions"])
+        # B11: a pair the bridge itself refuses comes before the open session, and one that only Cameo refuses after it.
+        self.assert_error(self.create("Pseudostate", parent_id=machine), "INVALID_PARENT_FOR_TYPE")
+        self.assert_error(self.create("Package", parent_id=mine), "SESSION_CONFLICT", details={})
         self.assertIn("Theirs", self.names(cameo.command("close-session")))
         self.assert_ok(self.create("Class", "New"))

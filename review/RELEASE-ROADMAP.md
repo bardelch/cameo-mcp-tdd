@@ -101,7 +101,8 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 **Left before release**
 
 - Without Cameo: extend the fake Cameo and the plugin tests to phases 2 to 5.
-- The blind build of the Java plugin, phase by phase. Phase 1 can start: `review/make_handoff.py` makes the folder for it,
+- The blind build of the Java plugin, phase by phase. Phase 1 was built on 2026-12-28; its corrected copy, `cameo-plugin/`, waits for
+  its first live test (`cameo-plugin/LIVE-TEST.md`), then for the tag `v0.1.0-alpha.1`. `review/make_handoff.py` makes the folder for a build,
   with `review/handoff/BRIEF.md`. The person who installs the result needs Cameo's libraries.
 - With a live Cameo: P-PRJ-002, on a disposable project; then the plugin against the whole suite.
 

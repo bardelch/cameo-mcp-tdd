@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
@@ -34,9 +35,9 @@ FAULTS = (
     "capabilities_missing_route", "decode_before_split", "template_shadows_literal",
     "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
-    "any_content_type",
+    "any_content_type", "any_host", "host_by_prefix",
     # v0.5
-    "create_in_suite", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
+    "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
 ) + PHASE2_FAULTS + PHASE3_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
 
 # Only used by the type_filter_follows_subtyping fault.
@@ -232,6 +233,10 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
             parent["children"].append(new_id)
             if "Requirement" in self.elements[new_id]["stereotypes"]:
                 self._number(new_id)
+            if kind == "Comment" and "comment_text_as_name" not in self.faults:    # B8 (D-070): its text, for it has no name
+                self.elements[new_id]["name"] = None
+                if "comment_text_lost" not in self.faults:
+                    self.properties[new_id] = {"body": stored}
             if body.get("metaclasses"):
                 self.properties[new_id] = {"metaclasses": sorted(set(body["metaclasses"]))}
             if kind == "StateMachine" and "no_default_region" not in self.faults:
@@ -392,6 +397,15 @@ def resolve(raw_path: str, faults: frozenset = frozenset(), api_version: int = A
     return methods, params
 
 
+def own_host(value: Optional[str], faults: frozenset = frozenset()) -> bool:
+    """G-020: 127.0.0.1 or localhost, with or without a port, which may be a tunnel's."""
+    if "any_host" in faults:
+        return True
+    if "host_by_prefix" in faults:
+        return (value or "").lower().startswith(("127.0.0.1", "localhost"))
+    return re.fullmatch(r"(127\.0\.0\.1|localhost)(:[0-9]{1,5})?", value or "", re.IGNORECASE | re.ASCII) is not None
+
+
 class _Handler(BaseHTTPRequestHandler):
     server_version = "FakeCameoPlugin/0.2"
 
@@ -411,6 +425,8 @@ class _Handler(BaseHTTPRequestHandler):
         raw = self.rfile.read(length) if length else b""
         raw_path = urlparse(self.path).path
         try:
+            if not own_host(self.headers.get("Host"), model.faults):
+                raise _invalid("host")
             match = resolve(raw_path, model.faults, model.api_version)
             if match is None:
                 if "html_404" in model.faults:

@@ -1,0 +1,42 @@
+test_t_elm_001_03_a_refused_create_does_nothing (plugin_conformance.test_elm_001.CreateTests.test_t_elm_001_03_a_refused_create_does_nothing)
+B1, B6: no element, no undo step, no open session, whoever refuses. ... ok
+test_t_elm_001_05_a_failure_midway_leaves_nothing (plugin_conformance.test_elm_001.CreateTests.test_t_elm_001_05_a_failure_midway_leaves_nothing)
+B2, G-006: whichever change of the model fails, the first, the second and so on. ... ok
+test_t_elm_001_06_one_session_per_request (plugin_conformance.test_elm_001.CreateTests.test_t_elm_001_06_one_session_per_request)
+B3, G-004: one session, on the user interface thread, and one undo takes the whole creation back. ... ok
+test_t_elm_001_07_two_writes_take_turns (plugin_conformance.test_elm_001.CreateTests.test_t_elm_001_07_two_writes_take_turns)
+B9: the second waits for the first and then succeeds. ... ok
+test_t_elm_001_13_a_write_that_cannot_start_never_runs (plugin_conformance.test_elm_001.CreateTests.test_t_elm_001_13_a_write_that_cannot_start_never_runs)
+G-008 ... ok
+test_t_elm_001_14_a_write_that_overruns_says_it_started (plugin_conformance.test_elm_001.CreateTests.test_t_elm_001_14_a_write_that_overruns_says_it_started)
+G-008: it may still commit, and later writes work. ... ok
+test_t_elm_001_15_somebody_elses_session_is_left_alone (plugin_conformance.test_elm_001.CreateTests.test_t_elm_001_15_somebody_elses_session_is_left_alone)
+G-004: also by a delete. ... ok
+test_t_elm_001_18_only_sysml_s_own_stereotype_counts (plugin_conformance.test_elm_001.CreateTests.test_t_elm_001_18_only_sysml_s_own_stereotype_counts)
+B1: Cameo's lookup gives a stereotype of any profile, such as one of the user's own named Block. ... ok
+test_t_elm_002_11_reads_do_not_wait_for_the_edt (plugin_conformance.test_elm_002.ReadTests.test_t_elm_002_11_reads_do_not_wait_for_the_edt)
+G-005: also while a write is under way, and without a session of their own. ... ok
+test_t_elm_003_09_a_preview_opens_no_session (plugin_conformance.test_elm_003.DeleteTests.test_t_elm_003_09_a_preview_opens_no_session)
+B1: deleting and then cancelling would lose shapes (G-006). ... ok
+test_t_elm_003_10_an_element_of_a_used_profile_is_read_only (plugin_conformance.test_elm_003.DeleteTests.test_t_elm_003_10_an_element_of_a_used_profile_is_read_only)
+B8: for a preview as well. ... ok
+test_t_elm_003_11_a_delete_is_one_session_or_nothing (plugin_conformance.test_elm_003.DeleteTests.test_t_elm_003_11_a_delete_is_one_session_or_nothing)
+B5, G-006: one undo step when it works, and no change when it fails. ... ok
+test_t_hsk_001_03_status_answers_while_the_edt_is_blocked (plugin_conformance.test_hsk_001.StatusTests.test_t_hsk_001_03_status_answers_while_the_edt_is_blocked)
+B2, T5: under a second, and without a session. ... ok
+test_t_hsk_001_07_version_comes_from_the_jar_name (plugin_conformance.test_hsk_001.StatusTests.test_t_hsk_001_07_version_comes_from_the_jar_name)
+B6 ... ok
+test_t_hsk_001_07b_no_version_when_the_jar_cannot_be_found (plugin_conformance.test_hsk_001.StatusTests.test_t_hsk_001_07b_no_version_when_the_jar_cannot_be_found)
+B6: a class with no code source, or an error while reading it, never fails the status call. ... ok
+test_t_hsk_001_08_a_port_it_cannot_use_does_not_disturb_cameo (plugin_conformance.test_hsk_001.StatusTests.test_t_hsk_001_08_a_port_it_cannot_use_does_not_disturb_cameo)
+A-006: init() returns normally, and nobody is told another port. ... ok
+test_t_hsk_001_09_closing_frees_the_port (plugin_conformance.test_hsk_001.StatusTests.test_t_hsk_001_09_closing_frees_the_port)
+A-006 ... ok
+test_no_project (plugin_conformance.test_p_suite.BlackBoxSuiteTests.test_no_project) ... ok
+test_sysml_project (plugin_conformance.test_p_suite.BlackBoxSuiteTests.test_sysml_project) ... ok
+test_uml_project (plugin_conformance.test_p_suite.BlackBoxSuiteTests.test_uml_project) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 72.107s
+
+OK

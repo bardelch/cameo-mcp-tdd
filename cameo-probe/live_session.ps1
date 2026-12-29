@@ -31,9 +31,9 @@ param(
 # script checks exit codes itself. Keep this file ASCII: 5.1 reads it in the ANSI code page.
 $ErrorActionPreference = 'Continue'
 
-# Probes that wait for a live run, besides P-PRJ-002. None since 2026-12-28; put new ones here. If one needs SysML, list one
+# Probes that wait for a live run, besides P-PRJ-002. Put new ones here. If one needs SysML, list one
 # that skips without it first: that shows a wrong project at once.
-$QueuedProbes = @()
+$QueuedProbes = @('P-REL-010', 'P-ENV-002')
 
 $script:Rows = @()
 $script:Python = $null

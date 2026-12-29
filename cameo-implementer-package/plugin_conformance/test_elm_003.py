@@ -2,7 +2,72 @@
 from .base import PluginCase
 
 
+# What Cameo removes with an element, besides what the element owns (B3; P-ELM-020, P-REL-008, P-REL-009, P-STM-001).
+# "Car *" is the unnamed Generalization in Car.
+GOES_WITH = {
+    "Vehicle": ["Car *"],
+    "Engine": ["Engine to Need"],
+    "Need": ["Engine to Need"],
+    "Whole": ["plain association", "plain whole"],
+    "Part": ["plain association", "plain whole", "plain part"],
+    "plain part": ["plain association", "plain whole"],
+    "plain association": ["plain part"],
+    "Whole block": ["block association", "block whole"],
+    "Part block": ["block association", "block whole"],
+    "block part": ["block association", "block whole"],
+    "block association": [],
+    "left": ["link"],
+    "read": ["read to write", "data out to data in"],
+    "data out": ["data out to data in"],
+    "data in": ["data out to data in"],
+    "On": ["Off to On", "Go trigger", "Go event"],
+    "Off": ["Off to On", "Go trigger", "Go event"],
+    "Off to On": ["Go event"],
+    "Go trigger": ["Go event"],
+    "Go": [],
+    "Wired": [],
+}
+BOOKKEEPING = ("ConnectorEnd", "Extension", "ExtensionEnd", "PackageImport", "ProfileApplication")
+
+
 class DeleteTests(PluginCase):
+    def test_t_elm_003_12_a_preview_lists_what_goes_elsewhere(self):
+        """B3, B7, B9: exactly what a commit then removes, although much of it belongs to other elements."""
+        cameo = self.launch()
+        state = cameo.command("relations")
+        by_id = {e["id"]: e for e in state["elements"]}
+        documentation = next(e["id"] for e in state["elements"] if e["kind"] == "Comment")
+        hidden = {e["id"] for e in state["elements"]
+                  if e["kind"] in BOOKKEEPING or e["name"] == "base_Class" or e["id"] == documentation}
+
+        def owned(top):
+            """Depth-first, as state() lists them, without what CL-ELM-002 B13 hides."""
+            inside = {top}
+            for e in state["elements"]:
+                if e["owner"] in inside:
+                    inside.add(e["id"])
+            return [e["id"] for e in state["elements"] if e["id"] in inside - hidden]
+
+        def find(label):
+            if label.endswith(" *"):
+                owner = self.named(state, label[:-2])["id"]
+                return next(e["id"] for e in state["elements"] if e["owner"] == owner)
+            return self.named(state, label)["id"]
+
+        for victim, others in GOES_WITH.items():
+            with self.subTest(deleting=victim):
+                target = find(victim)
+                expected = owned(target) + sorted(find(o) for o in others)
+                preview = self.assert_ok(self.post(self.delete_path(target), {}))
+                self.assertEqual([by_id[i["id"]]["name"] or i["id"] for i in preview["would_delete"]],
+                                 [by_id[i]["name"] or i for i in expected])
+                self.assertEqual(preview["count"], len(expected))
+                self.assertEqual(self.assert_ok(self.post(self.delete_path(target), {"allow_write": True})),
+                                 {"preview": False, "deleted_count": len(expected)})
+                left = {e["id"] for e in cameo.state()["elements"]}
+                self.assertEqual(set(by_id) - left - hidden, set(expected), "what went is not what was announced")
+                self.assertEqual(cameo.command("undo")["elements"], state["elements"])
+
     def tree(self):
         """A package with a class and a state machine (and its region) in it."""
         pkg = self.assert_ok(self.create("Package", "P"))["id"]

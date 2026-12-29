@@ -3,3 +3,4 @@ __pycache__/
 evidence/
 /review/shim-testbed/classes*/
 *.zip
+/cameo-plugin/dist/

@@ -1,0 +1,88 @@
+package cameomcp;
+
+import java.util.Map;
+
+/** A refusal that becomes the G-001 failure envelope. */
+final class ApiError extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    final int status;
+    final String code;
+    final transient Map<String, Object> details;
+
+    private ApiError(int status, String code, String message, Map<String, Object> details) {
+        super(message, null, false, false);
+        this.status = status;
+        this.code = code;
+        this.details = details;
+    }
+
+    static ApiError invalid(String reason) {
+        return new ApiError(400, "INVALID_REQUEST", "Invalid request: " + reason, Json.object("reason", reason));
+    }
+
+    static ApiError invalid(String field, String reason) {
+        return new ApiError(400, "INVALID_REQUEST", "Invalid field '" + field + "': " + reason,
+                Json.object("field", field, "reason", reason));
+    }
+
+    static ApiError unsupportedType(String type) {
+        return new ApiError(400, "UNSUPPORTED_TYPE", "Unsupported element type", Json.object("type", type));
+    }
+
+    static ApiError routeNotFound() {
+        return new ApiError(404, "ROUTE_NOT_FOUND", "No such route", Json.object());
+    }
+
+    static ApiError methodNotAllowed() {
+        return new ApiError(405, "METHOD_NOT_ALLOWED", "Method not allowed on this route", Json.object());
+    }
+
+    static ApiError noProject() {
+        return new ApiError(409, "NO_ACTIVE_PROJECT", "No project is open", Json.object());
+    }
+
+    static ApiError sessionConflict() {
+        return new ApiError(409, "SESSION_CONFLICT", "A session is already open in Cameo", Json.object());
+    }
+
+    static ApiError parentNotFound(String id) {
+        return new ApiError(404, "PARENT_NOT_FOUND", "Parent not found", Json.object("parent_id", id));
+    }
+
+    static ApiError elementNotFound(String id) {
+        return new ApiError(404, "ELEMENT_NOT_FOUND", "Element not found", Json.object("id", id));
+    }
+
+    static ApiError profileMissing(String stereotype) {
+        return new ApiError(422, "REQUIRED_PROFILE_MISSING", "The SysML profile is needed for this type",
+                Json.object("stereotype", stereotype));
+    }
+
+    static ApiError invalidParent(String type, String parentType) {
+        return new ApiError(422, "INVALID_PARENT_FOR_TYPE", "A " + type + " cannot be owned by a " + parentType,
+                Json.object("type", type, "parent_type", parentType));
+    }
+
+    static ApiError protectedElement(String id) {
+        return new ApiError(422, "PROTECTED_ELEMENT", "This element is protected", Json.object("id", id));
+    }
+
+    static ApiError readOnly(String id) {
+        return new ApiError(422, "ELEMENT_READ_ONLY", "This element is read-only", Json.object("id", id));
+    }
+
+    static ApiError protectedStereotype(String stereotype, String id) {
+        return new ApiError(422, "PROTECTED_STEREOTYPE", "The bridge does not change what Cameo may run",
+                Json.object("stereotype", stereotype, "id", id));
+    }
+
+    static ApiError timeout(boolean started) {
+        return new ApiError(504, "TIMEOUT", started ? "The write is still running and may commit"
+                : "The write did not start and was cancelled", Json.object("started", started));
+    }
+
+    static ApiError internal() {
+        return new ApiError(500, "INTERNAL_ERROR", "Unexpected failure; see Cameo's log", Json.object());
+    }
+}

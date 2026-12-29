@@ -13,10 +13,12 @@ class Response(NamedTuple):
 
 def request(base_url: str, method: str, path: str, json_body: Any = None,
             raw_body: Optional[bytes] = None, timeout: float = 10.0,
-            content_type: str = "application/json") -> Response:
+            content_type: str = "application/json", host: Optional[str] = None) -> Response:
     data = raw_body if raw_body is not None else (
         None if json_body is None else json.dumps(json_body).encode("utf-8"))
     headers = {"Content-Type": content_type} if data is not None else {}
+    if host is not None:
+        headers["Host"] = host
     req = urllib.request.Request(base_url.rstrip("/") + path, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as reply:

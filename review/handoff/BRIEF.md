@@ -28,7 +28,7 @@ Do not commit, push or publish anything.
 1. Read the contract. Start `DEFECTS.md` at once and add to it while you read, design and build.
 2. Write the whole plugin **before you open or run anything in `conformance/` and `plugin_conformance/`**. You may read
    `fake_cameo/README.md`, the README of the package and the signatures in `fake_cameo/src/com/`, but not
-   `fake_cameo/src/fakecameo/`.
+   `fake_cameo/src/fakecameo/`. The Python files of `fake_cameo/` are free to read.
 3. Compile against the fake Cameo's jar with `--release 17`. Copy your source, as it is then, to `first_version/`.
 4. Run the layer-J tests as the README says ("Check your plugin without Cameo") and save the complete output of the first
    run, whatever it says, as `first_run.txt`.

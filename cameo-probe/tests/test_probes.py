@@ -143,7 +143,7 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
                 # 2026-12-28, group 7. P-VAL-002 r1 in part.
                 "P-VAL-001", "P-VAL-003", "P-VAL-004", "P-THR-003",
                 # 2026-12-28, the live run of that day: the revisions named in review/live-evidence/README.md.
-                "P-ENV-002", "P-DGM-001", "P-DGM-018", "P-DGM-023", "P-ELM-022", "P-GUI-001", "P-GUI-002", "P-REL-008", "P-REL-009",
+                "P-DGM-001", "P-DGM-018", "P-DGM-023", "P-ELM-022", "P-GUI-001", "P-GUI-002", "P-REL-008", "P-REL-009",
                 "P-VAL-002", "P-VAL-005"}
 
     def test_reviewed_status_matches_the_review_record(self):

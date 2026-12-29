@@ -8,7 +8,9 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.eclipse.emf.ecore.EClass;
 
 /** The state behind one element. The element itself is a proxy for its UML interface. */
@@ -19,6 +21,9 @@ final class FakeElement implements InvocationHandler {
     final boolean named;
     final List<FakeElement> children = new ArrayList<>();
     final List<FakeElement> stereotypes = new ArrayList<>();
+    /** What this element points at, by role: source, target, memberEnd, role, type, event, annotated. */
+    final Map<String, List<FakeElement>> links = new LinkedHashMap<>();
+    String body;                                                        // a Comment's text
     String name = "";                                                   // CL-ELM-001 B8: never null
     FakeElement owner;
     boolean attached;                                                   // part of a used profile (P-ELM-021)
@@ -33,6 +38,30 @@ final class FakeElement implements InvocationHandler {
 
     static FakeElement of(Element element) {
         return element == null ? null : (FakeElement) Proxy.getInvocationHandler(element);
+    }
+
+    List<FakeElement> linked(String role) {
+        return links.getOrDefault(role, List.of());
+    }
+
+    void link(String role, FakeElement... to) {
+        links.computeIfAbsent(role, r -> new ArrayList<>()).addAll(List.of(to));
+    }
+
+    private static List<Element> selves(List<FakeElement> of) {
+        List<Element> out = new ArrayList<>();
+        of.forEach(e -> out.add(e.self));
+        return out;
+    }
+
+    /** The elements in the model that point at this one. */
+    private List<Element> pointing(String role, String... kinds) {
+        return selves(World.pointingAt(this, role, kinds));
+    }
+
+    private Element one(String role) {
+        List<FakeElement> to = linked(role);
+        return to.isEmpty() ? null : to.get(0).self;
     }
 
     String qualifiedName() {
@@ -56,6 +85,9 @@ final class FakeElement implements InvocationHandler {
                 return !attached;
             case "setName":
                 World.setName(this, (String) args[0]);
+                return null;
+            case "setBody":
+                World.setBody(this, (String) args[0]);
                 return null;
             case "setKind":
                 World.setKind(this, (PseudostateKind) args[0]);
@@ -86,6 +118,43 @@ final class FakeElement implements InvocationHandler {
                     children.stream().filter(c -> c.kind.equals("Region")).forEach(c -> regions.add((Region) c.self));
                     return regions;
                 }
+                case "getBody":
+                    return body;
+                case "getAnnotatedElement":                             // P-ELM-022
+                    return selves(linked("annotated"));
+                case "get_directedRelationshipOfSource":                // P-REL-006, and so on to getOutgoing
+                    return pointing("source", World.DIRECTED);
+                case "get_directedRelationshipOfTarget":
+                    return pointing("target", World.DIRECTED);
+                case "get_typedElementOfType":
+                    return pointing("type");
+                case "getIncoming":
+                    return pointing("target", World.EDGES);
+                case "getOutgoing":
+                    return pointing("source", World.EDGES);
+                case "getGeneral": {
+                    List<Element> generals = new ArrayList<>();
+                    World.pointingAt(this, "source", "Generalization").forEach(g -> generals.addAll(selves(g.linked("target"))));
+                    return generals;
+                }
+                case "getEnd":
+                    return kind.equals("Connector") ? selves(children) : pointing("role");
+                case "getRole":
+                    return one("role");
+                case "getType":
+                    return one("type");
+                case "getAssociation": {
+                    List<Element> associations = pointing("memberEnd");
+                    return associations.isEmpty() ? null : associations.get(0);
+                }
+                case "getMemberEnd":
+                    return selves(linked("memberEnd"));
+                case "getTrigger":
+                    return selves(children.stream().filter(c -> c.kind.equals("Trigger")).toList());
+                case "getEvent":
+                    return one("event");
+                case "get_triggerOfEvent":
+                    return pointing("event");
                 default:
                     throw World.notModeled(kind + "." + method + "()");
             }
