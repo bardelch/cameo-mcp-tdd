@@ -8,7 +8,8 @@ class Project {
   String getName() { "StubProject" }
   Model getPrimaryModel() { primaryModel }
   ElementsFactory getElementsFactory() { elementsFactory }
-  String getFileName() { System.getProperty("stub.fileName") }   // null, like an unsaved project, unless set
+  String fileName = System.getProperty("stub.fileName")
+  String getFileName() { fileName }   // null, like an unsaved project, unless set
   boolean isRemote() { false }
   List stubDiagrams = []
   Collection getDiagrams() { new ArrayList(stubDiagrams) }

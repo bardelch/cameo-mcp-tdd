@@ -4,3 +4,4 @@ evidence/
 /review/shim-testbed/classes*/
 *.zip
 /cameo-plugin/dist/
+/cameo-plugin/live-results/

@@ -23,47 +23,62 @@ Invoke-RestMethod http://127.0.0.1:18740/api/v1/status | ConvertTo-Json
 
 Expected: `ok` true, `project_open` false, and `cameo_version` with your build. No answer means it did not load: keep Cameo's log file.
 
+## Without questions
+
+Sections 3 to 5 can run by themselves, also from another computer through an SSH tunnel to ports 18740 (plugin) and 18750 (probe shim).
+Do sections 1 and 2 first. Then leave Cameo running **with no project open**, start `cameo-probe\shim\probe_shim.groovy` in it, and
+where this repository is:
+
+```bash
+export CAMEO_PROBE_TOKEN=...          # printed by the shim
+python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Documents\sysml.mdzip' --wait 30
+```
+
+- The files are paths on Cameo's computer. Naming one says that it is disposable: the tests write to it.
+- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the two probes.
+- It never saves or closes a project, and removes only the package it made. It stops deleting as soon as one undo does not restore the model.
+- It leaves out P-PRJ-002, which saves the project. Do not use Cameo while it runs.
+- `--stage deletes` runs one stage alone.
+
 ## 3. The contract's tests
 
-From `cameo-implementer-package`, once for each situation:
+One script asks for each situation in turn, checks that Cameo is in it, runs the tests and records the results:
 
-| Cameo shows | `CAMEO_CONFORMANCE_SCENARIO` |
+```powershell
+py live_test.py
+```
+
+| Stage | Cameo shows |
 | --- | --- |
-| no project | `no-project` |
-| a disposable UML project, without SysML | `uml-project` |
-| a disposable SysML project | `sysml-project` |
+| `no-project` | no project |
+| `uml-project` | a disposable UML project, without SysML |
+| `sysml-project` | a disposable SysML project |
+| `deletes` | the same SysML project, with the package of section 4 |
 
-```powershell
-$env:CAMEO_CONFORMANCE_URL = "http://127.0.0.1:18740"
-$env:CAMEO_CONFORMANCE_DISPOSABLE = "yes"
-$env:CAMEO_CONFORMANCE_SCENARIO = "no-project"
-py -m unittest discover -s conformance -t . -v *> live-no-project.txt
-```
+`py live_test.py --stage deletes` runs one stage alone, for example after a crash. Most tests are listed as skipped each time: they
+belong to another situation or a later phase. For T-GLB-002-02 make a validation suite by hand first (package README, "Check a plugin
+against the contract") and add `--suite-id <ID>`; without it that test is skipped.
 
-Change the scenario and the file name for the other two. For T-GLB-002-02 make a validation suite by hand first and set
-`CAMEO_CONFORMANCE_SUITE_ID` (package README, "Check a plugin against the contract"); without it that test is skipped. At the end:
+## 4. Deletes
 
-```powershell
-Remove-Item Env:CAMEO_CONFORMANCE_* 
-```
+The weakest point of the plugin is what a delete takes with it, and the tests above cannot make relationships yet. So before the stage
+`deletes`, make a package named `Live deletes` directly in the model, and in it:
 
-## 4. Deletes, by hand
+- a block diagram with blocks Vehicle, Car and Engine: Car specializes Vehicle, and Vehicle is composed of Engine;
+- a requirement Need, with a Satisfy line from Engine;
+- a state machine with two states and one transition, if there is time.
 
-The weakest point of the plugin is what a delete takes with it, and those tests cannot make relationships yet. In the SysML project draw a
-small block diagram: three blocks, a composition, a generalization, and a requirement with a satisfy line. For each block:
-
-1. Preview (nothing is deleted): `Invoke-RestMethod -Method Post -ContentType application/json -Body '{}' http://127.0.0.1:18740/api/v1/elements/<ID>/delete | ConvertTo-Json -Depth 5`.
-   The bridge gives the IDs: `GET /api/v1/project` has `root_model_id`, and `POST /api/v1/elements/query` with
-   `{"parent_id": "<ID>"}` lists what is inside.
-2. The same with `-Body '{"allow_write": true}'`. Everything that vanished must have been in the preview, and `deleted_count` must equal its `count`.
-3. Undo once in Cameo. Model **and diagram** must be as before.
+The script first previews everything, which changes nothing. Then it deletes one element at a time and compares what went with what was
+announced. After each delete, press Ctrl+Z **once** in Cameo; the script checks the model and asks you about the diagram.
+You can skip elements or stop at any point. The blocks, the requirement and the relationships matter most.
 
 ## 5. Two probes
 
-With the probe shim running, `cameo-probe\live_session.ps1` runs P-REL-010 (deletes nobody has tried) and P-ENV-002 (the names of
-Cameo's classes). Say no to P-PRJ-002, unless the project may be saved.
+With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-REL-010 (deletes nobody has tried) and
+P-ENV-002 (the names of Cameo's classes). Say no to P-PRJ-002, unless the project may be saved.
 
 ## Afterwards
 
-Close the projects without saving. To remove the plugin, close Cameo and delete `plugins\cameo.mcp.bridge`. The three `live-*.txt` files hold local
-paths: do not commit them as they are.
+Close the projects without saving. To remove the plugin, close Cameo and delete `plugins\cameo.mcp.bridge`. The results are in
+`live-results\<time>\` and, for the probes, in a zip in `cameo-probe\evidence\`. They hold project names and the home folder is
+written as `~`, but look through them before you share them.

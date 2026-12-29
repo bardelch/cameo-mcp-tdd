@@ -5,7 +5,7 @@ set -o pipefail
 #   review/shim-testbed/run_all.sh                     # all versions
 #   VERSIONS=5.0-jdk17 review/shim-testbed/run_all.sh  # one version
 #   EVIDENCE_DIR=/some/dir review/shim-testbed/run_all.sh  # keep the evidence
-#   SYSML=yes review/shim-testbed/run_all.sh           # stub project with SysML (P-ELM-004, P-DGM-002 to -004)
+#   SYSML=yes review/shim-testbed/run_all.sh           # stub project with SysML (P-ELM-004, P-DGM-002 to -004); also remote_checks.py
 #   STUB_FILE=/w/run_all.sh review/shim-testbed/run_all.sh  # the stub project has this file (P-PRJ-002; never written)
 # Needs Docker with host networking (port 18750 on loopback). Exit status: number of failed versions.
 S=$(cd "$(dirname "$0")" && pwd); R=$(cd "$S/../.." && pwd)
@@ -27,6 +27,7 @@ for v in ${VERSIONS:-5.0-jdk17 4.0-jdk17 3.0-jdk11 2.5-jdk11}; do
   (cd "$R/cameo-probe" && CAMEO_PROBE_TOKEN=t python3 -m cameo_probe run --url http://127.0.0.1:18750/probe --repeat 2 --out "$EV/$v") \
     | awk '{print $1, $2, $3}' || ok=0
   python3 "$S/parser_checks.py" | grep -v "^ok" ; [ "${PIPESTATUS[0]}" = 0 ] || ok=0
+  if [ "$SYSML" = yes ]; then python3 "$S/remote_checks.py" | grep -v "^ok" ; [ "${PIPESTATUS[0]}" = 0 ] || ok=0; fi
   docker rm -f shim >/dev/null
   [ $ok = 1 ] && echo "groovy:$v OK" || { echo "groovy:$v FAILED"; failed=$((failed+1)); }
 done
