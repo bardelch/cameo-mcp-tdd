@@ -79,6 +79,15 @@ final class HttpBridge {
         return body;
     }
 
+    /** G-021: a client that is still sending would otherwise lose the reply when the connection closes. */
+    private static void discardRest(HttpExchange exchange) throws IOException {
+        byte[] rest = new byte[65_536];
+        int left = 2 * MAX_BODY;
+        for (int n = 0; n >= 0 && left > 0; left -= n) {
+            n = exchange.getRequestBody().read(rest);
+        }
+    }
+
     private void serve(HttpExchange exchange) {
         try (exchange) {
             int status = 200;
@@ -112,6 +121,8 @@ final class HttpBridge {
             exchange.sendResponseHeaders(status, bytes.length);
             try (OutputStream out = exchange.getResponseBody()) {
                 out.write(bytes);
+                out.flush();
+                discardRest(exchange);
             }
         } catch (IOException e) {
             Log.say("could not reply: " + e.getMessage());

@@ -84,6 +84,15 @@ public final class TestPlugin extends Plugin {
         return body;
     }
 
+    /** G-021: a client that is still sending would otherwise lose the reply when the connection closes. */
+    private static void discardRest(HttpExchange exchange) throws java.io.IOException {
+        byte[] rest = new byte[65_536];
+        int left = 2 * 1_048_576;
+        for (int n = 0; n >= 0 && left > 0; left -= n) {
+            n = exchange.getRequestBody().read(rest);
+        }
+    }
+
     private void handle(HttpExchange exchange) throws java.io.IOException {
         Map<String, Object> reply = new LinkedHashMap<>();
         int status = 200;
@@ -113,6 +122,8 @@ public final class TestPlugin extends Plugin {
         exchange.getResponseHeaders().set("Content-Type", "application/json");
         exchange.sendResponseHeaders(status, bytes.length);
         exchange.getResponseBody().write(bytes);
+        exchange.getResponseBody().flush();
+        discardRest(exchange);
         exchange.close();
     }
 

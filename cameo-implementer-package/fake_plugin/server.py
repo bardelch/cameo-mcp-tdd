@@ -474,6 +474,22 @@ class _Handler(BaseHTTPRequestHandler):
         except Exception:  # the contract promises INTERNAL_ERROR, never a stack trace
             status, payload = 500, ApiError("INTERNAL_ERROR", "unexpected failure").payload()
         self._send(status, "application/json", json.dumps(payload).encode("utf-8"))
+        if payload.get("error", {}).get("details") == {"reason": "too_large"}:
+            self._discard_rest()
+
+    def _discard_rest(self) -> None:
+        """G-021: a client that is still sending would otherwise lose the reply when the connection closes."""
+        left = 2 * MAX_BODY
+        try:
+            self.wfile.flush()
+            self.connection.settimeout(5)
+            while left > 0:
+                got = len(self.rfile.read1(65536))
+                if not got:
+                    return
+                left -= got
+        except OSError:
+            pass
 
     def do_GET(self): self._dispatch("GET")
     def do_POST(self): self._dispatch("POST")
