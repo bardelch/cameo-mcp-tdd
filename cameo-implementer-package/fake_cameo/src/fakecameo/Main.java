@@ -127,6 +127,24 @@ public final class Main {
             case "relations":                            // a package "Wired" with one of every relationship in it
                 SwingUtilities.invokeAndWait(World::plantRelations);
                 break;
+            case "machine":                              // a package "Handmade" with a state machine and texts in it
+                SwingUtilities.invokeAndWait(World::plantMachine);
+                break;
+            case "labels":                               // a package "Labelled" with a profile that has tags of every kind
+                SwingUtilities.invokeAndWait(World::plantLabels);
+                break;
+            case "fail-save":                            // the next save returns false, or throws
+                if (!java.util.List.of("false", "throws").contains(command[1])) {
+                    throw new IllegalArgumentException("fail-save false or throws");
+                }
+                World.failSave(command[1]);
+                break;
+            case "no-file":                              // from now on the project is one that was never saved
+                World.loseFile();
+                break;
+            case "remote":                               // from now on the project is one on a server
+                World.makeRemote();
+                break;
             case "library":                              // a used "Library" with the classes "Library base" and "Library part"
                 SwingUtilities.invokeAndWait(World::plantLibrary);
                 break;

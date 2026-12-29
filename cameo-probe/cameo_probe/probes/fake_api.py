@@ -7,6 +7,7 @@ method void undo() -
 type com.nomagic.magicdraw.core.Application class -
 method static com.nomagic.magicdraw.core.Application getInstance() -
 method com.nomagic.magicdraw.core.Project getProject() -
+method com.nomagic.magicdraw.core.project.ProjectsManager getProjectsManager() -
 type com.nomagic.magicdraw.core.Project class -
 method java.lang.String getName() -
 method java.lang.String getFileName() -
@@ -17,8 +18,15 @@ method com.nomagic.magicdraw.commands.CommandHistory getCommandHistory() -
 method java.util.Collection<com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement> getDiagrams() -
 method com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement getDiagram(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram) -
 method com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement getActiveDiagram() -
+method boolean isDirty() -
+method boolean isRemote() -
 type com.nomagic.magicdraw.core.ProjectUtilities class -
 method static boolean isElementInAttachedProject(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
+type com.nomagic.magicdraw.core.project.ProjectDescriptor interface -
+type com.nomagic.magicdraw.core.project.ProjectDescriptorsFactory class -
+method static com.nomagic.magicdraw.core.project.ProjectDescriptor getDescriptorForProject(com.nomagic.magicdraw.core.Project) -
+type com.nomagic.magicdraw.core.project.ProjectsManager class -
+method boolean saveProject(com.nomagic.magicdraw.core.project.ProjectDescriptor,boolean) -
 type com.nomagic.magicdraw.openapi.uml.ModelElementsManager class -
 method static com.nomagic.magicdraw.openapi.uml.ModelElementsManager getInstance() -
 method void addElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
@@ -70,13 +78,27 @@ type com.nomagic.magicdraw.uml.symbols.shapes.TreeView class com.nomagic.magicdr
 type com.nomagic.uml2.ext.jmi.helpers.CoreHelper class -
 method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getClientElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
 method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getSupplierElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
+method static java.lang.String getComment(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
+method static void setComment(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,java.lang.String) -
+method static void setMultiplicity(java.lang.String,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.MultiplicityElement) -
 type com.nomagic.uml2.ext.jmi.helpers.ModelHelper class com.nomagic.uml2.ext.jmi.helpers.CoreHelper
 type com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper class -
 method static com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype getStereotype(com.nomagic.magicdraw.core.Project,java.lang.String,java.lang.String) -
 method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getProfileForStereotype(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static void addStereotype(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static java.util.List<com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype> getStereotypes(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
+method static java.util.Collection<com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype> getAllStereotypes(com.nomagic.magicdraw.core.Project) -
+method static boolean canApplyStereotype(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
+method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class getMetaClassByName(com.nomagic.magicdraw.core.Project,java.lang.String) -
+method static java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class> getBaseClasses(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
+method static void setBaseClasses(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype,java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class>) -
+method static java.util.Set<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property> getPropertiesWithDerived(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
+method static java.util.List<java.lang.Object> getStereotypePropertyValue(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype,java.lang.String) -
+method static void setStereotypePropertyValue(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype,java.lang.String,java.lang.Object) -
+method static void clearStereotypeProperty(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype,java.lang.String) -
 type com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior getBehavior() -
+method void setBehavior(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior) -
 type com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.InputPin interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
 type com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OpaqueAction interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
 type com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OutputPin interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
@@ -90,6 +112,8 @@ type com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityN
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge> getIncoming() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge> getOutgoing() -
 type com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getRepresents() -
+method void setRepresents(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
 type com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.DecisionNode interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
 type com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.FlowFinalNode interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
 type com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ForkNode interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
@@ -108,16 +132,21 @@ method java.lang.String toString() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship
 method java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property> getMemberEnd() -
 method java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property> getOwnedEnd() -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.BooleanTaggedValue interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier> getGeneral() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization> getGeneralization() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization> get_generalizationOfGeneral() -
+method boolean isAbstract() -
+method void setAbstract(boolean) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getAnnotatedElement() -
 method java.lang.String getBody() -
 method void setBody(java.lang.String) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification getSpecification() -
+method void setSpecification(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship
@@ -132,28 +161,56 @@ method boolean isEditable() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship> get_relationshipOfRelatedElement() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship> get_directedRelationshipOfSource() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship> get_directedRelationshipOfTarget() -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ElementTaggedValue interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Enumeration interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType
+method java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.EnumerationLiteral> getOwnedLiteral() -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.EnumerationLiteral interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.InstanceSpecification
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier getSpecific() -
 method void setSpecific(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier) -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier getGeneral() -
 method void setGeneral(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier) -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.InstanceSpecification interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.IntegerTaggedValue interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralInteger interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralSpecification
+method int getValue() -
+method void setValue(int) -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralSpecification interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralString interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralSpecification
+method java.lang.String getValue() -
+method void setValue(java.lang.String) -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralUnlimitedNatural interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralSpecification
+method int getValue() -
+method void setValue(int) -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.MultiplicityElement interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
+method int getLower() -
+method int getUpper() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 method java.lang.String getName() -
 method void setName(java.lang.String) -
 method java.lang.String getQualifiedName() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification
+method java.util.List<java.lang.String> getBody() -
+method java.util.List<java.lang.String> getLanguage() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Operation interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.mdprofiles.ProfileApplication> getProfileApplication() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship
-type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property interface com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PrimitiveType interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DataType
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property interface com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StructuralFeature
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association getAssociation() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind getAggregation() -
 method void setAggregation(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind) -
 method boolean isComposite() -
+method boolean isDerived() -
+method void setDerived(boolean) -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.RealTaggedValue interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StructuralFeature interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TypedElement,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.MultiplicityElement
+method boolean isReadOnly() -
+method void setReadOnly(boolean) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TypedElement> get_typedElementOfType() -
@@ -162,12 +219,29 @@ method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type getType() -
 method void setType(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class
+type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior interface com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior
+method java.util.List<java.lang.String> getBody() -
+method java.util.List<java.lang.String> getLanguage() -
+type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.ChangeEvent interface com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Event
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification getChangeExpression() -
+method void setChangeExpression(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification) -
 type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Event interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Trigger> get_triggerOfEvent() -
 type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Signal interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.SignalEvent interface com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Event
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Signal getSignal() -
+method void setSignal(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Signal) -
+type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.TimeEvent interface com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Event
+method boolean isRelative() -
+method void setRelative(boolean) -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdsimpletime.TimeExpression getWhen() -
+method void setWhen(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdsimpletime.TimeExpression) -
 type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Trigger interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Event getEvent() -
+method void setEvent(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Event) -
+type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdsimpletime.TimeExpression interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification getExpr() -
+method void setExpr(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification) -
 type com.nomagic.uml2.ext.magicdraw.components.mdbasiccomponents.Component interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class
 type com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TypedElement
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectorEnd> getEnd() -
@@ -176,13 +250,20 @@ method java.util.List<com.nomagic.uml2.ext.magicdraw.compositestructures.mdinter
 type com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectorEnd interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 method com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement getRole() -
 type com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property
+method boolean isConjugated() -
+method void setConjugated(boolean) -
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.Extension interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.ExtensionEnd interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.ProfileApplication interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship
+method com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile getAppliedProfile() -
+method void setAppliedProfile(com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile) -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getApplyingPackage() -
+method void setApplyingPackage(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package) -
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class
 type com.nomagic.uml2.ext.magicdraw.mdusecases.Actor interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier> getSubject() -
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate interface com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex
 method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind getKind() -
 method void setKind(com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind) -
@@ -193,10 +274,24 @@ constant EXITPOINT
 method java.lang.String toString() -
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace,com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior getEntry() -
+method void setEntry(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior) -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior getDoActivity() -
+method void setDoActivity(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior) -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior getExit() -
+method void setExit(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior) -
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine interface com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region> getRegion() -
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Trigger> getTrigger() -
+method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex getSource() -
+method void setSource(com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex) -
+method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex getTarget() -
+method void setTarget(com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex) -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint getGuard() -
+method void setGuard(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint) -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior getEffect() -
+method void setEffect(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior) -
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition> getIncoming() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition> getOutgoing() -
@@ -236,6 +331,17 @@ method com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OutputPin createOut
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Operation createOperationInstance() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization createGeneralizationInstance() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association createAssociationInstance() -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralString createLiteralStringInstance() -
+method com.nomagic.uml2.ext.magicdraw.mdprofiles.ProfileApplication createProfileApplicationInstance() -
+method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition createTransitionInstance() -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Trigger createTriggerInstance() -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.SignalEvent createSignalEventInstance() -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.ChangeEvent createChangeEventInstance() -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.TimeEvent createTimeEventInstance() -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdsimpletime.TimeExpression createTimeExpressionInstance() -
+method com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior createOpaqueBehaviorInstance() -
+type org.eclipse.emf.common.util.EList interface java.util.List
 type org.eclipse.emf.ecore.EClass interface -
 method java.lang.String getName() -
+method org.eclipse.emf.common.util.EList<org.eclipse.emf.ecore.EClass> getEAllSuperTypes() -
 """

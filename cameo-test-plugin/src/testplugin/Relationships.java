@@ -12,6 +12,8 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -40,12 +42,16 @@ final class Relationships {
         }
         String partName = composition ? request.text("part_name", true) : null;
         Project project = request.project();
-        if (!ENDS.containsKey(type)) {
+        boolean transition = type.equals("Transition") && TestPlugin.API >= 3;
+        if (!ENDS.containsKey(type) && !transition) {
             throw new ApiError(400, "UNSUPPORTED_TYPE", "type", type);
         }
         Element source = Elements.mustFind(project, sourceId);
         Element target = Elements.mustFind(project, targetId);
         Elements.refuseProtected(source);
+        if (transition) {
+            return relationship(Editing.createTransition(project, source, target));
+        }
         if (Faults.on("rel_checks_in_a_session")) {
             return Writes.run(project, () -> {
                 check(type, source, target);
@@ -73,7 +79,7 @@ final class Relationships {
         }
     }
 
-    private static ApiError badEnds(String type, String source, String target, String reason) {
+    static ApiError badEnds(String type, String source, String target, String reason) {
         return new ApiError(422, "INVALID_ENDPOINTS", "type", type, "source_type", source, "target_type", target, "reason", reason);
     }
 
@@ -130,6 +136,9 @@ final class Relationships {
         if (e instanceof Generalization) {
             source = ((Generalization) e).getSpecific();
             target = ((Generalization) e).getGeneral();
+        } else if (e instanceof Transition && TestPlugin.API >= 3) {
+            source = ((Transition) e).getSource();
+            target = ((Transition) e).getTarget();
         } else if (e instanceof Association && ((Association) e).getMemberEnd().size() == 2) {
             List<Property> ends = ((Association) e).getMemberEnd();
             List<Property> composite = ends.stream().filter(Property::isComposite).toList();
@@ -147,7 +156,7 @@ final class Relationships {
         }
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("id", e.getID());
-        data.put("type", part == null ? "Generalization" : "Composition");
+        data.put("type", e instanceof Transition ? "Transition" : part == null ? "Generalization" : "Composition");
         data.put("name", Elements.nameOf(e));
         data.put("parent_id", e.getOwner().getID());
         data.put("source_id", source.getID());
@@ -173,6 +182,11 @@ final class Relationships {
         List<Map<String, Object>> hits = new ArrayList<>();
         for (Relationship r : element.get_relationshipOfRelatedElement()) {
             hits.add(relationship(r));
+        }
+        if (element instanceof Vertex) {
+            Set<Transition> joined = new java.util.LinkedHashSet<>(((Vertex) element).getIncoming());
+            joined.addAll(((Vertex) element).getOutgoing());
+            joined.forEach(t -> hits.add(relationship(t)));
         }
         hits.removeIf(Objects::isNull);
         hits.removeIf(r -> type != null && !type.equals(r.get("type"))

@@ -2,10 +2,14 @@ package com.nomagic.uml2.ext.jmi.helpers;
 
 import com.nomagic.magicdraw.core.Project;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
+import fakecameo.Tags;
 import fakecameo.World;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public final class StereotypesHelper {
     private StereotypesHelper() {
@@ -31,5 +35,47 @@ public final class StereotypesHelper {
 
     public static List<Stereotype> getStereotypes(Element element) {
         return World.stereotypesOf(element);
+    }
+
+    /** Those of every profile, used ones included. */
+    public static Collection<Stereotype> getAllStereotypes(Project project) {
+        return Tags.stereotypes(project);
+    }
+
+    /** Looser than the bridge needs: it also takes a Block for an Activity (P-STR-001, P-STR-005). */
+    public static boolean canApplyStereotype(Element element, Stereotype stereotype) {
+        return Tags.canApply(element, stereotype);
+    }
+
+    /** The metaclass of this name, or null (P-STR-002). */
+    public static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class getMetaClassByName(Project project, String name) {
+        return Tags.metaclass(project, name);
+    }
+
+    public static List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class> getBaseClasses(Stereotype stereotype) {
+        return Tags.baseClasses(stereotype);
+    }
+
+    public static void setBaseClasses(Stereotype stereotype, Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class> metaClasses) {
+        Tags.setBaseClasses(stereotype, metaClasses);
+    }
+
+    /** Every tag, inherited, computed and internal ones included (P-STR-001, P-STR-004). */
+    public static Set<Property> getPropertiesWithDerived(Stereotype stereotype) {
+        return Tags.tags(stereotype);
+    }
+
+    /** Empty when unset. An enumeration tag gives its literal, an element tag the element (P-STR-001, P-STR-004). */
+    public static List<Object> getStereotypePropertyValue(Element element, Stereotype stereotype, String tagName) {
+        return Tags.tagValue(element, stereotype, tagName);
+    }
+
+    /** Ignores an unknown tag, and makes text of a number for a text tag, both without a word (P-STR-001). */
+    public static void setStereotypePropertyValue(Element element, Stereotype stereotype, String tagName, Object value) {
+        Tags.setTagValue(element, stereotype, tagName, value);
+    }
+
+    public static void clearStereotypeProperty(Element element, Stereotype stereotype, String tagName) {
+        Tags.clearTagValue(element, stereotype, tagName);
     }
 }

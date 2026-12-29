@@ -83,7 +83,7 @@ Remove-Item Env:CAMEO_PLUGIN_CLASS, Env:CAMEO_PLUGIN_CLASSPATH
 
 Set `$env:CAMEO_JAVA_HOME` if the JDK is neither in `JAVA_HOME` nor on the path. Each test starts its own fake
 Cameo, so nothing needs to run first. The tests cover api_version 1 and, with
-`$env:CAMEO_CONFORMANCE_API = "2"`, those of version 2. They take one to three minutes; two of them wait
+`$env:CAMEO_CONFORMANCE_API = "2"` or `"3"`, those of version 2 or 3. They take one to three minutes; two of them wait
 out the 25 s limit of G-008. To try the plugin by hand, use `py -m fake_cameo run --help`.
 
 Passing here is not proof that the plugin works in Cameo: that takes the black-box suite against a live one.
@@ -137,6 +137,6 @@ py -m unittest discover -s selfcheck -t .
 
 ## Not in this package yet
 
-- The fake Cameo beyond Phase 2: specifications, drawing edits, saving and validation. Layer-J tests of
+- The fake Cameo beyond Phase 3: drawing edits and validation. Layer-J tests of
   those phases wait for it.
 - Phases 4b, 6 and 7 (contract 5.1).

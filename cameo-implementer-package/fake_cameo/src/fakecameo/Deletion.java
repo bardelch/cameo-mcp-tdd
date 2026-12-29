@@ -10,6 +10,7 @@ import java.util.Set;
 final class Deletion {
     private final Set<FakeElement> gone = new LinkedHashSet<>();
     private final Deque<FakeElement> next = new ArrayDeque<>();
+    private final Set<FakeElement> events = new LinkedHashSet<>();
 
     private Deletion() {
     }
@@ -19,6 +20,10 @@ final class Deletion {
         deletion.take(target);
         while (!deletion.next.isEmpty()) {
             deletion.follow(deletion.next.remove());
+            if (deletion.next.isEmpty()) {                                // P-STM-002: an event goes with its last trigger
+                deletion.events.stream().filter(event -> deletion.gone.containsAll(World.pointingAt(event, "event"))).toList()
+                        .forEach(deletion::take);
+            }
         }
         return deletion.gone;
     }
@@ -48,12 +53,7 @@ final class Deletion {
                 ends.forEach(this::take);
             }
         }
-        for (FakeElement event : e.linked("event")) {                     // P-STM-001, P-REL-009
-            if (World.pointingAt(event, "event").size() > 1) {
-                throw World.notModeled("deleting one of several triggers of an event (not probed)");
-            }
-            take(event);
-        }
+        events.addAll(e.linked("event"));                                 // P-STM-001, P-REL-009
     }
 
     private static boolean isTypedByABlock(FakeElement end) {

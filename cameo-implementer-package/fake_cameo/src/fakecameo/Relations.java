@@ -10,10 +10,19 @@ import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Enumeration;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.EnumerationLiteral;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralInteger;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralString;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralUnlimitedNatural;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
+import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior;
+import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.ChangeEvent;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Signal;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.SignalEvent;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Trigger;
@@ -25,9 +34,11 @@ import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.ProfileApplication;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition;
+import java.util.List;
 
 /**
  * Relationships for a delete to follow. A plugin of api_version 1 cannot make them, but the model it opens has them.
@@ -138,5 +149,75 @@ final class Relations {
         FakeElement end = add(ExtensionEnd.class, "extension_mark", extension);
         end.link("type", mark);
         extension.link("memberEnd", base, end);
+    }
+
+    private static FakeElement text(String text, FakeElement owner, String role) {
+        FakeElement held = add(LiteralString.class, "", owner);
+        held.values.put("value", text);
+        owner.link(role, held);
+        return held;
+    }
+
+    private static FakeElement part(Class<? extends Element> type, String name, FakeElement owner, String role) {
+        FakeElement made = add(type, name, owner);
+        owner.link(role, made);
+        return made;
+    }
+
+    /** Built like the machines of P-STM-001 and P-STM-002, with texts that only a person or another tool put there. */
+    static void plantMachine(FakeElement pkg) {
+        FakeElement region = add(Region.class, "Gate region", add(StateMachine.class, "Gate", pkg));
+        FakeElement shut = add(State.class, "Shut", region);
+        FakeElement open = add(State.class, "Open", region);
+        add(Pseudostate.class, "Way out", region);                        // an exit point (P-ELM-014)
+        FakeElement event = add(SignalEvent.class, "Knock event", pkg);
+        event.link("signal", add(Signal.class, "Knock", pkg));
+        FakeElement opens = add(Transition.class, "opens", region);
+        FakeElement shuts = add(Transition.class, "shuts", region);
+        between(opens, shut, open);
+        between(shuts, open, shut);
+        add(Trigger.class, "knock to open", opens).link("event", event);
+        add(Trigger.class, "knock to shut", shuts).link("event", event);
+        FakeElement changed = add(ChangeEvent.class, "wind event", pkg);
+        text("wind > 9", changed, "changeExpression");
+        add(Trigger.class, "wind", shuts).link("event", changed);
+        add(Trigger.class, "nothing yet", shuts);
+
+        text("not locked", part(Constraint.class, "opens guard", opens, "guard"), "specification");
+        FakeElement effect = part(OpaqueBehavior.class, "opens effect", opens, "effect");
+        effect.values.put("body", List.of("ring()"));
+        effect.values.put("language", List.of("Groovy"));
+        FakeElement entry = part(OpaqueBehavior.class, "Open entry", open, "entry");
+        entry.values.put("body", List.of("light(on)"));
+        part(Activity.class, "Wave", open, "doActivity");
+
+        FakeElement rule = add(Constraint.class, "two languages", pkg);
+        FakeElement expression = part(OpaqueExpression.class, "", rule, "specification");
+        expression.values.put("body", List.of("a > 0", "a gt 0"));
+        expression.values.put("language", List.of("English", "OCL2.0"));
+        add(Constraint.class, "empty rule", pkg);
+    }
+
+    /** Built like the stereotypes of P-STR-002 and P-STR-004, and two classes, of which "Tagged" has the stereotype. */
+    static void plantLabels(FakeElement pkg) {
+        FakeElement profile = add(Profile.class, "Labels", pkg);
+        FakeElement kind = add(Enumeration.class, "Colour", profile);
+        add(EnumerationLiteral.class, "red", kind);
+        add(EnumerationLiteral.class, "blue", kind);
+        FakeElement label = add(Stereotype.class, "label", profile);
+        FakeElement extension = add(Extension.class, "", profile);
+        Tags.extend(label, World.metaclass("Class"), add(Property.class, "", label), extension, add(ExtensionEnd.class, "", extension));
+        for (String[] tag : new String[][] {{"count", "Integer"}, {"weight", "Real"}, {"checked", "Boolean"}, {"note", "String"}, {"notes", "String"}}) {
+            add(Property.class, tag[0], label).link("type", World.primitive(tag[1]));
+        }
+        add(Property.class, "colour", label).link("type", kind);
+        add(Property.class, "about", label).link("type", World.metaclass("Class"));
+        FakeElement notes = label.children.stream().filter(c -> c.name.equals("notes")).findFirst().orElseThrow();
+        part(LiteralInteger.class, "", notes, "lowerValue").values.put("value", 0);
+        part(LiteralUnlimitedNatural.class, "", notes, "upperValue").values.put("value", -1);
+        add(Property.class, "untyped", label);
+        cls("Plain", pkg);
+        cls("Tagged", pkg).stereotypes.add(label);
+        add(Stereotype.class, "label", add(Profile.class, "Other labels", pkg));
     }
 }

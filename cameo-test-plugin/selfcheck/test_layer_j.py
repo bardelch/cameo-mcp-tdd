@@ -79,23 +79,54 @@ FAULTS_2 = {
     "dgm_draws_lines": DGM + "test_the_black_box_tests_of_diagrams",
     "rel_uses_move": REL + "test_the_black_box_tests_of_relationships",
 }
+SPC, STR = "test_spc_001.SpecificationTests.", "test_spc_001.StereotypeTests."
+STM, SWI, PRJ = "test_stm_001.TransitionTests.", "test_stm_001.SwitchTests.", "test_stm_001.SaveTests."
+FAULTS_3 = {
+    "spc_in_two_sessions": SPC + "test_t_spc_002_09_one_session_and_one_undo_step",
+    "failed_close_is_kept": SPC + "test_t_spc_002_10_a_failure_at_any_step_leaves_nothing",
+    "p3_ignores_read_only": SPC + "test_t_spc_002_11_refused_before_any_session",
+    "spc_documentation_is_any_comment": SPC + "test_t_spc_001_04_what_somebody_wrote_by_hand",
+    "str_id_in_the_first_session": STR + "test_t_str_001_11_a_new_requirements_id_takes_two_sessions",
+    "str_keeps_the_first_half": STR + "test_t_str_001_11_a_new_requirements_id_takes_two_sessions",
+    "str_any_element": STR + "test_t_str_001_12_a_stereotype_of_the_users_own",
+    "str_takes_the_first": STR + "test_t_str_001_13_which_stereotype_is_meant",
+    "str_applies_a_profile_again": STR + "test_t_str_002_03_a_profile_is_applied_once",
+    "stm_unnamed_triggers": STM + "test_t_stm_001_07_where_everything_is",
+    "stm_keeps_the_old_guard": STM + "test_t_stm_001_08_a_failure_at_any_step_keeps_the_old_ones",
+    "stm_deletes_a_shared_event": STM + "test_t_stm_001_09_a_shared_event_stays",
+    "stm_hides_text_when_off": STM + "test_t_stm_001_10_what_somebody_wrote_by_hand",
+    "stm_from_any_pseudostate": STM + "test_t_stm_001_11_refused_before_any_session",
+    "switch_in_any_case": SWI + "test_t_glb_004_04_only_true_switches_on",
+    "prj_saves_in_a_session": PRJ + "test_t_prj_002_04_a_save_is_no_session",
+    "prj_may_show_a_dialog": PRJ + "test_t_prj_002_04_a_save_is_no_session",
+    "prj_ignores_a_failed_save": PRJ + "test_t_prj_002_05_a_save_that_fails",
+    "prj_ignores_a_session": PRJ + "test_t_prj_002_05_a_save_that_fails",
+    "prj_trusts_the_file_name": PRJ + "test_t_prj_002_06_a_project_that_cannot_be_saved",
+    "prj_saves_remote": PRJ + "test_t_prj_002_06_a_project_that_cannot_be_saved",
+}
 
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_spc_001", "test_stm_001", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
         result = run_layer_j("test_rel_001", "test_dgm_001", "test_p_suite", api=2)
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.skipped), 1, "only the test of the switches")
         self.assertEqual(len(result.passed), 8 + 12 + 3)
 
+    def test_the_test_plugin_passes_the_tests_of_version_3(self):
+        result = run_layer_j("test_spc_001", "test_stm_001", "test_p_suite", api=3)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 9 + 10 + 4)
+
     def test_every_mistake_is_caught(self):
-        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()]:
+        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()]:
             with self.subTest(fault=fault, api=api):
                 result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")

@@ -58,4 +58,14 @@ public final class Project {
     public DiagramPresentationElement getActiveDiagram() {
         return World.activeDiagram();
     }
+
+    /** Are there unsaved changes? */
+    public boolean isDirty() {
+        return World.isDirty(this);
+    }
+
+    /** True for a project on a server, which is not saved but committed. */
+    public boolean isRemote() {
+        return World.isRemote(this);
+    }
 }

@@ -1,6 +1,6 @@
 package com.nomagic.uml2.ext.magicdraw.classes.mdkernel;
 
-public interface Property extends com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement {
+public interface Property extends com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement, StructuralFeature {
     Association getAssociation();
 
     AggregationKind getAggregation();
@@ -8,4 +8,8 @@ public interface Property extends com.nomagic.uml2.ext.magicdraw.compositestruct
     void setAggregation(AggregationKind value);
 
     boolean isComposite();
+
+    boolean isDerived();
+
+    void setDerived(boolean value);
 }

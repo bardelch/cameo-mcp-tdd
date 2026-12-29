@@ -38,30 +38,6 @@ class DiagramTests(PluginCase):
         one = next(d for d in state["diagrams"] if d["id"] == diagram_id)
         return {s["element"]: s for s in one["shown"] if s["kind"] in ("shape", "path")}
 
-    def leaves_nothing(self, cameo, ask, least_steps):
-        """G-006: the request fails at each of its changes in turn, and then at closing. Afterwards it still works."""
-        before = cameo.state()
-        for step in range(1, 30):
-            cameo.command("fail-edit", step)
-            reply = ask()
-            after = cameo.command("fail-edit", 0)
-            if reply.status == 200:
-                self.assertGreater(step, least_steps, "it takes more changes than that")
-                cameo.command("undo")
-                while cameo.state()["undo_steps"] > before["undo_steps"]:
-                    cameo.command("undo")
-                break
-            with self.subTest(step=step):
-                self.assert_error(reply, "INTERNAL_ERROR")
-                self.assert_untouched(before, after)
-        for how in ("open", "closed", "rolled-back"):
-            with self.subTest(close=how):
-                before = cameo.state()
-                cameo.command("fail-close", how)
-                self.assert_error(ask(), "INTERNAL_ERROR")
-                self.assert_untouched(before, cameo.state())
-        return self.assert_ok(ask())
-
     # ---- CL-DGM-001
     def test_t_dgm_001_08_one_session_and_the_screen_stays(self):
         """B4, G-004: one session, one undo step, and the diagram is not opened."""
@@ -75,7 +51,7 @@ class DiagramTests(PluginCase):
         self.assertEqual(self.named(after, "Structure")["id"], made["id"])
         self.assertIsNone(after["active_diagram"], "a new diagram must not come to the front")
         self.assertEqual(cameo.command("undo")["elements"], before["elements"])
-        self.leaves_nothing(cameo, lambda: self.draw(pkg), 1)
+        self.leaves_nothing( lambda: self.draw(pkg), 1)
 
     def test_t_dgm_001_09_refused_before_any_session(self):
         """B3 and the shared rules: a parent that cannot hold a diagram, a protected one and a read-only one."""
@@ -129,7 +105,7 @@ class DiagramTests(PluginCase):
         cameo = self.launch()
         dgm, car, vehicle, _ = self.scene(cameo)
         before = cameo.state()
-        self.leaves_nothing(cameo, lambda: self.shape(dgm, car, width=300, height=200), 2)
+        self.leaves_nothing( lambda: self.shape(dgm, car, width=300, height=200), 2)
         while cameo.state()["undo_steps"] > before["undo_steps"]:
             cameo.command("undo")
         self.assert_untouched(before, cameo.state())
@@ -180,7 +156,7 @@ class DiagramTests(PluginCase):
         dgm, car, vehicle, gen = self.scene(cameo)
         self.assert_ok(self.shape(dgm, car))
         self.assert_ok(self.shape(dgm, vehicle, 100, 300))
-        self.leaves_nothing(cameo, lambda: self.path(dgm, gen), 1)
+        self.leaves_nothing( lambda: self.path(dgm, gen), 1)
 
     # ---- CL-DGM-004
     def test_t_dgm_004_05_a_drawing_that_somebody_made(self):

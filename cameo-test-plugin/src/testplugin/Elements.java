@@ -100,6 +100,16 @@ final class Elements {
             }
         }
 
+        /** The last check of the body, such as "nothing to set", comes before the project's. */
+        Project projectAfter(Runnable check) {
+            Object projectId = body.get("project_id");
+            check.run();
+            body.put("project_id", projectId);
+            Project project = project();
+            body.remove("project_id");
+            return project;
+        }
+
         Project project() {
             Project project = openProject();
             if (!projectId(project).equals(body.get("project_id")) && !Faults.on("writes_to_any_project")) {
@@ -138,15 +148,19 @@ final class Elements {
         }
 
         int limit() {
-            if (!body.containsKey("limit")) {
-                return 100;
+            return number("limit", 100, 500);
+        }
+
+        int number(String field, int otherwise, int most) {
+            if (!body.containsKey(field)) {
+                return otherwise;
             }
-            if (!(body.get("limit") instanceof BigInteger)) {
-                throw ApiError.invalid("wrong_type", "limit");
+            if (!(body.get(field) instanceof BigInteger)) {
+                throw ApiError.invalid("wrong_type", field);
             }
-            BigInteger asked = (BigInteger) body.get("limit");
-            if (asked.signum() <= 0 || asked.compareTo(BigInteger.valueOf(500)) > 0) {
-                throw ApiError.invalid("out_of_range", "limit");
+            BigInteger asked = (BigInteger) body.get(field);
+            if (asked.signum() <= 0 || asked.compareTo(BigInteger.valueOf(most)) > 0) {
+                throw ApiError.invalid("out_of_range", field);
             }
             return asked.intValue();
         }
@@ -209,7 +223,7 @@ final class Elements {
         return e;
     }
 
-    private static List<Element> children(Element e) {
+    static List<Element> children(Element e) {
         List<Element> out = new ArrayList<>(e.getOwnedElement());
         out.removeIf(Elements::isBookkeeping);
         return out;
@@ -297,6 +311,31 @@ final class Elements {
         throw ApiError.invalid("invalid", "cursor");
     }
 
+    /** CL-TRE-001 */
+    Object tree(byte[] raw) {
+        Request request = new Request(raw, "root_id", "depth", "limit");
+        String rootId = request.text("root_id", true);
+        int depth = request.number("depth", 2, 20);
+        int limit = request.limit();
+        List<Map<String, Object>> items = new ArrayList<>();
+        walk(mustFind(openProject(), rootId), 0, depth, items);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("items", items.subList(0, Math.min(limit, items.size())));
+        data.put("truncated", items.size() > limit);
+        return data;
+    }
+
+    private static void walk(Element e, int depth, int deepest, List<Map<String, Object>> into) {
+        Map<String, Object> item = describe(e);
+        List<Element> children = children(e);
+        item.put("depth", depth);
+        item.put("child_count", children.size());
+        into.add(item);
+        if (depth < deepest) {
+            children.forEach(c -> walk(c, depth + 1, deepest, into));
+        }
+    }
+
     // ---- creating
     Object create(byte[] raw) throws Exception {
         Request request = Request.changing(raw, "type", "name", "parent_id", "metaclasses");
@@ -311,7 +350,7 @@ final class Elements {
             if (!(list instanceof List) || !((List<?>) list).stream().allMatch(String.class::isInstance)) {
                 throw ApiError.invalid("wrong_type", "metaclasses");
             }
-            if (!((List<?>) list).isEmpty()) {
+            if (!((List<?>) list).isEmpty() && TestPlugin.API < 3) {
                 throw ApiError.invalid("not_supported", "metaclasses");                 // B13 (D-067)
             }
         }
@@ -331,6 +370,8 @@ final class Elements {
         if (!parent.isEditable() && !Faults.on("read_only_parent_ignored")) {
             throw new ApiError(422, "ELEMENT_READ_ONLY", "id", parentId);
         }
+        List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class> bases =
+                Editing.metaclasses(project, (List<?>) request.body.getOrDefault("metaclasses", List.of()));
         boolean initial = type.equals("Pseudostate") || type.equals("InitialState");
         if (initial && !(parent instanceof Region)) {                                   // CL-ELM-001 B12
             throw wrongParent(type, parent);
@@ -353,6 +394,9 @@ final class Elements {
             }
             if (stereotype != null) {
                 StereotypesHelper.addStereotype(e, stereotype);
+            }
+            if (!bases.isEmpty()) {
+                StereotypesHelper.setBaseClasses((Stereotype) e, bases);
             }
             if (e instanceof StateMachine && !Faults.on("region_in_a_second_session")) {
                 nameRegion((StateMachine) e, name);
@@ -377,7 +421,7 @@ final class Elements {
         return null;
     }
 
-    private static Element make(ElementsFactory factory, String kind) throws Exception {
+    static Element make(ElementsFactory factory, String kind) throws Exception {
         return (Element) ElementsFactory.class.getMethod("create" + kind + "Instance").invoke(factory);
     }
 
@@ -385,8 +429,9 @@ final class Elements {
         return new ApiError(422, "INVALID_PARENT_FOR_TYPE", "type", type, "parent_type", typeOf(parent));
     }
 
-    private static boolean isProtected(Classifier stereotype) {
+    static boolean isProtected(Classifier stereotype) {
         return PROTECTED.stream().anyMatch(stereotype.getQualifiedName()::startsWith)
+                || stereotype.getQualifiedName().equals("UML Standard Profile::MagicDraw Profile::rule")
                 || !Faults.on("specializing_is_free") && stereotype.getGeneral().stream().anyMatch(Elements::isProtected);
     }
 

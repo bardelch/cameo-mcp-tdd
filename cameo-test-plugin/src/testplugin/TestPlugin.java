@@ -27,13 +27,18 @@ public final class TestPlugin extends Plugin {
     };
     private static final Pattern JAR = Pattern.compile("core-(\\d+(?:\\.\\d+)*)-(\\d+)-[0-9a-f]+\\.jar");
     /** 2 adds the relationships and diagrams of api_version 2. */
-    private static final int API = Integer.getInteger("testplugin.api", 1);
+    static final int API = Integer.getInteger("testplugin.api", 1);
     private static final String[][] ROUTES_2 = {{"POST", "/api/v1/relationships"}, {"POST", "/api/v1/relationships/query"},
         {"POST", "/api/v1/diagrams"}, {"POST", "/api/v1/diagrams/query"}, {"GET", "/api/v1/diagrams/{id}"},
         {"POST", "/api/v1/diagrams/{id}/shapes"}, {"POST", "/api/v1/diagrams/{id}/paths"}};
+    private static final String[][] ROUTES_3 = {{"GET", "/api/v1/elements/{id}/specification"}, {"POST", "/api/v1/elements/{id}/specification"},
+        {"POST", "/api/v1/elements/{id}/stereotypes"}, {"POST", "/api/v1/elements/{id}/profiles"}, {"GET", "/api/v1/transitions/{id}"},
+        {"POST", "/api/v1/transitions/{id}"}, {"GET", "/api/v1/states/{id}/behaviors"}, {"POST", "/api/v1/states/{id}/behaviors"},
+        {"POST", "/api/v1/elements/tree"}, {"POST", "/api/v1/project/save"}};
     private final Elements elements = new Elements();
     private final Relationships relationships = new Relationships();
     private final Diagrams diagrams = new Diagrams();
+    private Editing editing;
     private HttpServer server;
     private ExecutorService threads;
     private final java.util.concurrent.ScheduledExecutorService clock = Executors.newSingleThreadScheduledExecutor();
@@ -48,6 +53,7 @@ public final class TestPlugin extends Plugin {
 
     @Override
     public void init() {
+        editing = new Editing();
         try {
             String wanted = System.getProperty("cameo.mcp.port", "18740");
             if (Faults.on("bad_port_means_default")) {
@@ -180,6 +186,7 @@ public final class TestPlugin extends Plugin {
             segments[i] = URLDecoder.decode(segments[i].replace("+", "%2B"), StandardCharsets.UTF_8);
         }
         String template = null;
+        boolean wrongMethod = false;
         for (String[] route : routes()) {
             String[] parts = route[1].split("/");
             boolean same = parts.length == segments.length;
@@ -187,12 +194,18 @@ public final class TestPlugin extends Plugin {
                 same = parts[i].equals("{id}") ? !segments[i].isEmpty() : parts[i].equals(segments[i]);
             }
             if (same) {
-                template = route[1];
-                if (!route[0].equals(exchange.getRequestMethod())) {
-                    throw new ApiError(405, "METHOD_NOT_ALLOWED");
+                if (template != null && !template.equals(route[1])) {
+                    continue;                                             // the literal route came first
                 }
-                break;
+                template = route[1];
+                wrongMethod = !route[0].equals(exchange.getRequestMethod());
+                if (!wrongMethod) {
+                    break;
+                }
             }
+        }
+        if (wrongMethod) {
+            throw new ApiError(405, "METHOD_NOT_ALLOWED");
         }
         if (template == null) {
             throw new ApiError(404, "ROUTE_NOT_FOUND");
@@ -201,7 +214,22 @@ public final class TestPlugin extends Plugin {
         if (body.length > 0 && !(type == null ? "" : type).split(";")[0].trim().equalsIgnoreCase("application/json")) {
             throw ApiError.invalid("content_type");
         }
+        boolean get = exchange.getRequestMethod().equals("GET");
         switch (template) {
+            case "/api/v1/elements/{id}/specification":
+                return get ? read(() -> editing.specification(segments[4])) : editing.setSpecification(segments[4], body);
+            case "/api/v1/elements/{id}/stereotypes":
+                return editing.applyStereotype(segments[4], body);
+            case "/api/v1/elements/{id}/profiles":
+                return editing.applyProfile(segments[4], body);
+            case "/api/v1/transitions/{id}":
+                return get ? read(() -> editing.transition(segments[4])) : editing.setTransition(segments[4], body);
+            case "/api/v1/states/{id}/behaviors":
+                return get ? read(() -> editing.behaviors(segments[4])) : editing.setBehaviors(segments[4], body);
+            case "/api/v1/elements/tree":
+                return read(() -> elements.tree(body));
+            case "/api/v1/project/save":
+                return editing.save(body);
             case "/api/v1/status":
                 return status();
             case "/api/v1/capabilities":
@@ -237,6 +265,9 @@ public final class TestPlugin extends Plugin {
         List<String[]> routes = new java.util.ArrayList<>(Arrays.asList(ROUTES));
         if (API >= 2) {
             routes.addAll(Arrays.asList(ROUTES_2));
+        }
+        if (API >= 3) {
+            routes.addAll(0, Arrays.asList(ROUTES_3));                    // literal ones before /elements/{id}
         }
         return routes;
     }
@@ -282,7 +313,7 @@ public final class TestPlugin extends Plugin {
         }
     }
 
-    private static Map<String, Object> capabilities() {
+    private Map<String, Object> capabilities() {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("plugin_version", "test-0.1.0");
         data.put("api_version", API);
@@ -297,8 +328,11 @@ public final class TestPlugin extends Plugin {
         data.put("routes", routes);
         data.put("element_types", Arrays.asList(Elements.TYPES));
         if (API >= 2) {
-            data.put("relationship_types", List.of("Generalization", "Composition"));
+            data.put("relationship_types", API >= 3 ? List.of("Generalization", "Composition", "Transition") : List.of("Generalization", "Composition"));
             data.put("diagram_types", List.of("BDD"));
+        }
+        if (API >= 3) {
+            data.put("switches", editing.switches());
         }
         return data;
     }

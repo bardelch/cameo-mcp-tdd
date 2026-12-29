@@ -64,7 +64,7 @@ def _check_property(name: str, value: Any) -> None:
         raise _invalid("wrong_type", field)
     if kind == "aggregation" and value not in AGGREGATIONS:
         raise _invalid("not_allowed", field)
-    if (kind == "lower" and value < 0
+    if (number and value > 2 ** 31 - 1 or kind == "lower" and value < 0
             or kind == "upper" and value != "*" and (not number or value < 1)):
         raise _invalid("out_of_range", field)
 

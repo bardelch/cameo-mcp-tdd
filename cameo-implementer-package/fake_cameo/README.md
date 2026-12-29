@@ -1,6 +1,6 @@
 # The fake Cameo (test layer J)
 
-A stand-in for the parts of Cameo that a plugin for Phases 1 and 2 uses, for running your plugin without Cameo. All of it was
+A stand-in for the parts of Cameo that a plugin for Phases 1 to 3 uses, for running your plugin without Cameo. All of it was
 written for this package from the contract and its evidence. None of it is Cameo's code.
 
 `python -m fake_cameo build --out DIR` makes one jar with these classes under Cameo's names. Compile your plugin
@@ -15,7 +15,7 @@ against it for the tests, and against the real Cameo for use.
 | Threads | The Swing thread is a real one; reads from other threads see changes that are not committed yet | P-THR-001, P-THR-002 |
 | Parents | `addElement` throws `IllegalArgumentException` for the refused pairs of CL-ELM-001 B6 | P-ELM-010, P-ELM-014, P-ELM-017, P-ENV-002 |
 | Names | Never null; blank and duplicate names are accepted; a Comment has none | P-ELM-003, P-ELM-011 |
-| What comes along | A StateMachine's unnamed Region, a Profile's PackageImport, a Constraint's OpaqueExpression, a Requirement's tagged value; a Pseudostate starts as an exit point | P-ELM-014, P-ELM-015 |
+| What comes along | A StateMachine's unnamed Region, a Profile's PackageImport, a Constraint's OpaqueExpression, a Requirement's tagged value (its Id, when the session closes); a Pseudostate starts as an exit point | P-ELM-014, P-ELM-015 |
 | SysML | Six stereotypes; null in `uml-project`; applying null throws. `getStereotype` prefers the profile named, and otherwise gives a stereotype of that name from any profile | P-ELM-002, P-ELM-004, P-ENV-002 |
 | Used profiles | Children of the root; not editable; `removeElement` throws `ReadOnlyElementException` | P-ELM-021, P-ENV-002 |
 | New relationships | Generalizations and Associations can be made. The factory gives an Association its two ends; `addElement` moves one to the element at the other side. Between Blocks, closing the session gives the part `PartProperty`. Cameo checks neither ends nor cycles | P-REL-001, P-REL-005 |
@@ -27,6 +27,14 @@ against it for the tests, and against the real Cameo for use.
 | Paths | The client's shape first, or `IllegalArgumentException`; the client of an Association is the type of its second end. A second path for the same relationship is accepted | P-DGM-003, P-DGM-014, P-DGM-023 |
 | Drawings and deletes | Shapes and paths of deleted elements go when the session closes. After a cancelled delete they do not come back, and a cancel does not move a shape back; an undo does both | P-DGM-004, P-DGM-009, P-ELM-018, P-REL-009 |
 | Loading | A diagram that is not loaded shows nothing until `ensureLoaded()` | Vendor's Javadoc |
+| Documentation | The owned Comment that annotates its owner; `getComment` gives "" without one | P-SPC-001, P-ELM-022 |
+| Multiplicity | 1 to 1 without literals; `setMultiplicity` takes "0..*" or "2..5" | P-SPC-001, P-ELM-016 |
+| Tags | Those of SysML's six stereotypes, inherited, computed and internal ones too. An unknown tag is ignored, a number becomes text, text for an integer throws `IllegalArgumentException`. Computed tags cannot be read here | P-STR-001, P-STR-004 |
+| A new Requirement | Gets an Id when the session closes, over one set in that session | P-STR-003 |
+| `canApplyStereotype` | As generous as Cameo's; for a kind nobody asked about, `NotModeled` | P-STR-005 |
+| Metaclasses, profiles | `setBaseClasses` makes `base_X` and an Extension; a ProfileApplication lies in its package | P-STR-002 |
+| State machines | Transitions in Regions, triggers in Transitions, events in packages. A replaced effect or state behavior goes, a replaced guard stays. An event goes with its last trigger | P-STM-001, P-STM-002 |
+| Saving | On the user interface thread, without a session, `silent` true, and only a project with a file that is not on a server. It writes no file | Vendor's Javadoc; P-PRJ-002 is to show it |
 | Version | Only in the name of the jar that holds `Application` | P-ENV-001 |
 
 Anything else throws `fakecameo.NotModeled` or does not compile. That is not Cameo's answer. It means that the
@@ -49,6 +57,9 @@ of 2024x and are still to be compared. Mind three that surprise: `addElement` re
 - `getElementByID` also finds shapes and paths (P-DGM-024).
 - `NoRectangleDefinedException` is a checked exception.
 - Shapes grow with the length of the name; the real minimum sizes are not modeled.
+- `do` and `exit` behaviors go like `entry` when they are replaced.
+- A deleted Signal leaves its events, without a signal (P-STM-002 saw the events stay).
+- Without a file, `getFileName()` gives the project's name (vendor's Javadoc).
 - `init()` is called once, before a project is open (contract A-006).
 
 ## Commands for tests
@@ -59,6 +70,6 @@ stdout; it opens no port of its own. Commands: `state`, `hold-edt`, `hold-edit` 
 `open`, `closed` or `rolled-back`; made up, nobody has seen Cameo do it), `sync`, `open-session` and `close-session` (somebody
 else's), `switch-project` (to another project with the same elements and IDs, and back again), `rename ID NAME` and `move ID OWNER-ID` (what a user does, outside any session), `own-stereotype NAME` (one the user made, in a profile of their own), `own-rule` (a Constraint
 whose stereotype specializes `validationRule`), `relations` (a package "Wired" with relationships of every kind), `library`
-(a used package "Library" with two classes and a diagram that can be read but not changed), `fail-draw HOW` (the next shape or path is `null`, or `vanishes` when the session closes), `drawings` (a package "Drawn" with
+(a used package "Library" with two classes and a diagram that can be read but not changed), `machine` (a package "Handmade" with a state machine, texts, a shared event and a trigger without one), `labels` (a package "Labelled" with a stereotype that has a tag of every kind), `fail-save HOW` (the next save returns `false`, or `throws`), `no-file` and `remote` (from now on the project was never saved, or is on a server), `fail-draw HOW` (the next shape or path is `null`, or `vanishes` when the session closes), `drawings` (a package "Drawn" with
 diagrams as a person may have left them, not loaded yet: two shapes of one element, a text box, a nested shape, a tree, paths without an
 element or a listed end, and a package diagram), `unload` (every diagram, as after opening the project again), `close-plugin` (calls the plugin's `close()`), `undo`.

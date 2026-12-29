@@ -9,7 +9,7 @@ from cameo_probe.probes.fake_api import FAKE_API
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES = os.path.join(HERE, "..", "..", "cameo-implementer-package", "fake_cameo", "src")
-TYPE = re.compile(r"public (?:(?:final|abstract) )*(interface|class|enum) (\w+)(?: extends ([\w., ]+?))?(?: implements ([\w., ]+?))? \{")
+TYPE = re.compile(r"public (?:(?:final|abstract) )*(interface|class|enum) (\w+)(?:<\w+>)?(?: extends ([\w., ]+?)(?:<\w+>)?)?(?: implements ([\w., ]+?))? \{")
 METHOD = re.compile(r"^    (?:public )?((?:(?:static|abstract) )*)(?!public|private)([\w.<>]+) (\w+)\(([^)]*)\)(?: throws ([\w., ]+))?(?: \{|;)$", re.M)
 PRIMITIVE = ("void", "boolean", "int")
 

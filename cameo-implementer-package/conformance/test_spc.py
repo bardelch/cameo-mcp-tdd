@@ -117,6 +117,7 @@ class SpecificationTests(ConformanceCase):
             (p(upper=0, lower="1"), {"field": "properties.lower", "reason": "wrong_type"}),
             (p(lower=True), {"field": "properties.lower", "reason": "wrong_type"}),
             (p(lower=-1), {"field": "properties.lower", "reason": "out_of_range"}),
+            (p(upper=2 ** 31), {"field": "properties.upper", "reason": "out_of_range"}),
             (p(upper="many"), {"field": "properties.upper", "reason": "out_of_range"}),
             (p(aggregation="Composite"), {"field": "properties.aggregation", "reason": "not_allowed"}),
             (p(is_abstract="true"), {"field": "properties.is_abstract", "reason": "wrong_type"}),

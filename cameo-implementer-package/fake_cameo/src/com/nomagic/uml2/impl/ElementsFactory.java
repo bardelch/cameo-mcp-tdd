@@ -143,4 +143,40 @@ public class ElementsFactory {
     public com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association createAssociationInstance() {
         return World.create(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association.class);
     }
+
+    public com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralString createLiteralStringInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralString.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.mdprofiles.ProfileApplication createProfileApplicationInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.mdprofiles.ProfileApplication.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition createTransitionInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Trigger createTriggerInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Trigger.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.SignalEvent createSignalEventInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.SignalEvent.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.ChangeEvent createChangeEventInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.ChangeEvent.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.TimeEvent createTimeEventInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.TimeEvent.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdsimpletime.TimeExpression createTimeExpressionInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdsimpletime.TimeExpression.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior createOpaqueBehaviorInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior.class);
+    }
 }

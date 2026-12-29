@@ -105,7 +105,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
   - An element that has a protected stereotype, or lies at any depth inside one that has, is read-only for the bridge: it cannot be changed (CL-SPC-002, CL-STR-001, CL-STR-002, CL-STM-001, CL-STM-002), be the parent of something new (CL-ELM-001, CL-DGM-001) or be the source of a relationship (every CL-REL clause). This is checked right after the element, the parent or both ends are found.
   - Reading and deleting stay possible, and so does running a suite somebody made in Cameo.
   - The error is 422 PROTECTED\_STEREOTYPE with `details` `{"stereotype", "id"}`: the name of the protected stereotype, and the ID of the nearest element that has a protected stereotype, which may be the element, parent or end of the request itself. If that element has several, the alphabetically first of them is named. `id` is null only when the request asked to apply or set the protected stereotype (CL-STR-001).
-  - Tests: T-GLB-002-01 (applying), -02 (creating inside a suite), -03 (relationships and diagrams), -04 (editing a rule, and reading it). All but the first need a suite made by hand (`CAMEO_CONFORMANCE_SUITE_ID`). The fake knows eight of the names. T-GLB-002-05 (layer J) covers a stereotype of the user's own that specializes a protected one. No test covers CL-STR-002 or the state machine routes.
+  - Tests: T-GLB-002-01 (applying), -02 (creating inside a suite), -03 (relationships and diagrams), -04 (editing a rule, and reading it). All but the first need a suite made by hand (`CAMEO_CONFORMANCE_SUITE_ID`). The fake knows eight of the names. T-GLB-002-05 (layer J) covers a stereotype of the user's own that specializes a protected one. T-SPC-002-11 (layer J) covers CL-SPC-002, CL-STR-001 and CL-STR-002 in a suite made by hand. No test covers the state machine routes.
   - Known limits (D-061): (1) a rule made by hand in Cameo that calls a behavior stored elsewhere in the model: a client could change that behavior; (2) some other stereotypes, such as `SmartPackage` and `DiagramTable`, have a tag for a query expression. The bridge cannot create such an expression, so little risk is seen, but no probe has tried it.
 - **G-020 (DECISION, D-069) Only this computer's own names.** A web page can point a host name of its own at 127.0.0.1 (DNS rebinding). The browser then treats the bridge as part of that page's site, and G-013 no longer keeps the page out. It still sends the page's host name. So the plugin first of all checks the `Host` header, on every route, before routing: it must be `127.0.0.1` or `localhost`, in any letter case, with or without a port. The port may differ from the plugin's own, because a tunnel may have another. Anything else, a missing header included, returns 400 INVALID\_REQUEST with `details` `{"reason": "host"}`. Test: T-GLB-001-06.
 - **G-021 (DECISION, D-072) Size of a request.** A request body has at most 1,048,576 bytes; that many are still accepted. More returns 400 INVALID\_REQUEST with `details` `{"reason": "too_large"}`, on every route, after G-020 and before routing. A larger `Content-Length` is refused at once, without waiting for the body. A chunked request declares no size, so what arrives is counted too, and the plugin never holds more than the limit. The reply goes out first; then the plugin reads and throws away at most 2 MiB more and closes the connection. Without that, a client that is still sending can lose the reply. A reply has no limit of its own. Test: T-GLB-001-07.
@@ -138,7 +138,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
   - Setting such a text to null, or leaving it out, needs no switch, and neither does reading.
   - The refusal is 403 SWITCHED\_OFF with `details` `{"switch": "runnable_text"}` or `{"switch": "save_project"}`. It comes right after NO\_ACTIVE\_PROJECT and PROJECT\_CHANGED (G-010), before the plugin looks at the model.
   - Capabilities say what is on (CL-HSK-002 B6).
-  - Tests: T-GLB-004-01 to -03 with the switches off, T-HSK-002-07. The tests that need one switched on say so; the suite is told by `CAMEO_CONFORMANCE_SWITCHES`.
+  - Tests: T-GLB-004-01 to -03 with the switches off, T-GLB-004-04 (layer J: only `true` switches on), T-HSK-002-07. The tests that need one switched on say so; the suite is told by `CAMEO_CONFORMANCE_SWITCHES`.
 
 ## 5. Clause catalogue (vertical slice)
 
@@ -885,13 +885,15 @@ Two errors are shared. NOT\_APPLICABLE, with `details` `{"type", "name"}`, means
 
 - **B2 Defaults.** (LIVE, P-SPC-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) A new Property has multiplicity 1 to 1, aggregation `none`, false flags and no type; a new Class is not abstract. (ASSUMED) Nor are the other classifiers.
 - **B3 Documentation.** (DECISION; mechanism LIVE, P-SPC-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) `documentation` is what Cameo itself shows as the element's documentation, read and written through Cameo's own helper. It is never simply the first owned comment, which may be an ordinary note. Text Cameo stored as HTML is returned as stored.
-- **B4 Tagged values.** (DECISION, D-056; LIVE, P-STR-001, P-STR-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) `values` holds every tag a user can set, inherited ones included, with null when unset. Left out are the ends of the stereotype's Extensions (`base_Class` and the like: the property's association is an Extension) and derived tags, which Cameo computes (a Requirement's `SatisfiedBy`, `VerifiedBy`, `Derived` and others; use CL-REL-002 for those). A Requirement then has `Id` and `Text`, a Block `isEncapsulated`. A text, boolean or number tag is that JSON value; an enumeration tag is the literal's name; an element tag is the element's ID; a tag with several values is an array.
+- **B4 Tagged values.** (DECISION, D-056; LIVE, P-STR-001, P-STR-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) `values` holds every tag a user can set, inherited ones included, with null when unset. Left out are the ends of the stereotype's Extensions (`base_Class` and the like: the property's association is an Extension) and derived tags, which Cameo computes (a Requirement's `SatisfiedBy`, `VerifiedBy`, `Derived` and others; use CL-REL-002 for those). A Requirement then has `Id` and `Text`, a Block `isEncapsulated`. A text, boolean or number tag is that JSON value; an enumeration tag is the literal's name; an element tag is the element's ID; a tag that can hold several values (its `upper` is not 1) is an array, even with one value in it.
+- **B5 Texts made by hand.** (DECISION, D-084) `expression`, and the texts of CL-STM-001 and CL-STM-002, are what a LiteralString holds, or the first `body` of an OpaqueExpression or OpaqueBehavior, which can hold one for each language. They are null when there is none, when it is empty, and for any other kind of value. Setting a text replaces the whole of it, other languages included.
 
 | Test | Layer | Asserts | Backed by |
 | --- | --- | --- | --- |
 | T-SPC-001-01 | P | Exactly the properties of the type, with the defaults | B1, B2 |
 | T-SPC-001-02 | P | A Composition's part is typed by the part and composite | CL-REL-001 B3 |
 | T-SPC-001-03 | P | The property table names only known types | B1 |
+| T-SPC-001-04 | J | An ordinary Comment is not the documentation; a Constraint with two texts, and one with none; reading needs no switch | B3, B5, G-025 |
 
 #### 5.5.2 CL-SPC-002 Set a specification
 
@@ -908,7 +910,9 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, NOT\_APPLICA
 - **B3 Multiplicity.** (DECISION) `lower` may not exceed `upper` once the request is applied, whichever of the two it sets: INVALID\_VALUE `{"name": "lower", "reason": "above_upper"}`.
 - **B4 References.** (DECISION) An ID must exist (`not_found`) and be of a fitting type (`wrong_element_type`): a classifier for `type_id` and `subject_ids`; an Activity or StateMachine for `behavior_id`; a classifier or a Property for `represents_id`. An unknown metaclass name is `not_found`.
 - **B5 Lists replace.** (DECISION) `subject_ids` and `metaclasses` replace the whole list; duplicates count once.
-- **B6 Validation.** (DECISION) (1) not an object; (2) unknown field; (3) `name`: `wrong_type`, `blank`; (4) `documentation`: `wrong_type`, `blank`; (5) `properties`: `wrong_type`, then the alphabetically first unknown name (`unknown`), then each value in alphabetical order: `wrong_type`, `blank` for text, `not_allowed` for another aggregation, `out_of_range` for a bad number or an `upper` string other than `"*"`; (6) nothing to set.
+- **B6 Validation.** (DECISION) (1) not an object; (2) unknown field; (3) `name`: `wrong_type`, `blank`; (4) `documentation`: `wrong_type`, `blank`; (5) `properties`: `wrong_type`, then the alphabetically first unknown name (`unknown`), then each value in alphabetical order: `wrong_type`, `blank` for text, `not_allowed` for another aggregation, `out_of_range` for a bad number or an `upper` string other than `"*"`; (6) nothing to set. A bad number is one below the least that the table of CL-SPC-001 allows, or above 2147483647.
+- **B7 The calls.** (LIVE, P-SPC-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) `CoreHelper.getComment` gives "" when there is no documentation; `setComment(element, null)` removes it. `CoreHelper.setMultiplicity("0..*", element)` sets both bounds. (DECISION) An `expression` is stored as a LiteralString.
+- **B8 One session.** (DECISION) Everything one request sets takes one session (G-004). All checks come before it, on the same turn of the user interface thread.
 
 | Test | Layer | Asserts | Backed by |
 | --- | --- | --- | --- |
@@ -916,9 +920,12 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, NOT\_APPLICA
 | T-SPC-002-02 | P | A rename leaves the machine's Region alone | B1 |
 | T-SPC-002-03 | P | Five refused requests change nothing, though each also held a valid change | B2 to B4 |
 | T-SPC-002-04 | P | Subjects, constraint and comment text, metaclasses; a Comment has no name | B1, B4, B5 |
-| T-SPC-002-05 | P | Sixteen invalid bodies | B6 |
+| T-SPC-002-05 | P | Seventeen invalid bodies | B6 |
 | T-SPC-002-06, -07 | P | Unknown element; no project open, on every Phase 3 route | Precedence |
 | T-SPC-002-08 | P | The documentation is not a child; an ordinary Comment with the same text is | CL-ELM-002 B13 |
+| T-SPC-002-09 | J | However much a request sets, it takes one session, and one undo takes it back | B8, G-004 |
+| T-SPC-002-10 | J | A failure at any step, or while closing, leaves nothing | G-006 |
+| T-SPC-002-11 | J | Protected and read-only elements, and values that do not fit, are refused before any session; for CL-STR-001 and -002 too | B8, G-019 |
 
 #### 5.5.3 CL-STR-001 Apply a stereotype and set its tags
 
@@ -926,7 +933,7 @@ Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, NOT\_APPLICA
 
 **T2 Interface.** `POST /api/v1/elements/{id}/stereotypes` with `stereotype` (string, required), `profile` (string, optional) and `values` (object from tag name to value, optional). Reply: the new specification.
 
-Errors, in order after the shared ones: STEREOTYPE\_NOT\_FOUND, AMBIGUOUS\_STEREOTYPE, NOT\_APPLICABLE, INVALID\_VALUE, ELEMENT\_READ\_ONLY.
+Errors, in order after the shared ones: STEREOTYPE\_NOT\_FOUND, AMBIGUOUS\_STEREOTYPE, PROTECTED\_STEREOTYPE for the stereotype asked for (G-019), NOT\_APPLICABLE, INVALID\_VALUE, ELEMENT\_READ\_ONLY.
 
 **T3 Behavior.**
 
@@ -934,8 +941,9 @@ Errors, in order after the shared ones: STEREOTYPE\_NOT\_FOUND, AMBIGUOUS\_STERE
 - **B2 Finding it.** (DECISION) By exact name among the stereotypes available to the project, or in one profile when `profile` is given. SysML's stereotypes count as profile "SysML", whatever sub-package holds them. Cameo's own lookup does not keep to the profile asked for, so the plugin checks it (CL-ELM-001 B1). None: STEREOTYPE\_NOT\_FOUND with `details` `{"stereotype", "profile"}`, `profile` null when not given. More than one: AMBIGUOUS\_STEREOTYPE with `{"stereotype", "profiles": [...]}`, sorted.
 - **B3 Fit.** (LIVE, P-STR-001, P-STR-005, 2026-12-27, Cameo 2024x Refresh 3 HF3) The plugin must check this itself: Cameo applies a Block to a Package without complaint. `StereotypesHelper.canApplyStereotype` tells what fits, but it also accepts a Block on an Activity, a ValueType on an Enumeration and a FlowProperty on a Port. (DECISION, D-063) The six SysML types in 7.2.1 are stricter: the element must report exactly the base type of `BASE_METACLASS` (Class, DataType or Property), or already have that stereotype. Otherwise it would lose the type it reports, and a second SysML type would hide the first. Every other stereotype fits where `canApplyStereotype` says so. What does not fit returns NOT\_APPLICABLE. For stereotypes defined in the open model the fake answers 501.
 - **B4 Reported type.** (DECISION) Applying one of the six SysML types changes the reported `type` with it (CL-ELM-002 B5): a Class with Block is a Block.
-- **B5 Tag values.** (LIVE, P-STR-001, P-STR-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) Here too Cameo is little help: it ignores an unknown tag silently and turns a number given for a text tag into text, though it refuses text for an integer tag (`IllegalArgumentException`). (DECISION) Values have the JSON forms of CL-SPC-001 B4. INVALID\_VALUE, with the tag as `name`, has the reason `unknown_tag`, `wrong_type`, `unknown_literal`, or `not_found` for an element ID; the alphabetically first bad tag is reported. Nothing is converted: a number is not accepted for a text tag.
+- **B5 Tag values.** (LIVE, P-STR-001, P-STR-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) Here too Cameo is little help: it ignores an unknown tag silently and turns a number given for a text tag into text, though it refuses text for an integer tag (`IllegalArgumentException`). (DECISION) Values have the JSON forms of CL-SPC-001 B4. INVALID\_VALUE, with the tag as `name`, has the reason `unknown_tag`, `wrong_type`, `unknown_literal`, or `not_found` for an element ID; the alphabetically first bad tag is reported. Nothing is converted: a number is not accepted for a text tag. A tag that can hold several values takes an array, and no other tag does; an empty array clears it. An integer tag takes an integer that fits in 32 bits. (DECISION, D-085) An element tag is one whose type is a UML metaclass: the element must be of that metaclass or of one that specializes it (`eClass().getEAllSuperTypes()`), or the reason is `wrong_element_type`. A tag of any other type (none, a stereotype, a data type of the user's own) can be read and cleared, but every value for it is `wrong_type`.
 - **B6 A new Requirement's Id.** (LIVE, P-STR-003, 2026-12-27, Cameo 2024x Refresh 3 HF3) When the session that applied Requirement closes, Cameo gives the element an `Id` of its own, over any set in that session. An `Id` set in a later session stays, also after a rename, a move, a changed text and an undo; Cameo does not mind two equal ones. (DECISION, D-054) So when a request applies Requirement and `values` has `Id`, the plugin sets the other tags in the first session and `Id` in a second one, in the same EDT task, and replies after both; if the second fails, it undoes the first (G-006). The user sees two undo steps. Without an `Id` in the request, Cameo's own stays, and the reply shows it; the same goes for a Requirement made by CL-ELM-001.
+- **B7 Nothing to do.** (DECISION) If the stereotype is there and `values` is empty or absent, no session is opened.
 
 Removing a stereotype is out of scope for this phase.
 
@@ -950,6 +958,9 @@ Removing a stereotype is out of scope for this phase.
 | T-STR-001-08 | P | An Id given together with the stereotype is kept | B6 |
 | T-STR-001-09 | P | Tagged values are not child elements, in queries, trees, counts and previews | CL-ELM-002 B13 |
 | T-STR-001-10 | P | No SysML type on an Activity, an Enumeration or a Port, though Cameo would accept it | B3 |
+| T-STR-001-11 | J | A new Requirement with an Id takes two sessions, and a failure in either leaves nothing; an Id set later takes one | B6, G-006 |
+| T-STR-001-12 | J | A stereotype of the user's own with a tag of every kind, read and set; fourteen bad values | B3, B5 |
+| T-STR-001-13 | J | Two stereotypes of one name; one of the user's own that specializes a protected one; a tag that Cameo computes | B2, G-019 |
 
 #### 5.5.4 CL-STR-002 Apply a profile
 
@@ -957,10 +968,10 @@ Removing a stereotype is out of scope for this phase.
 
 **T3 Behavior.**
 
-- **B1** (DECISION; for a Package LIVE, P-STR-002, 2026-12-27, Cameo 2024x Refresh 3 HF3) Applies the profile to a Package, a Profile or the root model; any other element is NOT\_APPLICABLE with `name` "profile\_id". Applying it again changes nothing.
+- **B1** (DECISION; for a Package LIVE, P-STR-002, 2026-12-27, Cameo 2024x Refresh 3 HF3) Applies the profile to a Package, a Profile or the root model; any other element is NOT\_APPLICABLE with `name` "profile\_id". Applying it again changes nothing and opens no session.
 - **B2** (DECISION) An ID that is unknown or not a Profile is INVALID\_VALUE for `profile_id`, `not_found` or `wrong_element_type`.
 
-Tests: T-STR-002-01 (P), for both; T-STR-002-02 (P), what Cameo adds to a profile, a stereotype and a package that uses them is not a child (CL-ELM-002 B13). Attaching a profile module from a file is out of scope.
+Tests: T-STR-002-01 (P), for both; T-STR-002-03 (J), one session, once, and nothing left by a failure; T-STR-002-02 (P), what Cameo adds to a profile, a stereotype and a package that uses them is not a child (CL-ELM-002 B13). Attaching a profile module from a file is out of scope.
 
 #### 5.5.5 CL-STM-001 Transitions
 
@@ -980,10 +991,12 @@ A reply always has all four fields, with null for the one that does not apply.
 **T3 Behavior.**
 
 - **B1 Creation.** (DECISION; Cameo keeps it so: LIVE, P-STM-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) The Transition is owned by the Region of its ends and named `<source> to <target>`, for example "Idle to Running". The source is a State or the initial Pseudostate and the target a State; otherwise INVALID\_ENDPOINTS with `reason` "type". Ends in different Regions give `reason` "region". A state may have a transition to itself. `part_name` is not allowed and `part_property_id` is null.
-- **B2 Triggers replace.** (DECISION) `triggers` replaces the whole list, in the order given; `[]` removes all. A replaced trigger's event goes with it unless something else uses that event.
+- **B2 Triggers replace.** (DECISION) `triggers` replaces the whole list, in the order given; `[]` removes all. A replaced trigger's event goes with it unless something else uses that event: Cameo's `removeElement` of the trigger sees to both (P-STM-002), so the plugin does not delete events.
 - **B3 Events.** (DECISION; Cameo keeps them so: LIVE, P-STM-001, 2026-12-27, Cameo 2024x Refresh 3 HF3) The plugin creates each trigger's event in the Package nearest to the state machine, named like the trigger. A guard is a Constraint, and an effect an OpaqueBehavior, named `<transition> guard` and `<transition> effect`. (LIVE, P-STM-002, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo deletes a trigger's event with its last trigger, and the old effect or entry behavior when it is replaced or cleared, but **not** an old guard: the Constraint stays in the model. (DECISION) The plugin deletes the old guard itself. (ASSUMED) `do` and `exit` behaviors go like `entry`. These are ordinary elements and appear in child lists; the fake does not model them.
 - **B4 Errors.** (DECISION) An element that is not a Transition is NOT\_APPLICABLE with `name` "transition". A `signal_id` that is unknown or not a Signal is INVALID\_VALUE for `triggers[i].signal_id`.
 - **B5 Validation.** (DECISION) Triggers in order, each: not an object (`wrong_type`), unknown field, `kind`, the field the kind needs, `name`, then a field that belongs to another kind (`not_allowed`). Then `guard`, then `effect`, whose `language` and `body` are both required and non-blank.
+- **B6 Machines made by hand.** (DECISION, D-084) A trigger without an event, or with one of another kind, reads as `kind` null with its name. Texts are read as in CL-SPC-001 B5; an effect that is not an OpaqueBehavior has `language` and `body` null.
+- **B7 Times.** (DECISION) A `time` trigger's event is relative, unless its expression starts with `at `.
 
 | Test | Layer | Asserts | Backed by |
 | --- | --- | --- | --- |
@@ -993,6 +1006,11 @@ A reply always has all four fields, with null for the one that does not apply.
 | T-STM-001-04 | P | A bad signal changes nothing; not a Transition; unknown | B4 |
 | T-STM-001-05 | P | Thirteen invalid bodies | B5 |
 | T-STM-001-06 | P | Replacing or clearing a guard leaves no Constraint behind | B3 |
+| T-STM-001-07 | J | Who owns the Transition, its triggers, events, guard and effect, and their names; one session; a failure leaves nothing | B1, B3, G-006 |
+| T-STM-001-08 | J | When a replacement fails, the old triggers, events, guard and effect are all still there | B2, B3, G-006 |
+| T-STM-001-09 | J | An event that another transition uses stays | B2 |
+| T-STM-001-10 | J | A machine made by hand is read without a switch | B6, G-025 |
+| T-STM-001-11 | J | Another Pseudostate than the initial one, and elements of the wrong kind, are refused before any session | B1, B4 |
 
 #### 5.5.6 CL-STM-002 State behaviors
 
@@ -1008,6 +1026,7 @@ A reply always has all four fields, with null for the one that does not apply.
 | --- | --- | --- | --- |
 | T-STM-002-01 | P | Set, replace, clear, and leave alone | B1 |
 | T-STM-002-02, -03 | P | Not a State; unknown; invalid bodies | B2 |
+| T-STM-002-04 | J | One session for all three; replaced behaviors are gone; a failure leaves nothing | B1, G-006 |
 
 #### 5.5.7 CL-TRE-001 Containment tree and CL-PRJ-002 Save
 
@@ -1022,8 +1041,8 @@ A reply always has all four fields, with null for the one that does not apply.
 **Save, T3.**
 
 - **B1 Guard.** (DECISION) Without `allow_write` true nothing is written; the reply has `preview` true, `saved` false, and says whether there are unsaved changes. With it, the project is saved and the reply has `saved` true and `unsaved_changes` false.
-- **B2 What can be saved.** (DECISION) PROJECT\_NOT\_SAVABLE, for a preview too, with `details` `{"reason": "no_file"}` for a project that was never saved, or `{"reason": "remote"}` for a Teamwork project, whose commits are out of scope. The bridge never chooses a file name and never opens a dialog.
-- **B3 No session.** (DECISION; ASSUMED, P-PRJ-002) A save runs on the EDT outside any session. An open session gives SESSION\_CONFLICT. A save that Cameo reports as failed is INTERNAL\_ERROR. G-008's limits apply: TIMEOUT with `started` true means the save may still finish.
+- **B2 What can be saved.** (DECISION) PROJECT\_NOT\_SAVABLE, for a preview too, with `details` `{"reason": "no_file"}` for a project that was never saved, or `{"reason": "remote"}` for a Teamwork project, whose commits are out of scope. The bridge never chooses a file name and never opens a dialog. (DECISION, D-086) The vendor documents that `getFileName()` gives the project's name when it has no file, so only an absolute path counts as a file here.
+- **B3 No session.** (DECISION; ASSUMED, P-PRJ-002) A save runs on the EDT outside any session: `getProjectsManager().saveProject(ProjectDescriptorsFactory.getDescriptorForProject(project), true)`, where true means without a dialog; it returns false when it did not save. `isDirty()` tells of unsaved changes. An open session gives SESSION\_CONFLICT. A save that Cameo reports as failed is INTERNAL\_ERROR. G-008's limits apply: TIMEOUT with `started` true means the save may still finish.
 
 | Test | Layer | Asserts | Backed by |
 | --- | --- | --- | --- |
@@ -1032,6 +1051,9 @@ A reply always has all four fields, with null for the one that does not apply.
 | T-PRJ-002-01 | P | A project with no file is refused, preview included | B2 |
 | T-PRJ-002-02 | P | The preview writes nothing; then a save (needs a project with a file, which it overwrites) | B1 |
 | T-PRJ-002-03 | P | Invalid bodies | G-014 |
+| T-PRJ-002-04 | J | A save is no session and no undo step, on the user interface thread and without a dialog; a preview does not save | B1, B3 |
+| T-PRJ-002-05 | J | A save that returns false or throws is INTERNAL\_ERROR; with a session open, nothing is saved | B3 |
+| T-PRJ-002-06 | J | A project without a file, and one on a server | B2 |
 
 #### 5.5.8 The MCP server at version 3
 
@@ -1563,7 +1585,7 @@ Error codes (all DECISION; Cameo exceptions observed live: `IllegalArgumentExcep
 * **B10 Request validation.** (DECISION) The first failing check returns INVALID\_REQUEST with `details` `{"reason": ...}`, plus `"field"` where a field applies. In order: (1) the body is not a JSON object (`not_a_json_object`, no field); (2) a field other than type, name, parent\_id or metaclasses is present, the alphabetically first one reported (G-014) (`unknown`); (3) for type, name and parent\_id in that order, the field is absent (`missing`), is not a string (`wrong_type`) or is blank after trimming (`blank`); (4) metaclasses is present on a type other than Stereotype (`not_allowed`) or is not an array of strings (`wrong_type`), or is not empty before api\_version 3 (`not_supported`, B13). Tests: T-ELM-001-09, -19.
 * **B11 Error precedence.** (DECISION) First match wins, in this order: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, UNSUPPORTED\_TYPE, PARENT\_NOT\_FOUND, PROTECTED\_STEREOTYPE (G-019), REQUIRED\_PROFILE\_MISSING, ELEMENT\_READ\_ONLY with `details` `{"id": ...}` for a parent that is not editable, INVALID\_VALUE (B13), INVALID\_PARENT\_FOR\_TYPE for the pairs the bridge itself refuses (B12), SESSION\_CONFLICT, and last INVALID\_PARENT\_FOR\_TYPE from Cameo, which needs an open session. Tests: T-ELM-001-10a to -10d, -15, -22.
 * **B12 State machines.** (DECISION, D-030) UML puts states in Regions, not directly in a StateMachine, and Cameo accepts a State only in a Region (B6, LIVE). So: (1) creating a StateMachine also creates one Region inside it, named after the machine: its name plus " region", so machine "M" gets "M region" (`DEFAULT_REGION_NAME`; non-blank because the machine's name is, B8), in the same session. If Cameo's factory already supplies a Region, the plugin names that one rather than adding a second; the reply is the StateMachine, and a client finds the Region by listing its children. (2) Region is a token: a further Region can be created in a StateMachine (and in a State, making it composite). (3) State and the initial pseudostate (Pseudostate or InitialState) need a Region parent. Cameo accepts an initial pseudostate directly under a StateMachine (P-ELM-014) and a Pseudostate under a State (P-ELM-017), where it would be a connection point, which UML reserves for entry and exit points; the bridge refuses both pairs with INVALID\_PARENT\_FOR\_TYPE (`BRIDGE_REFUSED_PAIRS` in `contract_constants.py`). (LIVE, P-ELM-014, 2026-12-27, Cameo 2024x Refresh 3 HF3) A new StateMachine already has one Region, without a name (P-ELM-015); a State accepts a Region; `setKind(PseudostateKindEnum.INITIAL)` works, and is needed, because a new Pseudostate is an exit point. Test: T-ELM-001-16.
-* **B13 Metaclasses.** (DECISION, D-067) `metaclasses` is read only for a Stereotype. Absent or empty, the Stereotype has none. Before api\_version 3 a list with anything in it is refused (B10), because nothing could show what became of it. From api\_version 3 on, the names are bound in the same session, duplicates counting once, and are read back as in CL-SPC-001; an unknown name returns INVALID\_VALUE with `details` `{"name": "metaclasses", "reason": "not_found"}` and creates nothing, as in CL-SPC-002 B4. (LIVE, P-STR-002, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo binds a metaclass that is looked up by name. Test: T-ELM-001-19.
+* **B13 Metaclasses.** (DECISION, D-067) `metaclasses` is read only for a Stereotype. Absent or empty, the Stereotype has none. Before api\_version 3 a list with anything in it is refused (B10), because nothing could show what became of it. From api\_version 3 on, the names are bound in the same session, duplicates counting once, and are read back as in CL-SPC-001; an unknown name returns INVALID\_VALUE with `details` `{"name": "metaclasses", "reason": "not_found"}` and creates nothing, as in CL-SPC-002 B4. (LIVE, P-STR-002, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo binds a metaclass that is looked up by name. Tests: T-ELM-001-19, -24.
 
 ### 7.4 T4 Examples
 
@@ -1609,6 +1631,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | T-ELM-001-21 | J | The Comment in the model holds the text | B8 |
 | T-ELM-001-22 | J | A parent in a used profile is ELEMENT\_READ\_ONLY, before any session | B11 |
 | T-ELM-001-23 | J | A close that throws leaves nothing, whether the session is then open, closed or rolled back, and the user's own last step stays | G-006 |
+| T-ELM-001-24 | J | From api\_version 3 on, `metaclasses` are bound in the same session, and an unknown one creates nothing | B13 |
 | T-ELM-001-19 | P | A Stereotype with `metaclasses`: an empty list is fine; before api\_version 3 any other is refused and creates nothing; from 3 on the names are bound, and an unknown one is INVALID\_VALUE and creates nothing | B13 |
 
 ### 7.7 Open items blocking READY
@@ -1829,6 +1852,9 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-081 | Drawings are loaded and read off the EDT, like every other read (CL-DGM-004 B5) | Proposed: P-DGM-024 decides |
 | D-082 | **Security.** Saving the project, and storing state machine text that Cameo's simulation might run, are each off until whoever starts Cameo switches them on (G-025) | Decided |
 | D-083 | **Security.** The second switch also covers a Constraint's `expression`, and the `expression` of a time trigger unless it is a plain time, because the same text could get in that way (G-025) | Proposed |
+| D-084 | Of a text that a person stored in several languages, the first is read; setting it replaces all of them. A trigger the bridge cannot describe has `kind` null, rather than failing the whole reply (CL-SPC-001 B5, CL-STM-001 B6) | Proposed |
+| D-085 | An element tag takes only elements of its own metaclass, and tags whose type the bridge does not know cannot be set, because nobody has seen what Cameo does with a value that does not fit (CL-STR-001 B5) | Proposed |
+| D-086 | Only a project whose file name is an absolute path can be saved (CL-PRJ-002 B2) | Proposed |
 
 ## 11. Contract defect log (blind builds)
 
@@ -1898,6 +1924,8 @@ One row per question, assumption or deviation raised by an implementer.
 | CD-060 | Layer-J tests of Phase 2 | CL-DGM-001 to -004 | No word on which calls to use, nor that Cameo loads a diagram late, so that a plugin could report a full one as empty | CL-DGM-001 B6, CL-DGM-004 B5 (D-081, Proposed); T-DGM-004-06; probe P-DGM-024 | v0.5 |
 | CD-061 | Layer-J tests of Phase 2 | CL-DGM-002 B2 | Not said what happens when the second session, which corrects the place, fails | B2 (D-080, Proposed); T-DGM-002-09 | v0.5 |
 | CD-062 | Before building Phase 3 | CL-STM-001, CL-STM-002, CL-PRJ-002 | **Security.** A client could store text that Cameo's simulation may run later, and overwrite the user's file, without anybody at the computer having allowed it | G-025 (D-082, D-083); T-GLB-004 | v0.5 |
+| CD-063 | Layer-J tests of Phase 3 | CL-SPC-001, CL-STR-001, CL-STM-001 | Not said how texts in several languages, triggers without an event, and tags with several values or of an unknown type are read and set | D-084, D-085 (Proposed); T-SPC-001-04, T-STR-001-12, T-STM-001-10 | v0.5 |
+| CD-064 | Layer-J tests of Phase 3 | CL-PRJ-002 B2 | **Security.** "Never saved" was to be told by an empty file name, but the vendor documents the project's name instead; a save could then have opened a dialog or chosen a place | D-086 (Proposed); T-PRJ-002-06 | v0.5 |
 
 **Blind build 1 (2026-12-25, Phase 1 MCP server).** An agent that saw only this contract and the implementer package built the server before it opened any test. First run: 25 of the 29 version 1 tests passed; the four failures had one cause, a bug of its own where the contract was clear. After the fix all 29 passed. No blockers. After the fixes the unchanged server fails exactly three of the 39 version 1 tests, one for each behavior the fixes changed (CD-013, CD-014, CD-016).
 
@@ -1924,13 +1952,13 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 | Fixtures | Implementer | 55 request and response pairs for 30 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
 | Fault injection | Implementer | 118 deliberate defects in the fake, each breaking one rule | All 118 caught by the intended test |
 | Server conformance suite | Implementer | 72 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and twenty-three (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
-| Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for Phases 1 and 2 uses: project, sessions, undo, the Swing thread, elements, stereotypes, used profiles, relationships, and block definition diagrams. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 97 types and 134 methods: the 60 and 71 it had before blind build 3 agree with the real Cameo (P-ENV-002, 2026-12-28, Cameo 2024x Refresh 3 HF3); the new ones follow the vendor's Javadoc and wait for P-ENV-002 |
-| Plugin conformance suite | Implementer | 52 layer-J test methods. For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (4), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (32): CL-GLB-001 (1), G-019 (1), G-023 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (6), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; all of them also against the authors' product plugin, which grew out of blind build 3 and has Phase 2 switched off unless asked |
-| Test plugin | Authors | A plugin for Phases 1 and 2, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 64 deliberate mistakes, each caught by the intended test |
+| Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for Phases 1 to 3 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines and saving. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 118 types and 219 methods: the 60 and 71 it had before blind build 3 agree with the real Cameo (P-ENV-002, 2026-12-28, Cameo 2024x Refresh 3 HF3); the new ones follow the vendor's Javadoc and wait for P-ENV-002 |
+| Plugin conformance suite | Implementer | 72 layer-J test methods. For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (3), CL-STR-002 (1), CL-STM-001 (5), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (4), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (32): CL-GLB-001 (1), G-019 (1), G-023 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (6), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; those for versions 1 and 2 also against the authors' product plugin, which grew out of blind build 3 and has Phase 2 switched off unless asked |
+| Test plugin | Authors | A plugin for Phases 1 to 3, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 85 deliberate mistakes, each caught by the intended test |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 55 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
 | Probe harness | Authors | 79 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 39 follow-up probes at the end of section 8 | 74 probes reviewed against live evidence, ten of them in part, most of those completed by a later probe; P-PRJ-002, P-REL-010, P-REL-011 and P-DGM-024 await a live run, and P-ENV-002 another one; 97 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
-Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo beyond Phase 2 (specifications, drawing edits, saving, validation) with its layer-J tests, and the clauses still marked Outline.
+Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the fake Cameo beyond Phase 3 (drawing edits, validation) with its layer-J tests, and the clauses still marked Outline.
 
 

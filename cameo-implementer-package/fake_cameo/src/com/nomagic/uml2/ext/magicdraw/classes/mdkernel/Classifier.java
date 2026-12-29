@@ -6,4 +6,8 @@ public interface Classifier extends Namespace, Type {
     java.util.Collection<Generalization> getGeneralization();
 
     java.util.Collection<Generalization> get_generalizationOfGeneral();
+
+    boolean isAbstract();
+
+    void setAbstract(boolean value);
 }

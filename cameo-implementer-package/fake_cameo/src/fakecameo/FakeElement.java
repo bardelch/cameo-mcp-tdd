@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EClass;
 
 /** The state behind one element. The element itself is a proxy for its UML interface. */
@@ -23,8 +24,10 @@ final class FakeElement implements InvocationHandler {
     final boolean named;
     final List<FakeElement> children = new ArrayList<>();
     final List<FakeElement> stereotypes = new ArrayList<>();
-    /** What this element points at, by role: source, target, memberEnd, role, type, event, annotated. */
+    /** What this element points at, by role: source, target, memberEnd, role, type, event, annotated, guard and so on. */
     final Map<String, List<FakeElement>> links = new LinkedHashMap<>();
+    /** Its other attributes, those that were set: value, derived, abstract, the texts of a behavior and so on. */
+    final Map<String, Object> values = new LinkedHashMap<>();
     AggregationKind aggregation = AggregationKindEnum.NONE;              // P-REL-001
     String body;                                                        // a Comment's text
     String name = "";                                                   // CL-ELM-001 B8: never null
@@ -83,7 +86,7 @@ final class FakeElement implements InvocationHandler {
             case "getID":
                 return id;
             case "eClass":
-                return (EClass) () -> kind;
+                return new Metaclass(self.getClass().getInterfaces()[0]);
             case "isEditable":
                 return !attached;
             case "setName":
@@ -107,9 +110,29 @@ final class FakeElement implements InvocationHandler {
             case "setKind":
                 World.setKind(this, (PseudostateKind) args[0]);
                 return null;
+            case "setAppliedProfile":
+                World.setLink(this, "target", (Element) args[0]);
+                return null;
+            case "setApplyingPackage":
+                World.setLink(this, "source", (Element) args[0]);
+                return null;
+            case "setSource", "setTarget", "setEvent", "setSignal", "setBehavior", "setRepresents":
+                World.setLink(this, property(method), (Element) args[0]);
+                return null;
+            case "setGuard", "setEffect", "setEntry", "setDoActivity", "setExit", "setSpecification", "setChangeExpression", "setWhen", "setExpr":
+                Details.setPart(this, property(method), (Element) args[0]);
+                return null;
+            case "setValue", "setReadOnly", "setDerived", "setConjugated", "setAbstract", "setRelative":
+                Details.set(this, property(method), args[0]);
+                return null;
             default:
                 return read(method.getName());
         }
+    }
+
+    /** setDoActivity: doActivity. */
+    private static String property(Method setter) {
+        return Character.toLowerCase(setter.getName().charAt(3)) + setter.getName().substring(4);
     }
 
     private Object read(String method) {
@@ -134,7 +157,36 @@ final class FakeElement implements InvocationHandler {
                     return regions;
                 }
                 case "getBody":
-                    return body;
+                    return kind.startsWith("Opaque") ? Details.texts(this, "body") : body;
+                case "getLanguage":
+                    return Details.texts(this, "language");
+                case "getLower":
+                    return Details.bound(this, "lowerValue");
+                case "getUpper":
+                    return Details.bound(this, "upperValue");
+                case "isReadOnly", "isDerived", "isConjugated", "isAbstract", "isRelative":
+                    return values.getOrDefault(Character.toLowerCase(method.charAt(2)) + method.substring(3), false);
+                case "getValue": {
+                    if (!kind.endsWith("TaggedValue")) {
+                        return values.getOrDefault("value", kind.equals("LiteralString") ? null : (Object) 0);
+                    }
+                    List<Object> held = new ArrayList<>((List<?>) values.getOrDefault("value", List.of()));
+                    held.addAll(selves(linked("value")));
+                    return held;
+                }
+                case "getOwnedLiteral":
+                    return selves(children.stream().filter(c -> c.kind.equals("EnumerationLiteral")).toList());
+                case "getSubject":
+                    return Details.references(this, "subject");
+                case "getProfileApplication":
+                    return selves(children.stream().filter(c -> c.kind.equals("ProfileApplication")).toList());
+                case "getAppliedProfile":
+                    return one("target");
+                case "getApplyingPackage":
+                    return one("source");
+                case "getSpecification", "getGuard", "getEffect", "getEntry", "getDoActivity", "getExit", "getSignal", "getChangeExpression",
+                        "getWhen", "getExpr", "getBehavior", "getRepresents":
+                    return one(Character.toLowerCase(method.charAt(3)) + method.substring(4));
                 case "getAnnotatedElement":                             // P-ELM-022
                     return selves(linked("annotated"));
                 case "get_directedRelationshipOfSource":                // P-REL-006, and so on to getOutgoing
@@ -156,9 +208,9 @@ final class FakeElement implements InvocationHandler {
                 case "getSpecific":
                     return one("source");
                 case "getSource":
-                    return selves(linked("source"));
+                    return kind.equals("Transition") ? one("source") : selves(linked("source"));
                 case "getTarget":
-                    return selves(linked("target"));
+                    return kind.equals("Transition") ? one("target") : selves(linked("target"));
                 case "getGeneralization":
                     return pointing("source", "Generalization");
                 case "get_generalizationOfGeneral":
@@ -199,5 +251,33 @@ final class FakeElement implements InvocationHandler {
                     throw World.notModeled(kind + "." + method + "()");
             }
         }
+    }
+
+    /** The fake's interfaces extend each other as Cameo's do, as far as they are here. */
+    private record Metaclass(Class<?> type) implements EClass {
+        @Override
+        public String getName() {
+            return type.getSimpleName();
+        }
+
+        @Override
+        public EList<EClass> getEAllSuperTypes() {
+            Supers all = new Supers();
+            collect(type, all);
+            return all;
+        }
+
+        private static void collect(Class<?> type, Supers into) {
+            for (Class<?> above : type.getInterfaces()) {
+                if (into.stream().noneMatch(e -> e.getName().equals(above.getSimpleName()))) {
+                    into.add(new Metaclass(above));
+                    collect(above, into);
+                }
+            }
+        }
+    }
+
+    private static final class Supers extends ArrayList<EClass> implements EList<EClass> {
+        private static final long serialVersionUID = 1L;
     }
 }

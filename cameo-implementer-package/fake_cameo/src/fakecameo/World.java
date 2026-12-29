@@ -1,6 +1,7 @@
 package fakecameo;
 
 import com.nomagic.magicdraw.core.Project;
+import com.nomagic.magicdraw.core.project.ProjectDescriptor;
 import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
 import com.nomagic.magicdraw.uml.BaseElement;
 import com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement;
@@ -13,11 +14,16 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Enumeration;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.EnumerationLiteral;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PrimitiveType;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Extension;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.ExtensionEnd;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind;
@@ -37,6 +43,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import javax.swing.SwingUtilities;
@@ -54,6 +62,7 @@ public final class World {
     private static FakeElement root;
     static final String[] DIRECTED = {"Generalization", "Abstraction", "Dependency", "PackageImport", "ProfileApplication"};
     static final String[] EDGES = {"ControlFlow", "ObjectFlow", "Transition"};
+    private static final List<String> PACKAGES = List.of("Package", "Profile", "Model");
     private static final Map<String, FakeElement> BY_ID = new LinkedHashMap<>();
     private static final Map<String, Boolean> PARENT_RULES = loadRules();
     private static int nextId = 1;
@@ -66,6 +75,11 @@ public final class World {
     private static final Map<FakeElement, View> DRAWINGS = new LinkedHashMap<>();
     private static View active;                  // the diagram in front
     private static boolean cancelling;
+    private static int requirements;             // the counter behind their Ids
+    private static boolean unsaved;
+    private static boolean remote;
+    private static String failSave;              // the next save: "false" or "throws"
+    private static final List<Object> SAVES = new ArrayList<>();
     private static String failDraw;              // the next shape or path: "null" or "vanishes"
 
     private static int failAt;                   // the n-th edit from now throws; 0 is off
@@ -85,6 +99,7 @@ public final class World {
         final List<Runnable> undo = new ArrayList<>();
         final Set<FakeElement> removed = new HashSet<>();
         final Set<View> vanishing = new HashSet<>();
+        final Map<FakeElement, FakeElement> newRequirements = new LinkedHashMap<>();
         int edits;
         int editsOffEdt;
         String outcome = "open";
@@ -104,8 +119,25 @@ public final class World {
             BY_ID.put(root.id, root);
             FakeElement standard = attach(Package.class, "UML Standard Profile", root);           // P-ENV-002
             FakeElement validation = attach(Profile.class, "Validation Profile", standard);        // P-VAL-003
-            for (String name : new String[] {"validationSuite", "activeValidationSuite", "systemValidationSuite", "validationRule"}) {
+            for (String name : new String[] {"validationSuite", "activeValidationSuite", "systemValidationSuite", "validationRule",
+                                             "ValidationBasedMetricDefinition"}) {
                 attach(Stereotype.class, name, validation);
+            }
+            FakeElement magic = attach(Profile.class, "MagicDraw Profile", standard);              // P-VAL-005
+            attach(Package.class, "DSL Customization", magic);
+            FakeElement rule = attach(Stereotype.class, "rule", magic);
+            for (String name : new String[] {"searchRule", "adornmentRule"}) {
+                Relations.generalize(attach(Stereotype.class, name, magic), rule);
+            }
+            FakeElement metamodel = attach(Package.class, "UML2 Metamodel", standard);             // P-STR-004
+            FakeElement primitives = attach(Package.class, "PrimitiveTypes", metamodel);
+            for (String name : new String[] {"Boolean", "Integer", "Real", "String"}) {
+                attach(PrimitiveType.class, name, primitives);
+            }
+            Set<String> metaclasses = new TreeSet<>(List.of("InstanceSpecification", "NamedElement"));
+            PARENT_RULES.keySet().forEach(pair -> metaclasses.addAll(List.of(pair.split(" "))));
+            for (String name : metaclasses) {                                                     // P-STR-002
+                attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, name, metamodel);
             }
             if (sysml) {                                                                          // P-ELM-004
                 for (String name : new String[] {"Requirements", "SysML", "ViewsViewpoints"}) {
@@ -115,7 +147,7 @@ public final class World {
                 attach(Stereotype.class, "PartProperty", childOf(root, "MD Customization for SysML"));
                 FakeElement profile = attach(Profile.class, "SysML", root);
                 String[][] owned = {{"Blocks", "Block", "ValueType"}, {"ConstraintBlocks", "ConstraintBlock"},
-                                    {"Ports&Flows", "InterfaceBlock", "FlowProperty"}, {"Requirements", "Requirement"}};
+                                    {"Ports&Flows", "InterfaceBlock", "FlowProperty"}, {"Requirements", "Requirement", "AbstractRequirement"}};
                 for (String[] names : owned) {
                     FakeElement pkg = attach(Package.class, names[0], profile);
                     for (int i = 1; i < names.length; i++) {
@@ -123,8 +155,68 @@ public final class World {
                     }
                 }
             }
+            if (sysml) {
+                plantTags();
+            }
             project = new Project(sysml ? "sysml-project" : "uml-project", fileName);
         }
+    }
+
+    /** The tags of SysML's stereotypes, and what each stereotype extends and specializes (P-STR-001, P-STR-004). */
+    private static void plantTags() {
+        FakeElement direction = plant(Enumeration.class, "FlowDirectionKind", find("FlowProperty", "SysML").owner);
+        for (String literal : new String[] {"in", "inout", "out"}) {
+            plant(EnumerationLiteral.class, literal, direction);
+        }
+        String[][] bases = {{"Block", "Class"}, {"FlowProperty", "Property"}, {"AbstractRequirement", "NamedElement"}, {"Requirement", "Class"},
+                            {"ValueType", "DataType"}};
+        for (String[] base : bases) {
+            FakeElement s = find(base[0], "SysML");
+            FakeElement extension = plant(Extension.class, "", s.owner);
+            Tags.extend(s, metaclass(base[1]), plant(Property.class, "", s), extension, plant(ExtensionEnd.class, "", extension));
+        }
+        tag("Block", "isEncapsulated", primitive("Boolean"));
+        tag("FlowProperty", "direction", direction);
+        tag("AbstractRequirement", "Id", primitive("String"));
+        tag("AbstractRequirement", "Text", primitive("String"));
+        for (String computed : new String[] {"Derived", "DerivedFrom", "Master", "RefinedBy", "SatisfiedBy", "TracedTo", "VerifiedBy"}) {
+            tag("AbstractRequirement", computed, metaclass("NamedElement")).values.put("derived", true);
+        }
+        tag("ValueType", "quantityKind", metaclass("InstanceSpecification"));
+        tag("ValueType", "unit", metaclass("InstanceSpecification"));
+        Relations.generalize(find("ConstraintBlock", "SysML"), find("Block", "SysML"));
+        Relations.generalize(find("InterfaceBlock", "SysML"), find("Block", "SysML"));
+        Relations.generalize(find("Requirement", "SysML"), find("AbstractRequirement", "SysML"));
+        attachAll(childOf(root, "SysML"));
+    }
+
+    private static void attachAll(FakeElement e) {
+        e.attached = true;
+        e.children.forEach(World::attachAll);
+    }
+
+    private static FakeElement tag(String stereotype, String name, FakeElement type) {
+        FakeElement tag = plant(Property.class, name, find(stereotype, "SysML"));
+        tag.link("type", type);
+        return tag;
+    }
+
+    private static FakeElement metamodel() {
+        return childOf(childOf(root, "UML Standard Profile"), "UML2 Metamodel");
+    }
+
+    static FakeElement primitive(String name) {
+        return childOf(childOf(metamodel(), "PrimitiveTypes"), name);
+    }
+
+    /** The metaclass of this name, or null. */
+    static FakeElement metaclass(String name) {
+        return metamodel().children.stream().filter(c -> c.kind.equals("Class") && c.name.equals(name)).findFirst().orElse(null);
+    }
+
+    /** Every element in the model. */
+    static List<FakeElement> everything() {
+        return BY_ID.values().stream().filter(World::inModel).toList();
     }
 
     /**
@@ -199,6 +291,20 @@ public final class World {
         }
     }
 
+    /** A state machine as somebody could have made it by hand, in a package "Handmade". See the README. */
+    static void plantMachine() {
+        synchronized (LOCK) {
+            Relations.plantMachine(plant(Package.class, "Handmade", root));
+        }
+    }
+
+    /** A profile "Labels" of the user's own, whose stereotypes have a tag of every kind. See the README. */
+    static void plantLabels() {
+        synchronized (LOCK) {
+            Relations.plantLabels(plant(Package.class, "Labelled", root));
+        }
+    }
+
     private static FakeElement childOf(FakeElement in, String childName) {
         return in.children.stream().filter(c -> c.name.equals(childName)).findFirst().orElseThrow();
     }
@@ -234,6 +340,69 @@ public final class World {
         }
     }
 
+    private record Descriptor(Project of) implements ProjectDescriptor {
+    }
+
+    public static ProjectDescriptor descriptor(Project of) {
+        return new Descriptor(of);
+    }
+
+    public static boolean isDirty(Project of) {
+        synchronized (LOCK) {
+            mustBeOpen(of);
+            return unsaved;
+        }
+    }
+
+    public static boolean isRemote(Project of) {
+        synchronized (LOCK) {
+            mustBeOpen(of);
+            return remote;
+        }
+    }
+
+    /** Assumed from the vendor's Javadoc; P-PRJ-002 is to show it. It writes no file. */
+    public static boolean save(ProjectDescriptor descriptor, boolean silent) {
+        synchronized (LOCK) {
+            if (!(descriptor instanceof Descriptor) || ((Descriptor) descriptor).of() != project) {
+                throw notModeled("saving anything but the open project");
+            }
+            if (!silent || remote || project.getFileName() == null || project.getFileName().equals(project.getName())) {
+                throw notModeled("a save that could show a dialog, or of a project without a file of its own");
+            }
+            if (session != null || !SwingUtilities.isEventDispatchThread()) {
+                throw notModeled("a save while a session is open, or on another thread than the user interface's");
+            }
+            String how = failSave;
+            failSave = null;
+            SAVES.add(how == null ? "saved" : how);
+            if ("throws".equals(how)) {
+                throw new IllegalStateException("fake Cameo: this save was told to fail");
+            }
+            unsaved = unsaved && how != null;
+            return how == null;
+        }
+    }
+
+    static void failSave(String how) {
+        synchronized (LOCK) {
+            failSave = how;
+        }
+    }
+
+    /** As the vendor documents it: without a file, getFileName() gives the project's name. */
+    static void loseFile() {
+        synchronized (LOCK) {
+            project = new Project(project.getName(), project.getName());
+        }
+    }
+
+    static void makeRemote() {
+        synchronized (LOCK) {
+            remote = true;
+        }
+    }
+
     public static Package root() {
         return (Package) root.self;
     }
@@ -259,7 +428,7 @@ public final class World {
         return FakeElement.of(element).attached;
     }
 
-    private static boolean inModel(FakeElement e) {
+    static boolean inModel(FakeElement e) {
         while (e.owner != null) {
             e = e.owner;
         }
@@ -296,6 +465,7 @@ public final class World {
                 revert(end(of, "cancelled").undo);
             } else {
                 HISTORY.push(end(of, "closed").undo);
+                unsaved = true;
             }
             if (failure != null) {
                 throw new IllegalStateException("fake Cameo: this close was told to fail");
@@ -327,6 +497,7 @@ public final class World {
             }
             List<FakeElement> ends = e.linked("memberEnd");
             if (e.kind.equals("Generalization") && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
+                    || List.of("Transition", "ProfileApplication").contains(e.kind) && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
                     || e.kind.equals("Association") && (ends.size() != 2 || ends.stream().anyMatch(end -> end.linked("type").isEmpty()))) {
                 throw notModeled("closing a session that leaves a " + e.kind + " with an open end");
             }
@@ -337,6 +508,11 @@ public final class World {
                 did(() -> e.stereotypes.remove(part));
             }
         }
+        session.newRequirements.forEach((e, requirement) -> {
+            if (inModel(e)) {
+                Tags.number(e, requirement, ++requirements);              // P-STR-003
+            }
+        });
         for (View drawing : drawings()) {
             for (View lost : orphans(drawing, session.removed)) {         // P-DGM-004, P-REL-009: not before the session closes
                 eraseNow(lost);
@@ -391,6 +567,7 @@ public final class World {
                 throw notModeled("undo with nothing to undo");
             }
             revert(HISTORY.pop());
+            unsaved = true;
         }
     }
 
@@ -409,7 +586,7 @@ public final class World {
     // ------------------------------------------------------------------------------------------------ edits
 
     /** Every change of the model comes through here first: it is counted, and it is where a test can hold or break it. */
-    private static void beforeEdit(String what) {
+    static void beforeEdit(String what) {
         CountDownLatch wait = null;
         synchronized (LOCK) {
             if (session == null) {
@@ -432,7 +609,7 @@ public final class World {
         }
     }
 
-    private static void did(Runnable undo) {
+    static void did(Runnable undo) {
         session.undo.add(undo);
     }
 
@@ -448,7 +625,7 @@ public final class World {
                     plant(PackageImport.class, "", e);
                     break;
                 case "Constraint":
-                    plant(OpaqueExpression.class, "", e);
+                    e.link("specification", plant(OpaqueExpression.class, "", e));
                     break;
                 case "Association":                                       // P-REL-001: two ends, both its own
                     e.link("memberEnd", plant(Property.class, "", e), plant(Property.class, "", e));
@@ -465,7 +642,7 @@ public final class World {
         return id;
     }
 
-    private static FakeElement newElement(Class<? extends Element> type) {
+    static FakeElement newElement(Class<? extends Element> type) {
         String id = newId();
         FakeElement e = new FakeElement(type, id);
         BY_ID.put(id, e);
@@ -552,10 +729,28 @@ public final class World {
         }
     }
 
-    /** P-REL-001: a Generalization in its specific element, an Association in a package. Nothing else was tried. */
+    /** P-REL-001, P-STR-002, P-STM-001: where the probes put relationships, triggers and events. */
     private static boolean relationshipFits(FakeElement e, FakeElement p) {
         return e.kind.equals("Generalization") && e.linked("source").contains(p)
-                || e.kind.equals("Association") && List.of("Package", "Profile", "Model").contains(p.kind);
+                || List.of("Association", "SignalEvent", "ChangeEvent", "TimeEvent").contains(e.kind) && PACKAGES.contains(p.kind)
+                || e.kind.equals("ProfileApplication") && PACKAGES.contains(p.kind) && e.linked("source").contains(p)
+                || e.kind.equals("Transition") && p.kind.equals("Region") || e.kind.equals("Trigger") && p.kind.equals("Transition");
+    }
+
+    /** Puts a new element into the model without the checks of addElement: for what Cameo does itself. */
+    static void attachTo(FakeElement e, FakeElement p, int index) {
+        e.owner = p;
+        p.children.add(index, e);
+        did(() -> {
+            p.children.remove(e);
+            e.owner = null;
+        });
+    }
+
+    /** Takes a part out of the model that something else replaces. */
+    static void discard(FakeElement e) {
+        session.removed.add(e);
+        detach(e);
     }
 
     /** As documented, moveElement refuses a second child of the same type and name. For addElement nothing says so. */
@@ -604,17 +799,29 @@ public final class World {
             }
             Set<FakeElement> gone = Deletion.of(e);
             session.removed.addAll(gone);
-            for (FakeElement typed : List.copyOf(BY_ID.values())) {       // P-ELM-018: it stays and has no type
-                List<FakeElement> type = typed.linked("type");
-                if (!gone.contains(typed) && !type.isEmpty() && gone.contains(type.get(0))) {
-                    typed.links.remove("type");
-                    did(() -> typed.links.put("type", type));
+            for (FakeElement other : everything()) {
+                if (!gone.contains(other)) {
+                    unlink(other, gone);
                 }
             }
             for (FakeElement one : gone) {
                 if (!gone.contains(one.owner)) {
                     detach(one);
                 }
+            }
+        }
+    }
+
+    /** P-ELM-018: what was typed by a deleted element stays, without a type. P-STM-002: so does the event of a deleted Signal. */
+    private static void unlink(FakeElement e, Set<FakeElement> gone) {
+        for (String role : List.copyOf(e.links.keySet())) {
+            List<FakeElement> before = e.links.get(role);
+            if (before.stream().anyMatch(gone::contains)) {
+                if (List.of("behavior", "represents", "subject", "value", "tag").contains(role)) {
+                    throw notModeled("deleting an element that a " + e.kind + " refers to as its " + role + " (not probed)");
+                }
+                e.links.put(role, new ArrayList<>(before.stream().filter(to -> !gone.contains(to)).toList()));
+                did(() -> e.links.put(role, before));
             }
         }
     }
@@ -641,7 +848,7 @@ public final class World {
         return found;
     }
 
-    private static void mustBeOurs(FakeElement e, String what) {
+    static void mustBeOurs(FakeElement e, String what) {
         if (e.attached) {
             throw notModeled(what + " of a used profile");
         }
@@ -1027,11 +1234,10 @@ public final class World {
                 throw notModeled("applying a stereotype twice");
             }
             e.stereotypes.add(s);
-            FakeElement tag = s.name.equals("Requirement") ? plant(StringTaggedValue.class, "", e) : null;   // P-ELM-015
-            did(() -> {
-                e.stereotypes.remove(s);
-                e.children.remove(tag);
-            });
+            if (s == find("Requirement", "SysML")) {
+                session.newRequirements.put(e, s);                        // P-ELM-015: it gets a tagged value, its Id
+            }
+            did(() -> e.stereotypes.remove(s));
         }
     }
 
@@ -1128,6 +1334,8 @@ public final class World {
                 list(root, elements);
             }
             state.put("elements", elements);
+            state.put("unsaved", unsaved);
+            state.put("saves", new ArrayList<>(SAVES));
             state.put("active_diagram", active == null ? null : active.element.id);
             List<Object> diagrams = new ArrayList<>();
             for (View drawing : drawings()) {
@@ -1172,6 +1380,18 @@ public final class World {
         }
         if (e.kind.equals("Pseudostate")) {
             one.put("pseudostate_kind", e.pseudostateKind.toString());
+        }
+        if (!e.values.isEmpty()) {
+            one.put("values", new TreeMap<>(e.values));
+        }
+        Map<String, Object> refers = new TreeMap<>();
+        e.links.forEach((role, to) -> {
+            if (!to.isEmpty()) {
+                refers.put(role, to.stream().map(t -> (Object) t.id).toList());
+            }
+        });
+        if (!refers.isEmpty()) {
+            one.put("refers", refers);
         }
         into.add(one);
         e.children.forEach(c -> list(c, into));

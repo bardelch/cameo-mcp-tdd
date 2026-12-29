@@ -20,10 +20,12 @@ from urllib.parse import quote
 
 from conformance import client
 from conformance.base import ConformanceCase, declared_api
+from contract_constants import SWITCH_PROPERTY, SWITCHES
 from fake_cameo.build import build
 from fake_cameo.cameo import FakeCameo
 
 ELEMENTS = "/api/v1/elements"
+SWITCHED_ON = tuple(f"-D{SWITCH_PROPERTY}{name}=true" for name in SWITCHES)       # G-025
 PATIENCE_S = 60        # for a request that a test holds up on purpose
 _jar: Optional[str] = None
 
@@ -154,3 +156,43 @@ class PluginCase(ConformanceCase):
 
     def names(self, state: Dict[str, Any]) -> list:
         return [e["name"] for e in state["elements"]]
+
+    def leaves_nothing(self, ask, least_steps: int, sessions: int = 1):
+        """G-006: the request fails at each of its changes in turn, and then at closing each of
+        its sessions. Afterwards it still works."""
+        cameo = self.cameo
+        before = cameo.state()
+        for step in range(1, 60):
+            cameo.command("fail-edit", step)
+            reply = ask()
+            after = cameo.command("fail-edit", 0)
+            if reply.status == 200:
+                self.assertGreater(step, least_steps, "it takes more changes than that")
+                cameo.command("undo")
+                while cameo.state()["undo_steps"] > before["undo_steps"]:
+                    cameo.command("undo")
+                break
+            with self.subTest(step=step):
+                self.assert_error(reply, "INTERNAL_ERROR")
+                self.assert_untouched(before, after)
+        for how in ("open", "closed", "rolled-back"):
+            for session in range(1, sessions + 1):
+                with self.subTest(close=how, session=session):
+                    before = cameo.state()
+                    cameo.command("fail-close", how, session)
+                    self.assert_error(ask(), "INTERNAL_ERROR")
+                    self.assert_untouched(before, cameo.state())
+        return self.assert_ok(ask())
+
+    def new_sessions(self, before: Dict[str, Any], after: Dict[str, Any]) -> list:
+        return [(s["outcome"], s["all_on_edt"]) for s in after["sessions"][len(before["sessions"]):]]
+
+    def assert_one_step(self, before: Dict[str, Any], sessions: int = 1) -> Dict[str, Any]:
+        """G-004: so many closed sessions on the user interface thread, each an undo step, and undoing them restores all."""
+        after = self.cameo.state()
+        self.assertEqual(self.new_sessions(before, after), [("closed", True)] * sessions)
+        self.assertEqual(after["undo_steps"], before["undo_steps"] + sessions)
+        for _ in range(sessions):
+            undone = self.cameo.command("undo")
+        self.assertEqual(undone["elements"], before["elements"])
+        return after
