@@ -85,13 +85,16 @@ FIXTURES = [
      ("POST", E + "/query", {"parent_id": "<PKG>", "type": "Class", "name": "B"})),
     ("F-ELM-003-a", "CL-ELM-003", "sysml-project", TREE, ("POST", E + "/<PKG>/delete", {})),
     ("F-ELM-003-b", "CL-ELM-003", "sysml-project", TREE,
-     ("POST", E + "/<PKG>/delete", {"allow_write": True})),
+     ("POST", E + "/<PKG>/delete", {"allow_write": True, "preview_token": "<PREVIEW>"})),
     ("F-ELM-003-c", "CL-ELM-003", "sysml-project", [],
-     ("POST", E + "/<ROOT>/delete", {"allow_write": True})),
+     ("POST", E + "/<ROOT>/delete", {"allow_write": True, "preview_token": "any"})),
     ("F-ELM-003-d", "CL-ELM-003", "sysml-project", [],
      ("POST", E + "/missing-id/delete", {"allow_write": "true"})),
     ("F-ELM-003-e", "CL-ELM-003", "sysml-project", TREE,
-     ("POST", E + "/<PKG>/delete", {"allow_write": True, "project_id": "another-project"})),
+     ("POST", E + "/<PKG>/delete", {"allow_write": True, "preview_token": "<PREVIEW>", "project_id": "another-project"})),
+    ("F-ELM-003-f", "CL-ELM-003", "sysml-project", TREE,
+     ("POST", E + "/<PKG>/delete", {"allow_write": True, "preview_token": "of-an-older-preview"})),
+    ("F-ELM-003-g", "CL-ELM-003", "sysml-project", TREE, ("POST", E + "/<PKG>/delete", {"allow_write": True})),
     ("F-REL-001-a", "CL-REL-001", "sysml-project", TREE, ("POST", R, GEN[3])),
     ("F-REL-001-b", "CL-REL-001", "sysml-project", TREE,
      ("POST", R, {"type": "Composition", "source_id": "<A>", "target_id": "<B>", "part_name": "b"})),
@@ -171,6 +174,8 @@ def _scrub(body: Any) -> Any:
         for field in ("shapes", "paths"):        # sorted by ID, and the fake's IDs are random: use the placeholders
             if isinstance(data.get(field), list):
                 data[field].sort(key=lambda item: item["id"])
+        if "preview_token" in data:
+            data["preview_token"] = "<PREVIEW>"
         if "removed_ids" in data:
             data["removed_ids"].sort()
         if data.get("format") == "png":
@@ -199,6 +204,11 @@ def _build_one(scenario: str, setup: List[tuple], request: tuple, api_version: i
             tokens[token] = reply.body["data"]["id"]
             given.append({"as": token, "request": {"method": method, "path": path, "body": body}})
         method, path, body = request
+        if body and body.get("preview_token") == "<PREVIEW>":
+            preview = _meant(method, path, {})
+            reply = client.request(fake.url, method, _replace(path, tokens), json_body=_replace(preview, tokens))
+            tokens["<PREVIEW>"] = reply.body["data"]["preview_token"]
+            given.append({"as": "<PREVIEW>", "request": {"method": method, "path": path, "body": preview}})
         body = _meant(method, path, body)
         real_path = _replace(path, tokens)
         real_body = _replace(body, tokens) if body is not None else None
@@ -239,7 +249,7 @@ def build_all() -> Dict[str, Dict[str, Any]]:
             "provenance": ("Produced by fake_plugin from the DECISION-level contract; illustrative until "
                            "replaced by live captures (contract section 2.1)."),
             "placeholders": ("<PROJECT>, <ROOT>, <PKG>, <A>, <B>" + (CLAUSES_BY_API[api_of(clause)][1] if api_of(clause) > 1 else "") + " are IDs created by the 'given' steps; <NEW:n> is an ID "
-                             "first seen in the response; <CURSOR> is an opaque cursor."),
+                             "first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token."),
             "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
             "fixtures": [],
         })

@@ -153,6 +153,7 @@ class ToolSurfaceTests(ServerCase):
         for args, body in [({"id": "e1"}, {}), ({"id": "e1", "project_id": "one"}, {"project_id": "one"}),
                            ({"id": "e1", "allow_write": True}, {"allow_write": True}),
                            ({"id": "e1", "allow_write": "true"}, {"allow_write": "true"}),
+                           ({"id": "e1", "allow_write": True, "preview_token": "t"}, {"allow_write": True, "preview_token": "t"}),
                            ({"id": "e1", "allow_write": None}, {"allow_write": None})]:
             with self.subTest(args=args):
                 del stub.seen[:]
@@ -214,7 +215,10 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual(page, {"items": [{**block, "child_count": 0}], "next_cursor": None})
         preview = self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": pkg["id"], **meant}))
         self.assertEqual((preview["preview"], preview["count"]), (True, 2))
-        commit = self.assert_tool_ok(client.call_tool("cameo_delete_element", {"id": pkg["id"], "allow_write": True, **meant}))
+        self.assert_tool_error(client.call_tool("cameo_delete_element", {"id": pkg["id"], "allow_write": True, **meant}),
+                               "INVALID_REQUEST", {"field": "preview_token", "reason": "missing"})
+        commit = self.assert_tool_ok(client.call_tool("cameo_delete_element", {
+            "id": pkg["id"], "allow_write": True, "preview_token": preview["preview_token"], **meant}))
         self.assertEqual(commit, {"preview": False, "deleted_count": 2})
         for gone in (pkg["id"], block["id"]):
             self.assert_tool_error(client.call_tool("cameo_get_element", {"id": gone}), "ELEMENT_NOT_FOUND", {"id": gone})
@@ -321,7 +325,7 @@ class ToolSurfaceTests(ServerCase):
                          {**dgm, "shapes": by_id(shapes), "paths": by_id(paths)})
         self.assert_tool_error(client.call_tool("cameo_add_to_diagram", {"diagram_id": dgm["id"], "element_id": car, "x": 0, "y": 0, **call.meant}),
                                "ALREADY_ON_DIAGRAM", {"element_id": car, "presentation_id": shapes[1]["id"]})
-        call("cameo_delete_element", id=pkg, allow_write=True)
+        call("cameo_delete_element", id=pkg, allow_write=True, preview_token=call("cameo_delete_element", id=pkg)["preview_token"])
         self.assert_tool_error(client.call_tool("cameo_get_diagram", {"diagram_id": dgm["id"]}), "DIAGRAM_NOT_FOUND",
                                {"id": dgm["id"]})
 

@@ -100,6 +100,12 @@ public final class Main {
             case "close-session":
                 SwingUtilities.invokeAndWait(() -> SessionManager.getInstance().closeSession(World.project()));
                 break;
+            case "rename":                               // by the user; also while the thread is held
+                World.rename(command[1], command[2]);
+                break;
+            case "move":
+                World.move(command[1], command[2]);
+                break;
             case "switch-project":                       // to another project with the same IDs, and back; also while the thread is held
                 World.switchProject();
                 break;

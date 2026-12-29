@@ -405,11 +405,15 @@ final class Elements {
 
     // ---- deleting
     Object delete(String id, byte[] raw) throws Exception {
-        Request request = Request.changing(raw, "allow_write");
+        Request request = Request.changing(raw, "allow_write", "preview_token");
         Object allow = request.body.getOrDefault("allow_write", false);
         if (!(allow instanceof Boolean)) {
             throw ApiError.invalid("wrong_type", "allow_write");
         }
+        if (!(Boolean) allow && request.body.containsKey("preview_token")) {
+            throw ApiError.invalid("not_allowed", "preview_token");
+        }
+        String token = request.text("preview_token", (Boolean) allow);
         Project project = request.project();
         Element target = mustFind(project, id);
         if (target == project.getPrimaryModel()) {
@@ -430,16 +434,45 @@ final class Elements {
             data.put("would_delete", doomed.subList(0, Math.min(PREVIEW_LIMIT, doomed.size())));
             data.put("count", doomed.size());
             data.put("truncated", doomed.size() > PREVIEW_LIMIT);
+            data.put("preview_token", token(project, target));
             return data;
         }
+        Runnable asPreviewed = () -> {                                                       // B14
+            if (!token(project, target).equals(token)) {
+                throw new ApiError(409, "PREVIEW_OUTDATED");
+            }
+        };
+        asPreviewed.run();
         if (Faults.on("delete_in_many_sessions")) {
             for (Element child : children(target)) {
                 Writes.run(project, () -> remove(child));
             }
         }
-        Writes.run(project, () -> remove(target));
+        Writes.run(project, Faults.on("preview_compared_too_early") || Faults.on("delete_in_many_sessions") ? () -> { } : asPreviewed,
+                () -> remove(target));
         data.put("deleted_count", doomed.size());
         return data;
+    }
+
+    private static final String KEY = java.util.UUID.randomUUID().toString();
+
+    /** CL-ELM-003 B14: of all that would go, its owner too. */
+    private static String token(Project project, Element target) {
+        List<Object> all = new ArrayList<>(Arrays.asList(KEY, projectId(project)));
+        for (Element e : goesWith(target)) {
+            Map<String, Object> one = entry(e);
+            one.put("owner", Faults.on("preview_ignores_the_owner") || e.getOwner() == null ? null : e.getOwner().getID());
+            if (Faults.on("preview_ignores_names")) {
+                one.remove("name");
+            }
+            all.add(one);
+        }
+        try {
+            return new BigInteger(1, java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(Json.write(all).getBytes(StandardCharsets.UTF_8))).toString(16);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static Object remove(Element e) throws ReadOnlyElementException {

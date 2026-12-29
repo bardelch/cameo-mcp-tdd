@@ -7,8 +7,10 @@ the contract clause it implements. Behaviour the contract still lists as OPEN an
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import re
+import secrets
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
@@ -37,6 +39,7 @@ FAULTS = (
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     "any_content_type", "any_host", "host_by_prefix", "any_size", "declared_size_only", "any_character", "flat_character_check",
     "any_project", "project_id_optional", "any_project_for_previews", "project_id_changes",
+    "preview_token_optional", "preview_token_ignored", "preview_token_counts_only", "preview_token_from_shown",
     # v0.5
     "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
 ) + PHASE2_FAULTS + PHASE3_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS
@@ -72,17 +75,19 @@ def validate_query(raw: bytes) -> Dict[str, Any]:
     return body
 
 
-def validate_delete(raw: bytes, faults: frozenset) -> bool:
-    """CL-ELM-003 B10: object, unknown field, allow_write must be a JSON boolean."""
+def validate_delete(raw: bytes, faults: frozenset) -> Tuple[bool, Optional[str]]:
+    """CL-ELM-003 B10: object, unknown field, allow_write must be a JSON boolean, preview_token with a commit and only then."""
     body = _json_object(raw, DELETE_FIELDS)
-    if "allow_write" not in body:
-        return False
-    value = body["allow_write"]
+    value = body.get("allow_write", False)
     if "truthy_allow_write" in faults:
-        return bool(value)
+        value = bool(value)
     if not isinstance(value, bool):
         raise _invalid("wrong_type", "allow_write")
-    return value
+    if value and "preview_token_optional" not in faults:
+        _required_string(body, "preview_token")
+    elif not value and "preview_token" in body:
+        raise _invalid("not_allowed", "preview_token")
+    return value, body.get("preview_token")
 
 
 # ---------------------------------------------------------------- the model
@@ -117,6 +122,7 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
         self.active_diagram_id: Optional[str] = None         # nobody is at the fake's screen
         self.root_id: Optional[str] = None
         self.project_id = _new_id()                          # G-023
+        self.token_key = secrets.token_bytes(32)             # CL-ELM-003 B14
         self.meant_for = threading.local()                   # .project_id: what the request on this thread names
         if self.project_open:
             self.root_id = _new_id()
@@ -311,7 +317,7 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
 
     # -- CL-ELM-003
     def delete_element(self, element_id: str, raw: bytes) -> Tuple[int, Dict[str, Any]]:
-        allow_write = validate_delete(raw, self.faults)               # B10
+        allow_write, token = validate_delete(raw, self.faults)        # B10
         if not allow_write and "any_project_for_previews" in self.faults:
             self.meant_for.project_id = None
         self._require_project()
@@ -322,6 +328,10 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
                 raise ApiError("PROTECTED_ELEMENT", "the root model cannot be deleted", {"id": element_id})
             doomed = self._subtree(element_id)
             doomed += self._doomed_elsewhere(doomed)                  # B3, B9: outside the tree, after it
+            now = self._preview_token(doomed)                         # B14: compared before anything is touched
+            if token is not None and not hmac.compare_digest(token.encode("utf-8"), now.encode("ascii")) \
+                    and "preview_token_ignored" not in self.faults:
+                raise ApiError("PREVIEW_OUTDATED", "this is not what the preview showed; preview again")
             if allow_write or "preview_commits" in self.faults:
                 self._remove(element_id, doomed)
             elif "preview_erases_shapes" in self.faults:              # what cancelling a real deletion does
@@ -331,8 +341,17 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
                            "name": self.elements[i]["name"] if i in self.elements else None}
                           for i in doomed[:PREVIEW_LIMIT]]
                 return _ok({"preview": True, "would_delete": listed, "count": len(doomed),
-                            "truncated": len(doomed) > PREVIEW_LIMIT})
+                            "truncated": len(doomed) > PREVIEW_LIMIT, "preview_token": now})
             return _ok({"preview": False, "deleted_count": len(doomed)})
+
+    def _preview_token(self, doomed: List[str]) -> str:
+        """B14: covers the project and all that would go, also beyond the 500 entries shown."""
+        listed = [[i] + [self.elements[i][k] for k in ("type", "name", "parent_id")] for i in doomed]
+        if "preview_token_counts_only" in self.faults:
+            listed = [doomed[0], len(doomed)]
+        elif "preview_token_from_shown" in self.faults:
+            listed = listed[:PREVIEW_LIMIT]
+        return hmac.new(self.token_key, json.dumps([self.project_id, listed]).encode("utf-8"), "sha256").hexdigest()
 
     def _remove(self, element_id: str, doomed: List[str]) -> None:
         parent_id = self.elements[element_id]["parent_id"]

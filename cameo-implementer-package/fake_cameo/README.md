@@ -48,6 +48,6 @@ of 2024x and are still to be compared. Mind three that surprise: `addElement` re
 stdout; it opens no port of its own. Commands: `state`, `hold-edt`, `hold-edit` (the next change of the model),
 `release`, `fail-edit N` (the N-th change from now throws), `fail-close HOW` (the next close throws and leaves the session
 `open`, `closed` or `rolled-back`; made up, nobody has seen Cameo do it), `sync`, `open-session` and `close-session` (somebody
-else's), `switch-project` (to another project with the same elements and IDs, and back again), `own-stereotype NAME` (one the user made, in a profile of their own), `own-rule` (a Constraint
+else's), `switch-project` (to another project with the same elements and IDs, and back again), `rename ID NAME` and `move ID OWNER-ID` (what a user does, outside any session), `own-stereotype NAME` (one the user made, in a profile of their own), `own-rule` (a Constraint
 whose stereotype specializes `validationRule`), `relations` (a package "Wired" with relationships of every kind), `library`
 (a used package "Library" with two classes that can be related to but not changed), `close-plugin` (calls the plugin's `close()`), `undo`.

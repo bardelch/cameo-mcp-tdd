@@ -110,6 +110,12 @@ class ConformanceHasTeeth(unittest.TestCase):
     def test_truthy_strings_committing_a_delete_is_caught(self):
         self.assert_detected("truthy_allow_write", "uml-project", "t_elm_003_07")
 
+    def test_deleting_what_no_preview_showed_is_caught(self):
+        self.assert_detected("preview_token_optional", "no-project", "t_elm_003_14")
+        self.assert_detected("preview_token_ignored", "uml-project", "t_elm_003_15")
+        self.assert_detected("preview_token_counts_only", "uml-project", "t_elm_003_15")
+        self.assert_detected("preview_token_from_shown", "uml-project", "t_elm_003_06b")
+
     def test_orphaned_children_after_delete_are_caught(self):
         self.assert_detected("delete_keeps_children", "uml-project", "t_elm_003_03")
 

@@ -200,7 +200,8 @@ class Remote(Session):
         finally:
             # Also when a delete went wrong. Nothing else in the project is touched.
             if self.package and self.exists(self.package):
-                self.delete(self.package, {"allow_write": True})
+                token = self.delete(self.package, {})["preview_token"]
+                self.delete(self.package, {"allow_write": True, "preview_token": token})
 
     def probes(self):
         self.confirm_project()

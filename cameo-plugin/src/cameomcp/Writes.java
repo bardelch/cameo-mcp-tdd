@@ -170,9 +170,12 @@ final class Writes {
         };
     }
 
-    static Map<String, Object> delete(String id, String projectId) {
-        Model model = Model.open(projectId);
+    static Map<String, Object> delete(String id, Requests.Delete request) {
+        Model model = Model.open(request.projectId());
         List<Element> plan = Reads.deletable(model, id);
+        if (!PreviewToken.matches(request.previewToken(), model, plan)) {
+            throw ApiError.previewOutdated();
+        }
         Element target = plan.get(0);
         List<String> ids = plan.stream().map(Element::getID).toList();      // a deleted element may not say its ID
         openSession(model, "MCP delete element");

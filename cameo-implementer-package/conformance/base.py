@@ -91,9 +91,13 @@ class ConformanceCase(unittest.TestCase):
         return client.request(target_url(), "POST", path, json_body=self.meant(path, body), raw_body=raw)
 
     def meant(self, path: str, body: Any) -> Any:
-        """G-023: a changing request names the open project. Added here, unless the test names one itself or sends raw bytes."""
+        """G-023: a changing request names the open project, and a delete its preview. Added here, unless the test names one itself or sends raw bytes."""
         if isinstance(body, dict) and "project_id" not in body and names_project("POST", path):
-            return {**body, "project_id": self.project_id()}
+            body = {**body, "project_id": self.project_id()}
+        if isinstance(body, dict) and path.endswith("/delete") and body.get("allow_write") is True and "preview_token" not in body:
+            # CL-ELM-003 B14: a delete repeats what its preview gave. Where the preview is refused, any token will do.
+            preview = self.post(path, {"project_id": body["project_id"]})
+            body = {**body, "preview_token": preview.body["data"]["preview_token"] if preview.status == 200 else "no-preview"}
         return body
 
     def project_id(self) -> str:

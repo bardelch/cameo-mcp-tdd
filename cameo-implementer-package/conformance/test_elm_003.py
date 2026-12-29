@@ -1,4 +1,5 @@
 """CL-ELM-003 Delete element, guarded."""
+import json
 import uuid
 
 from contract_constants import PREVIEW_LIMIT
@@ -28,7 +29,7 @@ class DeleteTests(ConformanceCase):
         pkg, a, a1, b = self.small_tree()
         before = self.query_all(parent_id=pkg)
         data = self.assert_ok(self.delete(pkg))
-        self.assertEqual(set(data), {"preview", "would_delete", "count", "truncated"})
+        self.assertEqual(set(data), {"preview", "would_delete", "count", "truncated", "preview_token"})
         self.assertIs(data["preview"], True)
         self.assertIs(data["truncated"], False)
         self.assertEqual(data["count"], 4)
@@ -86,8 +87,11 @@ class DeleteTests(ConformanceCase):
         preview = self.assert_ok(self.delete(pkg))
         self.assertEqual((preview["count"], len(preview["would_delete"]), preview["truncated"]),
                          (PREVIEW_LIMIT + 2, PREVIEW_LIMIT, True))
+        # B14: the token also covers what the preview does not show.
+        self.create_ok("Class", "one more", pkg)
+        self.assert_outdated(pkg, preview["preview_token"])
         self.assertEqual(self.assert_ok(self.delete(pkg, {"allow_write": True}))["deleted_count"],
-                         PREVIEW_LIMIT + 2)
+                         PREVIEW_LIMIT + 3)
         self.assert_gone(pkg)
 
     @needs()
@@ -104,6 +108,45 @@ class DeleteTests(ConformanceCase):
             with self.subTest(case=label):
                 resp = self.delete("any-id", raw=body) if isinstance(body, bytes) else self.delete("any-id", body)
                 self.assert_error(resp, "INVALID_REQUEST", details=details)
+
+    def assert_outdated(self, element_id, token):
+        self.assert_error(self.delete(element_id, {"allow_write": True, "preview_token": token}), "PREVIEW_OUTDATED", details={})
+        self.assert_ok(self.get_element(element_id))
+
+    @needs()
+    def test_t_elm_003_14_a_commit_needs_the_token_of_a_preview(self):
+        """B10, B14: and a preview takes none."""
+        for sent, field, reason in (({"allow_write": True}, "preview_token", "missing"),
+                                    ({"allow_write": True, "preview_token": None}, "preview_token", "wrong_type"),
+                                    ({"allow_write": True, "preview_token": 7}, "preview_token", "wrong_type"),
+                                    ({"allow_write": True, "preview_token": " "}, "preview_token", "blank"),
+                                    ({"allow_write": "true", "preview_token": 7}, "allow_write", "wrong_type"),
+                                    ({"allow_write": False, "preview_token": "x"}, "preview_token", "not_allowed"),
+                                    ({"preview_token": "x"}, "preview_token", "not_allowed")):
+            with self.subTest(body=sent):
+                raw = json.dumps({"project_id": self.project_id(), **sent}).encode()
+                self.assert_error(self.delete("any-id", raw=raw), "INVALID_REQUEST", details={"field": field, "reason": reason})
+
+    @needs("uml-project", "sysml-project", mutates=True)
+    def test_t_elm_003_15_only_what_was_previewed_is_deleted(self):
+        """B14: anything else in the tree makes the preview outdated, and then nothing goes."""
+        pkg, a, a1, b = self.small_tree()
+        token = lambda element_id: self.assert_ok(self.delete(element_id))["preview_token"]  # noqa: E731
+        first = token(pkg)
+        self.assertIsInstance(first, str)
+        self.assertTrue(first.strip())
+        self.assertEqual(token(pkg), first, "nothing changed, so the token is the same")
+        for wrong in ("made-up", first + "0", "\u00e9", token(a)):
+            with self.subTest(token=wrong):
+                self.assert_outdated(pkg, wrong)
+        self.assert_ok(self.delete(b, {"allow_write": True}))
+        self.assert_outdated(pkg, first)
+        self.create_ok("Class", "b", pkg)                    # as many as before, with the same names, but not the same element
+        self.assert_outdated(pkg, first)
+        self.assertEqual(len(self.query_all(parent_id=pkg)), 2)
+        self.create_ok("Class", "elsewhere", self.fresh_package("other"))
+        self.assertEqual(self.assert_ok(self.delete(pkg, {"allow_write": True, "preview_token": token(pkg)})),
+                         {"preview": False, "deleted_count": 4})
 
     @needs("no-project")
     def test_t_elm_003_08_no_project(self):

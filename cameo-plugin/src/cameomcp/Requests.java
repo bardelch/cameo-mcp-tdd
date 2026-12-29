@@ -15,7 +15,8 @@ final class Requests {
     record Create(String projectId, String type, String name, String parentId) {
     }
 
-    record Delete(String projectId, boolean allowWrite) {
+    /** {@code previewToken} is null for a preview. */
+    record Delete(String projectId, boolean allowWrite, String previewToken) {
     }
 
     record Query(String parentId, String type, String name, String stereotype, int limit, String cursor) {
@@ -145,11 +146,14 @@ final class Requests {
 
     /** Commits only with a JSON true (CL-ELM-003 B10). */
     static Delete delete(byte[] body) {
-        Map<?, ?> map = changing(body, Set.of("project_id", "allow_write"));
+        Map<?, ?> map = changing(body, Set.of("project_id", "allow_write", "preview_token"));
         Object allow = map.containsKey("allow_write") ? map.get("allow_write") : Boolean.FALSE;
         if (!(allow instanceof Boolean allowWrite)) {
             throw ApiError.invalid("allow_write", "wrong_type");
         }
-        return new Delete((String) map.get("project_id"), allowWrite);
+        if (!allowWrite && map.containsKey("preview_token")) {
+            throw ApiError.invalid("preview_token", "not_allowed");
+        }
+        return new Delete((String) map.get("project_id"), allowWrite, allowWrite ? required(map, "preview_token") : null);
     }
 }

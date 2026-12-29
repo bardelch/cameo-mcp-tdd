@@ -121,7 +121,7 @@ ROUTES_V1 = (
 QUERY_FIELDS = ("parent_id", "type", "name", "stereotype", "limit", "cursor")  # CL-ELM-002
 QUERY_LIMIT_DEFAULT = 100
 QUERY_LIMIT_MAX = 500
-DELETE_FIELDS = ("allow_write",)  # CL-ELM-003
+DELETE_FIELDS = ("allow_write", "preview_token")  # CL-ELM-003
 PREVIEW_LIMIT = 500               # CL-ELM-003 B7
 
 # Raised by the Python MCP server, never by the plugin (G-012, CL-MCP-002).
@@ -348,6 +348,7 @@ ERROR_STATUS = {
     "METHOD_NOT_ALLOWED": 405,
     "NO_ACTIVE_PROJECT": 409,
     "PROJECT_CHANGED": 409,                    # G-023
+    "PREVIEW_OUTDATED": 409,                   # CL-ELM-003 B14
     "SESSION_CONFLICT": 409,
     "REQUIRED_PROFILE_MISSING": 422,
     "INVALID_PARENT_FOR_TYPE": 422,
@@ -387,7 +388,7 @@ TOOLS = {
     "cameo_create_element": (REQUEST_FIELDS, ("type", "name", "parent_id"), (("POST", "/api/v1/elements"),), "write"),
     "cameo_get_element": (("id",), ("id",), (("GET", "/api/v1/elements/{id}"),), "read"),
     "cameo_query_elements": (QUERY_FIELDS, ("parent_id",), (("POST", "/api/v1/elements/query"),), "read"),
-    "cameo_delete_element": (("id", "allow_write"), ("id",), (("POST", "/api/v1/elements/{id}/delete"),), "write"),
+    "cameo_delete_element": (("id",) + DELETE_FIELDS, ("id",), (("POST", "/api/v1/elements/{id}/delete"),), "write"),
 }
 # CL-MCP-002 B3: a GET for one of these would hit a literal segment of another route (G-011), so the server
 # answers for the plugin: tool -> (the IDs that cannot exist, the error).

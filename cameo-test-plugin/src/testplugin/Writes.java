@@ -19,12 +19,17 @@ final class Writes {
     }
 
     static <T> T run(Project project, Callable<T> work) throws Exception {
+        return run(project, () -> { }, work);
+    }
+
+    /** The check runs on the same turn as the work, before a session is opened. */
+    static <T> T run(Project project, Runnable check, Callable<T> work) throws Exception {
         if (Faults.on("write_off_edt")) {
-            return inSession(project, work);
+            return inSession(project, check, work);
         }
         AtomicBoolean claimed = new AtomicBoolean();            // whoever claims first decides: the write or the time limit
         CountDownLatch done = new CountDownLatch(1);
-        FutureTask<T> task = new FutureTask<>(() -> inSession(project, work));
+        FutureTask<T> task = new FutureTask<>(() -> inSession(project, check, work));
         SwingUtilities.invokeLater(() -> {
             if (claimed.compareAndSet(false, true) || Faults.on("late_write_still_runs")) {
                 task.run();
@@ -42,10 +47,11 @@ final class Writes {
         }
     }
 
-    private static <T> T inSession(Project project, Callable<T> work) throws Exception {
+    private static <T> T inSession(Project project, Runnable check, Callable<T> work) throws Exception {
         if (com.nomagic.magicdraw.core.Application.getInstance().getProject() != project && !Faults.on("project_checked_too_early")) {
             throw new ApiError(409, "PROJECT_CHANGED");            // G-023: somebody opened another one while this write waited
         }
+        check.run();
         SessionManager sessions = SessionManager.getInstance();
         if (sessions.isSessionCreated(project)) {
             if (Faults.on("cancels_their_session")) {

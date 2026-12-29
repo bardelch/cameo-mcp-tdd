@@ -49,7 +49,7 @@ final class Api {
         add("POST", "/api/v1/elements/{id}/delete", (id, body) -> {
             Requests.Delete request = Requests.delete(body);
             return request.allowWrite()
-                    ? writer.run(() -> Writes.delete(id, request.projectId()))
+                    ? writer.run(() -> Writes.delete(id, request))
                     : reads.preview(id, request.projectId());
         });
     }

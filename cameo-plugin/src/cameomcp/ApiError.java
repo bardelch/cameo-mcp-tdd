@@ -47,6 +47,11 @@ final class ApiError extends RuntimeException {
                 "Another project is open now; read the project and its elements again", Json.object());
     }
 
+    static ApiError previewOutdated() {
+        return new ApiError(409, "PREVIEW_OUTDATED",
+                "The delete would not remove what the preview showed; preview again", Json.object());
+    }
+
     static ApiError sessionConflict() {
         return new ApiError(409, "SESSION_CONFLICT", "A session is already open in Cameo", Json.object());
     }

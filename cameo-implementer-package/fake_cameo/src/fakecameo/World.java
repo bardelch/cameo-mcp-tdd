@@ -121,6 +121,23 @@ public final class World {
         }
     }
 
+    /** What a user does who renames an element. It is in no session here, and in no undo step. */
+    static void rename(String id, String name) {
+        synchronized (LOCK) {
+            BY_ID.get(id).name = name;
+        }
+    }
+
+    /** What a user does who drags an element to another owner. It is in no session here, and in no undo step. */
+    static void move(String id, String ownerId) {
+        synchronized (LOCK) {
+            FakeElement e = BY_ID.get(id);
+            e.owner.children.remove(e);
+            e.owner = BY_ID.get(ownerId);
+            e.owner.children.add(e);
+        }
+    }
+
     private static FakeElement attach(Class<? extends Element> type, String name, FakeElement owner) {
         FakeElement e = plant(type, name, owner);
         e.attached = true;

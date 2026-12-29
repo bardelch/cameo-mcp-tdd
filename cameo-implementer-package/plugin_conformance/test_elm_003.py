@@ -1,4 +1,6 @@
 """CL-ELM-003 Delete element, guarded: sessions, read-only elements and failures."""
+import time
+
 from .base import PluginCase
 
 
@@ -111,6 +113,38 @@ class DeleteTests(PluginCase):
         self.assertEqual([(s["outcome"], s["all_on_edt"]) for s in new], [("closed", True)])
         self.assertNotIn("P", self.names(after))
         self.assertEqual(cameo.command("undo")["elements"], before["elements"])
+
+    def test_t_elm_003_16_changes_by_the_user_outdate_a_preview(self):
+        """B14: a new name, another place, and what goes elsewhere; also while the delete waits for its turn."""
+        cameo = self.launch()
+        state = cameo.command("relations")
+        vehicle, car, wired = (self.named(state, n)["id"] for n in ("Vehicle", "Car", "Wired"))
+        generalization = next(e["id"] for e in state["elements"] if e["owner"] == car)
+        other = self.assert_ok(self.create("Class", "Other"))["id"]
+        path = self.delete_path(vehicle)
+        inside = self.assert_ok(self.create("Class", "Inside", vehicle))["id"]
+        for change in (("rename", inside, "Changed"), ("move", inside, wired), ("move", generalization, other)):
+            for waiting in (False, True):
+                with self.subTest(change=change[0], element=change[1], while_waiting=waiting):
+                    token = self.assert_ok(self.post(path, {}))["preview_token"]
+                    body = {"allow_write": True, "preview_token": token}
+                    old = next(e for e in cameo.state()["elements"] if e["id"] == change[1])
+                    if waiting:
+                        cameo.command("hold-edt")
+                        self.wait_until_held("edt")
+                        pending = self.start(path, body)
+                        time.sleep(1)                      # nothing shows from outside that it has arrived and waits
+                        self.assertFalse(pending.done, "it did not wait for the user interface thread")
+                    before = cameo.command(*change)
+                    if waiting:
+                        cameo.command("release")
+                    reply = pending.result() if waiting else self.post(path, body)
+                    self.assert_error(reply, "PREVIEW_OUTDATED", details={})
+                    after = cameo.command("sync")
+                    self.assert_untouched(before, after)
+                    self.assertEqual(after["sessions"], before["sessions"], "checked before a session is opened")
+                    cameo.command(change[0], change[1], old["name"] if change[0] == "rename" else old["owner"])
+        self.assert_ok(self.post(path, {"allow_write": True}))
 
     def test_t_elm_003_13_a_failed_close_leaves_everything(self):
         """B5, G-006: as for a create (T-ELM-001-23)."""

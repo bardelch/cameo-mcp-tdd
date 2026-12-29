@@ -41,7 +41,7 @@ TOOLS: Dict[str, Tuple[Dict[str, Any], Tuple[str, ...], Tuple[str, str], str]] =
     "cameo_get_element": ({"id": STR}, ("id",), ROUTES[4], "read"),
     "cameo_query_elements": ({"parent_id": STR, "type": STR, "name": STR, "stereotype": STR, "limit": INT,
                               "cursor": {"type": ["string", "null"]}}, ("parent_id",), ROUTES[5], "read"),
-    "cameo_delete_element": ({"id": STR, "allow_write": BOOL}, ("id",), ROUTES[6], "write"),
+    "cameo_delete_element": ({"id": STR, "allow_write": BOOL, "preview_token": STR}, ("id",), ROUTES[6], "write"),
 }
 PHASE2_TOOLS: Dict[str, Any] = {                                              # CL-MCP-002 5.4.6
     "cameo_create_relationship": ({"type": STR, "source_id": STR, "target_id": STR, "part_name": STR},

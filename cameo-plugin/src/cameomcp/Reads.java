@@ -123,7 +123,7 @@ final class Reads {
                         "name", Model.name(element)));
             }
             return Json.object("preview", true, "would_delete", listed, "count", plan.size(),
-                    "truncated", plan.size() > PREVIEW_LIMIT);
+                    "truncated", plan.size() > PREVIEW_LIMIT, "preview_token", PreviewToken.of(model, plan));
         });
     }
 

@@ -161,7 +161,7 @@ class Session:
     def one_delete(self, package, item, label, before, preview):
         names = {i["id"]: f"{i['type']} {i['name'] or '(no name)'}" for i in before}
         announced = {i["id"] for i in preview["would_delete"]}
-        reply = self.delete(item["id"], {"allow_write": True})
+        reply = self.delete(item["id"], {"allow_write": True, "preview_token": preview["preview_token"]})
         gone = set(names) - {i["id"] for i in self.tree(package)}
         gone |= {i for i in announced - set(names) if not self.exists(i)}
         wrong = [f"went without being announced: {names.get(i, i)}" for i in sorted(gone - announced)]

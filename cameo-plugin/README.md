@@ -49,7 +49,7 @@ Close Cameo and delete `plugins\cameo.mcp.bridge`.
 
 From `cameo-implementer-package/`, after `py -m fake_cameo build --out FAKE` and a build of this plugin against the jar in FAKE:
 set `CAMEO_PLUGIN_CLASS=cameomcp.BridgePlugin` and `CAMEO_PLUGIN_CLASSPATH` to this plugin's jar, and run
-`py -m unittest discover -s plugin_conformance -t . -v`. All 30 tests of api_version 1 pass; the later ones are skipped.
+`py -m unittest discover -s plugin_conformance -t . -v`. All 31 tests of api_version 1 pass; the later ones are skipped.
 
 ## Test in a live Cameo
 
@@ -65,4 +65,4 @@ See [LIVE-TEST.md](LIVE-TEST.md).
 Blind build 3 (`review/blind-builds/2026-12-28-phase1-plugin/`), corrected for the contract changes that build led to: the `Host` check
 (G-020), a Comment's text and null names (CL-ELM-001 B8), a counted `deleted_count` (CL-ELM-003 B7), and direct calls
 instead of reflection (CL-ELM-003 B12), so that a call Cameo does not have fails when compiling. Later came a size limit (G-021),
-refused characters (G-022) and the project each write is meant for (G-023).
+refused characters (G-022) the project each write is meant for (G-023) and the token that ties a delete to its preview (CL-ELM-003 B14).

@@ -45,7 +45,7 @@ reading, not by running it. The last column names the decision in the contract.
 
 | Subject | Reference | Ours | Decision |
 | --- | --- | --- | --- |
-| Deleting an element | Deletes at once | Shows what would go; deletes only with `allow_write` true; the root is protected | D-010, D-016 Decided |
+| Deleting an element | Deletes at once | Shows what would go; deletes only with `allow_write` true and only what was shown; the root is protected | D-010, D-016, D-078 Decided |
 | Saving | Saves at once | Shows first; saves only with `allow_write` true; refuses Teamwork projects | D-038 Decided |
 | A write that fails half-way | Always cancels, which does not restore moved or deleted drawings | Closes and undoes when cancelling is not safe | D-053 Decided |
 | A list with one bad item | Moves the good shapes, reports the bad one | Changes nothing | 5.6, shared rules |
