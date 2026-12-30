@@ -1,0 +1,345 @@
+{
+  "clause": "CL-DGM-011",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <CAR>, <AXLE>, <WHEEL>, <FRONT>, <REAR>, <LEFT>, <SHAFT>, <DGM>, <SHAPE-FRONT>, <SHAPE-REAR>, <SHAPE-LEFT> are IDs created by the 'given' steps; <FRONT>, <REAR> and <LEFT> are the part_property_id of theirs; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-DGM-011-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<CAR>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Car",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<AXLE>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Axle",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<WHEEL>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Wheel",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<FRONT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Composition",
+              "source_id": "<CAR>",
+              "target_id": "<AXLE>",
+              "part_name": "front"
+            }
+          }
+        },
+        {
+          "as": "<REAR>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Composition",
+              "source_id": "<CAR>",
+              "target_id": "<AXLE>",
+              "part_name": "rear"
+            }
+          }
+        },
+        {
+          "as": "<LEFT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Composition",
+              "source_id": "<AXLE>",
+              "target_id": "<WHEEL>",
+              "part_name": "left"
+            }
+          }
+        },
+        {
+          "as": "<DGM>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "IBD",
+              "name": "Car inside",
+              "parent_id": "<CAR>"
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-FRONT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<FRONT>",
+              "x": 50,
+              "y": 50,
+              "width": 300,
+              "height": 200
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-REAR>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<REAR>",
+              "x": 500,
+              "y": 50,
+              "width": 300,
+              "height": 200
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/diagrams/<DGM>/shapes",
+        "body": {
+          "project_id": "<PROJECT>",
+          "element_id": "<LEFT>",
+          "x": 100,
+          "y": 120,
+          "width": 100,
+          "height": 60,
+          "parent_shape_id": "<SHAPE-FRONT>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<NEW:1>",
+            "element_id": "<LEFT>",
+            "x": 100,
+            "y": 120,
+            "width": 100,
+            "height": 60,
+            "parent_shape_id": "<SHAPE-FRONT>"
+          }
+        }
+      }
+    },
+    {
+      "id": "F-DGM-011-b",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<CAR>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Car",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<AXLE>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Axle",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<WHEEL>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Wheel",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<FRONT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Composition",
+              "source_id": "<CAR>",
+              "target_id": "<AXLE>",
+              "part_name": "front"
+            }
+          }
+        },
+        {
+          "as": "<REAR>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Composition",
+              "source_id": "<CAR>",
+              "target_id": "<AXLE>",
+              "part_name": "rear"
+            }
+          }
+        },
+        {
+          "as": "<LEFT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Composition",
+              "source_id": "<AXLE>",
+              "target_id": "<WHEEL>",
+              "part_name": "left"
+            }
+          }
+        },
+        {
+          "as": "<DGM>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "IBD",
+              "name": "Car inside",
+              "parent_id": "<CAR>"
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-FRONT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<FRONT>",
+              "x": 50,
+              "y": 50,
+              "width": 300,
+              "height": 200
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-REAR>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<REAR>",
+              "x": 500,
+              "y": 50,
+              "width": 300,
+              "height": 200
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/diagrams/<DGM>/shapes",
+        "body": {
+          "project_id": "<PROJECT>",
+          "element_id": "<LEFT>",
+          "x": 100,
+          "y": 120
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "INVALID_SHAPE_PARENT",
+            "details": {
+              "parent_shape_id": null,
+              "reason": "not_inside"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

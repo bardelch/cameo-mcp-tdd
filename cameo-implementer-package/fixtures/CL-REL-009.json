@@ -1,0 +1,159 @@
+{
+  "clause": "CL-REL-009",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <CAR>, <AXLE>, <WHEEL>, <FRONT>, <REAR>, <LEFT>, <SHAFT>, <DGM>, <SHAPE-FRONT>, <SHAPE-REAR>, <SHAPE-LEFT> are IDs created by the 'given' steps; <FRONT>, <REAR> and <LEFT> are the part_property_id of theirs; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-REL-009-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<CAR>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Car",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<AXLE>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Axle",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<WHEEL>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Wheel",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<FRONT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Composition",
+              "source_id": "<CAR>",
+              "target_id": "<AXLE>",
+              "part_name": "front"
+            }
+          }
+        },
+        {
+          "as": "<REAR>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Composition",
+              "source_id": "<CAR>",
+              "target_id": "<AXLE>",
+              "part_name": "rear"
+            }
+          }
+        },
+        {
+          "as": "<LEFT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Composition",
+              "source_id": "<AXLE>",
+              "target_id": "<WHEEL>",
+              "part_name": "left"
+            }
+          }
+        },
+        {
+          "as": "<SHAFT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Connector",
+              "source_id": "<FRONT>",
+              "target_id": "<REAR>",
+              "context_id": "<CAR>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/relationships",
+        "body": {
+          "project_id": "<PROJECT>",
+          "type": "ItemFlow",
+          "source_id": "<FRONT>",
+          "target_id": "<REAR>",
+          "conveyed_ids": [
+            "<WHEEL>"
+          ],
+          "connector_id": "<SHAFT>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<NEW:1>",
+            "type": "ItemFlow",
+            "name": "front to rear",
+            "parent_id": "<PKG>",
+            "source_id": "<FRONT>",
+            "target_id": "<REAR>",
+            "part_property_id": null,
+            "target_end_id": null,
+            "guard": null,
+            "source_part_id": null,
+            "target_part_id": null,
+            "conveyed_ids": [
+              "<WHEEL>"
+            ],
+            "connector_id": "<SHAFT>"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 from urllib.parse import unquote
 
-from contract_constants import (DIAGRAM_TYPES, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V6,
+from contract_constants import (DIAGRAM_TYPES_BY_API, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V7,
                                 SUPPORTED_TYPES, SWITCHES_BY_API)
 
 
@@ -24,7 +24,7 @@ class Seen(NamedTuple):
 
 
 def template_of(raw_path: str) -> Optional[str]:
-    templates = [path for _, path in ROUTES_V6]
+    templates = [path for _, path in ROUTES_V7]
     if raw_path in templates:                       # a literal segment beats {id} (G-011)
         return raw_path
     segs = raw_path.split("?")[0].split("/")
@@ -90,7 +90,7 @@ class StubPlugin:
             "plugin_version": "stub", "api_version": api, "min_client_api_version": MIN_CLIENT_API_VERSION,
             "routes": [{"method": m, "path": p} for m, p in ROUTES_BY_API[api]], "element_types": list(SUPPORTED_TYPES)}
         if api >= 2:
-            self.capabilities.update(relationship_types=list(RELATIONSHIP_TYPES_BY_API[api]), diagram_types=list(DIAGRAM_TYPES))
+            self.capabilities.update(relationship_types=list(RELATIONSHIP_TYPES_BY_API[api]), diagram_types=list(DIAGRAM_TYPES_BY_API[api]))
         if api >= 3:
             self.capabilities["switches"] = {name: False for name in SWITCHES_BY_API[api]}
         # template -> callable(Seen) -> (status, json-able or bytes, content_type)
@@ -136,7 +136,7 @@ class StubPlugin:
         self.port = self.server.server_address[1]
 
     def default(self, seen: Seen, template: Optional[str]) -> Tuple[int, Any, str]:
-        if template and (seen.method, template) not in ROUTES_V6:            # G-011: GET /elements/query is no element
+        if template and (seen.method, template) not in ROUTES_V7:            # G-011: GET /elements/query is no element
             return error("METHOD_NOT_ALLOWED", 405)(seen)
         ok = lambda data: (200, {"ok": True, "data": data}, "application/json")
         if template == "/api/v1/status":
@@ -168,6 +168,8 @@ class StubPlugin:
             return ok(PHASE5_REPLIES[template])
         if template in PHASE6_REPLIES and self.api >= 6:
             return ok(PHASE6_REPLIES[template])
+        if template == "/api/v1/diagrams/{id}/shapes/reparent" and self.api >= 7:
+            return ok(CONTENTS)
         return (404, {"ok": False, "error": {"code": "ROUTE_NOT_FOUND", "message": "no route", "details": {}}},
                 "application/json")
 

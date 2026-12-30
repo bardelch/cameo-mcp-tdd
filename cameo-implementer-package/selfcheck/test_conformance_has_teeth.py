@@ -8,6 +8,7 @@ from fake_plugin.phase3 import PHASE3_FAULTS
 from fake_plugin.phase4 import PHASE4_FAULTS
 from fake_plugin.phase5 import PHASE5_FAULTS
 from fake_plugin.phase6 import PHASE6_FAULTS
+from fake_plugin.phase7 import PHASE7_FAULTS
 
 from .helpers import SWITCHES, run_suite
 
@@ -280,6 +281,46 @@ class ConformanceHasTeeth(unittest.TestCase):
         for fault, test in self.PHASE6.items():
             with self.subTest(fault=fault):
                 self.assert_detected(fault, "sysml-project", test, api=6, switches=() if fault.endswith("_is_free") else SWITCHES)
+
+    # ---- release 0.3 (api_version 7)
+    PHASE7 = {
+        "ibd_in_package": "t_dgm_010_02",
+        "ibd_makes_a_class": "t_dgm_010_02",
+        "ibd_without_profile": "t_dgm_010_03",
+        "shows_anything": "t_dgm_010_04",
+        "nests_anything": "t_dgm_011_03",
+        "nests_by_type_only": "t_dgm_011_03",
+        "nested_outside": "t_dgm_011_03",
+        "ignores_inheritance": "t_dgm_011_04",
+        "part_twice_in_parent": "t_dgm_011_02",
+        "part_once_per_diagram": "t_dgm_011_02",
+        "hides_nested_shapes": "t_dgm_011_01",
+        "parent_not_reported": "t_dgm_011_01",
+        "move_out_of_the_outer": "t_dgm_011_06",
+        "move_leaves_the_inside": "t_dgm_011_06",
+        "remove_leaves_the_inside": "t_dgm_011_07",
+        "guesses_the_shape": "t_dgm_011_08",
+        "any_shape_for_an_end": "t_dgm_011_08",
+        "reparent_moves_element": "t_dgm_012_01",
+        "reparent_ignores_place": "t_dgm_012_01",
+        "reparent_leaves_the_inside": "t_dgm_012_02",
+        "reparent_in_a_circle": "t_dgm_012_03",
+        "connector_in_package": "t_rel_008_01",
+        "connector_loses_part": "t_rel_008_02",
+        "connector_not_found_from_part": "t_rel_008_02",
+        "connector_anywhere": "t_rel_008_03",
+        "conveys_nothing": "t_rel_008_04",
+        "conveys_anything": "t_rel_009_02",
+        "flow_off_its_connector": "t_rel_009_02",
+        "item_flow_is_information_flow": "t_rel_009_01",
+        "draws_a_flow_on_a_connector": "t_rel_009_04",
+    }
+
+    def test_each_release_0_3_fault_is_caught(self):
+        self.assertEqual(set(self.PHASE7), set(PHASE7_FAULTS))
+        for fault, test in self.PHASE7.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "uml-project" if fault == "ibd_without_profile" else "sysml-project", test, api=7)
 
     @unittest.skipIf(non_loopback_ip() is None, "no non-loopback interface in this environment")
     def test_binding_all_interfaces_is_caught(self):

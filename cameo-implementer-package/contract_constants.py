@@ -378,6 +378,72 @@ TAG_FIELDS, TAG_KINDS = ("name", "kind", "type", "choices", "several"), ("text",
 CHECK_ONLY = "check_only"                                                                    # CL-STR-004
 CHECK_ONLY_FIELDS = ("id", "check_only", "would_change")
 
+# ---------------------------------------------------------------- Release 0.3 = api_version 7 (Section 5.9)
+API_VERSION_7 = 7
+ROUTES_V7 = ROUTES_V6 + (("POST", "/api/v1/diagrams/{id}/shapes/reparent"),)
+ROUTES_BY_API[7] = ROUTES_V7
+SWITCHES_BY_API[7] = SWITCHES
+CAPABILITIES_FIELDS_BY_API[7] = CAPABILITIES_FIELDS_BY_API[3]
+PROPERTIES_BY_API[7] = PROPERTIES_V6
+# CL-DGM-010: token -> Cameo's type name. The last five names are ASSUMED (P-DGM-026).
+DIAGRAM_TYPES_V7 = {
+    **DIAGRAM_TYPES,
+    "IBD": "SysML Internal Block Diagram", "RequirementDiagram": "Requirement Diagram",
+    "ParametricDiagram": "SysML Parametric Diagram", "PackageDiagram": "SysML Package Diagram", "ClassDiagram": "Class Diagram",
+    "ComponentDiagram": "Component Diagram", "CompositeStructureDiagram": "Composite Structure Diagram",
+    "DeploymentDiagram": "Deployment Diagram", "ObjectDiagram": "Object Diagram", "ProfileDiagram": "Profile Diagram",
+}
+DIAGRAM_TYPES_BY_API = {**{v: DIAGRAM_TYPES for v in (2, 3, 4, 5, 6)}, 7: DIAGRAM_TYPES_V7}
+SYSML_DIAGRAM_TYPES = ("BDD", "IBD", "RequirementDiagram", "ParametricDiagram", "PackageDiagram")
+_PACKAGES = frozenset({"Model", "Package", "Profile"})
+DIAGRAM_PARENTS = {       # CL-DGM-010 B2: the only owners the bridge accepts; for a BDD Cameo decides (CL-DGM-001 B3)
+    "IBD": frozenset({"Block", "Class"}), "ParametricDiagram": frozenset({"Block", "Class", "ConstraintBlock"}),
+    "CompositeStructureDiagram": frozenset({"Block", "Class", "Component"}), "ProfileDiagram": frozenset({"Profile"}),
+    **{t: _PACKAGES for t in ("RequirementDiagram", "PackageDiagram", "ClassDiagram", "ComponentDiagram", "DeploymentDiagram",
+                              "ObjectDiagram")},
+}
+INSIDE_DIAGRAMS = ("IBD", "ParametricDiagram", "CompositeStructureDiagram")     # they show the inside of the element that owns them
+_SHOWN = frozenset({"Activity", "Actor", "Block", "Class", "Component", "ConstraintBlock", "DataType", "Enumeration", "Interface",
+                    "InterfaceBlock", "Package", "Requirement", "Signal", "StateMachine", "UseCase", "ValueType"})
+_FEATURE = frozenset({"Property", "Port"})
+# CL-DGM-010 B4: diagram type -> what may lie directly on it.
+SHOWN_DIRECTLY = {
+    **DIAGRAM_ELEMENT_TYPES, **{t: _FEATURE for t in INSIDE_DIAGRAMS},
+    "RequirementDiagram": _SHOWN, "PackageDiagram": _SHOWN,
+    "ClassDiagram": frozenset({"Class", "Component", "DataType", "Enumeration", "Interface", "Package", "Signal"}),
+    "ComponentDiagram": frozenset({"Class", "Component", "Interface", "Package"}),
+    "DeploymentDiagram": frozenset({"Artifact", "Component", "Device", "ExecutionEnvironment", "Node"}),
+    "ObjectDiagram": frozenset({"InstanceSpecification"}),
+    "ProfileDiagram": frozenset({"DataType", "Enumeration", "Stereotype"}),
+}
+# CL-DGM-011 B2: diagram type -> type of the outer shape's element -> what may lie inside that shape.
+_PORT = frozenset({"Port"})
+SHOWN_INSIDE = {
+    **{t: {"Property": _FEATURE} for t in INSIDE_DIAGRAMS},
+    "BDD": {"Block": _PORT, "InterfaceBlock": _PORT}, "ClassDiagram": {"Class": _PORT, "Component": _PORT},
+    "ComponentDiagram": {"Class": _PORT, "Component": _PORT}, "PackageDiagram": {"Package": _SHOWN},
+}
+SHAPE_REQUEST_FIELDS_BY_API = {**{v: SHAPE_REQUEST_FIELDS for v in (2, 3, 4, 5, 6)}, 7: SHAPE_REQUEST_FIELDS + ("parent_shape_id",)}
+SHAPE_FIELDS_BY_API = {**{v: SHAPE_FIELDS for v in (2, 3, 4, 5, 6)}, 7: SHAPE_FIELDS + ("parent_shape_id",)}
+PATH_REQUEST_FIELDS_BY_API = {**{v: PATH_REQUEST_FIELDS for v in (2, 3, 4, 5, 6)},
+                              7: PATH_REQUEST_FIELDS + ("source_shape_id", "target_shape_id")}
+PATH_FIELDS_BY_API[7] = PATH_FIELDS_BY_API[4]
+SHAPE_PARENT_REASONS = ("type", "not_inside", "cycle", "outside")                            # INVALID_SHAPE_PARENT
+REPARENT_FIELDS = ("shape_id", "parent_shape_id", "x", "y")                                  # CL-DGM-012
+INFORMATION_TYPES = ("InformationFlow", "ItemFlow")                                          # CL-REL-009
+NEW_TYPES_V7 = ("Connector",) + INFORMATION_TYPES
+RELATIONSHIP_TYPES_BY_API[7] = RELATIONSHIP_TYPES_BY_API[6] + NEW_TYPES_V7
+CONTEXT_TYPES = frozenset({"Block", "Class", "Component", "ConstraintBlock", "InterfaceBlock"})      # CL-REL-008
+_FLOW_ENDS = _FEATURE | {"Activity", "ActivityPartition", "Actor", "Block", "Class", "Component", "Interface", "InterfaceBlock",
+                         "Package", "UseCase"}
+ENDS_V7 = {"Connector": (_FEATURE, _FEATURE), "InformationFlow": (_FLOW_ENDS, _FLOW_ENDS), "ItemFlow": (_FLOW_ENDS, _FLOW_ENDS)}
+CONVEYED_TYPES = frozenset({"Block", "Class", "Component", "DataType", "Enumeration", "Interface", "InterfaceBlock", "Signal", "ValueType"})
+CONVEYED_MAX = 100
+CONNECTOR_REQUEST_FIELDS = ("context_id", "source_part_id", "target_part_id")
+FLOW_REQUEST_FIELDS = ("conveyed_ids", "connector_id")
+RELATIONSHIP_REQUEST_FIELDS_BY_API[7] = RELATIONSHIP_REQUEST_FIELDS_BY_API[6] + CONNECTOR_REQUEST_FIELDS + FLOW_REQUEST_FIELDS
+RELATIONSHIP_FIELDS_BY_API[7] = RELATIONSHIP_FIELDS_BY_API[6] + ("source_part_id", "target_part_id") + FLOW_REQUEST_FIELDS
+
 # CL-VER-001 to -005: check -> rule -> severity. These run in the Python server.
 CHECK_FIELDS = ("check", "passed", "complete", "checked_count", "finding_count", "findings")
 FINDING_FIELDS = ("rule", "severity", "element_id", "element_name", "message", "details")
@@ -433,6 +499,8 @@ ERROR_STATUS = {
     "PRESENTATION_NOT_FOUND": 404,             # Phase 4a (G-017)
     "IMAGE_TOO_LARGE": 422,
     "DIAGRAM_TOO_LARGE": 422,
+    "INVALID_SHAPE_PARENT": 422,               # Release 0.3 (G-026)
+    "AMBIGUOUS_SHAPE": 409,
     "SUITE_NOT_FOUND": 404,                    # Phase 5 (G-018)
     "INTERNAL_ERROR": 500,
     "BUSY": 503,                               # G-024
@@ -445,7 +513,7 @@ REQUEST_ARRIVES_S = 10                   # G-024: from its first byte to its las
 
 # ---------------------------------------------------------------- Python MCP server (Section 5.3)
 MCP_PROTOCOL_VERSION = "2025-06-18"      # CL-MCP-001 T2
-SERVER_API_VERSION = 1                   # CL-MCP-003 T2: a Phase 1 server; later ones use 2 to 6 (5.4.6, 5.8.7)
+SERVER_API_VERSION = 1                   # CL-MCP-003 T2: a Phase 1 server; later ones use 2 to 7 (5.4.6, 5.9.6)
 READ_TIMEOUT_S_DEFAULT = 10              # CL-MCP-001 T2, G-008
 WRITE_TIMEOUT_S_DEFAULT = 30
 SERVER_ENV = ("CAMEO_BRIDGE_PORT", "CAMEO_BRIDGE_READ_TIMEOUT_S", "CAMEO_BRIDGE_WRITE_TIMEOUT_S")
@@ -554,7 +622,15 @@ TOOLS_V6 = {   # 5.8.7
     "cameo_list_profiles": (PROFILE_QUERY_FIELDS, (), (("POST", "/api/v1/profiles/query"),), "read"),
     "cameo_list_stereotypes": (STEREOTYPE_QUERY_FIELDS, (), (("POST", "/api/v1/stereotypes/query"),), "read"),
 }
-TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5, 6: TOOLS_V6}
+TOOLS_V7 = {   # 5.9.6
+    **TOOLS_V6,
+    "cameo_create_relationship": _with("cameo_create_relationship", RELATIONSHIP_REQUEST_FIELDS_BY_API[7]),
+    "cameo_add_to_diagram": _with("cameo_add_to_diagram", ("diagram_id",) + SHAPE_REQUEST_FIELDS_BY_API[7]),
+    "cameo_add_diagram_path": _with("cameo_add_diagram_path", ("diagram_id",) + PATH_REQUEST_FIELDS_BY_API[7]),
+    "cameo_reparent_shape": (("diagram_id",) + REPARENT_FIELDS, ("diagram_id",) + REPARENT_FIELDS,
+                             (("POST", "/api/v1/diagrams/{id}/shapes/reparent"),), "write"),
+}
+TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5, 6: TOOLS_V6, 7: TOOLS_V7}
 
 
 # G-023: every POST that is not one of these names the project it is meant for, in the required body field project_id.
@@ -572,10 +648,10 @@ for _tools in TOOLS_BY_API.values():       # so every such tool has it as a requ
 IMAGE_TOOL = "cameo_get_diagram_image"   # CL-MCP-002 B10: its result carries an MCP image item, not base64 text
 PATH_ARGUMENT = {"cameo_get_element": "id", "cameo_delete_element": "id", "cameo_get_diagram": "diagram_id",
                  "cameo_add_to_diagram": "diagram_id", "cameo_add_diagram_path": "diagram_id",
-                 "cameo_get_element_details": "id",
+                 "cameo_get_element_details": "id", "cameo_reparent_shape": "diagram_id",
                  **{name: "id" for name in TOOLS_V3 if name not in TOOLS_V2 and "id" in TOOLS_V3[name][0]},
                  **{name: "diagram_id" for name in TOOLS_V4 if "diagram_id" in TOOLS_V4[name][0]}}
 STATUS_COMPATIBILITY_FIELDS_V2 = STATUS_COMPATIBILITY_FIELDS + ("unavailable_tools",)       # CL-MCP-003 B10 (5.4.6)
 STATUS_COMPATIBILITY_FIELDS_BY_API = {1: STATUS_COMPATIBILITY_FIELDS, 2: STATUS_COMPATIBILITY_FIELDS_V2, 3: STATUS_COMPATIBILITY_FIELDS_V2,
                                       4: STATUS_COMPATIBILITY_FIELDS_V2, 5: STATUS_COMPATIBILITY_FIELDS_V2,
-                                      6: STATUS_COMPATIBILITY_FIELDS_V2}
+                                      6: STATUS_COMPATIBILITY_FIELDS_V2, 7: STATUS_COMPATIBILITY_FIELDS_V2}

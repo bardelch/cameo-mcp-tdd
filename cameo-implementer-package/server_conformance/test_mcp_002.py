@@ -36,6 +36,7 @@ PHASE6_CALLS = [
     ("cameo_search_elements", {"name_contains": "x"}), ("cameo_get_element_details", {"id": "e"}), ("cameo_list_profiles", {}),
     ("cameo_list_stereotypes", {"profile_id": "p"}),
 ]
+PHASE7_CALLS = [("cameo_reparent_shape", {"diagram_id": "d", "shape_id": "s", "parent_shape_id": None, "x": 0, "y": 0})]
 # The checks run in the server and send many requests (5.7.6), so the one-request tests leave them out.
 CHECK_CALLS = [
     ("cameo_check_requirements", {"root_id": "r"}), ("cameo_check_traceability", {"root_id": "r"}),
@@ -45,7 +46,8 @@ CHECK_CALLS = [
 LATER_CALLS = ((PHASE2_CALLS if server_api() >= 2 else []) + (PHASE3_CALLS if server_api() >= 3 else [])
                + (PHASE4_CALLS if server_api() >= 4 else [])
                + (PHASE5_CALLS if server_api() >= 5 else [])
-               + (PHASE6_CALLS if server_api() >= 6 else []))   # after Phase 1
+               + (PHASE6_CALLS if server_api() >= 6 else [])
+               + (PHASE7_CALLS if server_api() >= 7 else []))   # after Phase 1
 
 
 class ToolSurfaceTests(ServerCase):
@@ -462,3 +464,47 @@ class ToolSurfaceTests(ServerCase):
                     self.assert_tool_ok(client.call_tool(tool, {**body, **path, "project_id": "q"}))
                     seen, = stub.requests_to(template)
                     self.assertEqual(seen.body, {**body, "project_id": "q"})
+
+    @needs_api(7)
+    def test_t_mcp_002_21_the_arguments_of_release_0_3_reach_the_plugin(self):
+        """5.9.6: also to an older plugin, which refuses them as unknown and so writes nothing."""
+        dgm = {"diagram_id": "d/1"}
+        calls = [("cameo_create_relationship", {"type": "Connector", "source_id": "a", "target_id": "b", "context_id": 1, "source_part_id": "p",
+                                                "target_part_id": None}, {}, "/api/v1/relationships"),
+                 ("cameo_create_relationship", {"type": "ItemFlow", "source_id": "a", "target_id": "b", "conveyed_ids": "c", "connector_id": "k"}, {},
+                  "/api/v1/relationships"),
+                 ("cameo_add_to_diagram", {"element_id": "e", "x": 0, "y": 0, "parent_shape_id": "s"}, dgm, "/api/v1/diagrams/{id}/shapes"),
+                 ("cameo_add_diagram_path", {"relationship_id": "r", "source_shape_id": "s", "target_shape_id": 2}, dgm, "/api/v1/diagrams/{id}/paths")]
+        for api in (7, 6):
+            stub = self.stub(api=api)
+            client = self.server(stub.port)
+            for tool, body, path, template in calls:
+                with self.subTest(tool=tool, type=body.get("type"), plugin=api):
+                    del stub.seen[:]
+                    self.assert_tool_ok(client.call_tool(tool, {**body, **path, "project_id": "q"}))
+                    seen, = stub.requests_to(template)
+                    self.assertEqual(seen.body, {**body, "project_id": "q"})
+
+    @needs_api(7)
+    def test_t_mcp_002_22_release_0_3_scenario_through_the_tools(self):
+        _, client = self._fake_client("sysml-project")
+        call = self.caller(client)
+        pkg = call("cameo_create_element", type="Package", name="mcp-r3", parent_id=call("cameo_get_project")["root_model_id"])["id"]
+        car, axle, wheel = (call("cameo_create_element", type="Block", name=n, parent_id=pkg)["id"] for n in ("Car", "Axle", "Wheel"))
+        parts = [call("cameo_create_relationship", type="Composition", source_id=a, target_id=b, part_name=n)["part_property_id"]
+                 for a, b, n in ((car, axle, "front"), (car, axle, "rear"), (axle, wheel, "left"))]
+        shaft = call("cameo_create_relationship", type="Connector", source_id=parts[0], target_id=parts[1], context_id=car)
+        call("cameo_create_relationship", type="ItemFlow", source_id=parts[0], target_id=parts[1], conveyed_ids=[wheel], connector_id=shaft["id"])
+        dgm = call("cameo_create_diagram", type="IBD", name="Car inside", parent_id=car)["id"]
+        front, rear = (call("cameo_add_to_diagram", diagram_id=dgm, element_id=p, x=x, y=0, width=300, height=200)["id"]
+                       for p, x in ((parts[0], 0), (parts[1], 500)))
+        left = call("cameo_add_to_diagram", diagram_id=dgm, element_id=parts[2], x=50, y=50, parent_shape_id=front, width=80, height=80)
+        path = call("cameo_add_diagram_path", diagram_id=dgm, relationship_id=shaft["id"], source_shape_id=front)
+        self.assertEqual((path["source_shape_id"], path["target_shape_id"]), (front, rear))
+        moved = call("cameo_reparent_shape", diagram_id=dgm, shape_id=left["id"], parent_shape_id=rear, x=550, y=50)
+        self.assertEqual(next(s for s in moved["shapes"] if s["id"] == left["id"]), {**left, "parent_shape_id": rear, "x": 550})
+        self.assertEqual(call("cameo_get_diagram", diagram_id=dgm), moved)
+        self.assert_tool_error(client.call_tool("cameo_reparent_shape", {"diagram_id": dgm, "shape_id": rear, "parent_shape_id": left["id"], "x": 0, "y": 0,
+                                                                         **call.meant}),
+                               "INVALID_SHAPE_PARENT", {"parent_shape_id": left["id"], "reason": "cycle"})
+        self.assertEqual(call("cameo_check_diagram", diagram_id=dgm)["findings"], [], "a part in a part is no overlap, and the flow is on its connector")

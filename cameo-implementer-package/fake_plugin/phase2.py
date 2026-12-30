@@ -11,13 +11,14 @@ import json
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from contract_constants import (ASSOCIATION_NAME, ASSOCIATION_TYPES, COORDINATE_MAX, DIAGRAM_ELEMENT_TYPES, DIAGRAM_PARENT_KINDS,
-                                DIAGRAM_QUERY_FIELDS, DIAGRAM_REQUEST_FIELDS, DIAGRAM_TYPES, DIRECTIONS,
-                                ENDPOINT_TYPES, PATH_REQUEST_FIELDS, QUERY_LIMIT_DEFAULT,
+                                DIAGRAM_QUERY_FIELDS, DIAGRAM_REQUEST_FIELDS, DIAGRAM_TYPES_BY_API, DIRECTIONS,
+                                ENDPOINT_TYPES, ENDS_V7, PATH_REQUEST_FIELDS_BY_API, QUERY_LIMIT_DEFAULT,
                                 RELATIONSHIP_FIELDS_BY_API, RELATIONSHIP_QUERY_FIELDS, RELATIONSHIP_REQUEST_FIELDS_BY_API,
-                                RELATIONSHIP_TYPES_BY_API, RELATED_ENDS, ENDS_V6, FLOW_TYPES, RUNNABLE_TEXT, SHAPE_REQUEST_FIELDS, SIZE_MAX)
+                                RELATIONSHIP_TYPES_BY_API, RELATED_ENDS, ENDS_V6, FLOW_TYPES, RUNNABLE_TEXT, SHAPE_REQUEST_FIELDS_BY_API, SIZE_MAX)
 
 from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
                      _optional_string, _required_string, _unmodeled)
+from .phase7 import _nullable_string, validate_new_ends
 
 PHASE2_FAULTS = (
     "relate_in_suite",
@@ -32,7 +33,7 @@ DEFAULT_SIZE = (120, 60)   # invented
 Reply = Tuple[int, Dict[str, Any]]
 
 
-def validate_relationship(raw: bytes, api_version: int = 2) -> Dict[str, Any]:
+def validate_relationship(raw: bytes, api_version: int = 2, faults: frozenset = frozenset()) -> Dict[str, Any]:
     """CL-REL-001 B7, and CL-REL-005 B5 from version 6 on."""
     body = _json_object(raw, RELATIONSHIP_REQUEST_FIELDS_BY_API[api_version])
     for field in ("type", "source_id", "target_id"):
@@ -46,6 +47,8 @@ def validate_relationship(raw: bytes, api_version: int = 2) -> Dict[str, Any]:
         if field in body and not allowed:
             raise _invalid("not_allowed", field)
         _optional_string(body, field)
+    if api_version >= 7:
+        validate_new_ends(body, faults)
     return body
 
 
@@ -77,9 +80,9 @@ def validate_diagram_query(raw: bytes) -> Dict[str, Any]:
     return body
 
 
-def validate_shape(raw: bytes) -> Dict[str, Any]:
+def validate_shape(raw: bytes, api_version: int = 2) -> Dict[str, Any]:
     """CL-DGM-002 B6: element_id, x, y, then width and height, which come together or not at all."""
-    body = _json_object(raw, SHAPE_REQUEST_FIELDS)
+    body = _json_object(raw, SHAPE_REQUEST_FIELDS_BY_API[api_version])
     _required_string(body, "element_id")
     sized = "width" in body or "height" in body
     for field, low, high in (("x", 0, COORDINATE_MAX), ("y", 0, COORDINATE_MAX),
@@ -93,12 +96,15 @@ def validate_shape(raw: bytes) -> Dict[str, Any]:
             raise _invalid("wrong_type", field)
         if not low <= value <= high:
             raise _invalid("out_of_range", field)
+    _nullable_string(body, "parent_shape_id")
     return body
 
 
-def validate_path(raw: bytes) -> Dict[str, Any]:
-    body = _json_object(raw, PATH_REQUEST_FIELDS)
+def validate_path(raw: bytes, api_version: int = 2) -> Dict[str, Any]:
+    body = _json_object(raw, PATH_REQUEST_FIELDS_BY_API[api_version])
     _required_string(body, "relationship_id")
+    _nullable_string(body, "source_shape_id")
+    _nullable_string(body, "target_shape_id")
     return body
 
 
@@ -127,7 +133,8 @@ class Phase2Mixin:
         guard = self.transitions[rel_id]["guard"] if r["type"] == "Transition" else self.properties.get(rel_id, {}).get("guard")
         whole = {"id": rel_id, "type": r["type"], "name": e["name"], "parent_id": e["parent_id"],
                  "source_id": r["source_id"], "target_id": r["target_id"], "part_property_id": r["part_property_id"],
-                 "target_end_id": r.get("target_end_id", r["part_property_id"]), "guard": guard}
+                 "target_end_id": r.get("target_end_id", r["part_property_id"]), "guard": guard,
+                 **{f: r.get(f) for f in ("source_part_id", "target_part_id", "conveyed_ids", "connector_id")}}
         return {field: whole[field] for field in RELATIONSHIP_FIELDS_BY_API[self.api_version]}
 
     def _specializes(self, element_id: str, ancestor_id: str) -> bool:
@@ -149,7 +156,7 @@ class Phase2Mixin:
         return element_id
 
     def create_relationship(self, raw: bytes) -> Reply:
-        body = validate_relationship(raw, self.api_version)
+        body = validate_relationship(raw, self.api_version, self.faults)
         with self.lock:
             self._require_project()
             self._require_switch(RUNNABLE_TEXT, "guard" in body and "flow_guard_is_free" not in self.faults)
@@ -167,6 +174,8 @@ class Phase2Mixin:
                 made = self._create_related(kind, source_id, target_id, details)
             elif kind in ENDS_V6:                                                          # Release 0.2, CL-REL-005, -006
                 made = self._create_v6(kind, source_id, target_id, details, body.get("end_name"))
+            elif kind in ENDS_V7:                                                          # Release 0.3, CL-REL-008, -009
+                made = self._create_v7(kind, source_id, target_id, details, body)
             if made is not None:
                 return _ok(self._relationship(self._finish(made, body)))
             if "any_endpoints" not in self.faults and (
@@ -206,9 +215,10 @@ class Phase2Mixin:
             self._find(element_id)
             if "reversed_directions" in self.faults:
                 direction = {"in": "out", "out": "in"}.get(direction, direction)
+            parts = "connector_not_found_from_part" not in self.faults                     # CL-REL-008 B4
+            at = lambda r, end: element_id in (r[f"{end}_id"], parts and r.get(f"{end}_part_id"))  # noqa: E731
             hits = [self._relationship(i) for i, r in self.relationships.items()
-                    if (direction != "in" and r["source_id"] == element_id
-                        or direction != "out" and r["target_id"] == element_id)
+                    if (direction != "in" and at(r, "source") or direction != "out" and at(r, "target"))
                     and body.get("type", r["type"]) == r["type"]]
             return self._paged(hits, body, "relationships", element_id, body.get("direction", "both"), body.get("type"))
 
@@ -216,18 +226,20 @@ class Phase2Mixin:
     def _doomed_elsewhere(self, tree: List[str]) -> List[str]:
         doomed, extra = set(tree), []
         for rel_id, r in sorted(self.relationships.items()):
-            touched = {r["source_id"], r["target_id"], r["part_property_id"], r.get("target_end_id"), rel_id} & doomed
+            touched = {r["source_id"], r["target_id"], r["part_property_id"], r.get("target_end_id"), rel_id,
+                       r.get("source_part_id"), r.get("target_part_id")} & doomed
             if not touched:
                 continue
             if r["type"] == "Composition" or r["type"] in ASSOCIATION_TYPES:
                 extra += [i for i in self._composition_pieces(rel_id, r, doomed) if i not in doomed and i not in extra]
-            elif r["type"] == "Transition" or r["type"] in RELATED_ENDS or r["type"] in ENDS_V6:
+            elif r["type"] == "Transition" or r["type"] in RELATED_ENDS or r["type"] in ENDS_V6 or r["type"] in ENDS_V7:
                 if rel_id not in doomed and "hide_related_elsewhere" not in self.faults:
                     extra.append(rel_id)
             elif rel_id not in doomed and "hide_generalization_elsewhere" not in self.faults:
                 extra.append(rel_id)
         extra.sort()                                           # B9
         doomed |= set(extra)
+        self._flows_left_dangling(doomed)
         if self._referenced(doomed):
             raise _unmodeled("CL-ELM-003 B3")                  # triggers and other references to a deleted element
         return extra
@@ -247,7 +259,8 @@ class Phase2Mixin:
     def _erase(self, doomed: List[str]) -> None:
         """CL-DGM-004 B4: the shapes of deleted elements, and the paths attached to them, go from every diagram."""
         for d in self.diagrams.values():
-            d["shapes"] = [s for s in d["shapes"] if s["element_id"] not in doomed]
+            gone = self._inside(d, [s["id"] for s in d["shapes"] if s["element_id"] in doomed])
+            d["shapes"] = [s for s in d["shapes"] if s["id"] not in gone]
             left = {s["id"] for s in d["shapes"]}
             d["paths"] = [p for p in d["paths"] if p["relationship_id"] not in doomed
                           and {p["source_shape_id"], p["target_shape_id"]} <= left | {None}]
@@ -268,15 +281,19 @@ class Phase2Mixin:
         with self.lock:
             self._require_project()
             kind, parent_id = body["type"], body["parent_id"]
-            if kind not in DIAGRAM_TYPES:
+            if kind not in DIAGRAM_TYPES_BY_API[self.api_version]:
                 raise ApiError("UNSUPPORTED_TYPE", f"unsupported diagram type {kind!r}", {"type": kind})
             if parent_id not in self.elements:
                 raise ApiError("PARENT_NOT_FOUND", "parent not found", {"parent_id": parent_id})
             self._refuse_protected(parent_id)                                              # G-019
-            if not self.sysml and "bdd_without_profile" not in self.faults:
+            if kind != "BDD":                                                              # Release 0.3, CL-DGM-010
+                self._check_owner(kind, parent_id)
+                if "ibd_makes_a_class" in self.faults and kind == "IBD" and self.elements[parent_id]["type"] == "Package":
+                    parent_id = self._add("Class", body["name"], parent_id)       # what Cameo does (P-DGM-017)
+            elif not self.sysml and "bdd_without_profile" not in self.faults:
                 self.sysml = "refused_bdd_loads_sysml" in self.faults                      # what calling Cameo first does
                 raise ApiError("REQUIRED_PROFILE_MISSING", "a BDD needs the SysML profile", {"diagram_type": kind})
-            if self.elements[parent_id]["type"] not in DIAGRAM_PARENT_KINDS:
+            if kind == "BDD" and self.elements[parent_id]["type"] not in DIAGRAM_PARENT_KINDS:
                 raise _unmodeled("CL-DGM-001 B3")
             diagram_id = self._add("Diagram", body["name"], parent_id)
             self.diagrams[diagram_id] = {"type": kind, "shapes": [], "paths": []}
@@ -299,21 +316,26 @@ class Phase2Mixin:
                         {"element_id": element_id, "presentation_id": presentation_id})
 
     def add_shape(self, diagram_id: str, raw: bytes) -> Reply:
-        body = validate_shape(raw)
+        body = validate_shape(raw, self.api_version)
         with self.lock:
             self._require_project()
             diagram, element_id = self._find_diagram(diagram_id), body["element_id"]
             element = self._find(element_id)
-            if element["type"] not in DIAGRAM_ELEMENT_TYPES[diagram["type"]] and "any_element_on_bdd" not in self.faults:
+            parent_shape_id = body.get("parent_shape_id")
+            if self.api_version >= 7 and "any_element_on_bdd" not in self.faults:          # CL-DGM-011
+                self._check_element(diagram, element)
+                self._check_place(diagram_id, element_id, self._outer(diagram, parent_shape_id), body["x"], body["y"])
+            elif element["type"] not in DIAGRAM_ELEMENT_TYPES[diagram["type"]] and "any_element_on_bdd" not in self.faults:
                 raise self._not_allowed(element, diagram)
-            existing = self._shape_of(diagram, element_id)
+            existing = self._same(diagram, element_id, parent_shape_id) if self.api_version >= 7 else self._shape_of(diagram, element_id)
             if existing and "shape_twice" not in self.faults:
                 raise self._already(element_id, existing["id"])
             x, y = (100, 100) if "ignore_position" in self.faults else (body["x"], body["y"])
             shape = {"id": _new_id(), "element_id": element_id, "x": x, "y": y,
-                     "width": body.get("width", DEFAULT_SIZE[0]), "height": body.get("height", DEFAULT_SIZE[1])}
+                     "width": body.get("width", DEFAULT_SIZE[0]), "height": body.get("height", DEFAULT_SIZE[1]),
+                     "parent_shape_id": parent_shape_id}
             diagram["shapes"].append(shape)
-            return _ok(dict(shape))
+            return _ok(self._shape_view(shape))
 
     @staticmethod
     def _not_allowed(element: Dict[str, Any], diagram: Dict[str, Any]) -> ApiError:
@@ -322,7 +344,7 @@ class Phase2Mixin:
 
     # -- CL-DGM-003
     def add_path(self, diagram_id: str, raw: bytes) -> Reply:
-        body = validate_path(raw)
+        body = validate_path(raw, self.api_version)
         with self.lock:
             self._require_project()
             diagram, rel_id = self._find_diagram(diagram_id), body["relationship_id"]
@@ -333,7 +355,12 @@ class Phase2Mixin:
             if existing:
                 raise self._already(rel_id, existing["id"])
             ends = []
-            for field in ("source_id", "target_id"):
+            precise = self.api_version >= 7 and {self.elements[self.relationships[rel_id][f]]["type"] for f in ("source_id", "target_id")} & {"Property", "Port"}
+            if self.api_version >= 7:
+                self._check_drawable(rel_id)
+            if precise or body.get("source_shape_id") or body.get("target_shape_id"):
+                ends = self._ends_of_path(diagram, rel_id, body)
+            for field in ("source_id", "target_id") if not ends else ():
                 end_id = self.relationships[rel_id][field]
                 shape = self._shape_of(diagram, end_id)
                 if shape is None and "path_without_shapes" not in self.faults:
@@ -352,7 +379,7 @@ class Phase2Mixin:
         diagram = self.diagrams[diagram_id]
         paths = [] if "contents_omit_paths" in self.faults else diagram["paths"]
         return {**self._diagram(diagram_id),
-                "shapes": sorted((dict(s) for s in diagram["shapes"]), key=lambda s: s["id"]),
+                "shapes": sorted((self._shape_view(s) for s in self._listed(diagram)), key=lambda s: s["id"]),
                 "paths": sorted((dict(p) for p in paths), key=lambda p: p["id"])}
 
     def get_diagram(self, diagram_id: str) -> Reply:

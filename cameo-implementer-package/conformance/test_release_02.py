@@ -5,7 +5,7 @@ from contract_constants import (CHECK_ONLY_FIELDS, CONDITIONS, DETAIL_FIELDS, DE
                                 QUERY_ITEM_FIELDS, RELATIONSHIP_FIELDS_BY_API, RUNNABLE_TEXT, STEREOTYPE_ITEM_FIELDS, SYSML_TYPES,
                                 TAG_FIELDS, TAG_KINDS, VISIBILITIES)
 
-from .base import ConformanceCase, needs
+from .base import ConformanceCase, declared_api, needs
 from .test_trace import RelatedCase
 
 SYSML = "sysml-project"
@@ -112,8 +112,9 @@ class SearchTests(RelatedCase):
 
 class RelationshipTests(RelatedCase):
     def expect(self, rel, **fields):
-        self.assertEqual(set(rel), set(RELATIONSHIP_FIELDS_BY_API[6]))
-        whole = {"part_property_id": None, "target_end_id": None, "guard": None, **fields}
+        whole = {**dict.fromkeys(RELATIONSHIP_FIELDS_BY_API[declared_api()]), **fields}         # what a type has no use for is null
+        del whole["id"]
+        self.assertIsInstance(rel.get("id"), str)
         self.assertEqual({k: v for k, v in rel.items() if k != "id"}, whole)
         found = self.pages(RELATED, {"element_id": fields["target_id"], "direction": "in", "type": fields["type"]})
         self.assertIn(rel, found)

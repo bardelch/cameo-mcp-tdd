@@ -59,9 +59,9 @@ class ContractConstantsAreConsistent(unittest.TestCase):
         self.assertEqual(set(ERROR_STATUS) & set(SERVER_ERRORS), set())
 
     def test_every_route_in_the_catalogue_is_served_by_the_fake(self):
-        from contract_constants import ROUTES_V6
+        from contract_constants import ROUTES_V7
         from fake_plugin.server import resolve
-        for method, path in ROUTES_V6:
+        for method, path in ROUTES_V7:
             with self.subTest(route=(method, path)):
                 match = resolve(path.replace("{id}", "x"))
                 self.assertIsNotNone(match)

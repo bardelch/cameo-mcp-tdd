@@ -187,10 +187,21 @@ class Phase4Mixin:
                 for move in moves:
                     if move["id"] in known:
                         self._presentation(diagram, move["id"])[1].update(move)
-            for shape, move in zip(self._targets(diagram, [m["id"] for m in moves], "shape", "bounds"), moves):
+            targets = self._targets(diagram, [m["id"] for m in moves], "shape", "bounds")
+            named = [m["id"] for m in moves]
+            before = [dict(s) for s in diagram["shapes"]]
+            for shape, move in zip(targets, moves):
+                inside = [] if not shape or "move_leaves_the_inside" in self.faults else self._inside(diagram, [shape["id"]])
+                for one in named:                          # CL-DGM-011 B5: but what is named itself goes where it is told
+                    if one in inside[1:]:
+                        inside = [i for i in inside if i not in self._inside(diagram, [one])]
+                for s in diagram["shapes"]:
+                    if s["id"] in inside[1:]:
+                        s.update(x=max(0, s["x"] + move["x"] - shape["x"]), y=max(0, s["y"] + move["y"] - shape["y"]))
                 shape.update(move)
                 if "move_resets_size" in self.faults and "width" not in move:
                     shape.update(width=50, height=50)
+            self._still_inside(diagram, named, before)
             return _ok(self._contents(diagram_id))
 
     # -- CL-DGM-007
@@ -208,7 +219,7 @@ class Phase4Mixin:
         with self.lock:
             diagram = self._editable(diagram_id)
             found = [self._presentation(diagram, i) for i in ids]
-            gone = set(ids)
+            gone = set(ids if "remove_leaves_the_inside" in self.faults else self._inside(diagram, ids))
             if "remove_keeps_paths" not in self.faults:
                 gone |= {p["id"] for p in diagram["paths"] if {p["source_shape_id"], p["target_shape_id"]} & gone}
             diagram["shapes"] = [s for s in diagram["shapes"] if s["id"] not in gone]

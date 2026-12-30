@@ -48,6 +48,8 @@ CLAUSES_BY_API = {
         ", <GEN>, <DGM>, <SHAPE-A>, <SHAPE-B>, <PATH>"),
     5: (("CL-REL-003", "CL-REL-004", "CL-VAL-"), ", <REQ>, <START>, <STEP>"),
     6: (("CL-ELM-004", "CL-REL-005", "CL-REL-006", "CL-REL-007", "CL-SPC-003", "CL-SPC-004", "CL-STR-003", "CL-STR-004"), ", <CASE>, <OTHER>, <STEP>, <CHOICE>"),
+    7: (("CL-DGM-010", "CL-DGM-011", "CL-DGM-012", "CL-REL-008", "CL-REL-009"),
+        ", <CAR>, <AXLE>, <WHEEL>, <FRONT>, <REAR>, <LEFT>, <SHAFT>, <DGM>, <SHAPE-FRONT>, <SHAPE-REAR>, <SHAPE-LEFT>"),
 }
 
 
@@ -65,6 +67,24 @@ CASES = TREE[:1] + [("<A>", "POST", E, {"type": "Actor", "name": "Customer", "pa
                     ("<OTHER>", "POST", E, {"type": "UseCase", "name": "Pay for ticket", "parent_id": "<PKG>"})]
 CHOOSING = FLOWING[:2] + [("<CHOICE>", "POST", E, {"type": "DecisionNode", "name": "ready?", "parent_id": "<A>"}), FLOWING[3]]
 HOUSE = TREE[:2] + [("<B>", "POST", E, {"type": "Profile", "name": "House", "parent_id": "<PKG>"})]
+
+
+PART_TOKENS = ("<FRONT>", "<REAR>", "<LEFT>")
+
+
+def _typed(token: str, name: str, whole: str, part: str) -> tuple:
+    """The token of these stands for the part, not for the Composition."""
+    return (token, "POST", R, {"type": "Composition", "source_id": whole, "target_id": part, "part_name": name})
+
+
+INSIDE = TREE[:1] + [(t, "POST", E, {"type": "Block", "name": n, "parent_id": "<PKG>"}) for t, n in (("<CAR>", "Car"), ("<AXLE>", "Axle"), ("<WHEEL>", "Wheel"))] + [
+    _typed("<FRONT>", "front", "<CAR>", "<AXLE>"), _typed("<REAR>", "rear", "<CAR>", "<AXLE>"), _typed("<LEFT>", "left", "<AXLE>", "<WHEEL>")]
+JOIN = {"type": "Connector", "source_id": "<FRONT>", "target_id": "<REAR>", "context_id": "<CAR>"}
+JOINED = INSIDE + [("<SHAFT>", "POST", R, JOIN)]
+IBD = INSIDE + [("<DGM>", "POST", D, {"type": "IBD", "name": "Car inside", "parent_id": "<CAR>"})] + [
+    (t, "POST", D + "/<DGM>/shapes", {"element_id": e, "x": x, "y": 50, "width": 300, "height": 200})
+    for t, e, x in (("<SHAPE-FRONT>", "<FRONT>", 50), ("<SHAPE-REAR>", "<REAR>", 500))]
+LEFT = {"element_id": "<LEFT>", "x": 100, "y": 120, "width": 100, "height": 60, "parent_shape_id": "<SHAPE-FRONT>"}
 
 # id, clause, scenario, setup, (method, path, body)
 FIXTURES = [
@@ -168,6 +188,16 @@ FIXTURES = [
     ("F-STR-003-b", "CL-STR-003", "sysml-project", [], ("POST", "/api/v1/stereotypes/query", {"name_contains": "flow"})),
     ("F-STR-004-a", "CL-STR-004", "sysml-project", TREE[:2], ("POST", E + "/<A>/stereotypes", {"stereotype": "Block", "check_only": True})),
     ("F-STR-004-b", "CL-STR-004", "uml-project", HOUSE, ("POST", E + "/<PKG>/profiles", {"profile_id": "<B>", "check_only": True})),
+    ("F-DGM-010-a", "CL-DGM-010", "sysml-project", INSIDE, ("POST", D, IBD[7][3])),
+    ("F-DGM-010-b", "CL-DGM-010", "sysml-project", TREE[:1], ("POST", D, {"type": "IBD", "name": "d", "parent_id": "<PKG>"})),
+    ("F-DGM-011-a", "CL-DGM-011", "sysml-project", IBD, ("POST", D + "/<DGM>/shapes", LEFT)),
+    ("F-DGM-011-b", "CL-DGM-011", "sysml-project", IBD, ("POST", D + "/<DGM>/shapes", {"element_id": "<LEFT>", "x": 100, "y": 120})),
+    ("F-DGM-012-a", "CL-DGM-012", "sysml-project", IBD + [("<SHAPE-LEFT>", "POST", D + "/<DGM>/shapes", LEFT)],
+     ("POST", D + "/<DGM>/shapes/reparent", {"shape_id": "<SHAPE-LEFT>", "parent_shape_id": "<SHAPE-REAR>", "x": 550, "y": 120})),
+    ("F-REL-008-a", "CL-REL-008", "sysml-project", INSIDE, ("POST", R, JOIN)),
+    ("F-REL-008-b", "CL-REL-008", "sysml-project", INSIDE, ("POST", R, {**JOIN, "target_id": "<LEFT>"})),
+    ("F-REL-009-a", "CL-REL-009", "sysml-project", JOINED,
+     ("POST", R, {"type": "ItemFlow", "source_id": "<FRONT>", "target_id": "<REAR>", "conveyed_ids": ["<WHEEL>"], "connector_id": "<SHAFT>"})),
     ("F-PRJ-002-a", "CL-PRJ-002", "sysml-project", [], ("POST", "/api/v1/project/save", {})),
 ]
 
@@ -224,7 +254,8 @@ def _build_one(scenario: str, setup: List[tuple], request: tuple, api_version: i
             body = _meant(method, path, body)
             real_body = _replace(body, tokens)
             reply = client.request(fake.url, method, _replace(path, tokens), json_body=real_body)
-            tokens[token] = reply.body["data"]["id"]
+            made = reply.body["data"]
+            tokens[token] = made["part_property_id"] if token in PART_TOKENS else made["id"]
             given.append({"as": token, "request": {"method": method, "path": path, "body": body}})
         method, path, body = request
         if body and body.get("preview_token") == "<PREVIEW>":
@@ -271,7 +302,7 @@ def build_all() -> Dict[str, Dict[str, Any]]:
             "clause": clause,
             "provenance": ("Produced by fake_plugin from the DECISION-level contract; illustrative until "
                            "replaced by live captures (contract section 2.1)."),
-            "placeholders": ("<PROJECT>, <ROOT>, <PKG>, <A>, <B>" + (CLAUSES_BY_API[api_of(clause)][1] if api_of(clause) > 1 else "") + " are IDs created by the 'given' steps; <NEW:n> is an ID "
+            "placeholders": ("<PROJECT>, <ROOT>, <PKG>, <A>, <B>" + (CLAUSES_BY_API[api_of(clause)][1] if api_of(clause) > 1 else "") + " are IDs created by the 'given' steps" + ("; <FRONT>, <REAR> and <LEFT> are the part_property_id of theirs" if api_of(clause) == 7 else "") + "; <NEW:n> is an ID "
                              "first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token."),
             "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
             "fixtures": [],

@@ -1,7 +1,7 @@
 """CL-DGM-001 to -004: create, list, fill and read a BDD (Phase 2, api_version 2)."""
 import uuid
 
-from contract_constants import DIAGRAM_CONTENT_FIELDS, DIAGRAM_FIELDS, PATH_FIELDS_BY_API, SHAPE_FIELDS
+from contract_constants import DIAGRAM_CONTENT_FIELDS, DIAGRAM_FIELDS, PATH_FIELDS_BY_API, SHAPE_FIELDS_BY_API
 
 from .base import ConformanceCase, declared_api, needs
 
@@ -95,7 +95,7 @@ class ShapeTests(DiagramCase):
         pkg, dgm = self.bdd()
         block, = self.blocks(pkg, "Vehicle")
         shape = self.shape_ok(dgm["id"], block, x=70, y=140)
-        self.assertEqual(set(shape), set(SHAPE_FIELDS))
+        self.assertEqual(set(shape), set(SHAPE_FIELDS_BY_API[declared_api()]))
         self.assertEqual((shape["element_id"], shape["x"], shape["y"]), (block, 70, 140))
         self.assertGreater(min(shape["width"], shape["height"]), 0)
         self.assertNotIn(shape["id"], (block, dgm["id"]))

@@ -305,6 +305,22 @@ class DiagramTests(CheckCase):
                          [("element_missing", "z", {})] + [("shapes_overlap", e, {"shape_ids": [a, b]}) for e, a, b in pairs])
         self.assertEqual(result["checked_count"], 5)
 
+    @needs_api(7)
+    def test_t_ver_005_03_shapes_inside_shapes(self):
+        """A shape overlaps what it lies in, at any depth, and that is no finding. Two shapes in one other are compared."""
+        self.plugin = self.stub()
+        self.client = self.server(self.plugin.port)
+        shape = lambda i, outer: {"id": i, "element_id": "e-" + i, "x": 0, "y": 0, "width": 50, "height": 50, "parent_shape_id": outer}  # noqa: E731
+        for shapes, pairs in (([shape("s1", None), shape("s2", "s1"), shape("s3", "s2")], []),
+                              ([shape("s1", None), shape("s2", "s1"), shape("s3", "s1")], [("s2", "s3")]),
+                              ([shape("s1", None), shape("s2", "s1"), shape("s3", None)], [("s1", "s3"), ("s2", "s3")]),
+                              ([shape("s1", "gone"), shape("s2", "s1")], [])):
+            with self.subTest(outer=[s["parent_shape_id"] for s in shapes]):
+                self.plugin.overrides["/api/v1/diagrams/{id}"] = lambda seen: (200, {"ok": True, "data": {
+                    **DIAGRAM, "type": "IBD", "shapes": shapes, "paths": []}}, "application/json")
+                result = self.check("diagram", diagram_id="d-1")
+                self.assertEqual([(f["rule"], tuple(f["details"]["shape_ids"])) for f in result["findings"]], [("shapes_overlap", p) for p in pairs])
+
 
 class GraphTests(CheckCase):
     def graph(self, **args):

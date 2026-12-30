@@ -23,6 +23,7 @@ BODIES = {
     "/api/v1/project/save": {},
     "/api/v1/diagrams/{id}/image": {},
     "/api/v1/diagrams/{id}/shapes/move": {"shapes": [{"id": NO, "x": 10, "y": 10}]},
+    "/api/v1/diagrams/{id}/shapes/reparent": {"shape_id": NO, "parent_shape_id": None, "x": 10, "y": 10},
     "/api/v1/diagrams/{id}/paths/route": {"paths": [{"id": NO, "points": []}]},
     "/api/v1/diagrams/{id}/remove": {"ids": [NO]},
     "/api/v1/diagrams/{id}/layout": {},

@@ -2,7 +2,7 @@
 
 Target:    CAMEO_CONFORMANCE_URL        e.g. http://127.0.0.1:18740
 Scenario:  CAMEO_CONFORMANCE_SCENARIO   no-project | uml-project | sysml-project
-API:       CAMEO_CONFORMANCE_API        1 (default, Phase 1) | 2 (adds Phase 2) | 3 (adds Phase 3) | 4 (adds Phase 4a) | 5 (adds Phase 5) | 6 (adds release 0.2)
+API:       CAMEO_CONFORMANCE_API        1 (default, Phase 1) | 2 (adds Phase 2) | 3 (adds Phase 3) | 4 (adds Phase 4a) | 5 (adds Phase 5) | 6 (adds release 0.2) | 7 (adds release 0.3)
 Mutation:  CAMEO_CONFORMANCE_DISPOSABLE yes   (required by tests that create elements)
 
 Suite:     CAMEO_CONFORMANCE_SUITE_ID   optional: the ID of a validation suite, made by hand in the open project, that

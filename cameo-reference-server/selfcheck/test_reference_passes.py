@@ -12,13 +12,14 @@ class ReferencePassesTheServerSuite(unittest.TestCase):
         self.assertEqual(set(result.passed), {t.id() for t in flatten(discover())})
 
     def test_older_servers_pass_and_skip_only_the_later_tests(self):
-        latest = ["t_mcp_002_20"]
-        phase5 = sorted(t.id().rsplit(".test_", 1)[1][:12] for t in flatten(discover("test_ver.py")))
+        latest = ["t_mcp_002_21", "t_mcp_002_22", "t_ver_005_03"]
+        release2 = ["t_mcp_002_20"]
+        phase5 = sorted(t.id().rsplit(".test_", 1)[1][:12] for t in flatten(discover("test_ver.py")) if "t_ver_005_03" not in t.id())
         phase4 = ["t_mcp_002_15", "t_mcp_002_16", "t_mcp_002_17"]
         phase3 = ["t_mcp_002_13", "t_mcp_002_14"]
         phase2 = ["t_mcp_002_11", "t_mcp_002_12", "t_mcp_003_09", "t_mcp_003_10", "t_mcp_003_11"]
-        for api, skipped in ((1, phase2 + phase3 + phase4 + phase5 + latest), (2, phase3 + phase4 + phase5 + latest),
-                             (3, phase4 + phase5 + latest), (4, phase5 + latest), (5, latest)):
+        older = [phase2, phase3, phase4, phase5, release2, latest]                # what each version adds, from 2 on
+        for api, skipped in [(v, sum(older[v - 1:], [])) for v in range(1, 7)]:
             with self.subTest(api=api):
                 result = run_suite(api=api)
                 problems = "\n".join(f"{t.id()}\n{tb}" for t, tb in result.failures + result.errors)

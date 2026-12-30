@@ -142,6 +142,12 @@ and creates a Class by itself when either is put under a package (P-DGM-017, -01
 "Requirement Diagram" works. The diagram then belongs to that Class. The same goes for the Activity, the StateMachine or the Interaction (in a Collaboration)
 that Cameo makes for a behavior diagram under an owner that does not fit.
 
+**State (2026-12-30).** Contract 5.9, its black-box and server tests and five live probes are written, and pass against the fake plugin only
+(`api_version` 7). The plugin's part, the fake Cameo and the layer-J tests wait until P-DGM-026 to -028, P-REL-013 and P-REL-014 have run live.
+A drawing may only say what the model says, so the bridge accepts only owners for which Cameo makes no Class by itself, and never lets a drawing
+change who owns an element. Decisions D-102 to D-107 are Proposed. Left for later: connector ends deeper than one part, an item flow's item property,
+and creating Nodes, Artifacts and InstanceSpecifications.
+
 **Done when:** a block's inside is drawn with parts, ports, a connector and an item flow, and read back; a requirement diagram
 shows its satisfy and derive lines.
 
