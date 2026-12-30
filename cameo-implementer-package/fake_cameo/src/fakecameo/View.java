@@ -8,7 +8,9 @@ import com.nomagic.magicdraw.uml.symbols.shapes.DiagramFrameView;
 import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
 import com.nomagic.magicdraw.uml.symbols.shapes.TreeView;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.magicdraw.properties.PropertyManager;
 import com.nomagic.magicdraw.uml.DiagramType;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -26,6 +28,9 @@ public final class View {
     Rectangle bounds;
     View client;
     View supplier;
+    List<Point> bends = List.of();                // a path's, from the supplier to the client
+    List<View> selection = List.of();             // a diagram's
+    PropertyManager settings;
     boolean loaded = true;
     boolean settled;                              // the first close with a shape on it is over (P-DGM-015)
 
@@ -41,6 +46,7 @@ public final class View {
             case "path" -> new PathElement(this) { };
             default -> new ShapeElement(this) { };
         };
+        this.settings = Canvas.settings(kind);
     }
 
     static View diagram(String id, FakeElement element, String type) {
@@ -91,6 +97,9 @@ public final class View {
 
     public Rectangle bounds() throws NoRectangleDefinedException {
         synchronized (World.LOCK) {
+            if (parent == null) {
+                return Canvas.frame(this);
+            }
             if (bounds == null) {
                 throw new NoRectangleDefinedException();
             }
@@ -108,6 +117,34 @@ public final class View {
 
     public PresentationElement supplier() {
         return supplier == null ? null : supplier.self;
+    }
+
+    public List<Point> bends() {
+        synchronized (World.LOCK) {
+            return Canvas.copy(bends);
+        }
+    }
+
+    /** With its two ends, which lie on the borders of the shapes. */
+    public List<Point> line() {
+        synchronized (World.LOCK) {
+            return Canvas.line(this);
+        }
+    }
+
+    public PropertyManager settings() {
+        return settings;
+    }
+
+    public List<PresentationElement> selected() {
+        Canvas.onScreen("reading what is selected on a diagram");
+        List<PresentationElement> list = new ArrayList<>();
+        selection.forEach(v -> list.add(v.self));
+        return list;
+    }
+
+    public void select(List<PresentationElement> elements) {
+        Canvas.select(this, elements);
     }
 
     public boolean isEditable() {
@@ -130,7 +167,10 @@ public final class View {
         if (bounds != null) {
             one.put("bounds", List.of(bounds.x, bounds.y, bounds.width, bounds.height));
         }
+        one.put("inside", children.stream().map(v -> (Object) v.id).toList());
+        one.put("settings", Canvas.changed(this));
         if (isPath()) {
+            one.put("bends", bends.stream().map(p -> (Object) List.of(p.x, p.y)).toList());
             one.put("client", client.id);
             one.put("supplier", supplier.id);
         }

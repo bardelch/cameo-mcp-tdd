@@ -1,5 +1,6 @@
 package com.nomagic.magicdraw.uml.symbols;
 
+import com.nomagic.magicdraw.properties.PropertyManager;
 import com.nomagic.magicdraw.uml.BaseElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import fakecameo.View;
@@ -35,6 +36,21 @@ public abstract class PresentationElement implements BaseElement {
 
     public final DiagramPresentationElement getDiagramPresentationElement() {
         return view.diagram();
+    }
+
+    /** Its display settings. */
+    public final PropertyManager getPropertyManager() {
+        return view.settings();
+    }
+
+    /** What the user has selected on this diagram, parts of shapes too. */
+    public List<PresentationElement> getSelected() {
+        return view.selected();
+    }
+
+    /** Selects these on this diagram, and nothing else. */
+    public void setSelected(List<PresentationElement> elements) {
+        view.select(elements);
     }
 
     /** False on a diagram of a used project. */

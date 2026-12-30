@@ -7,6 +7,7 @@ method void undo() -
 type com.nomagic.magicdraw.core.Application class -
 method static com.nomagic.magicdraw.core.Application getInstance() -
 method com.nomagic.magicdraw.core.Project getProject() -
+method com.nomagic.magicdraw.ui.MainFrame getMainFrame() -
 method com.nomagic.magicdraw.core.project.ProjectsManager getProjectsManager() -
 type com.nomagic.magicdraw.core.Project class -
 method java.lang.String getName() -
@@ -27,6 +28,8 @@ type com.nomagic.magicdraw.core.project.ProjectDescriptorsFactory class -
 method static com.nomagic.magicdraw.core.project.ProjectDescriptor getDescriptorForProject(com.nomagic.magicdraw.core.Project) -
 type com.nomagic.magicdraw.core.project.ProjectsManager class -
 method boolean saveProject(com.nomagic.magicdraw.core.project.ProjectDescriptor,boolean) -
+type com.nomagic.magicdraw.export.image.ImageExporter class -
+method static java.awt.image.BufferedImage export(com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement,boolean,int) java.io.IOException
 type com.nomagic.magicdraw.openapi.uml.ModelElementsManager class -
 method static com.nomagic.magicdraw.openapi.uml.ModelElementsManager getInstance() -
 method void addElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
@@ -41,6 +44,8 @@ method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(
 method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,boolean,java.awt.Point) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method com.nomagic.magicdraw.uml.symbols.paths.PathElement createPathElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void reshapeShapeElement(com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement,java.awt.Rectangle) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method void changePathBreakPoints(com.nomagic.magicdraw.uml.symbols.paths.PathElement,java.util.List<java.awt.Point>) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method void setPresentationElementProperties(com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.properties.PropertyManager) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void deletePresentationElement(com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 type com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException class java.lang.Exception
 type com.nomagic.magicdraw.openapi.uml.SessionManager class -
@@ -53,11 +58,38 @@ type com.nomagic.magicdraw.plugins.Plugin class -
 method void init() -
 method boolean close() -
 method boolean isSupported() -
+type com.nomagic.magicdraw.properties.AbstractChoiceProperty class com.nomagic.magicdraw.properties.Property
+method java.util.List getChoice() -
+type com.nomagic.magicdraw.properties.BooleanProperty class com.nomagic.magicdraw.properties.Property
+type com.nomagic.magicdraw.properties.ChoiceProperty class com.nomagic.magicdraw.properties.AbstractChoiceProperty
+type com.nomagic.magicdraw.properties.ColorProperty class com.nomagic.magicdraw.properties.Property
+type com.nomagic.magicdraw.properties.FontProperty class com.nomagic.magicdraw.properties.Property
+type com.nomagic.magicdraw.properties.NumberProperty class com.nomagic.magicdraw.properties.Property
+type com.nomagic.magicdraw.properties.Property class java.lang.Cloneable
+method java.lang.String getID() -
+method java.lang.String getName() -
+method java.lang.Object getValue() -
+method void setValue(java.lang.Object) -
+method com.nomagic.magicdraw.properties.Property clone() -
+type com.nomagic.magicdraw.properties.PropertyManager class java.lang.Cloneable
+method java.util.List<com.nomagic.magicdraw.properties.Property> getProperties() -
+method com.nomagic.magicdraw.properties.Property getProperty(java.lang.String) -
+method com.nomagic.magicdraw.properties.PropertyManager clone() -
+type com.nomagic.magicdraw.properties.StringProperty class com.nomagic.magicdraw.properties.Property
+type com.nomagic.magicdraw.ui.MainFrame class -
+method com.nomagic.magicdraw.ui.browser.Browser getBrowser() -
+type com.nomagic.magicdraw.ui.browser.Browser class -
+method com.nomagic.magicdraw.ui.browser.ContainmentTree getContainmentTree() -
+type com.nomagic.magicdraw.ui.browser.ContainmentTree class com.nomagic.magicdraw.ui.browser.Tree
+type com.nomagic.magicdraw.ui.browser.Node class javax.swing.tree.DefaultMutableTreeNode
+method java.lang.Object getUserObject() -
+type com.nomagic.magicdraw.ui.browser.Tree class -
 type com.nomagic.magicdraw.uml.BaseElement interface -
 type com.nomagic.magicdraw.uml.DiagramType class -
 method java.lang.String getType() -
 type com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement class com.nomagic.magicdraw.uml.symbols.PresentationElement
 method void ensureLoaded() -
+method boolean layout(boolean) -
 type com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement class com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram getDiagram() -
 method com.nomagic.magicdraw.uml.DiagramType getDiagramType() -
@@ -67,6 +99,8 @@ method java.lang.String getID() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getElement() -
 method java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement> getPresentationElements() -
 method java.awt.Rectangle getBounds() com.nomagic.magicdraw.uml.symbols.NoRectangleDefinedException
+method java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement> getSelected() -
+method void setSelected(java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement>) -
 method boolean isEditable() -
 type com.nomagic.magicdraw.uml.symbols.paths.PathConnector class com.nomagic.magicdraw.uml.symbols.PresentationElement
 type com.nomagic.magicdraw.uml.symbols.paths.PathElement class com.nomagic.magicdraw.uml.symbols.paths.PathConnector

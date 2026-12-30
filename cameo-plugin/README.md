@@ -62,7 +62,7 @@ breaks at any kind of request. It takes about two minutes.
 
 - A write runs even while a dialog is open in Cameo. Whether to refuse it is decided after the live test.
 - It serves api_version 1 unless told otherwise: no relationships, no diagrams, no editing of what exists.
-- Moving, resizing and exporting diagrams (Phase 4a) and the model checks (Phase 5) are not built yet.
+- The model checks (Phase 5) are not built yet.
 
 ## Phase 2, switched off
 
@@ -72,7 +72,7 @@ Cameo has run them. To serve them, start Cameo with the Java argument `-Dcameo.m
 Placing the first shape on a diagram can take two undo steps in Cameo, because Cameo moves it when the first one ends (CL-DGM-002 B2).
 
 To test them, set `CAMEO_CONFORMANCE_API=2` and `CAMEO_PLUGIN_JVM_ARGS=-Dcameo.mcp.api=2` and run
-`plugin_conformance`: the whole suite works at version 2 too, and at version 3 with a 3 in both.
+`plugin_conformance`: the whole suite works at version 2 too, and at versions 3 and 4 with that number in both.
 
 ## Phase 3, switched off
 
@@ -90,6 +90,15 @@ Two things stay off even then, and answer 403 SWITCHED_OFF. Only a Java argument
 Without the second one, reading all of these, removing them, and signal and plain time triggers still work.
 
 Setting the `Id` of a new requirement takes two undo steps in Cameo, because Cameo numbers it when the first one ends.
+
+## Phase 4a, switched off
+
+Pictures of diagrams, moving, resizing, routing, removing, automatic layout, display settings and what the user has selected (contract 5.6)
+are built too, and again only the fake Cameo has run them. `-Dcameo.mcp.api=4` serves them, together with Phases 2 and 3.
+
+- An automatic layout only previews unless the request says `allow_write: true`, and is refused above 500 shapes and paths.
+- After each edit of a drawing the plugin compares the elements of the model with those before. If one came, went or moved, it undoes the
+  edit. On a very large model this may take a moment.
 
 ## Where it comes from
 

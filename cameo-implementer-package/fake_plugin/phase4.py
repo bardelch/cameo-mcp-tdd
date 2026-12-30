@@ -15,7 +15,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from contract_constants import (COLOR_RE, COORDINATE_MAX, DISPLAY_QUERY_FIELDS, DISPLAY_REQUEST_FIELDS, IMAGE_BYTES_MAX,
                                 IMAGE_PIXELS_MAX, IMAGE_REQUEST_FIELDS, IMAGE_SCALE_DEFAULT, IMAGE_SCALE_MAX,
                                 IMAGE_SCALE_MIN, ITEMS_MAX, LAYOUT_ITEMS_MAX, LAYOUT_REQUEST_FIELDS, MOVE_FIELDS, MOVE_REQUEST_FIELDS, POINT_FIELDS, POINTS_MAX,
-                                REMOVE_REQUEST_FIELDS, ROUTE_FIELDS, ROUTE_REQUEST_FIELDS, SIZE_MAX)
+                                REMOVE_REQUEST_FIELDS, ROUTE_FIELDS, ROUTE_REQUEST_FIELDS, SETTING_MAX, SIZE_MAX)
 
 from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _optional_string
 
@@ -310,7 +310,9 @@ class Phase4Mixin:
         if kind == "boolean":
             return None if isinstance(value, bool) else "wrong_type"
         if kind == "integer":
-            return None if isinstance(value, int) and not isinstance(value, bool) else "wrong_type"
+            if not isinstance(value, int) or isinstance(value, bool):
+                return "wrong_type"
+            return None if 0 <= value <= SETTING_MAX else "out_of_range"                     # D-091
         if not isinstance(value, str):
             return "wrong_type"
         if kind == "color" and not re.fullmatch(COLOR_RE, value):

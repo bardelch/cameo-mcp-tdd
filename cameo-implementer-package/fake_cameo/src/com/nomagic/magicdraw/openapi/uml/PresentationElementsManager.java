@@ -1,12 +1,15 @@
 package com.nomagic.magicdraw.openapi.uml;
 
+import com.nomagic.magicdraw.properties.PropertyManager;
 import com.nomagic.magicdraw.uml.symbols.PresentationElement;
 import com.nomagic.magicdraw.uml.symbols.paths.PathElement;
 import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import fakecameo.Canvas;
 import fakecameo.World;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.util.List;
 
 /** Changes of drawings. Like changes of the model, they need a session. */
 public class PresentationElementsManager {
@@ -38,6 +41,19 @@ public class PresentationElementsManager {
     /** The place is exact, the size a minimum (P-DGM-002, P-DGM-015). */
     public void reshapeShapeElement(ShapeElement element, Rectangle newBounds) throws ReadOnlyElementException {
         World.reshape(element, newBounds);
+    }
+
+    /**
+     * Takes the whole line, from the supplier to the client, and drops its first and last point (P-DGM-007, P-DGM-012).
+     * Bends that make no difference are merged (P-DGM-023).
+     */
+    public void changePathBreakPoints(PathElement element, List<Point> newBreakPoints) throws ReadOnlyElementException {
+        Canvas.route(element, newBreakPoints);
+    }
+
+    /** Takes a changed clone of the element's property manager (P-DSP-001). */
+    public void setPresentationElementProperties(PresentationElement view, PropertyManager propertyManager) throws ReadOnlyElementException {
+        Canvas.set(view, propertyManager);
     }
 
     public void deletePresentationElement(PresentationElement element) throws ReadOnlyElementException {

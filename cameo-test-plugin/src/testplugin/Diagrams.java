@@ -67,7 +67,7 @@ final class Diagrams {
         return type.equals(BDD) ? "BDD" : type;
     }
 
-    private static Map<String, Object> describe(Project project, Diagram diagram) {
+    static Map<String, Object> describe(Project project, Diagram diagram) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("id", diagram.getID());
         data.put("type", typeOf(project.getDiagram(diagram)));
@@ -96,7 +96,7 @@ final class Diagrams {
     }
 
     // ---- CL-DGM-004
-    private static DiagramPresentationElement find(Project project, String id) {
+    static DiagramPresentationElement find(Project project, String id) {
         Element found = Elements.find(project, id);
         if (!(found instanceof Diagram)) {
             throw new ApiError(404, "DIAGRAM_NOT_FOUND", "id", id);
@@ -108,7 +108,7 @@ final class Diagrams {
         return drawing;
     }
 
-    private static List<ShapeElement> shapes(DiagramPresentationElement drawing) {
+    static List<ShapeElement> shapes(DiagramPresentationElement drawing) {
         List<ShapeElement> shapes = new ArrayList<>();
         for (PresentationElement shown : drawing.getPresentationElements()) {
             if (shown instanceof ShapeElement && (Faults.on("dgm_shows_the_frame") || !(shown instanceof DiagramFrameView) && !(shown instanceof TreeView))) {
@@ -119,7 +119,7 @@ final class Diagrams {
         return shapes;
     }
 
-    private static List<PathElement> paths(DiagramPresentationElement drawing) {
+    static List<PathElement> paths(DiagramPresentationElement drawing) {
         List<PathElement> paths = new ArrayList<>();
         for (PresentationElement shown : drawing.getPresentationElements()) {
             if (shown instanceof PathElement) {
@@ -157,7 +157,22 @@ final class Diagrams {
         data.put("relationship_id", element == null ? null : element.getID());
         data.put("source_shape_id", listed.contains(source) ? source.getID() : null);
         data.put("target_shape_id", listed.contains(target) ? target.getID() : null);
+        if (TestPlugin.API >= 4) {                                                   // CL-DGM-007 B1
+            List<Object> points = new ArrayList<>();
+            for (Point bend : path.getBreakPoints()) {
+                points.add(Map.of("x", bend.x, "y", bend.y));
+            }
+            if (clientIsSource(path) && !Faults.on("rte_never_reverses")) {
+                java.util.Collections.reverse(points);
+            }
+            data.put("points", points);
+        }
         return data;
+    }
+
+    static boolean clientIsSource(PathElement path) {
+        Map<String, Object> relationship = path.getElement() == null ? null : Relationships.relationship(path.getElement());
+        return relationship == null || path.getClient().getElement().getID().equals(relationship.get("source_id"));
     }
 
     Object get(String id) throws Exception {
@@ -196,7 +211,7 @@ final class Diagrams {
         return new ApiError(422, "ELEMENT_NOT_ALLOWED_ON_DIAGRAM", "element_type", Elements.typeOf(element), "diagram_type", "BDD");
     }
 
-    private static void requireBdd(DiagramPresentationElement drawing) {
+    static void requireBdd(DiagramPresentationElement drawing) {
         if (!typeOf(drawing).equals("BDD")) {
             throw new ApiError(400, "UNSUPPORTED_TYPE", "type", typeOf(drawing));
         }
@@ -210,7 +225,7 @@ final class Diagrams {
         }
     }
 
-    private static void requireEditable(DiagramPresentationElement drawing) {
+    static void requireEditable(DiagramPresentationElement drawing) {
         if (!drawing.getDiagram().isEditable() && !Faults.on("dgm_ignores_read_only")) {
             throw new ApiError(422, "ELEMENT_READ_ONLY", "id", drawing.getDiagram().getID());
         }
@@ -269,7 +284,7 @@ final class Diagrams {
         });
     }
 
-    private static Rectangle bounds(ShapeElement shape) {
+    static Rectangle bounds(PresentationElement shape) {
         try {
             return shape.getBounds();
         } catch (com.nomagic.magicdraw.uml.symbols.NoRectangleDefinedException e) {

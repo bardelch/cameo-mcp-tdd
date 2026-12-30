@@ -89,6 +89,24 @@ public final class Main {
                 }
                 World.failDraw(command[1]);
                 break;
+            case "fail-canvas":                          // the next layout is "false", route "elsewhere", picture "null" or "noisy"
+                if (!java.util.List.of("false", "elsewhere", "null", "noisy").contains(command[1])) {
+                    throw new IllegalArgumentException("fail-canvas false, elsewhere, null or noisy");
+                }
+                Canvas.failNext(command[1]);
+                break;
+            case "surprise":                             // the next edit of a drawing also changes the model
+                Canvas.surprise(command[1]);
+                break;
+            case "show":                                 // the user opens a diagram and selects these on it
+                Canvas.show(command[1], java.util.List.of(command).subList(2, command.length));
+                break;
+            case "select-tree":                          // the user selects these elements in the containment tree
+                Canvas.selectInTree(java.util.List.of(command).subList(1, command.length));
+                break;
+            case "crowd":                                // a diagram "Crowded" with so many text boxes on it
+                SwingUtilities.invokeAndWait(() -> Canvas.plantCrowd(Integer.parseInt(command[1])));
+                break;
             case "drawings":                             // a package "Drawn" with diagrams that a person made
                 SwingUtilities.invokeAndWait(World::plantDrawings);
                 break;

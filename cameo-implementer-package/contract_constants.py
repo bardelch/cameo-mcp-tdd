@@ -164,6 +164,7 @@ SHAPE_FIELDS = ("id", "element_id", "x", "y", "width", "height")
 DIAGRAM_ELEMENT_TYPES = {"BDD": frozenset({"Block", "InterfaceBlock", "ConstraintBlock", "ValueType"})}
 COORDINATE_MAX = 100000
 SIZE_MAX = 10000
+SETTING_MAX = 2_147_483_647                             # CL-DSP-002 B4, an integer setting
 PATH_REQUEST_FIELDS = ("relationship_id",)                                                  # CL-DGM-003
 PATH_FIELDS = ("id", "relationship_id", "source_shape_id", "target_shape_id")
 DIAGRAM_CONTENT_FIELDS = DIAGRAM_FIELDS + ("shapes", "paths")                               # CL-DGM-004

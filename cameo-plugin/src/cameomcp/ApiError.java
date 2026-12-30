@@ -84,6 +84,20 @@ final class ApiError extends RuntimeException {
                 Json.object("element_id", elementId));
     }
 
+    static ApiError presentationNotFound(String id) {
+        return new ApiError(404, "PRESENTATION_NOT_FOUND", "This is not on the diagram", Json.object("presentation_id", id));
+    }
+
+    static ApiError imageTooLarge(String reason, long limit) {
+        return new ApiError(422, "IMAGE_TOO_LARGE", "The picture would be too large; try a smaller scale",
+                Json.object("reason", reason, "limit", limit));
+    }
+
+    static ApiError diagramTooLarge(int limit, int count) {
+        return new ApiError(422, "DIAGRAM_TOO_LARGE", "Too much is on this diagram to lay it out",
+                Json.object("limit", limit, "count", count));
+    }
+
     static ApiError profileMissingForDiagram(String diagramType) {
         return new ApiError(422, "REQUIRED_PROFILE_MISSING", "The SysML profile is needed for this diagram",
                 Json.object("diagram_type", diagramType));

@@ -930,7 +930,7 @@ public final class World {
         }
     }
 
-    private static View viewOf(PresentationElement of) {
+    static View viewOf(PresentationElement of) {
         for (View drawing : DRAWINGS.values()) {
             if (drawing.self == of) {
                 return drawing;
@@ -944,7 +944,7 @@ public final class World {
         throw notModeled("a presentation element that is null, nested, or not on a diagram any more");
     }
 
-    private static View editable(PresentationElement of) throws ReadOnlyElementException {
+    static View editable(PresentationElement of) throws ReadOnlyElementException {
         View view = viewOf(of);
         if (!inModel(view.root().element)) {
             throw notModeled("drawing on a diagram that is not in the model");
@@ -997,8 +997,8 @@ public final class World {
     }
 
     /** Invented, but for a short name: 44 by 33 (P-DGM-002). */
-    private static java.awt.Dimension smallest(FakeElement e) {
-        return new java.awt.Dimension(Math.max(44, 6 * e.name.length()), 33);
+    static java.awt.Dimension smallest(FakeElement e) {
+        return e == null ? new java.awt.Dimension(20, 20) : new java.awt.Dimension(Math.max(44, 6 * e.name.length()), 33);
     }
 
     private static View shapeOf(View drawing, FakeElement e) {
@@ -1062,17 +1062,19 @@ public final class World {
         beforeEdit("reshapeShapeElement");
         synchronized (LOCK) {
             View view = editable(shape);
-            if (!view.isShape() || view.element == null) {
-                throw notModeled("reshaping anything but the shape of an element");
+            if (!view.isShape()) {
+                throw notModeled("reshaping anything but a shape");
             }
             Rectangle before = view.bounds;
             java.awt.Dimension least = smallest(view.element);
-            view.bounds = new Rectangle(bounds.x, bounds.y, Math.max(bounds.width, least.width), Math.max(bounds.height, least.height));
+            view.bounds = Canvas.fitsItself(view) ? new Rectangle(bounds.getLocation(), least)         // P-DGM-020
+                    : new Rectangle(bounds.x, bounds.y, Math.max(bounds.width, least.width), Math.max(bounds.height, least.height));
             did(() -> {
                 if (!cancelling) {                                        // P-DGM-009: a cancel does not move it back
                     view.bounds = before;
                 }
             });
+            Canvas.startle(view);
         }
     }
 
@@ -1087,11 +1089,40 @@ public final class World {
                 eraseNow(path);                                           // P-DGM-007
             }
             eraseNow(view);
+            Canvas.startle(view);
         }
     }
 
     private static List<View> attached(View shape) {
-        return shape.parent.children.stream().filter(v -> v.client == shape || v.supplier == shape).toList();
+        return shape.parent.children.stream().filter(v -> isIn(v.client, shape) || isIn(v.supplier, shape)).toList();
+    }
+
+    private static boolean isIn(View end, View shape) {
+        return end != null && (end == shape || isIn(end.parent, shape));
+    }
+
+    static boolean cancelling() {
+        return cancelling;
+    }
+
+    static FakeElement rootElement() {
+        return root;
+    }
+
+    static View drawing(String diagramId) {
+        return drawings().stream().filter(d -> d.element.id.equals(diagramId)).findFirst().orElseThrow();
+    }
+
+    static void toFront(View drawing) {
+        active = drawing;
+    }
+
+    static View plantDiagram(String name) {
+        FakeElement diagram = plant(Diagram.class, name, root);
+        View made = View.diagram(newId(), diagram, BDD);
+        made.settled = true;
+        DRAWINGS.put(diagram, made);
+        return made;
     }
 
     private static void eraseNow(View view) {
@@ -1337,6 +1368,7 @@ public final class World {
             state.put("unsaved", unsaved);
             state.put("saves", new ArrayList<>(SAVES));
             state.put("active_diagram", active == null ? null : active.element.id);
+            state.put("selected", active == null ? List.of() : Canvas.selection(active));
             List<Object> diagrams = new ArrayList<>();
             for (View drawing : drawings()) {
                 if (!drawing.element.attached) {

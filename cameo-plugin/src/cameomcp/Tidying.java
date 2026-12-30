@@ -1,0 +1,251 @@
+package cameomcp;
+
+import com.nomagic.magicdraw.openapi.uml.PresentationElementsManager;
+import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
+import com.nomagic.magicdraw.properties.Property;
+import com.nomagic.magicdraw.properties.PropertyManager;
+import com.nomagic.magicdraw.uml.symbols.PresentationElement;
+import com.nomagic.magicdraw.uml.symbols.paths.PathElement;
+import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.geom.Line2D;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+
+/** Moving, routing, removing and laying out what is on a diagram (CL-DGM-006 to CL-DGM-009). All on the EDT. */
+final class Tidying {
+    private static final int LAYOUT_MAX = 500;
+    private static final double NEAR = 10;
+    private static final String LINE_STYLE = "LINK_LINE_STYLE";
+    private static final Set<String> KEEP_BENDS = Set.of("OBLIQUE", "BEZIER");
+
+    private Tidying() {
+    }
+
+    /**
+     * One edit of a drawing, in one session. If it fails, does not do what was asked ({@code asAsked}), or changes the
+     * model, it is undone: a cancel would leave the drawing changed (G-006).
+     */
+    static void edit(Drawing drawing, String name, Writes.Change change, BooleanSupplier asAsked) {
+        Model model = drawing.model;
+        Map<String, String> owners = owners(model);
+        String before = trace(drawing);
+        Writes.openSession(model, name);
+        boolean done = false;
+        try {
+            change.run();
+            done = true;
+        } catch (ReadOnlyElementException e) {
+            throw ApiError.readOnly(drawing.id());
+        } finally {
+            Writes.closeOrUndo(model, done, () -> !trace(drawing).equals(before));
+        }
+        boolean good = false;
+        try {
+            if (!owners(model).equals(owners)) {
+                throw new IllegalStateException("the model changed while the drawing was edited");
+            }
+            if (!asAsked.getAsBoolean()) {
+                throw new IllegalStateException("the drawing is not as asked");
+            }
+            good = true;
+        } finally {
+            if (!good) {
+                model.project.getCommandHistory().undo();
+            }
+        }
+    }
+
+    /** Every element of the project's own with its owner. Cameo keeps notes of its own on a diagram; those do not count. */
+    private static Map<String, String> owners(Model model) {
+        Map<String, String> owners = new HashMap<>();
+        List<Element> open = new ArrayList<>(List.of(model.root));
+        while (!open.isEmpty()) {
+            Element element = open.remove(open.size() - 1);
+            for (Element child : model.children(element)) {
+                if (child.isEditable()) {
+                    owners.put(child.getID(), element.getID());
+                    open.add(child);
+                }
+            }
+        }
+        return owners;
+    }
+
+    /** Differs after any change the bridge makes to a drawing. */
+    private static String trace(Drawing drawing) {
+        StringBuilder trace = new StringBuilder();
+        for (PresentationElement one : drawing.everything()) {
+            trace.append(one.getID()).append(' ');
+            if (one instanceof ShapeElement shape) {
+                trace.append(Drawing.bounds(shape));
+            } else if (one instanceof PathElement path) {
+                trace.append(path.getAllBreakPoints());
+            }
+            trace.append(Display.trace(one)).append('\n');
+        }
+        return trace.append(Display.trace(drawing.view)).toString();
+    }
+
+    static Map<String, Object> move(String diagramId, Tidy.Items<Tidy.Move> request) {
+        Drawing drawing = Drawing.open(Model.open(request.projectId()), diagramId);
+        Map<Tidy.Move, ShapeElement> shapes = new HashMap<>();
+        Map<Tidy.Move, PresentationElement> found = new HashMap<>();
+        for (Tidy.Move move : request.items()) {
+            found.put(move, drawing.listed(move.id()));
+        }
+        for (Tidy.Move move : request.items()) {
+            if (!(found.get(move) instanceof ShapeElement shape)) {
+                throw ApiError.notApplicable("path", "bounds");
+            }
+            shapes.put(move, shape);
+        }
+        drawing.requireEditable();
+        edit(drawing, "MCP move shapes", () -> {
+            for (Tidy.Move move : request.items()) {
+                Rectangle now = Drawing.bounds(shapes.get(move));
+                PresentationElementsManager.getInstance().reshapeShapeElement(shapes.get(move),
+                        new Rectangle(move.x(), move.y(), move.width() == null ? now.width : move.width(),
+                                move.height() == null ? now.height : move.height()));
+            }
+        }, () -> request.items().stream().allMatch(move ->
+                Drawing.bounds(shapes.get(move)).getLocation().equals(new Point(move.x(), move.y()))));
+        return drawing.contents();
+    }
+
+    static Map<String, Object> route(String diagramId, Tidy.Items<Tidy.Route> request) {
+        Drawing drawing = Drawing.open(Model.open(request.projectId()), diagramId);
+        List<PresentationElement> found = request.items().stream().map(route -> drawing.listed(route.id())).toList();
+        List<PathElement> paths = new ArrayList<>();
+        for (PresentationElement one : found) {
+            if (!(one instanceof PathElement path)) {
+                throw ApiError.notApplicable("shape", "points");
+            }
+            paths.add(path);
+        }
+        drawing.requireEditable();
+        List<List<Point>> wanted = new ArrayList<>();
+        for (int i = 0; i < paths.size(); i++) {
+            List<Point> points = new ArrayList<>();
+            request.items().get(i).points().forEach(at -> points.add(new Point(at.x(), at.y())));
+            wanted.add(points);
+        }
+        edit(drawing, "MCP route paths", () -> {
+            for (int i = 0; i < paths.size(); i++) {
+                bend(drawing, paths.get(i), wanted.get(i));
+            }
+        }, () -> {
+            for (int i = 0; i < paths.size(); i++) {
+                if (!follows(paths.get(i), wanted.get(i))) {
+                    return false;
+                }
+            }
+            return true;
+        });
+        return drawing.contents();
+    }
+
+    /** Cameo wants the whole line, from the supplier to the client, in a style that leaves bends alone (CL-DGM-007 B1). */
+    private static void bend(Drawing drawing, PathElement path, List<Point> points) throws ReadOnlyElementException {
+        PresentationElementsManager manager = PresentationElementsManager.getInstance();
+        Property style = path.getPropertyManager().getProperty(LINE_STYLE);
+        if (style != null && !KEEP_BENDS.contains(String.valueOf(style.getValue()))) {
+            PropertyManager changed = path.getPropertyManager().clone();
+            changed.getProperty(LINE_STYLE).setValue("OBLIQUE");
+            manager.setPresentationElementProperties(path, changed);
+        }
+        List<Point> line = new ArrayList<>(points);
+        if (drawing.startsAtClient(path)) {
+            Collections.reverse(line);
+        }
+        line.add(0, path.getSupplierPoint());
+        line.add(path.getClientPoint());
+        manager.changePathBreakPoints(path, line);
+    }
+
+    /** Cameo merges bends that make no difference, so lines are compared and not points (D-066). */
+    private static boolean follows(PathElement path, List<Point> wanted) {
+        List<Point> line = path.getAllBreakPoints();
+        if (wanted.isEmpty()) {
+            return line.size() <= 2;
+        }
+        return wanted.stream().allMatch(point -> {
+            for (int i = 1; i < line.size(); i++) {
+                if (Line2D.ptSegDist(line.get(i - 1).x, line.get(i - 1).y, line.get(i).x, line.get(i).y,
+                        point.x, point.y) <= NEAR) {
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
+    static Map<String, Object> remove(String diagramId, Tidy.Items<String> request) {
+        Drawing drawing = Drawing.open(Model.open(request.projectId()), diagramId);
+        List<PresentationElement> asked = request.items().stream().map(drawing::listed).toList();
+        drawing.requireEditable();
+        List<String> before = drawing.ids();
+        edit(drawing, "MCP remove from diagram", () -> {
+            for (PresentationElement one : asked) {
+                if (drawing.ids().contains(one.getID())) {                 // a path may have gone with its shape
+                    PresentationElementsManager.getInstance().deletePresentationElement(one);
+                }
+            }
+        }, () -> Collections.disjoint(drawing.ids(), request.items()));
+        List<String> removed = new ArrayList<>(before);
+        removed.removeAll(new HashSet<>(drawing.ids()));
+        Map<String, Object> reply = drawing.contents();
+        reply.put("removed_ids", Specifications.sorted(removed));
+        return reply;
+    }
+
+    static Map<String, Object> previewLayout(String diagramId, Tidy.Layout request) {
+        Drawing drawing = layoutable(diagramId, request);
+        return Json.object("diagram_id", diagramId, "preview", true, "shape_count", drawing.shapes().size(),
+                "path_count", drawing.paths().size());
+    }
+
+    private static Drawing layoutable(String diagramId, Tidy.Layout request) {
+        Drawing drawing = Drawing.open(Model.open(request.projectId()), diagramId);
+        int count = drawing.ids().size();
+        if (count > LAYOUT_MAX) {
+            throw ApiError.diagramTooLarge(LAYOUT_MAX, count);
+        }
+        drawing.requireEditable();
+        return drawing;
+    }
+
+    static Map<String, Object> layout(String diagramId, Tidy.Layout request) {
+        Drawing drawing = layoutable(diagramId, request);
+        Writes.requireNoSession(drawing.model.project);
+        Set<String> before = new HashSet<>(drawing.ids());
+        // Cameo lays out only what is selected, if anything is, so for that moment nothing may be (B5).
+        List<PresentationElement> selected = new ArrayList<>(drawing.view.getSelected());
+        if (!selected.isEmpty()) {
+            drawing.view.setSelected(List.of());
+        }
+        try {
+            edit(drawing, "MCP lay out diagram", () -> {
+                if (!drawing.view.layout(true)) {
+                    throw new IllegalStateException("Cameo did not lay the diagram out");
+                }
+            }, () -> new HashSet<>(drawing.ids()).equals(before));
+        } finally {
+            if (!selected.isEmpty()) {
+                drawing.view.setSelected(selected);
+            }
+        }
+        Map<String, Object> reply = drawing.contents();
+        reply.put("preview", false);
+        return reply;
+    }
+}

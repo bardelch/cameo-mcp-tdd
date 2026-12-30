@@ -1,4 +1,5 @@
 """CL-DGM-001 to CL-DGM-004 in the fake Cameo (Phase 2, api_version 2): what the black-box suite cannot see."""
+from conformance.base import declared_api
 from conformance.runner import run_against
 
 from .base import ELEMENTS, PluginCase
@@ -128,6 +129,21 @@ class DiagramTests(PluginCase):
         self.assertEqual(cameo.state()["sessions"], before["sessions"])
         self.assertEqual(self.contents(dgm)["shapes"], [])
 
+    def test_t_dgm_002_11_a_failed_delete_keeps_the_drawing(self):
+        """G-006, D-092: a cancelled delete loses shapes, so a session that did not close is closed again and undone."""
+        cameo = self.launch()
+        dgm, car, vehicle, gen = self.scene(cameo)
+        self.assert_ok(self.shape(dgm, car))
+        self.assert_ok(self.shape(dgm, vehicle, 100, 300))
+        self.assert_ok(self.path(dgm, gen))
+        for how in ("open", "closed", "rolled-back"):
+            with self.subTest(close=how):
+                before = cameo.state()
+                token = self.assert_ok(self.post(self.delete_path(car), {}))["preview_token"]
+                cameo.command("fail-close", how)
+                self.assert_error(self.post(self.delete_path(car), {"allow_write": True, "preview_token": token}), "INTERNAL_ERROR")
+                self.assert_untouched(before, cameo.state())
+
     # ---- CL-DGM-003
     def test_t_dgm_003_06_a_path_starts_where_cameo_wants_it(self):
         """B1: Cameo starts a Composition's line at the type of its second end, which is the part or the whole."""
@@ -223,7 +239,7 @@ class DiagramTests(PluginCase):
         for scenario in ("no-project", "uml-project", "sysml-project"):
             with self.subTest(scenario=scenario):
                 cameo = self.launch(scenario)
-                result = run_against(cameo.url, scenario, api=2, pattern="test_dgm.py")
+                result = run_against(cameo.url, scenario, declared_api(), pattern="test_dgm.py")
                 self.assertGreater(len(result.passed), 0)
                 problems = "\n".join(f"{t.id()}\n{trace}" for t, trace in result.failures + result.errors)
                 self.assertEqual(problems, "", f"\n{problems}")

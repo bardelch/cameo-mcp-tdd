@@ -169,6 +169,14 @@ final class Reads {
         return retrying(() -> Drawing.open(Model.open(), id).contents());
     }
 
+    Map<String, Object> display(String id, String presentationId) {
+        return retrying(() -> Display.describe(Drawing.open(Model.open(), id), presentationId));
+    }
+
+    Map<String, Object> layout(String id, Tidy.Layout request) {
+        return retrying(() -> Tidying.previewLayout(id, request));
+    }
+
     private Map<String, Object> page(List<Map<String, Object>> all, List<String> bound, int limit, String cursor) {
         int from = Math.min(cursors.offset(bound, cursor), all.size());
         int to = Math.min(from + limit, all.size());

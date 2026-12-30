@@ -306,11 +306,28 @@ final class Writes {
             closed = true;
         } finally {
             if (!closed) {
-                takeBack(model, changeIsThere);
+                if (closedAtLast(model)) {
+                    model.project.getCommandHistory().undo();              // also when it changed nothing
+                } else {
+                    takeBack(model, changeIsThere);
+                }
             }
         }
         if (!succeeded) {
             model.project.getCommandHistory().undo();
+        }
+    }
+
+    /** D-092: a second try to close a session that is still open. */
+    private static boolean closedAtLast(Model model) {
+        if (!SessionManager.getInstance().isSessionCreated(model.project)) {
+            return false;
+        }
+        try {
+            SessionManager.getInstance().closeSession(model.project);
+            return true;
+        } catch (RuntimeException e) {
+            return false;                                                  // takeBack looks at what is left
         }
     }
 }

@@ -77,6 +77,7 @@ FAULTS_2 = {
     "dgm_never_loads": DGM + "test_t_dgm_004_06_other_kinds_and_unloaded_diagrams",
     "reads_on_edt": DGM + "test_t_dgm_004_07_reads_do_not_wait_for_the_edt",
     "dgm_draws_lines": DGM + "test_the_black_box_tests_of_diagrams",
+    "dgm_cancels_a_delete": DGM + "test_t_dgm_002_11_a_failed_delete_keeps_the_drawing",
     "rel_uses_move": REL + "test_the_black_box_tests_of_relationships",
 }
 SPC, STR = "test_spc_001.SpecificationTests.", "test_spc_001.StereotypeTests."
@@ -105,19 +106,55 @@ FAULTS_3 = {
     "prj_saves_remote": PRJ + "test_t_prj_002_06_a_project_that_cannot_be_saved",
 }
 
+DRW, LIN, LAY = "test_dgm_005.EditingTests.", "test_dgm_005.LineTests.", "test_dgm_005.LayoutTests."
+PIC, DSP, GUI = "test_dgm_005.PictureTests.", "test_dgm_005.SettingTests.", "test_dgm_005.ScreenTests."
+FAULTS_4 = {
+    "drw_two_sessions": DRW + "test_t_dgm_006_08_one_session_and_one_undo_step",
+    "drw_cancels": DRW + "test_t_dgm_006_09_a_failure_at_any_step_leaves_nothing",
+    "drw_trusts_the_model": DRW + "test_t_dgm_006_10_the_model_is_untouched_or_nothing_happens",
+    "drw_counts_bookkeeping": DRW + "test_t_dgm_006_10_the_model_is_untouched_or_nothing_happens",
+    "drw_only_bdd": DRW + "test_t_dgm_006_11_every_type_of_diagram",
+    "dgm_ignores_read_only": DRW + "test_t_dgm_006_12_refused_before_any_session",
+    "drw_finds_nested": DRW + "test_t_dgm_006_13_only_what_the_diagram_lists",
+    "rte_never_reverses": LIN + "test_t_dgm_007_04_points_run_from_source_to_target",
+    "rte_bends_only": LIN + "test_t_dgm_007_04_points_run_from_source_to_target",
+    "rte_keeps_the_style": LIN + "test_t_dgm_007_04_points_run_from_source_to_target",
+    "rte_trusts_cameo": LIN + "test_t_dgm_007_05_the_line_is_what_counts",
+    "rte_compares_points": LIN + "test_t_dgm_007_05_the_line_is_what_counts",
+    "rte_always_oblique": LIN + "test_t_dgm_007_06_a_style_that_keeps_bends_stays",
+    "rem_removes_twice": LIN + "test_t_dgm_008_05_a_shape_and_its_path_in_one_request",
+    "lay_previews_in_a_turn": LAY + "test_t_dgm_009_04_a_preview_is_a_read",
+    "lay_counts_the_tree": LAY + "test_t_dgm_009_04_a_preview_is_a_read",
+    "lay_without_a_limit": LAY + "test_t_dgm_009_05_too_much_to_lay_out",
+    "lay_ignores_false": LAY + "test_t_dgm_009_06_cameo_says_it_did_not",
+    "lay_only_the_selected": LAY + "test_t_dgm_009_07_the_whole_diagram_whatever_is_selected",
+    "lay_forgets_the_selection": LAY + "test_t_dgm_009_07_the_whole_diagram_whatever_is_selected",
+    "img_in_a_session": PIC + "test_t_dgm_005_06_a_picture_is_no_session",
+    "img_draws_first": PIC + "test_t_dgm_005_07_a_picture_that_is_too_large_or_missing",
+    "img_any_bytes": PIC + "test_t_dgm_005_07_a_picture_that_is_too_large_or_missing",
+    "dsp_other_has_a_value": DSP + "test_t_dsp_001_02_what_cameo_has",
+    "dsp_any_number": DSP + "test_t_dsp_002_05_cameo_would_store_anything",
+    "dsp_any_choice": DSP + "test_t_dsp_002_05_cameo_would_store_anything",
+    "dsp_without_a_clone": DSP + "test_t_dsp_002_05_cameo_would_store_anything",
+    "gui_hides_nested": GUI + "test_t_gui_001_03_what_the_user_selected",
+    "gui_trusts_the_tree": GUI + "test_t_gui_001_03_what_the_user_selected",
+    "gui_off_the_edt": GUI + "test_t_gui_001_03_what_the_user_selected",
+    "gui_waits_as_for_a_write": GUI + "test_t_gui_001_04_it_gives_up_before_the_client_does",
+}
+
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_spc_001", "test_stm_001", "test_p_suite"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
         result = run_layer_j("test_rel_001", "test_dgm_001", "test_p_suite", api=2)
         self.assertEqual(problems(result), "", "\n" + problems(result))
         self.assertEqual(len(result.skipped), 1, "only the test of the switches")
-        self.assertEqual(len(result.passed), 8 + 12 + 3)
+        self.assertEqual(len(result.passed), 8 + 13 + 3)
 
     def test_the_test_plugin_passes_the_tests_of_version_3(self):
         result = run_layer_j("test_spc_001", "test_stm_001", "test_p_suite", api=3)
@@ -125,8 +162,14 @@ class LayerJTests(unittest.TestCase):
         self.assertEqual(result.skipped, [])
         self.assertEqual(len(result.passed), 9 + 10 + 4)
 
+    def test_the_test_plugin_passes_the_tests_of_version_4(self):
+        result = run_layer_j("test_dgm_005", "test_p_suite", api=4)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 20 + 4)
+
     def test_every_mistake_is_caught(self):
-        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()]:
+        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()]:
             with self.subTest(fault=fault, api=api):
                 result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")

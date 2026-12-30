@@ -12,10 +12,10 @@ import java.util.Set;
 final class Api {
     static final String PLUGIN_VERSION = "0.1.0";
     /**
-     * 1 unless {@code -Dcameo.mcp.api} asks for 2, which adds relationships and diagrams, or for 3, which adds the
-     * editing of what exists. No live Cameo has run either.
+     * 1 unless {@code -Dcameo.mcp.api} asks for more: 2 adds relationships and diagrams, 3 the editing of what exists,
+     * 4 the editing of diagrams, and pictures of them. No live Cameo has run any of these.
      */
-    private final int version = List.of("2", "3").contains(System.getProperty("cameo.mcp.api", ""))
+    static final int VERSION = List.of("2", "3", "4").contains(System.getProperty("cameo.mcp.api", ""))
             ? Integer.parseInt(System.getProperty("cameo.mcp.api")) : 1;
     private final Switches switches = new Switches();
 
@@ -43,15 +43,15 @@ final class Api {
     private final EdtWriter writer = new EdtWriter();
 
     Api(int port) {
-        add("GET", "/api/v1/status", (id, body) -> reads.status(port, version));
+        add("GET", "/api/v1/status", (id, body) -> reads.status(port, VERSION));
         add("GET", "/api/v1/capabilities", (id, body) -> capabilities());
         add("GET", "/api/v1/project", (id, body) -> reads.project());
         add("POST", "/api/v1/elements", (id, body) -> {
-            Requests.Create request = Requests.create(body, version);
+            Requests.Create request = Requests.create(body, VERSION);
             return writer.run(() -> Writes.create(request));
         });
         add("POST", "/api/v1/elements/query", (id, body) -> reads.query(Requests.query(body)));
-        if (version >= 3) {
+        if (VERSION >= 3) {
             add("POST", "/api/v1/elements/tree", (id, body) -> reads.tree(Edits.tree(body)));
         }
         add("GET", "/api/v1/elements/{id}", (id, body) -> reads.element(id));
@@ -61,12 +61,12 @@ final class Api {
                     ? writer.run(() -> Writes.delete(id, request))
                     : reads.preview(id, request.projectId());
         });
-        if (version >= 2) {
+        if (VERSION >= 2) {
             add("POST", "/api/v1/relationships", (id, body) -> {
                 Requests.Relate request = Requests.relate(body);
-                return writer.run(() -> Writes.relate(request, version));
+                return writer.run(() -> Writes.relate(request, VERSION));
             });
-            add("POST", "/api/v1/relationships/query", (id, body) -> reads.related(Requests.related(body), version));
+            add("POST", "/api/v1/relationships/query", (id, body) -> reads.related(Requests.related(body), VERSION));
             add("POST", "/api/v1/diagrams", (id, body) -> {
                 Requests.Draw request = Requests.draw(body);
                 return writer.run(() -> Drawing.create(request));
@@ -82,9 +82,41 @@ final class Api {
                 return writer.run(() -> Drawing.addPath(id, request));
             });
         }
-        if (version >= 3) {
+        if (VERSION >= 3) {
             addEditing();
         }
+        if (VERSION >= 4) {
+            addTidying();
+        }
+    }
+
+    private void addTidying() {
+        add("GET", "/api/v1/ui", (id, body) -> writer.look(Screen::state));
+        add("POST", "/api/v1/diagrams/{id}/image", (id, body) -> {
+            Tidy.Image request = Tidy.image(body);
+            return Screen.reply(id, request, writer.run(() -> Screen.draw(id, request)));
+        });
+        add("POST", "/api/v1/diagrams/{id}/shapes/move", (id, body) -> {
+            Tidy.Items<Tidy.Move> request = Tidy.moves(body);
+            return writer.run(() -> Tidying.move(id, request));
+        });
+        add("POST", "/api/v1/diagrams/{id}/paths/route", (id, body) -> {
+            Tidy.Items<Tidy.Route> request = Tidy.routes(body);
+            return writer.run(() -> Tidying.route(id, request));
+        });
+        add("POST", "/api/v1/diagrams/{id}/remove", (id, body) -> {
+            Tidy.Items<String> request = Tidy.removals(body);
+            return writer.run(() -> Tidying.remove(id, request));
+        });
+        add("POST", "/api/v1/diagrams/{id}/layout", (id, body) -> {
+            Tidy.Layout request = Tidy.layout(body);
+            return request.allowWrite() ? writer.run(() -> Tidying.layout(id, request)) : reads.layout(id, request);
+        });
+        add("POST", "/api/v1/diagrams/{id}/display/query", (id, body) -> reads.display(id, Tidy.displayQuery(body)));
+        add("POST", "/api/v1/diagrams/{id}/display", (id, body) -> {
+            Tidy.Display request = Tidy.display(body);
+            return writer.run(() -> Display.set(id, request));
+        });
     }
 
     private void addEditing() {
@@ -135,13 +167,13 @@ final class Api {
         for (Route route : routes) {
             list.add(Json.object("method", route.method(), "path", route.path()));
         }
-        Map<String, Object> capabilities = Json.object("plugin_version", PLUGIN_VERSION, "api_version", version,
+        Map<String, Object> capabilities = Json.object("plugin_version", PLUGIN_VERSION, "api_version", VERSION,
                 "min_client_api_version", 1, "routes", list, "element_types", ELEMENT_TYPES);
-        if (version >= 2) {
-            capabilities.put("relationship_types", Relations.types(version));
+        if (VERSION >= 2) {
+            capabilities.put("relationship_types", Relations.types(VERSION));
             capabilities.put("diagram_types", Drawing.TYPES);
         }
-        if (version >= 3) {
+        if (VERSION >= 3) {
             capabilities.put("switches", switches.asMap());
         }
         return capabilities;

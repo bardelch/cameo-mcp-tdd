@@ -50,6 +50,13 @@ def sceneWithExtra = { String n -> def s = scene(n); inSession { s.extra = makeB
 """
 
 
+
+def _layout(blocks):
+    return r"""
+def dpe = open(find("__probe_dgm025_big__").getOwnedElement().find { it.eClass().getName() == "Diagram" && it.getName() == "D%d" })
+out.shown = dpe.getPresentationElements().size(); out.layout = inSession { out.returned = dpe.layout(true) }; out.undo = undo()""" % blocks
+
+
 # Reviewed against live evidence (review/live-evidence/README.md); P-ELM-018, P-REL-007, P-DGM-014 and P-DGM-022 in part.
 REVIEWED = ("P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-ELM-019", "P-STR-003",
             "P-REL-005", "P-REL-006", "P-REL-007", "P-STM-002", "P-STR-004", "P-STR-005",
@@ -761,6 +768,35 @@ out.withoutBounds = read { s.dpe.getPresentationElements().findAll { !(bounds(it
 def notLoaded = read { project.getDiagrams().find { !it.isLoaded() } }
 out.unloaded = notLoaded == null ? "none" : notLoaded instanceof String ? notLoaded : [
   elsewhere: elsewhere { notLoaded.ensureLoaded(); "ok" }, loadedThen: read { notLoaded.isLoaded() }, empty: read { notLoaded.getPresentationElements().isEmpty() }]"""),
+    _probe("P-DGM-025", ("CL-DGM-009", "CL-DGM-006", "CL-DGM-008"),
+           "Automatic layout moves only what is selected on the diagram, and everything when nothing is; clearing and restoring the selection "
+           "works on a diagram that is not open. Moving, laying out and removing on other kinds of diagram change no model element. "
+           "timings_ms shows how long a layout of 239 and of 499 shapes and lines takes (contract D-088).", r"""
+def s = sceneWithExtra("__probe_dgm025__"); def third = null; inSession { third = pem.createShapeElement(s.extra, s.dpe, false, P(600, 60)) }
+def selected = { read { s.dpe.getSelected().collect { show(it) }.sort() } }; def places = { [Vehicle: bounds(s.top), Car: bounds(s.bottom), Extra: bounds(third)] }
+def layoutWith = { List wanted -> def r = [select: attempt { s.dpe.setSelected(wanted) }, selected: selected()]; def was = places()
+  r.layout = inSession { r.returned = s.dpe.layout(true) }; def now = places(); r.moved = now.keySet().findAll { now[it] != was[it] }.sort(); r.selectedAfter = selected(); r.undo = undo(); r.restored = places() == was; r.selectedAfterUndo = selected(); return r }
+out.closed = [nothing: layoutWith([]), one: layoutWith([s.top]), two: layoutWith([s.top, third])]
+out.open = attempt { s.dpe.open() }; out.opened = [nothing: layoutWith([]), one: layoutWith([s.top])]
+out.clear = attempt { s.dpe.setSelected([]) }; out.close = attempt { s.dpe.close() }
+// Elements with their owners, as the plugin compares them after an edit (contract D-089).
+def owned = { def all = []; def walk; walk = { e -> e.getOwnedElement().each { all << [it.eClass().getName(), it.getID(), e.getID()]; walk(it) } }; walk(primaryModel); return all }
+def edited = { Object dpe, Object shape -> [move: { pem.reshapeShapeElement(shape, R(500, 400, 150, 90)) }, layout: { dpe.layout(true) }, setting: { set(shape, "LINE_WIDTH", 3) }, remove: { pem.deletePresentationElement(shape) }].collectEntries { n, work ->
+  def before = owned(); def r = [inSession(work)]; def d = diff(before, owned()); r << [added: d.added.collect { it[0] }.sort(), gone: d.gone.collect { it[0] }.sort()]; if (r[0] == "ok") { undo() }; [(n): r] } }
+def whole = makeBlockLater(s.pkg); def machine = null; inSession { machine = add("StateMachine", "M", s.pkg) }; def activity = null; inSession { activity = add("Activity", "A", s.pkg) }
+def region = read { machine.getRegion().iterator().next() }; def state_ = null; inSession { state_ = add("State", "Off", region) }; def action = null; inSession { action = add("CallBehaviorAction", "Do", activity) }
+def useCase = null; inSession { useCase = add("UseCase", "Use", s.pkg) }
+out.kinds = [["SysML Package Diagram", s.pkg, whole.block], ["Class Diagram", s.pkg, whole.block], ["SysML Internal Block Diagram", whole.block, whole.part], ["SysML State Machine Diagram", machine, state_], ["SysML Activity Diagram", activity, action],
+  ["SysML Use Case Diagram", s.pkg, useCase]].collectEntries { type, owner, element -> def dpe = null; def shape = null
+  def made = inSession { dpe = open(mem.createDiagram(type, owner)); shape = pem.createShapeElement(element, dpe, false, P(100, 100)) }
+  [(type): made != "ok" || shape == null ? [made, shape == null ? "no shape" : "shape"] : edited(dpe, shape)] }""".replace("makeBlockLater(s.pkg)", """{ Object owner -> def r = [:]; inSession { r.block = makeBlock("Whole", owner); def p = makeBlock("Piece", owner); r.part = compose(r.block, p, owner).partEnd }; return r }(s.pkg)"""),
+           setup=(("chains", r"""
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm025_big__", primaryModel)
+[120, 250].each { int count -> def dpe = open(mem.createDiagram(BDD, pkg)); dpe.getDiagram().setName("D" + count); def last = null; def lastShape = null
+  (0..<count).each { int n -> def b = makeBlock("B" + count + "_" + n, pkg); def v = pem.createShapeElement(b, dpe, false, P(50 + 220 * (n % 20), 80 + 130 * (int) (n / 20)))
+    if (last != null) { generalize(b, last); pem.createPathElement(b.getGeneralization().iterator().next(), v, lastShape) }; last = b; lastShape = v } }
+sm.closeSession(project); out.made = pkg.getOwnedElement().size()"""),),
+           observe=(("layout-239", _layout(120)), ("layout-499", _layout(250)))),
     # ---- the user interface, without needing the user ----
     _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
            "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "

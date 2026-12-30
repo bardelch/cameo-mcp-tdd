@@ -35,9 +35,13 @@ public final class TestPlugin extends Plugin {
         {"POST", "/api/v1/elements/{id}/stereotypes"}, {"POST", "/api/v1/elements/{id}/profiles"}, {"GET", "/api/v1/transitions/{id}"},
         {"POST", "/api/v1/transitions/{id}"}, {"GET", "/api/v1/states/{id}/behaviors"}, {"POST", "/api/v1/states/{id}/behaviors"},
         {"POST", "/api/v1/elements/tree"}, {"POST", "/api/v1/project/save"}};
+    private static final String[][] ROUTES_4 = {{"GET", "/api/v1/ui"}, {"POST", "/api/v1/diagrams/{id}/image"},
+        {"POST", "/api/v1/diagrams/{id}/shapes/move"}, {"POST", "/api/v1/diagrams/{id}/paths/route"}, {"POST", "/api/v1/diagrams/{id}/remove"},
+        {"POST", "/api/v1/diagrams/{id}/layout"}, {"POST", "/api/v1/diagrams/{id}/display"}, {"POST", "/api/v1/diagrams/{id}/display/query"}};
     private final Elements elements = new Elements();
     private final Relationships relationships = new Relationships();
     private final Diagrams diagrams = new Diagrams();
+    private final Tidying tidying = new Tidying(diagrams);
     private Editing editing;
     private HttpServer server;
     private ExecutorService threads;
@@ -216,6 +220,22 @@ public final class TestPlugin extends Plugin {
         }
         boolean get = exchange.getRequestMethod().equals("GET");
         switch (template) {
+            case "/api/v1/ui":
+                return tidying.screen();
+            case "/api/v1/diagrams/{id}/image":
+                return tidying.image(segments[4], body);
+            case "/api/v1/diagrams/{id}/shapes/move":
+                return tidying.move(segments[4], body);
+            case "/api/v1/diagrams/{id}/paths/route":
+                return tidying.route(segments[4], body);
+            case "/api/v1/diagrams/{id}/remove":
+                return tidying.remove(segments[4], body);
+            case "/api/v1/diagrams/{id}/layout":
+                return tidying.layout(segments[4], body);
+            case "/api/v1/diagrams/{id}/display":
+                return tidying.setDisplay(segments[4], body);
+            case "/api/v1/diagrams/{id}/display/query":
+                return read(() -> tidying.display(segments[4], body));
             case "/api/v1/elements/{id}/specification":
                 return get ? read(() -> editing.specification(segments[4])) : editing.setSpecification(segments[4], body);
             case "/api/v1/elements/{id}/stereotypes":
@@ -268,6 +288,9 @@ public final class TestPlugin extends Plugin {
         }
         if (API >= 3) {
             routes.addAll(0, Arrays.asList(ROUTES_3));                    // literal ones before /elements/{id}
+        }
+        if (API >= 4) {
+            routes.addAll(Arrays.asList(ROUTES_4));
         }
         return routes;
     }

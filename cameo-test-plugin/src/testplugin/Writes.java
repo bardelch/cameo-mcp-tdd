@@ -29,6 +29,13 @@ final class Writes {
 
     /** The whole of a write, on one turn of the user interface thread; it may take more than one session (D-054). */
     static <T> T turn(Project project, Callable<T> write) throws Exception {
+        return turn(project, write, LIMIT_S);
+    }
+
+    static <T> T turn(Project project, Callable<T> write, long limit) throws Exception {
+        if (SwingUtilities.isEventDispatchThread()) {
+            return write.call();
+        }
         if (Faults.on("write_off_edt")) {
             return write.call();
         }
@@ -41,7 +48,7 @@ final class Writes {
             }
             done.countDown();
         });
-        if (!done.await(Faults.on("waits_too_long") ? LIMIT_S + 10 : LIMIT_S, TimeUnit.SECONDS)) {
+        if (!done.await(Faults.on("waits_too_long") ? limit + 10 : limit, TimeUnit.SECONDS)) {
             boolean started = !claimed.compareAndSet(false, true);
             throw new ApiError(504, "TIMEOUT", "started", started && !Faults.on("overrun_says_not_started"));
         }
@@ -81,11 +88,47 @@ final class Writes {
             if (!finished && Faults.on("failure_is_committed")) {
                 sessions.closeSession(project);
             } else if (!finished && sessions.isSessionCreated(project)) {
-                if (!Faults.on("failure_leaves_session_open")) {
+                if (result instanceof String && !Faults.on("dgm_cancels_a_delete")) {          // a delete (D-092)
+                    sessions.closeSession(project);
+                    project.getCommandHistory().undo();
+                } else if (!Faults.on("failure_leaves_session_open")) {
                     sessions.cancelSession(project);
                 }
             } else if (!finished && ((changed == null ? happened(project, result) : changed.getAsBoolean()) && !Faults.on("failed_close_is_kept") || Faults.on("failed_close_always_undone"))) {
                 project.getCommandHistory().undo();
+            }
+        }
+    }
+
+    /** An edit of a drawing: never cancelled, but closed and undone (G-006). */
+    static void drawing(Project project, Callable<Object> work, java.util.function.Supplier<String> look) throws Exception {
+        if (Faults.on("drw_cancels")) {
+            session(project, () -> { }, work, () -> true);
+            return;
+        }
+        SessionManager sessions = SessionManager.getInstance();
+        if (com.nomagic.magicdraw.core.Application.getInstance().getProject() != project) {
+            throw new ApiError(409, "PROJECT_CHANGED");
+        }
+        if (sessions.isSessionCreated(project)) {
+            throw new ApiError(409, "SESSION_CONFLICT");
+        }
+        String before = look.get();
+        sessions.createSession(project, "Cameo MCP Bridge");
+        boolean finished = false;
+        try {
+            work.call();
+            sessions.closeSession(project);
+            finished = true;
+        } finally {
+            if (!finished) {
+                boolean open = sessions.isSessionCreated(project);
+                if (open) {
+                    sessions.closeSession(project);
+                }
+                if (open || !look.get().equals(before)) {
+                    project.getCommandHistory().undo();
+                }
             }
         }
     }

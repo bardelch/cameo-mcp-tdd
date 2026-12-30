@@ -30,8 +30,8 @@ final class Drawing {
     private static final String BDD_IN_CAMEO = "SysML Block Definition Diagram";
     private static final Set<String> SHOWN_AS_SHAPES = Set.of("Block", "InterfaceBlock", "ConstraintBlock", "ValueType");
 
-    private final Model model;
-    private final DiagramPresentationElement view;
+    final Model model;
+    final DiagramPresentationElement view;
 
     private Drawing(Model model, DiagramPresentationElement view) {
         this.model = model;
@@ -40,13 +40,23 @@ final class Drawing {
 
     /** Loaded, because Cameo shows nothing on a diagram that nobody has opened since the project was. */
     static Drawing open(Model model, String id) {
-        DiagramPresentationElement view =
-                model.find(id) instanceof Diagram diagram ? model.project.getDiagram(diagram) : null;
-        if (view == null) {
+        Drawing drawing = ifFound(model, id);
+        if (drawing == null) {
             throw ApiError.diagramNotFound(id);
         }
-        view.ensureLoaded();
-        return new Drawing(model, view);
+        drawing.view.ensureLoaded();
+        return drawing;
+    }
+
+    /** Null for anything that is not a diagram. It may not be loaded. */
+    static Drawing ifFound(Model model, String id) {
+        DiagramPresentationElement view =
+                model.find(id) instanceof Diagram diagram ? model.project.getDiagram(diagram) : null;
+        return view == null ? null : new Drawing(model, view);
+    }
+
+    String id() {
+        return view.getDiagram().getID();
     }
 
     /** The diagrams of the project, of one type if that is given, by ID. */
@@ -68,7 +78,7 @@ final class Drawing {
         return BDD_IN_CAMEO.equals(type) ? BDD : type;
     }
 
-    private Map<String, Object> describe() {
+    Map<String, Object> describe() {
         Diagram diagram = view.getDiagram();
         return Json.object("id", diagram.getID(), "type", type(view), "name", Model.name(diagram),
                 "parent_id", diagram.getOwner().getID());
@@ -94,12 +104,35 @@ final class Drawing {
         return found;
     }
 
-    private List<ShapeElement> shapes() {
+    List<ShapeElement> shapes() {
         return drawn(ShapeElement.class);
     }
 
-    private List<PathElement> paths() {
+    List<PathElement> paths() {
         return drawn(PathElement.class);
+    }
+
+    /** The IDs of the shapes and paths that CL-DGM-004 lists. */
+    List<String> ids() {
+        List<String> ids = new ArrayList<>();
+        shapes().forEach(shape -> ids.add(shape.getID()));
+        paths().forEach(path -> ids.add(path.getID()));
+        return ids;
+    }
+
+    /** One of those shapes and paths. */
+    PresentationElement listed(String id) {
+        for (PresentationElement one : new ArrayList<>(view.getPresentationElements())) {
+            if (id.equals(one.getID()) && ids().contains(id)) {
+                return one;
+            }
+        }
+        throw ApiError.presentationNotFound(id);
+    }
+
+    /** Also the frame, and what else Cameo adds. */
+    List<PresentationElement> everything() {
+        return new ArrayList<>(view.getPresentationElements());
     }
 
     /** The first by ID, if a person has drawn the element more than once; or null. */
@@ -107,7 +140,7 @@ final class Drawing {
         return drawn.stream().filter(one -> element.equals(one.getElement())).findFirst().orElse(null);
     }
 
-    private static Rectangle bounds(ShapeElement shape) {
+    static Rectangle bounds(PresentationElement shape) {
         try {
             return shape.getBounds();
         } catch (NoRectangleDefinedException e) {
@@ -127,16 +160,27 @@ final class Drawing {
 
     /** From the source to the target of the relationship, which is not always the way Cameo draws it (CL-DGM-003 B1). */
     private Map<String, Object> describe(PathElement path) {
-        PresentationElement source = path.getClient();
-        PresentationElement target = path.getSupplier();
+        boolean fromClient = startsAtClient(path);
+        PresentationElement source = fromClient ? path.getClient() : path.getSupplier();
+        PresentationElement target = fromClient ? path.getSupplier() : path.getClient();
+        Map<String, Object> described = Json.object("id", path.getID(), "relationship_id", elementId(path),
+                "source_shape_id", listedId(source), "target_shape_id", listedId(target));
+        if (Api.VERSION >= 4) {
+            List<Object> points = new ArrayList<>();
+            for (Point bend : path.getBreakPoints()) {                     // from the supplier to the client
+                points.add(fromClient ? 0 : points.size(), Json.object("x", bend.x, "y", bend.y));
+            }
+            described.put("points", points);
+        }
+        return described;
+    }
+
+    /** Is Cameo's client the source of the relationship? For a Composition it is not, unless someone drew it that way. */
+    boolean startsAtClient(PathElement path) {
         Map<String, Object> relationship =
                 path.getElement() == null ? null : Relations.describe(model, path.getElement());
-        if (relationship != null && source != null && !relationship.get("source_id").equals(elementId(source))) {
-            source = path.getSupplier();
-            target = path.getClient();
-        }
-        return Json.object("id", path.getID(), "relationship_id", elementId(path),
-                "source_shape_id", listedId(source), "target_shape_id", listedId(target));
+        return relationship == null || path.getClient() == null
+                || relationship.get("source_id").equals(elementId(path.getClient()));
     }
 
     private String listedId(PresentationElement end) {
@@ -203,7 +247,7 @@ final class Drawing {
         }
     }
 
-    private void requireEditable() {
+    void requireEditable() {
         if (!view.getDiagram().isEditable()) {
             throw ApiError.readOnly(view.getDiagram().getID());
         }

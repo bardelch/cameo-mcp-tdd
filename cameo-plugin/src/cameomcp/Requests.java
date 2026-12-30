@@ -236,14 +236,20 @@ final class Requests {
     }
 
     static int whole(Map<?, ?> map, String field, int least, int most) {
+        return whole(map, "", field, least, most);
+    }
+
+    /** {@code prefix} is where the map is in the body, as an error names it. */
+    static int whole(Map<?, ?> map, String prefix, String field, int least, int most) {
+        String where = prefix + field;
         if (!map.containsKey(field)) {
-            throw ApiError.invalid(field, "missing");
+            throw ApiError.invalid(where, "missing");
         }
         if (!(map.get(field) instanceof BigInteger number)) {
-            throw ApiError.invalid(field, "wrong_type");
+            throw ApiError.invalid(where, "wrong_type");
         }
         if (number.compareTo(BigInteger.valueOf(least)) < 0 || number.compareTo(BigInteger.valueOf(most)) > 0) {
-            throw ApiError.invalid(field, "out_of_range");
+            throw ApiError.invalid(where, "out_of_range");
         }
         return number.intValue();
     }

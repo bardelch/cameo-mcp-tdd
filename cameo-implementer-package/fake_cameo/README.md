@@ -1,6 +1,6 @@
 # The fake Cameo (test layer J)
 
-A stand-in for the parts of Cameo that a plugin for Phases 1 to 3 uses, for running your plugin without Cameo. All of it was
+A stand-in for the parts of Cameo that a plugin for Phases 1 to 4a uses, for running your plugin without Cameo. All of it was
 written for this package from the contract and its evidence. None of it is Cameo's code.
 
 `python -m fake_cameo build --out DIR` makes one jar with these classes under Cameo's names. Compile your plugin
@@ -35,6 +35,12 @@ against it for the tests, and against the real Cameo for use.
 | Metaclasses, profiles | `setBaseClasses` makes `base_X` and an Extension; a ProfileApplication lies in its package | P-STR-002 |
 | State machines | Transitions in Regions, triggers in Transitions, events in packages. A replaced effect or state behavior goes, a replaced guard stays. An event goes with its last trigger | P-STM-001, P-STM-002 |
 | Saving | On the user interface thread, without a session, `silent` true, and only a project with a file that is not on a server. It writes no file | Vendor's Javadoc; P-PRJ-002 is to show it |
+| Lines | `changePathBreakPoints` drops the first and last point it gets. RECTILINEAR moves bends; bends that make no difference are merged | P-DGM-007, P-DGM-012, P-DGM-023 |
+| Layout | One below the other, larger, with a `TreeView`; only what is selected, if anything is | P-DGM-008, P-DGM-016; the selection: vendor's Javadoc, P-DGM-025 is to show it |
+| Display settings | Some of Cameo's, of every kind. Nearly any value is stored without a word. Only a clone may be changed and given back | P-DSP-001, P-DSP-002; the clone: vendor's Javadoc |
+| Pictures | The frame and 10 more, times the scale; boxes only. On the user interface thread, without a session | P-DGM-005, P-DGM-021 |
+| The user interface | The diagram in front, and what is selected on it and in the tree; only on its own thread | P-GUI-001, P-GUI-002 |
+| Cancelled edits | A cancel leaves moves, routes and layouts as they are; an undo takes them back | P-DGM-009, P-DGM-010 |
 | Version | Only in the name of the jar that holds `Application` | P-ENV-001 |
 
 Anything else throws `fakecameo.NotModeled` or does not compile. That is not Cameo's answer. It means that the
@@ -70,6 +76,6 @@ stdout; it opens no port of its own. Commands: `state`, `hold-edt`, `hold-edit` 
 `open`, `closed` or `rolled-back`; made up, nobody has seen Cameo do it), `sync`, `open-session` and `close-session` (somebody
 else's), `switch-project` (to another project with the same elements and IDs, and back again), `rename ID NAME` and `move ID OWNER-ID` (what a user does, outside any session), `own-stereotype NAME` (one the user made, in a profile of their own), `own-rule` (a Constraint
 whose stereotype specializes `validationRule`), `relations` (a package "Wired" with relationships of every kind), `library`
-(a used package "Library" with two classes and a diagram that can be read but not changed), `machine` (a package "Handmade" with a state machine, texts, a shared event and a trigger without one), `labels` (a package "Labelled" with a stereotype that has a tag of every kind), `fail-save HOW` (the next save returns `false`, or `throws`), `no-file` and `remote` (from now on the project was never saved, or is on a server), `fail-draw HOW` (the next shape or path is `null`, or `vanishes` when the session closes), `drawings` (a package "Drawn" with
+(a used package "Library" with two classes and a diagram that can be read but not changed), `machine` (a package "Handmade" with a state machine, texts, a shared event and a trigger without one), `labels` (a package "Labelled" with a stereotype that has a tag of every kind), `fail-save HOW` (the next save returns `false`, or `throws`), `no-file` and `remote` (from now on the project was never saved, or is on a server), `fail-draw HOW` (the next shape or path is `null`, or `vanishes` when the session closes), `fail-canvas HOW` (the next layout returns `false`, the next line runs `elsewhere`, the next picture is `null` or `noisy`), `surprise HOW` (the next edit of a drawing also `adds`, `loses` or `moves` an element beside the diagram, or adds `bookkeeping`; made up; it needs an element "Bystander"), `show DIAGRAM-ID SHAPE-ID…` and `select-tree ID…` (what a user opens and selects; `-` is a line of the tree without an element), `crowd N` (a diagram "Crowded" with N text boxes), `drawings` (a package "Drawn" with
 diagrams as a person may have left them, not loaded yet: two shapes of one element, a text box, a nested shape, a tree, paths without an
 element or a listed end, and a package diagram), `unload` (every diagram, as after opening the project again), `close-plugin` (calls the plugin's `close()`), `undo`.

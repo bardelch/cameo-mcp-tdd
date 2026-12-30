@@ -14,6 +14,7 @@ import javax.swing.SwingUtilities;
  */
 final class EdtWriter {
     private static final long LIMIT_S = 25;
+    private static final long LOOK_S = 8;                                  // CL-GUI-001 B1
 
     private volatile boolean stopped;
 
@@ -22,6 +23,15 @@ final class EdtWriter {
     }
 
     <T> T run(Supplier<T> write) {
+        return run(write, LIMIT_S);
+    }
+
+    /** For a read that has to happen on the EDT and that a client waits for only as long as for any read. */
+    <T> T look(Supplier<T> read) {
+        return run(read, LOOK_S);
+    }
+
+    private <T> T run(Supplier<T> write, long seconds) {
         AtomicBoolean claim = new AtomicBoolean();
         CompletableFuture<T> result = new CompletableFuture<>();
         SwingUtilities.invokeLater(() -> {
@@ -35,7 +45,7 @@ final class EdtWriter {
             }
         });
         try {
-            return result.get(LIMIT_S, TimeUnit.SECONDS);
+            return result.get(seconds, TimeUnit.SECONDS);
         } catch (TimeoutException e) {
             throw ApiError.timeout(!claim.compareAndSet(false, true));
         } catch (InterruptedException e) {

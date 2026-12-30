@@ -152,7 +152,7 @@ class RelationshipTests(PluginCase):
         for scenario in ("no-project", "uml-project", "sysml-project"):
             with self.subTest(scenario=scenario):
                 cameo = self.launch(scenario)
-                result = run_against(cameo.url, scenario, api=2, pattern="test_rel.py")
+                result = run_against(cameo.url, scenario, declared_api(), pattern="test_rel.py")
                 self.assertGreater(len(result.passed), 0)
                 problems = "\n".join(f"{t.id()}\n{trace}" for t, trace in result.failures + result.errors)
                 self.assertEqual(problems, "", f"\n{problems}")
