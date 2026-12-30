@@ -115,7 +115,8 @@
         "method": "POST",
         "path": "/api/v1/diagrams/<DGM>/layout",
         "body": {
-          "project_id": "<PROJECT>"
+          "project_id": "<PROJECT>",
+          "allow_write": true
         }
       },
       "response": {
@@ -153,7 +154,135 @@
                 "target_shape_id": "<SHAPE-A>",
                 "points": []
               }
-            ]
+            ],
+            "preview": false
+          }
+        }
+      }
+    },
+    {
+      "id": "F-DGM-009-b",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "B",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<GEN>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Generalization",
+              "source_id": "<B>",
+              "target_id": "<A>"
+            }
+          }
+        },
+        {
+          "as": "<DGM>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "BDD",
+              "name": "Structure",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<A>",
+              "x": 100,
+              "y": 50
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<B>",
+              "x": 100,
+              "y": 300
+            }
+          }
+        },
+        {
+          "as": "<PATH>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/paths",
+            "body": {
+              "project_id": "<PROJECT>",
+              "relationship_id": "<GEN>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/diagrams/<DGM>/layout",
+        "body": {
+          "project_id": "<PROJECT>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "diagram_id": "<DGM>",
+            "preview": true,
+            "shape_count": 2,
+            "path_count": 1
           }
         }
       }

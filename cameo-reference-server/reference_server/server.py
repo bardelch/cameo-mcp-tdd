@@ -89,7 +89,7 @@ PHASE4_TOOLS: Dict[str, Any] = {                                              # 
     "cameo_move_shapes": ({"diagram_id": STR, "shapes": OBJS}, ("diagram_id", "shapes"), ("POST", DGM + "shapes/move"), "write"),
     "cameo_route_paths": ({"diagram_id": STR, "paths": OBJS}, ("diagram_id", "paths"), ("POST", DGM + "paths/route"), "write"),
     "cameo_remove_from_diagram": ({"diagram_id": STR, "ids": ARR}, ("diagram_id", "ids"), ("POST", DGM + "remove"), "write"),
-    "cameo_layout_diagram": ({"diagram_id": STR}, ("diagram_id",), ("POST", DGM + "layout"), "write"),
+    "cameo_layout_diagram": ({"diagram_id": STR, "allow_write": BOOL}, ("diagram_id",), ("POST", DGM + "layout"), "write"),
     "cameo_get_display_settings": ({"diagram_id": STR, "presentation_id": STR}, ("diagram_id",),
                                    ("POST", DGM + "display/query"), "read"),
     "cameo_set_display_settings": ({"diagram_id": STR, "presentation_id": STR, "values": OBJ}, ("diagram_id", "values"),

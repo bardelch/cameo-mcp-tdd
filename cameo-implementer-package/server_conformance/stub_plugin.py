@@ -66,7 +66,7 @@ PHASE4_REPLIES = {
     "/api/v1/diagrams/{id}/shapes/move": CONTENTS,
     "/api/v1/diagrams/{id}/paths/route": CONTENTS,
     "/api/v1/diagrams/{id}/remove": {**CONTENTS, "removed_ids": ["s-1"]},
-    "/api/v1/diagrams/{id}/layout": CONTENTS,
+    "/api/v1/diagrams/{id}/layout": {"diagram_id": "d-1", "preview": True, "shape_count": 0, "path_count": 0},
     "/api/v1/diagrams/{id}/display": SETTINGS,
     "/api/v1/diagrams/{id}/display/query": SETTINGS,
 }

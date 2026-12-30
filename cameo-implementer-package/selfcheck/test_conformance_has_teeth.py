@@ -208,6 +208,7 @@ class ConformanceHasTeeth(unittest.TestCase):
         "remove_deletes_element": "t_dgm_008_01",
         "remove_keeps_paths": "t_dgm_008_01",
         "layout_does_nothing": "t_dgm_009_01",
+        "layout_without_guard": "t_dgm_009_03",
         "image_ignores_scale": "t_dgm_005_01",
         "stale_image": "t_dgm_005_02",
         "unlimited_image": "t_dgm_005_03",

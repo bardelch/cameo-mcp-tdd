@@ -4,7 +4,8 @@ import re
 import struct
 import uuid
 
-from contract_constants import (COLOR_RE, DISPLAY_FIELDS, IMAGE_BYTES_MAX, IMAGE_FIELDS, IMAGE_PIXELS_MAX, REMOVED_FIELDS,
+from contract_constants import (COLOR_RE, DISPLAY_FIELDS, IMAGE_BYTES_MAX, IMAGE_FIELDS, IMAGE_PIXELS_MAX, LAYOUT_FIELDS,
+                                LAYOUT_PREVIEW_FIELDS, REMOVED_FIELDS,
                                 SETTING_FIELDS, SETTING_KINDS, UI_FIELDS)
 
 from .base import needs
@@ -20,7 +21,7 @@ class DrawingCase(DiagramCase):
     def edited(self, diagram_id, what, **body):
         """An edit that succeeds; its reply must be exactly what a read then returns (5.6)."""
         data = self.assert_ok(self.edit(diagram_id, what, **body))
-        self.assertEqual({k: v for k, v in data.items() if k != "removed_ids"}, self.contents(diagram_id))
+        self.assertEqual({k: v for k, v in data.items() if k not in ("removed_ids", "preview")}, self.contents(diagram_id))
         return data
 
     def drawing(self):
@@ -210,7 +211,9 @@ class LayoutTests(DrawingCase):
     def test_t_dgm_009_01_layout_separates_overlapping_shapes(self):
         dgm = self.drawing()
         self.edited(dgm, "shapes/move", shapes=[{"id": self.bottom["id"], "x": 100, "y": 50}])
-        data = self.edited(dgm, "layout")
+        data = self.edited(dgm, "layout", allow_write=True)
+        self.assertEqual(set(data), set(LAYOUT_FIELDS))
+        self.assertIs(data["preview"], False)
         a, b = data["shapes"]
         self.assertTrue(a["x"] + a["width"] <= b["x"] or b["x"] + b["width"] <= a["x"]
                         or a["y"] + a["height"] <= b["y"] or b["y"] + b["height"] <= a["y"], data["shapes"])
@@ -221,6 +224,19 @@ class LayoutTests(DrawingCase):
     @needs(api=4)
     def test_t_dgm_009_02_invalid_requests(self):
         self.invalid("layout", {"style": "tree"}, "style", "unknown")
+        for value in ("true", 1, None):
+            self.invalid("layout", {"allow_write": value}, "allow_write", "wrong_type")
+
+    @needs(SYSML, mutates=True, api=4)
+    def test_t_dgm_009_03_only_a_preview_without_allow_write(self):
+        dgm = self.drawing()
+        before = self.contents(dgm)
+        for body in ({}, {"allow_write": False}):
+            with self.subTest(body=body):
+                data = self.assert_ok(self.edit(dgm, "layout", **body))
+                self.assertEqual(set(data), set(LAYOUT_PREVIEW_FIELDS))
+                self.assertEqual(data, {"diagram_id": dgm, "preview": True, "shape_count": 2, "path_count": 1})
+                self.assertEqual(self.contents(dgm), before)
 
 
 class SettingsCase(DrawingCase):
@@ -334,7 +350,7 @@ class UiAndPrecedenceTests(DrawingCase):
         dgm = self.drawing()
         self.picture(dgm)
         self.edited(dgm, "shapes/move", shapes=[{"id": self.top["id"], "x": 300, "y": 300}])
-        self.edited(dgm, "layout")
+        self.edited(dgm, "layout", allow_write=True)
         self.edited(dgm, "remove", ids=[self.path["id"]])
         self.assertEqual(self.assert_ok(self.get(UI)), before)
 
@@ -361,7 +377,8 @@ class PhaseFourAEndToEnd(SettingsCase):
         self.edited(dgm, "shapes/move", shapes=[{"id": self.top["id"], "x": 40, "y": 40, "width": 300, "height": 200}])
         flag = self.first(self.settings(dgm, presentation_id=self.top["id"]), "boolean")
         self.assert_ok(self.edit(dgm, "display", presentation_id=self.top["id"], values={flag["id"]: not flag["value"]}))
-        final = self.edited(dgm, "layout")
+        final = self.edited(dgm, "layout", allow_write=True)
+        del final["preview"]
         self.assertEqual(len(final["shapes"]), 2)
         self.picture(dgm)
         self.assertEqual(self.contents(dgm), final)

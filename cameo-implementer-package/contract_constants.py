@@ -275,6 +275,9 @@ MOVE_REQUEST_FIELDS, MOVE_FIELDS = ("shapes",), ("id", "x", "y", "width", "heigh
 ROUTE_REQUEST_FIELDS, ROUTE_FIELDS = ("paths",), ("id", "points")                            # CL-DGM-007
 REMOVE_REQUEST_FIELDS = ("ids",)                                                             # CL-DGM-008
 REMOVED_FIELDS = DIAGRAM_CONTENT_FIELDS + ("removed_ids",)
+LAYOUT_REQUEST_FIELDS, LAYOUT_ITEMS_MAX = ("allow_write",), 500                              # CL-DGM-009
+LAYOUT_PREVIEW_FIELDS = ("diagram_id", "preview", "shape_count", "path_count")
+LAYOUT_FIELDS = DIAGRAM_CONTENT_FIELDS + ("preview",)
 DISPLAY_QUERY_FIELDS = ("presentation_id",)                                                  # CL-DSP-001
 DISPLAY_FIELDS = ("diagram_id", "presentation_id", "settings")
 SETTING_FIELDS = ("id", "name", "kind", "value", "choices")
@@ -373,6 +376,7 @@ ERROR_STATUS = {
     "SWITCHED_OFF": 403,                       # G-025, from Phase 3 on
     "PRESENTATION_NOT_FOUND": 404,             # Phase 4a (G-017)
     "IMAGE_TOO_LARGE": 422,
+    "DIAGRAM_TOO_LARGE": 422,
     "SUITE_NOT_FOUND": 404,                    # Phase 5 (G-018)
     "INTERNAL_ERROR": 500,
     "BUSY": 503,                               # G-024
@@ -452,7 +456,7 @@ TOOLS_V4 = {   # 5.6.8
                           (("POST", "/api/v1/diagrams/{id}/paths/route"),), "write"),
     "cameo_remove_from_diagram": (("diagram_id",) + REMOVE_REQUEST_FIELDS, ("diagram_id", "ids"),
                                   (("POST", "/api/v1/diagrams/{id}/remove"),), "write"),
-    "cameo_layout_diagram": (("diagram_id",), ("diagram_id",), (("POST", "/api/v1/diagrams/{id}/layout"),), "write"),
+    "cameo_layout_diagram": (("diagram_id",) + LAYOUT_REQUEST_FIELDS, ("diagram_id",), (("POST", "/api/v1/diagrams/{id}/layout"),), "write"),
     "cameo_get_display_settings": (("diagram_id",) + DISPLAY_QUERY_FIELDS, ("diagram_id",),
                                    (("POST", "/api/v1/diagrams/{id}/display/query"),), "read"),
     "cameo_set_display_settings": (("diagram_id",) + DISPLAY_REQUEST_FIELDS, ("diagram_id", "values"),

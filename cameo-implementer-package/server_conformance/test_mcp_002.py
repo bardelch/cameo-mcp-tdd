@@ -383,6 +383,7 @@ class ToolSurfaceTests(ServerCase):
         client = self.server(stub.port)
         for tool, args in PHASE4_CALLS + [("cameo_move_shapes", {"diagram_id": "a/b", "shapes": "all"}),
                                           ("cameo_get_diagram_image", {"diagram_id": "d", "scale": "big"}),
+                                          ("cameo_layout_diagram", {"diagram_id": "d", "allow_write": "yes"}),
                                           ("cameo_set_display_settings", {"diagram_id": "d", "presentation_id": None})]:
             with self.subTest(tool=tool, args=args):
                 del stub.seen[:]
@@ -427,7 +428,8 @@ class ToolSurfaceTests(ServerCase):
         top, bottom = (call("cameo_add_to_diagram", diagram_id=dgm, element_id=e, x=0, y=0)["id"] for e in (vehicle, car))
         path = call("cameo_add_diagram_path", diagram_id=dgm, relationship_id=gen)["id"]
         call("cameo_move_shapes", diagram_id=dgm, shapes=[{"id": bottom, "x": 300, "y": 300}])
-        call("cameo_layout_diagram", diagram_id=dgm)
+        self.assertIs(call("cameo_layout_diagram", diagram_id=dgm)["preview"], True)
+        self.assertIs(call("cameo_layout_diagram", diagram_id=dgm, allow_write=True)["preview"], False)
         point = {"x": 500, "y": 500}
         routed = call("cameo_route_paths", diagram_id=dgm, paths=[{"id": path, "points": [point]}])
         self.assertEqual(routed["paths"][0]["points"], [point])

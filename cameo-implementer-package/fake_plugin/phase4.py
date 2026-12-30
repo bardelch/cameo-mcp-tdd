@@ -14,14 +14,14 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from contract_constants import (COLOR_RE, COORDINATE_MAX, DISPLAY_QUERY_FIELDS, DISPLAY_REQUEST_FIELDS, IMAGE_BYTES_MAX,
                                 IMAGE_PIXELS_MAX, IMAGE_REQUEST_FIELDS, IMAGE_SCALE_DEFAULT, IMAGE_SCALE_MAX,
-                                IMAGE_SCALE_MIN, ITEMS_MAX, MOVE_FIELDS, MOVE_REQUEST_FIELDS, POINT_FIELDS, POINTS_MAX,
+                                IMAGE_SCALE_MIN, ITEMS_MAX, LAYOUT_ITEMS_MAX, LAYOUT_REQUEST_FIELDS, MOVE_FIELDS, MOVE_REQUEST_FIELDS, POINT_FIELDS, POINTS_MAX,
                                 REMOVE_REQUEST_FIELDS, ROUTE_FIELDS, ROUTE_REQUEST_FIELDS, SIZE_MAX)
 
-from .common import ApiError, _integer, _invalid, _json_object, _ok, _optional_string
+from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _optional_string
 
 PHASE4_FAULTS = (
     "partial_move", "move_resets_size", "move_skips_paths", "route_ignores_points", "remove_deletes_element",
-    "remove_keeps_paths", "layout_does_nothing", "image_ignores_scale", "stale_image", "unlimited_image",
+    "remove_keeps_paths", "layout_does_nothing", "layout_without_guard", "image_ignores_scale", "stale_image", "unlimited_image",
     "ignore_unknown_setting", "convert_setting_values", "editing_opens_diagram",
 )
 Reply = Tuple[int, Dict[str, Any]]
@@ -223,16 +223,22 @@ class Phase4Mixin:
 
     # -- CL-DGM-009: one row, left to right (invented)
     def layout(self, diagram_id: str, raw: bytes) -> Reply:
-        _json_object(raw, ())
+        allow_write = _boolean(_json_object(raw, LAYOUT_REQUEST_FIELDS), "allow_write")
         with self.lock:
             diagram = self._editable(diagram_id)
+            shapes, paths = len(diagram["shapes"]), len(diagram["paths"])
+            if shapes + paths > LAYOUT_ITEMS_MAX:                                            # B3
+                raise ApiError("DIAGRAM_TOO_LARGE", "too much on this diagram",
+                               {"limit": LAYOUT_ITEMS_MAX, "count": shapes + paths})
+            if not allow_write and "layout_without_guard" not in self.faults:                # B4
+                return _ok({"diagram_id": diagram_id, "preview": True, "shape_count": shapes, "path_count": paths})
             x = MARGIN
             for shape in diagram["shapes"] if "layout_does_nothing" not in self.faults else ():
                 shape.update(x=x, y=MARGIN)
                 x += shape["width"] + 3 * MARGIN
             for path in diagram["paths"]:
                 path["points"] = []
-            return _ok(self._contents(diagram_id))
+            return _ok({**self._contents(diagram_id), "preview": False})
 
     # -- CL-DGM-005
     def image(self, diagram_id: str, raw: bytes) -> Reply:
