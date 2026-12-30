@@ -1,8 +1,10 @@
 """CL-DGM-001 to CL-DGM-004 in the fake Cameo (Phase 2, api_version 2): what the black-box suite cannot see."""
+import time
+
 from conformance.base import declared_api
 from conformance.runner import run_against
 
-from .base import ELEMENTS, PluginCase
+from .base import ELEMENTS, Pending, PluginCase
 
 DIAGRAMS, LIST, RELATIONSHIPS = "/api/v1/diagrams", "/api/v1/diagrams/query", "/api/v1/relationships"
 
@@ -233,6 +235,36 @@ class DiagramTests(PluginCase):
         self.assertEqual(self.contents(dgm)["shapes"], [shape])
         self.assertEqual([d["id"] for d in self.assert_ok(self.post(LIST, {}))["items"]], [dgm])
         self.assert_error(self.get(f"{ELEMENTS}/{shape['id']}"), "ELEMENT_NOT_FOUND", details={"id": shape["id"]})
+        self.assertEqual(cameo.state()["sessions"], before["sessions"])
+
+    def test_t_dgm_004_08_a_diagram_that_is_not_loaded_waits_for_the_edt(self):
+        """B5: Cameo loads it on the EDT, after a write that is running; a read waits no longer than 8 s, and then changes nothing."""
+        cameo = self.launch()
+        dgm, car, _, _ = self.scene(cameo)
+        shape = self.assert_ok(self.shape(dgm, car))
+        read = lambda: Pending(cameo.url, "GET", f"{DIAGRAMS}/{dgm}", None)  # noqa: E731
+        asked = [read]
+        if declared_api() >= 4:                                      # the other two routes that read a drawing
+            asked += [lambda: self.start(f"{DIAGRAMS}/{dgm}/display/query", {}), lambda: self.start(f"{DIAGRAMS}/{dgm}/layout", {})]
+        cameo.command("unload")
+        cameo.command("hold-edt")
+        before = self.wait_until_held("edt")
+        waiting = [ask() for ask in asked]
+        time.sleep(1)
+        self.assertEqual([p.done for p in waiting], [False] * len(asked), "a diagram was loaded while the EDT was busy")
+        self.assertEqual([d["id"] for d in self.assert_ok(self.post(LIST, {}))["items"]], [dgm], "the list needs no diagram loaded")
+        cameo.command("release")
+        replies = [self.assert_ok(p.result()) for p in waiting]
+        self.assertEqual(replies[0]["shapes"], [shape])
+        self.assertEqual(replies[0], self.contents(dgm))
+        cameo.command("unload")
+        cameo.command("hold-edt")
+        self.wait_until_held("edt")
+        late = read()
+        self.assert_error(late.result(), "TIMEOUT", details={"started": False})
+        self.assertTrue(7 <= late.seconds <= 10, f"after {late.seconds:.1f} s")
+        cameo.command("release")
+        self.assertEqual(self.contents(dgm), replies[0])
         self.assertEqual(cameo.state()["sessions"], before["sessions"])
 
     def test_the_black_box_tests_of_diagrams(self):

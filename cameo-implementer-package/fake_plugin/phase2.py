@@ -238,21 +238,29 @@ class Phase2Mixin:
             elif rel_id not in doomed and "hide_generalization_elsewhere" not in self.faults:
                 extra.append(rel_id)
         extra.sort()                                           # B9
+        extra += self._flows_with_their_connector(doomed | set(extra))
         doomed |= set(extra)
-        self._flows_left_dangling(doomed)
         if self._referenced(doomed):
             raise _unmodeled("CL-ELM-003 B3")                  # triggers and other references to a deleted element
         return extra
 
     def _composition_pieces(self, rel_id: str, r: Dict[str, Any], doomed: Set[str]) -> List[str]:
-        """P-REL-008: the Association goes with any piece; the part property too between Classes, not between Blocks."""
-        blocks = {self.elements[r[end]]["type"] == "Block" for end in ("source_id", "target_id")}
+        """The Association goes with any piece, and so does the source's end, but for the part of a Block when that is a Block
+        or an InterfaceBlock (P-REL-008, P-REL-010, P-REL-012)."""
+        whole, typed_by = (self.elements[r[end]]["type"] for end in ("source_id", "target_id"))
         part = r["part_property_id"] or r["target_end_id"]
         if self.elements.get(part, {}).get("parent_id") == rel_id:
             return self._subtree(rel_id)                       # an Association owns both its ends
-        if len(blocks) > 1 and part not in doomed:
-            raise _unmodeled("CL-ELM-003 B3")                  # a Block and a plain Class: not tried
-        takes_part = blocks == {False} and "composition_delete_keeps_class_part" not in self.faults
+        composition = r["type"] == "Composition"
+        if composition and whole == "InterfaceBlock" and part not in doomed:
+            raise _unmodeled("CL-ELM-003 B3")                  # not tried
+        takes_part = not (composition and whole == "Block" and typed_by in ("Block", "InterfaceBlock"))
+        if "composition_delete_keeps_class_part" in self.faults and composition and "Block" not in (whole, typed_by):
+            takes_part = False
+        if "mixed_composition_keeps_its_part" in self.faults and composition and whole != typed_by:
+            takes_part = False
+        if "directed_delete_keeps_block_end" in self.faults and not composition and whole == typed_by == "Block":
+            takes_part = False
         takes_part = takes_part or "composition_delete_takes_block_part" in self.faults
         return self._subtree(rel_id) + (self._subtree(part) if takes_part and part not in doomed else [])
 

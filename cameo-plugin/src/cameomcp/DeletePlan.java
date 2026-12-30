@@ -107,7 +107,7 @@ final class DeletePlan {
             }
         }
         if (element instanceof Association association
-                && !association.getMemberEnd().stream().allMatch(DeletePlan::isTypedByBlock)) {
+                && !keepsPart(association)) {
             association.getMemberEnd().forEach(this::add);
         }
         if (element instanceof Trigger trigger && trigger.getEvent() != null) {
@@ -115,9 +115,22 @@ final class DeletePlan {
         }
     }
 
-    /** Exactly Block: other SysML types were not tried, and a preview rather lists too much than too little. */
-    private static boolean isTypedByBlock(Property end) {
+    /**
+     * The one case in which Cameo leaves a property behind: the part of a Composition from a Block to a Block or an InterfaceBlock
+     * (P-REL-008, P-REL-010, P-REL-012). A preview rather lists too much than too little, so all else counts as going.
+     */
+    private static boolean keepsPart(Association association) {
+        List<Property> ends = new ArrayList<>(association.getMemberEnd());
+        if (ends.size() != 2 || ends.get(0).isComposite() == ends.get(1).isComposite()) {
+            return false;
+        }
+        Property part = ends.get(ends.get(0).isComposite() ? 0 : 1);
+        Property whole = ends.get(ends.get(0).isComposite() ? 1 : 0);
+        return isTypedBy(whole, Set.of("Block")) && isTypedBy(part, Set.of("Block", "InterfaceBlock"));
+    }
+
+    private static boolean isTypedBy(Property end, Set<String> stereotypes) {
         return end.getType() != null && Model.stereotypes(end.getType()).stream()
-                .anyMatch(s -> "Block".equals(Model.name(s)) && Model.isSysml(s));
+                .anyMatch(s -> stereotypes.contains(Model.name(s)) && Model.isSysml(s));
     }
 }

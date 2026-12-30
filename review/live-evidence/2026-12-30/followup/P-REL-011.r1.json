@@ -1,0 +1,267 @@
+{
+  "clauses": [
+    "CL-REL-001"
+  ],
+  "differing_steps": [],
+  "digest": "a9cae7f524c4a871",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Two parts of the same name in one whole: does moving the end of an Association there with addElement work, and does moveElement refuse it, as documented? Can a Composition's Association lie in the root model and in a Profile? What do setters accept, and is a relationship to a type of a used project possible?",
+  "probe_id": "P-REL-011",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addElement": {
+              "first": "ok",
+              "parts": 2,
+              "sameName": "ok"
+            },
+            "build": "ok",
+            "inProfile": "ok",
+            "inRoot": "ok",
+            "inRootUndone": "ok",
+            "moveElement": {
+              "first": "ok",
+              "parts": 1,
+              "sameName": "threw java.lang.IllegalArgumentException"
+            },
+            "ok": true,
+            "usedClass": {
+              "asPart": "ok",
+              "asSpecific": "threw com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException",
+              "asWhole": "threw com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException",
+              "label": "Class:Deprecated",
+              "specialize": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel011__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addElement": {
+              "first": "ok",
+              "parts": 2,
+              "sameName": "ok"
+            },
+            "build": "ok",
+            "inProfile": "ok",
+            "inRoot": "ok",
+            "inRootUndone": "ok",
+            "moveElement": {
+              "first": "ok",
+              "parts": 1,
+              "sameName": "threw java.lang.IllegalArgumentException"
+            },
+            "ok": true,
+            "usedClass": {
+              "asPart": "ok",
+              "asSpecific": "threw com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException",
+              "asWhole": "threw com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException",
+              "label": "Class:Deprecated",
+              "specialize": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel011__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addElement": {
+              "first": "ok",
+              "parts": 2,
+              "sameName": "ok"
+            },
+            "build": "ok",
+            "inProfile": "ok",
+            "inRoot": "ok",
+            "inRootUndone": "ok",
+            "moveElement": {
+              "first": "ok",
+              "parts": 1,
+              "sameName": "threw java.lang.IllegalArgumentException"
+            },
+            "ok": true,
+            "usedClass": {
+              "asPart": "ok",
+              "asSpecific": "threw com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException",
+              "asWhole": "threw com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException",
+              "label": "Class:Deprecated",
+              "specialize": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel011__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      204.2,
+      359.1,
+      504.8
+    ],
+    "precondition:sysml-present": [
+      43.1,
+      86.2,
+      86.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      68.4,
+      68.5,
+      130.5
+    ]
+  }
+}

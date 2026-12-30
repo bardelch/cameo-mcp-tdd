@@ -1,0 +1,2711 @@
+{
+  "clauses": [
+    "CL-REL-005",
+    "CL-REL-006",
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "fd44d6ced3d0597d",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "An Association with both ends its own, one with a reference property at the source, a Dependency, an Include and an Extend without extension point stay as they were made after the session. Which calls find each of them from either end, whether Cameo calls an end navigable, and what a real delete of either end or of the relationship takes.",
+  "probe_id": "P-REL-012",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "association Actor UseCase": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Actor:Source",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "UseCase:Target",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "association Block Block": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "association Class Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "dependency Class Package": {
+              "relationship": {
+                "after": [
+                  [
+                    "Class:Source"
+                  ],
+                  [
+                    "Package:Target"
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfSource"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfTarget"
+                  ]
+                },
+                "gone": [
+                  "Dependency:a to b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Dependency:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Package:Target",
+                  "Dependency:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Block Actor": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Class:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Actor:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Block Block": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Class:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Class Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Class:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Component Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Component:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Component:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed DataType Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "DataType:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "DataType:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Interface Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Interface:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Interface:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Signal Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Signal:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Signal:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "extend UseCase UseCase": {
+              "relationship": {
+                "after": [
+                  "UseCase:Source",
+                  "UseCase:Target",
+                  0,
+                  true
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfSource"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfTarget"
+                  ]
+                },
+                "gone": [
+                  "Extend:a to b"
+                ],
+                "make": "ok",
+                "owner": "UseCase:Source",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "UseCase:Source",
+                  "Extend:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Extend:a to b",
+                  "UseCase:Target"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "include UseCase UseCase": {
+              "relationship": {
+                "after": [
+                  "UseCase:Source",
+                  "UseCase:Target"
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfSource"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfTarget"
+                  ]
+                },
+                "gone": [
+                  "Include:a to b"
+                ],
+                "make": "ok",
+                "owner": "UseCase:Source",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "UseCase:Source",
+                  "Include:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Include:a to b",
+                  "UseCase:Target"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "association Actor UseCase": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Actor:Source",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "UseCase:Target",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "association Block Block": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "association Class Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "dependency Class Package": {
+              "relationship": {
+                "after": [
+                  [
+                    "Class:Source"
+                  ],
+                  [
+                    "Package:Target"
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfSource"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfTarget"
+                  ]
+                },
+                "gone": [
+                  "Dependency:a to b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Dependency:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Package:Target",
+                  "Dependency:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Block Actor": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Class:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Actor:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Block Block": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Class:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Class Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Class:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Component Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Component:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Component:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed DataType Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "DataType:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "DataType:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Interface Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Interface:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Interface:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Signal Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Signal:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Signal:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "extend UseCase UseCase": {
+              "relationship": {
+                "after": [
+                  "UseCase:Source",
+                  "UseCase:Target",
+                  0,
+                  true
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfSource"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfTarget"
+                  ]
+                },
+                "gone": [
+                  "Extend:a to b"
+                ],
+                "make": "ok",
+                "owner": "UseCase:Source",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "UseCase:Source",
+                  "Extend:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Extend:a to b",
+                  "UseCase:Target"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "include UseCase UseCase": {
+              "relationship": {
+                "after": [
+                  "UseCase:Source",
+                  "UseCase:Target"
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfSource"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfTarget"
+                  ]
+                },
+                "gone": [
+                  "Include:a to b"
+                ],
+                "make": "ok",
+                "owner": "UseCase:Source",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "UseCase:Source",
+                  "Include:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Include:a to b",
+                  "UseCase:Target"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "association Actor UseCase": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Actor:Source",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "UseCase:Target",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "association Block Block": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "association Class Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a",
+                  "Property:b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "dependency Class Package": {
+              "relationship": {
+                "after": [
+                  [
+                    "Class:Source"
+                  ],
+                  [
+                    "Package:Target"
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfSource"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfTarget"
+                  ]
+                },
+                "gone": [
+                  "Dependency:a to b"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Dependency:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Package:Target",
+                  "Dependency:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Block Actor": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Class:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Actor:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Block Block": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Class:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Class Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Class:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Class:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Component Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Component:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Component:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed DataType Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "DataType:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "DataType:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Interface Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Interface:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Interface:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "directed Signal Class": {
+              "relationship": {
+                "after": [
+                  [
+                    "Property:a",
+                    "Association:A_a_b",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": true,
+                      "ownedEnd": true
+                    }
+                  ],
+                  [
+                    "Property:b",
+                    "Signal:Source",
+                    "none",
+                    {
+                      "isNavigable": "threw java.lang.NullPointerException",
+                      "navigable": false,
+                      "ownedEnd": false
+                    }
+                  ]
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement"
+                  ]
+                },
+                "gone": [
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "owner": "Package:__probe_rel012__",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "Signal:Source",
+                  "Property:b",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Property:b",
+                  "Class:Target",
+                  "Association:A_a_b",
+                  "Property:a"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "extend UseCase UseCase": {
+              "relationship": {
+                "after": [
+                  "UseCase:Source",
+                  "UseCase:Target",
+                  0,
+                  true
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfSource"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfTarget"
+                  ]
+                },
+                "gone": [
+                  "Extend:a to b"
+                ],
+                "make": "ok",
+                "owner": "UseCase:Source",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "UseCase:Source",
+                  "Extend:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Extend:a to b",
+                  "UseCase:Target"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "include UseCase UseCase": {
+              "relationship": {
+                "after": [
+                  "UseCase:Source",
+                  "UseCase:Target"
+                ],
+                "delete": "ok",
+                "foundBy": {
+                  "source": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfSource"
+                  ],
+                  "target": [
+                    "get_relationshipOfRelatedElement",
+                    "get_directedRelationshipOfTarget"
+                  ]
+                },
+                "gone": [
+                  "Include:a to b"
+                ],
+                "make": "ok",
+                "owner": "UseCase:Source",
+                "restored": true,
+                "undo": "ok",
+                "valid": "threw groovy.lang.MissingMethodException"
+              },
+              "source": {
+                "delete": "ok",
+                "gone": [
+                  "UseCase:Source",
+                  "Include:a to b"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              },
+              "target": {
+                "delete": "ok",
+                "gone": [
+                  "Include:a to b",
+                  "UseCase:Target"
+                ],
+                "make": "ok",
+                "restored": true,
+                "undo": "ok"
+              }
+            },
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      721.6,
+      1397.1,
+      1650.1
+    ],
+    "precondition:sysml-present": [
+      45.0,
+      51.3,
+      79.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      54.7,
+      88.3,
+      118.4
+    ]
+  }
+}

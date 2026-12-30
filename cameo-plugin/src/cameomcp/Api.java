@@ -40,8 +40,8 @@ final class Api {
 
     /** A literal route is listed before a template that would also match it, so that it wins. */
     private final List<Route> routes = new ArrayList<>();
-    private final Reads reads = new Reads();
     private final EdtWriter writer = new EdtWriter();
+    private final Reads reads = new Reads(writer);
 
     Api(int port) {
         add("GET", "/api/v1/status", (id, body) -> reads.status(port, VERSION));

@@ -494,7 +494,7 @@ class ToolSurfaceTests(ServerCase):
         parts = [call("cameo_create_relationship", type="Composition", source_id=a, target_id=b, part_name=n)["part_property_id"]
                  for a, b, n in ((car, axle, "front"), (car, axle, "rear"), (axle, wheel, "left"))]
         shaft = call("cameo_create_relationship", type="Connector", source_id=parts[0], target_id=parts[1], context_id=car)
-        call("cameo_create_relationship", type="ItemFlow", source_id=parts[0], target_id=parts[1], conveyed_ids=[wheel], connector_id=shaft["id"])
+        flow = call("cameo_create_relationship", type="ItemFlow", source_id=parts[0], target_id=parts[1], conveyed_ids=[wheel], connector_id=shaft["id"])
         dgm = call("cameo_create_diagram", type="IBD", name="Car inside", parent_id=car)["id"]
         front, rear = (call("cameo_add_to_diagram", diagram_id=dgm, element_id=p, x=x, y=0, width=300, height=200)["id"]
                        for p, x in ((parts[0], 0), (parts[1], 500)))
@@ -507,4 +507,7 @@ class ToolSurfaceTests(ServerCase):
         self.assert_tool_error(client.call_tool("cameo_reparent_shape", {"diagram_id": dgm, "shape_id": rear, "parent_shape_id": left["id"], "x": 0, "y": 0,
                                                                          **call.meant}),
                                "INVALID_SHAPE_PARENT", {"parent_shape_id": left["id"], "reason": "cycle"})
-        self.assertEqual(call("cameo_check_diagram", diagram_id=dgm)["findings"], [], "a part in a part is no overlap, and the flow is on its connector")
+        missing, = call("cameo_check_diagram", diagram_id=dgm)["findings"]
+        self.assertEqual((missing["rule"], missing["details"]["relationship_id"]), ("relationship_not_drawn", flow["id"]), "a connector's line does not show its flow")
+        call("cameo_add_diagram_path", diagram_id=dgm, relationship_id=flow["id"], source_shape_id=front, target_shape_id=rear)
+        self.assertEqual(call("cameo_check_diagram", diagram_id=dgm)["findings"], [], "a part in a part is no overlap")

@@ -83,6 +83,10 @@ final class Relations {
         return association;
     }
 
+    private static FakeElement[] pair(String name, FakeElement pkg) {
+        return new FakeElement[] {cls(name + " owner", pkg), cls(name + " other", pkg)};
+    }
+
     static void plant(FakeElement pkg) {
         FakeElement vehicle = cls("Vehicle", pkg);
         generalize(cls("Car", pkg), vehicle);
@@ -98,6 +102,17 @@ final class Relations {
             whole.stereotypes.add(block);
             part.stereotypes.add(block);
             compose(whole, part, "block", pkg);
+            FakeElement[] mixed = pair("Mixed", pkg);                     // a Block with a plain Class as its part
+            mixed[0].stereotypes.add(block);
+            compose(mixed[0], mixed[1], "mixed", pkg);
+            FakeElement[] face = pair("Face", pkg);                       // a Block with an InterfaceBlock as its part
+            face[0].stereotypes.add(block);
+            face[1].stereotypes.add(World.find("InterfaceBlock", "SysML"));
+            compose(face[0], face[1], "face", pkg);
+            FakeElement[] points = pair("Points", pkg);                   // a DirectedAssociation between two Blocks
+            points[0].stereotypes.add(block);
+            points[1].stereotypes.add(block);
+            compose(points[0], points[1], "points", pkg).linked("memberEnd").get(0).aggregation = AggregationKindEnum.NONE;
         }
 
         FakeElement near = cls("Near", pkg);

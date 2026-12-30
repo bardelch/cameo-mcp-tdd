@@ -18,9 +18,9 @@ These numbers are releases of the bridge. The contract document has its own vers
 
 | Release | Adds | Covers | Total | Needs | Live Cameo needed for |
 | --- | --- | --- | --- | --- | --- |
-| 0.1 Core | Model reads and writes, BDDs, images, checks | 58 | 58 | - | Last probes; proving the Java plugin |
-| 0.2 Search and relationships | Whole-model search, 5 more relationships, more properties | 3 | 61 | 0.1 | A few short probes |
-| 0.3 Structure diagrams | 10 diagram types, shapes inside shapes, connectors, item flows | 1 | 62 | 0.2 | Many probes: nesting and ports |
+| 0.1 Core | Model reads and writes, BDDs, images, checks | 58 | 58 | - | Proving the Java plugin |
+| 0.2 Search and relationships | Whole-model search, 5 more relationships, more properties | 3 | 61 | 0.1 | Proving the Java plugin |
+| 0.3 Structure diagrams | 10 diagram types, shapes inside shapes, connectors, item flows | 1 | 62 | 0.2 | The plugin's part and its tests |
 | 0.4 Behavior diagrams | 8 diagram types, swimlanes, regions, lifelines | 2 | 64 | 0.3 | Many probes: containers, messages |
 | 0.5 Clean-up | Label presets, repairs, text proofing | 11 | 75 | 0.3, 0.4 | Diagrams with real defects |
 | 0.6 Data in and out | Matrices, tables, requirements CSV and JSON, reports | 21 | 96 | 0.2 | Tables, matrices and report templates |
@@ -122,7 +122,8 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 **State (2026-12-30).** Contract 5.8, its tests and the plugin are written, and pass against the fake Cameo only (`api_version` 6, off unless
 asked for). Direction needs no property of its own: it is a tag of FlowProperty, which 0.1 can set. The "check only" option is `check_only`.
-Left: probes P-REL-012, P-SPC-003 and P-STR-006, the live run, and decisions D-094 to D-101, which are Proposed.
+Its probes ran live on 2026-12-30 and bear the clauses out.
+Left: the plugin's live run, and decisions D-094 to D-101, which are Proposed.
 
 **Done when:** a use case model with includes, extends and conditions is built, found again by search, and read back.
 
@@ -142,11 +143,11 @@ and creates a Class by itself when either is put under a package (P-DGM-017, -01
 "Requirement Diagram" works. The diagram then belongs to that Class. The same goes for the Activity, the StateMachine or the Interaction (in a Collaboration)
 that Cameo makes for a behavior diagram under an owner that does not fit.
 
-**State (2026-12-30).** Contract 5.9, its black-box and server tests and five live probes are written, and pass against the fake plugin only
-(`api_version` 7). The plugin's part, the fake Cameo and the layer-J tests wait until P-DGM-026 to -028, P-REL-013 and P-REL-014 have run live.
+**State (2026-12-30).** Contract 5.9 and its black-box and server tests are written, and pass against the fake plugin only (`api_version` 7).
+Its probes ran live on 2026-12-30 and corrected two rules on flows. Next: the fake Cameo, the layer-J tests and the plugin for version 7.
 A drawing may only say what the model says, so the bridge accepts only owners for which Cameo makes no Class by itself, and never lets a drawing
-change who owns an element. Decisions D-102 to D-107 are Proposed. Left for later: connector ends deeper than one part, an item flow's item property,
-and creating Nodes, Artifacts and InstanceSpecifications.
+change who owns an element. Decisions D-102 to D-107, D-109 and D-110 are Proposed. Left for later: connector ends deeper than one part and an item flow's
+item property, for which D-109 says what a later release must do itself, and creating Nodes, Artifacts and InstanceSpecifications.
 
 **Done when:** a block's inside is drawn with parts, ports, a connector and an item flow, and read back; a requirement diagram
 shows its satisfy and derive lines.

@@ -1,0 +1,1240 @@
+{
+  "clauses": [
+    "CL-REL-008",
+    "CL-REL-009"
+  ],
+  "differing_steps": [],
+  "digest": "d6a748915036d9eb",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A Connector to a part of a part: whether Cameo keeps it with and without SysML's NestedConnectorEnd and its propertyPath, adds the path by itself, and draws it. Records the item property of an ItemFlow, and what a delete of a part on the path or of the item property takes.",
+  "probe_id": "P-REL-015",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "deleteItem": [
+              "ok",
+              [
+                "Property:carried",
+                "ElementTaggedValue:"
+              ],
+              [],
+              "ok",
+              [
+                "Property:carried"
+              ]
+            ],
+            "flow": "ok",
+            "itemAfter": [
+              "Property:carried"
+            ],
+            "itemBefore": [],
+            "itemKind": [
+              "SysML::Ports&Flows::ItemFlow",
+              [
+                [
+                  "base_InformationFlow",
+                  "Class:InformationFlow",
+                  1
+                ],
+                [
+                  "itemProperty",
+                  "Class:Property",
+                  1
+                ]
+              ]
+            ],
+            "nestedKind": [
+              "SysML::Blocks::NestedConnectorEnd",
+              [
+                "base_ConnectorEnd"
+              ]
+            ],
+            "ok": true,
+            "partNoPath": {
+              "after": [
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:left",
+                  "stereotypes": []
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "afterDrawing": [
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:left",
+                  "stereotypes": []
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "build": "ok",
+              "deletes": {
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Association:",
+                    "Property:"
+                  ],
+                  [
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:left",
+                      "stereotypes": []
+                    },
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:rear",
+                      "stereotypes": []
+                    }
+                  ],
+                  "ok",
+                  true
+                ],
+                "hub": [
+                  "ok",
+                  [
+                    "Port:hub"
+                  ],
+                  [
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:left",
+                      "stereotypes": []
+                    },
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:rear",
+                      "stereotypes": []
+                    }
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "line": "ok",
+              "lineIs": [
+                "ConnectorView Connector:link",
+                "PartView Property:left",
+                "PartView Property:rear"
+              ],
+              "make": "ok"
+            },
+            "partWithPath": {
+              "after": [
+                {
+                  "part": null,
+                  "propertyPath": [
+                    "Property:front"
+                  ],
+                  "role": "Property:left",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "afterDrawing": [
+                {
+                  "part": null,
+                  "propertyPath": [
+                    "Property:front"
+                  ],
+                  "role": "Property:left",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "build": "ok",
+              "deletes": {
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ],
+                "hub": [
+                  "ok",
+                  [
+                    "Port:hub"
+                  ],
+                  [
+                    {
+                      "part": null,
+                      "propertyPath": [
+                        "Property:front"
+                      ],
+                      "role": "Property:left",
+                      "stereotypes": [
+                        "SysML::Blocks::NestedConnectorEnd"
+                      ]
+                    },
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:rear",
+                      "stereotypes": []
+                    }
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "line": "ok",
+              "lineIs": [
+                "ConnectorView Connector:link",
+                "PartView Property:left",
+                "PartView Property:rear"
+              ],
+              "make": "ok"
+            },
+            "portWithPath": {
+              "after": [
+                {
+                  "part": "Property:left",
+                  "propertyPath": [
+                    "Property:front",
+                    "Property:left"
+                  ],
+                  "role": "Port:hub",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "afterDrawing": [
+                {
+                  "part": "Property:left",
+                  "propertyPath": [
+                    "Property:front",
+                    "Property:left"
+                  ],
+                  "role": "Port:hub",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "build": "ok",
+              "deletes": {
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ],
+                "hub": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Port:hub"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "line": "ok",
+              "lineIs": [
+                "ConnectorView Connector:link",
+                "PortView Port:hub",
+                "PartView Property:rear"
+              ],
+              "make": "ok"
+            },
+            "setItem": "ok",
+            "setWrong": [
+              "ok",
+              [
+                "Class:Car"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel015__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "deleteItem": [
+              "ok",
+              [
+                "Property:carried",
+                "ElementTaggedValue:"
+              ],
+              [],
+              "ok",
+              [
+                "Property:carried"
+              ]
+            ],
+            "flow": "ok",
+            "itemAfter": [
+              "Property:carried"
+            ],
+            "itemBefore": [],
+            "itemKind": [
+              "SysML::Ports&Flows::ItemFlow",
+              [
+                [
+                  "base_InformationFlow",
+                  "Class:InformationFlow",
+                  1
+                ],
+                [
+                  "itemProperty",
+                  "Class:Property",
+                  1
+                ]
+              ]
+            ],
+            "nestedKind": [
+              "SysML::Blocks::NestedConnectorEnd",
+              [
+                "base_ConnectorEnd"
+              ]
+            ],
+            "ok": true,
+            "partNoPath": {
+              "after": [
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:left",
+                  "stereotypes": []
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "afterDrawing": [
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:left",
+                  "stereotypes": []
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "build": "ok",
+              "deletes": {
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Association:",
+                    "Property:"
+                  ],
+                  [
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:left",
+                      "stereotypes": []
+                    },
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:rear",
+                      "stereotypes": []
+                    }
+                  ],
+                  "ok",
+                  true
+                ],
+                "hub": [
+                  "ok",
+                  [
+                    "Port:hub"
+                  ],
+                  [
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:left",
+                      "stereotypes": []
+                    },
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:rear",
+                      "stereotypes": []
+                    }
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "line": "ok",
+              "lineIs": [
+                "ConnectorView Connector:link",
+                "PartView Property:left",
+                "PartView Property:rear"
+              ],
+              "make": "ok"
+            },
+            "partWithPath": {
+              "after": [
+                {
+                  "part": null,
+                  "propertyPath": [
+                    "Property:front"
+                  ],
+                  "role": "Property:left",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "afterDrawing": [
+                {
+                  "part": null,
+                  "propertyPath": [
+                    "Property:front"
+                  ],
+                  "role": "Property:left",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "build": "ok",
+              "deletes": {
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ],
+                "hub": [
+                  "ok",
+                  [
+                    "Port:hub"
+                  ],
+                  [
+                    {
+                      "part": null,
+                      "propertyPath": [
+                        "Property:front"
+                      ],
+                      "role": "Property:left",
+                      "stereotypes": [
+                        "SysML::Blocks::NestedConnectorEnd"
+                      ]
+                    },
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:rear",
+                      "stereotypes": []
+                    }
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "line": "ok",
+              "lineIs": [
+                "ConnectorView Connector:link",
+                "PartView Property:left",
+                "PartView Property:rear"
+              ],
+              "make": "ok"
+            },
+            "portWithPath": {
+              "after": [
+                {
+                  "part": "Property:left",
+                  "propertyPath": [
+                    "Property:front",
+                    "Property:left"
+                  ],
+                  "role": "Port:hub",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "afterDrawing": [
+                {
+                  "part": "Property:left",
+                  "propertyPath": [
+                    "Property:front",
+                    "Property:left"
+                  ],
+                  "role": "Port:hub",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "build": "ok",
+              "deletes": {
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ],
+                "hub": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Port:hub"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "line": "ok",
+              "lineIs": [
+                "ConnectorView Connector:link",
+                "PortView Port:hub",
+                "PartView Property:rear"
+              ],
+              "make": "ok"
+            },
+            "setItem": "ok",
+            "setWrong": [
+              "ok",
+              [
+                "Class:Car"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel015__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "deleteItem": [
+              "ok",
+              [
+                "Property:carried",
+                "ElementTaggedValue:"
+              ],
+              [],
+              "ok",
+              [
+                "Property:carried"
+              ]
+            ],
+            "flow": "ok",
+            "itemAfter": [
+              "Property:carried"
+            ],
+            "itemBefore": [],
+            "itemKind": [
+              "SysML::Ports&Flows::ItemFlow",
+              [
+                [
+                  "base_InformationFlow",
+                  "Class:InformationFlow",
+                  1
+                ],
+                [
+                  "itemProperty",
+                  "Class:Property",
+                  1
+                ]
+              ]
+            ],
+            "nestedKind": [
+              "SysML::Blocks::NestedConnectorEnd",
+              [
+                "base_ConnectorEnd"
+              ]
+            ],
+            "ok": true,
+            "partNoPath": {
+              "after": [
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:left",
+                  "stereotypes": []
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "afterDrawing": [
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:left",
+                  "stereotypes": []
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "build": "ok",
+              "deletes": {
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Association:",
+                    "Property:"
+                  ],
+                  [
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:left",
+                      "stereotypes": []
+                    },
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:rear",
+                      "stereotypes": []
+                    }
+                  ],
+                  "ok",
+                  true
+                ],
+                "hub": [
+                  "ok",
+                  [
+                    "Port:hub"
+                  ],
+                  [
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:left",
+                      "stereotypes": []
+                    },
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:rear",
+                      "stereotypes": []
+                    }
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "line": "ok",
+              "lineIs": [
+                "ConnectorView Connector:link",
+                "PartView Property:left",
+                "PartView Property:rear"
+              ],
+              "make": "ok"
+            },
+            "partWithPath": {
+              "after": [
+                {
+                  "part": null,
+                  "propertyPath": [
+                    "Property:front"
+                  ],
+                  "role": "Property:left",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "afterDrawing": [
+                {
+                  "part": null,
+                  "propertyPath": [
+                    "Property:front"
+                  ],
+                  "role": "Property:left",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "build": "ok",
+              "deletes": {
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ],
+                "hub": [
+                  "ok",
+                  [
+                    "Port:hub"
+                  ],
+                  [
+                    {
+                      "part": null,
+                      "propertyPath": [
+                        "Property:front"
+                      ],
+                      "role": "Property:left",
+                      "stereotypes": [
+                        "SysML::Blocks::NestedConnectorEnd"
+                      ]
+                    },
+                    {
+                      "part": null,
+                      "propertyPath": null,
+                      "role": "Property:rear",
+                      "stereotypes": []
+                    }
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "line": "ok",
+              "lineIs": [
+                "ConnectorView Connector:link",
+                "PartView Property:left",
+                "PartView Property:rear"
+              ],
+              "make": "ok"
+            },
+            "portWithPath": {
+              "after": [
+                {
+                  "part": "Property:left",
+                  "propertyPath": [
+                    "Property:front",
+                    "Property:left"
+                  ],
+                  "role": "Port:hub",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "afterDrawing": [
+                {
+                  "part": "Property:left",
+                  "propertyPath": [
+                    "Property:front",
+                    "Property:left"
+                  ],
+                  "role": "Port:hub",
+                  "stereotypes": [
+                    "SysML::Blocks::NestedConnectorEnd"
+                  ]
+                },
+                {
+                  "part": null,
+                  "propertyPath": null,
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "build": "ok",
+              "deletes": {
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ],
+                "hub": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Port:hub"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ElementTaggedValue:",
+                    "ConnectorEnd:",
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "connector gone",
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "line": "ok",
+              "lineIs": [
+                "ConnectorView Connector:link",
+                "PortView Port:hub",
+                "PartView Property:rear"
+              ],
+              "make": "ok"
+            },
+            "setItem": "ok",
+            "setWrong": [
+              "ok",
+              [
+                "Class:Car"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel015__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      641.4,
+      828.1,
+      867.3
+    ],
+    "precondition:sysml-present": [
+      71.4,
+      72.0,
+      77.5
+    ],
+    "teardown:cleanup-probe-elements": [
+      109.7,
+      115.9,
+      158.7
+    ]
+  }
+}

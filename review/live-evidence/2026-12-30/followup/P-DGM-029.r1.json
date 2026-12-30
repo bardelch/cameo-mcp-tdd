@@ -1,0 +1,750 @@
+{
+  "clauses": [
+    "CL-DGM-012"
+  ],
+  "differing_steps": [],
+  "digest": "48b72a2f334689a9",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A shape moved into another one: closing the session and undoing it puts every nested shape back, three times in a row, also when the diagram is unloaded and loaded again. A cancel leaves the contents displaced, also after such a reload.",
+  "probe_id": "P-DGM-029",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterCancel": [
+              [
+                "front",
+                [
+                  [
+                    65,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "rear",
+                [
+                  [
+                    605,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "left",
+                [
+                  [
+                    125,
+                    185,
+                    160,
+                    120,
+                    "StructureCompartmentView Class:Axle"
+                  ]
+                ]
+              ],
+              [
+                "hub",
+                [
+                  [
+                    740,
+                    292,
+                    15,
+                    15,
+                    "PartView Property:left"
+                  ]
+                ]
+              ]
+            ],
+            "afterCancelAndReload": [
+              [
+                "front",
+                [
+                  [
+                    65,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "rear",
+                [
+                  [
+                    605,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "left",
+                [
+                  [
+                    125,
+                    185,
+                    160,
+                    120,
+                    "StructureCompartmentView Class:Axle"
+                  ]
+                ]
+              ],
+              [
+                "hub",
+                [
+                  [
+                    270,
+                    297,
+                    15,
+                    15,
+                    "PartView Property:left"
+                  ]
+                ]
+              ]
+            ],
+            "afterReload": true,
+            "build": "ok",
+            "cancel": "ok",
+            "draw": "ok",
+            "ok": true,
+            "reload": [
+              false,
+              true
+            ],
+            "reloadAgain": [
+              false,
+              true
+            ],
+            "start": [
+              [
+                "front",
+                [
+                  [
+                    65,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "rear",
+                [
+                  [
+                    605,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "left",
+                [
+                  [
+                    125,
+                    185,
+                    160,
+                    120,
+                    "StructureCompartmentView Class:Axle"
+                  ]
+                ]
+              ],
+              [
+                "hub",
+                [
+                  [
+                    205,
+                    297,
+                    15,
+                    15,
+                    "PartView Property:left"
+                  ]
+                ]
+              ]
+            ],
+            "undone": [
+              [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              [
+                "ok",
+                true,
+                "ok",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm029__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterCancel": [
+              [
+                "front",
+                [
+                  [
+                    65,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "rear",
+                [
+                  [
+                    605,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "left",
+                [
+                  [
+                    125,
+                    185,
+                    160,
+                    120,
+                    "StructureCompartmentView Class:Axle"
+                  ]
+                ]
+              ],
+              [
+                "hub",
+                [
+                  [
+                    740,
+                    292,
+                    15,
+                    15,
+                    "PartView Property:left"
+                  ]
+                ]
+              ]
+            ],
+            "afterCancelAndReload": [
+              [
+                "front",
+                [
+                  [
+                    65,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "rear",
+                [
+                  [
+                    605,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "left",
+                [
+                  [
+                    125,
+                    185,
+                    160,
+                    120,
+                    "StructureCompartmentView Class:Axle"
+                  ]
+                ]
+              ],
+              [
+                "hub",
+                [
+                  [
+                    270,
+                    297,
+                    15,
+                    15,
+                    "PartView Property:left"
+                  ]
+                ]
+              ]
+            ],
+            "afterReload": true,
+            "build": "ok",
+            "cancel": "ok",
+            "draw": "ok",
+            "ok": true,
+            "reload": [
+              false,
+              true
+            ],
+            "reloadAgain": [
+              false,
+              true
+            ],
+            "start": [
+              [
+                "front",
+                [
+                  [
+                    65,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "rear",
+                [
+                  [
+                    605,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "left",
+                [
+                  [
+                    125,
+                    185,
+                    160,
+                    120,
+                    "StructureCompartmentView Class:Axle"
+                  ]
+                ]
+              ],
+              [
+                "hub",
+                [
+                  [
+                    205,
+                    297,
+                    15,
+                    15,
+                    "PartView Property:left"
+                  ]
+                ]
+              ]
+            ],
+            "undone": [
+              [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              [
+                "ok",
+                true,
+                "ok",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm029__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterCancel": [
+              [
+                "front",
+                [
+                  [
+                    65,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "rear",
+                [
+                  [
+                    605,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "left",
+                [
+                  [
+                    125,
+                    185,
+                    160,
+                    120,
+                    "StructureCompartmentView Class:Axle"
+                  ]
+                ]
+              ],
+              [
+                "hub",
+                [
+                  [
+                    740,
+                    292,
+                    15,
+                    15,
+                    "PartView Property:left"
+                  ]
+                ]
+              ]
+            ],
+            "afterCancelAndReload": [
+              [
+                "front",
+                [
+                  [
+                    65,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "rear",
+                [
+                  [
+                    605,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "left",
+                [
+                  [
+                    125,
+                    185,
+                    160,
+                    120,
+                    "StructureCompartmentView Class:Axle"
+                  ]
+                ]
+              ],
+              [
+                "hub",
+                [
+                  [
+                    270,
+                    297,
+                    15,
+                    15,
+                    "PartView Property:left"
+                  ]
+                ]
+              ]
+            ],
+            "afterReload": true,
+            "build": "ok",
+            "cancel": "ok",
+            "draw": "ok",
+            "ok": true,
+            "reload": [
+              false,
+              true
+            ],
+            "reloadAgain": [
+              false,
+              true
+            ],
+            "start": [
+              [
+                "front",
+                [
+                  [
+                    65,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "rear",
+                [
+                  [
+                    605,
+                    85,
+                    420,
+                    320,
+                    "DiagramObjectViewContainer null"
+                  ]
+                ]
+              ],
+              [
+                "left",
+                [
+                  [
+                    125,
+                    185,
+                    160,
+                    120,
+                    "StructureCompartmentView Class:Axle"
+                  ]
+                ]
+              ],
+              [
+                "hub",
+                [
+                  [
+                    205,
+                    297,
+                    15,
+                    15,
+                    "PartView Property:left"
+                  ]
+                ]
+              ]
+            ],
+            "undone": [
+              [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              [
+                "ok",
+                true,
+                "ok",
+                true
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm029__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      653.6,
+      727.1,
+      785.4
+    ],
+    "precondition:sysml-present": [
+      42.9,
+      70.2,
+      95.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      101.9,
+      110.6,
+      122.9
+    ]
+  }
+}

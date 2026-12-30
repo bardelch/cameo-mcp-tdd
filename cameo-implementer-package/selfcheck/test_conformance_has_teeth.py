@@ -160,6 +160,7 @@ class ConformanceHasTeeth(unittest.TestCase):
 
     # ---- Phase 3 (api_version 3)
     PHASE3 = {
+        "mixed_composition_keeps_its_part": ("sysml-project", "t_rel_001_18"),
         "omit_unset_properties": ("uml-project", "t_spc_001_01"),
         "ignore_unknown_property": ("uml-project", "t_spc_002_05"),
         "partial_specification": ("uml-project", "t_spc_002_03"),
@@ -256,6 +257,7 @@ class ConformanceHasTeeth(unittest.TestCase):
         "search_without_a_filter": "t_elm_004_05",
         "association_owned_by_source": "t_rel_005_01",
         "directed_end_in_association": "t_rel_005_02",
+        "directed_delete_keeps_block_end": "t_rel_005_10",
         "unnamed_ends": "t_rel_005_01",
         "ignores_end_name": "t_rel_005_02",
         "association_any_ends": "t_rel_005_03",
@@ -313,7 +315,9 @@ class ConformanceHasTeeth(unittest.TestCase):
         "conveys_anything": "t_rel_009_02",
         "flow_off_its_connector": "t_rel_009_02",
         "item_flow_is_information_flow": "t_rel_009_01",
-        "draws_a_flow_on_a_connector": "t_rel_009_04",
+        "refuses_a_flow_on_a_connector": "t_rel_009_04",
+        "flow_goes_with_its_connector": "t_rel_009_05",
+        "flow_keeps_what_is_gone": "t_rel_009_05",
     }
 
     def test_each_release_0_3_fault_is_caught(self):

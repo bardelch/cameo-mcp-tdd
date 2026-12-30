@@ -151,8 +151,17 @@ public final class View {
         return !root().element.attached;
     }
 
+    public boolean isLoaded() {
+        synchronized (World.LOCK) {
+            return root().loaded;
+        }
+    }
+
     public void load() {
         synchronized (World.LOCK) {
+            if (!loaded && !javax.swing.SwingUtilities.isEventDispatchThread()) {
+                throw World.notModeled("loading a diagram on another thread than the EDT (CL-DGM-004 B5)");
+            }
             loaded = true;
         }
     }

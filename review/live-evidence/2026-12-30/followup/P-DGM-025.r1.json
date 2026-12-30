@@ -1,0 +1,1181 @@
+{
+  "clauses": [
+    "CL-DGM-009",
+    "CL-DGM-006",
+    "CL-DGM-008"
+  ],
+  "differing_steps": [],
+  "digest": "720c387155a82c51",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Automatic layout moves only what is selected on the diagram, and everything when nothing is; clearing and restoring the selection works on a diagram that is not open. Moving, laying out and removing on other kinds of diagram change no model element. timings_ms shows how long a layout of 239 and of 499 shapes and lines takes (contract D-088).",
+  "probe_id": "P-DGM-025",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "chains",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "made": 372,
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "clear": "ok",
+            "close": "ok",
+            "closed": {
+              "nothing": {
+                "layout": "ok",
+                "moved": [
+                  "Car",
+                  "Extra",
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [],
+                "selectedAfter": [],
+                "selectedAfterUndo": [],
+                "undo": "ok"
+              },
+              "one": {
+                "layout": "ok",
+                "moved": [
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfter": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfterUndo": [
+                  "ClassView Class:Vehicle"
+                ],
+                "undo": "ok"
+              },
+              "two": {
+                "layout": "ok",
+                "moved": [
+                  "Extra",
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [
+                  "ClassView Class:Extra",
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfter": [
+                  "ClassView Class:Extra",
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfterUndo": [
+                  "ClassView Class:Extra",
+                  "ClassView Class:Vehicle"
+                ],
+                "undo": "ok"
+              }
+            },
+            "kinds": {
+              "Class Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Activity Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Internal Block Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Package Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML State Machine Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Use Case Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              }
+            },
+            "ok": true,
+            "open": "ok",
+            "opened": {
+              "nothing": {
+                "layout": "ok",
+                "moved": [
+                  "Car",
+                  "Extra",
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [],
+                "selectedAfter": [],
+                "selectedAfterUndo": [],
+                "undo": "ok"
+              },
+              "one": {
+                "layout": "ok",
+                "moved": [
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfter": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfterUndo": [
+                  "ClassView Class:Vehicle"
+                ],
+                "undo": "ok"
+              }
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "layout-239",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "layout": "ok",
+            "ok": true,
+            "returned": true,
+            "shown": 240,
+            "undo": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "layout-499",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "layout": "ok",
+            "ok": true,
+            "returned": true,
+            "shown": 500,
+            "undo": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm025_big__",
+              "__probe_dgm025__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "chains",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "made": 372,
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "clear": "ok",
+            "close": "ok",
+            "closed": {
+              "nothing": {
+                "layout": "ok",
+                "moved": [
+                  "Car",
+                  "Extra",
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [],
+                "selectedAfter": [],
+                "selectedAfterUndo": [],
+                "undo": "ok"
+              },
+              "one": {
+                "layout": "ok",
+                "moved": [
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfter": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfterUndo": [
+                  "ClassView Class:Vehicle"
+                ],
+                "undo": "ok"
+              },
+              "two": {
+                "layout": "ok",
+                "moved": [
+                  "Extra",
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [
+                  "ClassView Class:Extra",
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfter": [
+                  "ClassView Class:Extra",
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfterUndo": [
+                  "ClassView Class:Extra",
+                  "ClassView Class:Vehicle"
+                ],
+                "undo": "ok"
+              }
+            },
+            "kinds": {
+              "Class Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Activity Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Internal Block Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Package Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML State Machine Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Use Case Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              }
+            },
+            "ok": true,
+            "open": "ok",
+            "opened": {
+              "nothing": {
+                "layout": "ok",
+                "moved": [
+                  "Car",
+                  "Extra",
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [],
+                "selectedAfter": [],
+                "selectedAfterUndo": [],
+                "undo": "ok"
+              },
+              "one": {
+                "layout": "ok",
+                "moved": [
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfter": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfterUndo": [
+                  "ClassView Class:Vehicle"
+                ],
+                "undo": "ok"
+              }
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "layout-239",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "layout": "ok",
+            "ok": true,
+            "returned": true,
+            "shown": 240,
+            "undo": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "layout-499",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "layout": "ok",
+            "ok": true,
+            "returned": true,
+            "shown": 500,
+            "undo": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm025_big__",
+              "__probe_dgm025__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "chains",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "made": 372,
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "clear": "ok",
+            "close": "ok",
+            "closed": {
+              "nothing": {
+                "layout": "ok",
+                "moved": [
+                  "Car",
+                  "Extra",
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [],
+                "selectedAfter": [],
+                "selectedAfterUndo": [],
+                "undo": "ok"
+              },
+              "one": {
+                "layout": "ok",
+                "moved": [
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfter": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfterUndo": [
+                  "ClassView Class:Vehicle"
+                ],
+                "undo": "ok"
+              },
+              "two": {
+                "layout": "ok",
+                "moved": [
+                  "Extra",
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [
+                  "ClassView Class:Extra",
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfter": [
+                  "ClassView Class:Extra",
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfterUndo": [
+                  "ClassView Class:Extra",
+                  "ClassView Class:Vehicle"
+                ],
+                "undo": "ok"
+              }
+            },
+            "kinds": {
+              "Class Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Activity Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Internal Block Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Package Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML State Machine Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              },
+              "SysML Use Case Diagram": {
+                "layout": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "move": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "remove": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ],
+                "setting": [
+                  "ok",
+                  {
+                    "added": [],
+                    "gone": []
+                  }
+                ]
+              }
+            },
+            "ok": true,
+            "open": "ok",
+            "opened": {
+              "nothing": {
+                "layout": "ok",
+                "moved": [
+                  "Car",
+                  "Extra",
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [],
+                "selectedAfter": [],
+                "selectedAfterUndo": [],
+                "undo": "ok"
+              },
+              "one": {
+                "layout": "ok",
+                "moved": [
+                  "Vehicle"
+                ],
+                "restored": true,
+                "returned": true,
+                "select": "ok",
+                "selected": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfter": [
+                  "ClassView Class:Vehicle"
+                ],
+                "selectedAfterUndo": [
+                  "ClassView Class:Vehicle"
+                ],
+                "undo": "ok"
+              }
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "layout-239",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "layout": "ok",
+            "ok": true,
+            "returned": true,
+            "shown": 240,
+            "undo": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "layout-499",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "layout": "ok",
+            "ok": true,
+            "returned": true,
+            "shown": 500,
+            "undo": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm025_big__",
+              "__probe_dgm025__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      4745.1,
+      9800.6,
+      12455.3
+    ],
+    "observe:layout-239": [
+      256.5,
+      354.3,
+      565.3
+    ],
+    "observe:layout-499": [
+      393.7,
+      501.9,
+      810.1
+    ],
+    "precondition:sysml-present": [
+      50.5,
+      69.2,
+      129.1
+    ],
+    "setup:chains": [
+      4577.9,
+      7310.8,
+      8634.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      282.3,
+      315.5,
+      597.9
+    ]
+  }
+}

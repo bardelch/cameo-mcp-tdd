@@ -146,6 +146,20 @@ class RelationshipTests(RelatedCase):
         self.assertEqual([e["name"] for e in self.query_all(parent_id=rel["id"])], ["car"])
 
     @needs(*ANY, mutates=True, api=6)
+    def test_t_rel_005_10_the_source_loses_the_property_again(self):
+        """CL-ELM-003 B3: also between two Blocks, where a Composition would leave it."""
+        for piece in ("id", "target_id"):
+            with self.subTest(deleting=piece):
+                pkg = self.fresh_package("assoc")
+                car, garage = self.make(pkg, (self.block_type(), "Car"), (self.block_type(), "Garage"))
+                rel = self.assert_ok(self.relate(type="DirectedAssociation", source_id=car, target_id=garage, end_name="home"))
+                listed = [w["id"] for w in self.assert_ok(self.delete(rel[piece]))["would_delete"]]
+                self.assertEqual(listed[0], rel[piece])
+                self.assertLessEqual({rel["id"], rel["target_end_id"]}, set(listed))
+                self.assertEqual(self.assert_ok(self.delete(rel[piece], {"allow_write": True}))["deleted_count"], len(listed))
+                self.assertEqual(self.query_all(parent_id=car), [])
+
+    @needs(*ANY, mutates=True, api=6)
     def test_t_rel_005_03_ends_that_make_no_sense(self):
         pkg = self.fresh_package("assoc")
         cls, actor, case, state = self.make(pkg, ("Class", "C"), ("Actor", "A"), ("UseCase", "U"), ("StateMachine", "M"))

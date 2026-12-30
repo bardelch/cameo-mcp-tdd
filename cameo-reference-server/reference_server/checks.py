@@ -28,7 +28,7 @@ NODES = ACTIONS | FINALS | {"DecisionNode", "MergeNode", "ForkNode", "JoinNode",
 
 FAULTS = (
     "ignore_duplicate_ids", "words_as_substrings", "warnings_fail", "containers_need_satisfy", "flows_both_ways",
-    "pins_are_nodes", "touching_is_overlap", "inside_is_overlap", "flow_needs_a_line", "graph_ignores_depth", "scan_stops_at_first_page", "unfinished_passes",
+    "pins_are_nodes", "touching_is_overlap", "inside_is_overlap", "flow_on_a_connector_is_exempt", "graph_ignores_depth", "scan_stops_at_first_page", "unfinished_passes",
     # after blind build 2
     "ids_untrimmed", "judge_unread_groups", "empty_when_unfinished", "asks_for_every_leaf", "nulls_last", "ignore_other_nodes",
     "limit_reached_is_truncated", "no_check_limit", "unverified_replies",
@@ -435,7 +435,7 @@ def diagram(read: Read, args: Dict[str, Any], faults: FrozenSet[str]) -> Dict[st
             complete = False
             break
         for r in leaving:
-            if r["target_id"] in shown and r["id"] not in drawn and (r.get("connector_id") is None or "flow_needs_a_line" in faults):
+            if r["target_id"] in shown and r["id"] not in drawn and not (r.get("connector_id") and "flow_on_a_connector_is_exempt" in faults):
                 report.add("relationship_not_drawn", {"id": element_id}, "both ends are shown but not their relationship",
                            relationship_id=r["id"], type=r["type"], target_id=r["target_id"])
     return report.result(len(shapes) + len(d["paths"]), complete, {"id": d["id"]})

@@ -57,6 +57,7 @@ method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(
 method com.nomagic.magicdraw.uml.symbols.paths.PathElement createPathElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void reshapeShapeElement(com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement,java.awt.Rectangle) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void changePathBreakPoints(com.nomagic.magicdraw.uml.symbols.paths.PathElement,java.util.List<java.awt.Point>) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method com.nomagic.magicdraw.properties.PropertyManager getPropertyManager(com.nomagic.magicdraw.uml.symbols.PresentationElement) -
 method void setPresentationElementProperties(com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.properties.PropertyManager) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void deletePresentationElement(com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 type com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException class java.lang.Exception
@@ -101,6 +102,7 @@ method java.lang.String getID() -
 type com.nomagic.magicdraw.uml.DiagramType class -
 method java.lang.String getType() -
 type com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement class com.nomagic.magicdraw.uml.symbols.PresentationElement
+method boolean isLoaded() -
 method void ensureLoaded() -
 method boolean layout(boolean) -
 type com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement class com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement
@@ -115,6 +117,8 @@ method java.awt.Rectangle getBounds() com.nomagic.magicdraw.uml.symbols.NoRectan
 method java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement> getSelected() -
 method void setSelected(java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement>) -
 method boolean isEditable() -
+type com.nomagic.magicdraw.uml.symbols.layout.Layouting class -
+method static boolean layout(com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement) -
 type com.nomagic.magicdraw.uml.symbols.paths.PathConnector class com.nomagic.magicdraw.uml.symbols.PresentationElement
 type com.nomagic.magicdraw.uml.symbols.paths.PathElement class com.nomagic.magicdraw.uml.symbols.paths.PathConnector
 method com.nomagic.magicdraw.uml.symbols.PresentationElement getClient() -

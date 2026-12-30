@@ -51,6 +51,11 @@ public class PresentationElementsManager {
         Canvas.route(element, newBreakPoints);
     }
 
+    /** The display settings of a shape, a path or a diagram (P-DGM-032). */
+    public PropertyManager getPropertyManager(PresentationElement view) {
+        return Canvas.settings(view);
+    }
+
     /** Takes a changed clone of the element's property manager (P-DSP-001). */
     public void setPresentationElementProperties(PresentationElement view, PropertyManager propertyManager) throws ReadOnlyElementException {
         Canvas.set(view, propertyManager);

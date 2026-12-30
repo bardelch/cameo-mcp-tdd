@@ -1,0 +1,269 @@
+{
+  "clauses": [
+    "CL-DGM-004"
+  ],
+  "differing_steps": [],
+  "digest": "790772afb9efb9b8",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A diagram that is not loaded, asked for on another thread through invokeAndWait while a write holds the EDT: the load waits until the write's session is closed, both succeed, and sessions work afterwards.",
+  "probe_id": "P-DGM-030",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "loadedBefore": false,
+            "ok": true,
+            "write": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "order",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "nextSession": "ok",
+            "ok": true,
+            "order": [
+              "asked",
+              "write done",
+              "write closed",
+              "load starts, session open: false",
+              "loaded: true, shapes and lines: 4"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm030__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "loadedBefore": false,
+            "ok": true,
+            "write": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "order",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "nextSession": "ok",
+            "ok": true,
+            "order": [
+              "asked",
+              "write done",
+              "write closed",
+              "load starts, session open: false",
+              "loaded: true, shapes and lines: 4"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm030__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "loadedBefore": false,
+            "ok": true,
+            "write": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "order",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "nextSession": "ok",
+            "ok": true,
+            "order": [
+              "asked",
+              "write done",
+              "write closed",
+              "load starts, session open: false",
+              "loaded: true, shapes and lines: 4"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm030__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1826.0,
+      1886.9,
+      1931.4
+    ],
+    "observe:order": [
+      255.3,
+      331.3,
+      352.3
+    ],
+    "precondition:sysml-present": [
+      64.5,
+      70.7,
+      73.2
+    ],
+    "teardown:cleanup-probe-elements": [
+      96.6,
+      101.4,
+      120.1
+    ]
+  }
+}

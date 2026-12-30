@@ -168,6 +168,12 @@ public final class Canvas {
         }
     }
 
+    public static PropertyManager settings(PresentationElement of) {
+        synchronized (World.LOCK) {
+            return World.viewOf(of).settings();
+        }
+    }
+
     // ---- layout
 
     public static boolean layout(PresentationElement of, boolean useCommands) {

@@ -273,7 +273,7 @@ final class Tidying {
             PresentationElementsManager manager = PresentationElementsManager.getInstance();
             for (int i = 0; i < paths.size(); i++) {
                 PathElement path = (PathElement) paths.get(i);
-                PropertyManager properties = path.getPropertyManager().clone();
+                PropertyManager properties = PresentationElementsManager.getInstance().getPropertyManager(path).clone();
                 Property style = properties.getProperty("LINK_LINE_STYLE");
                 if (!Faults.on("rte_keeps_the_style")
                         && (Faults.on("rte_always_oblique") || !List.of("OBLIQUE", "BEZIER").contains(style.getValue()))) {
@@ -377,7 +377,7 @@ final class Tidying {
             }
             try {
                 return edit(project, drawing, () -> {
-                    if (!drawing.layout(true) && !Faults.on("lay_ignores_false")) {
+                    if (!com.nomagic.magicdraw.uml.symbols.layout.Layouting.layout(drawing) && !Faults.on("lay_ignores_false")) {
                         throw new IllegalStateException("Cameo did not lay it out");
                     }
                     return null;
@@ -442,7 +442,7 @@ final class Tidying {
 
     private static Map<String, Map<String, Object>> settings(PresentationElement of) {
         Map<String, Map<String, Object>> all = new TreeMap<>();
-        for (Property property : of.getPropertyManager().getProperties()) {
+        for (Property property : PresentationElementsManager.getInstance().getPropertyManager(of).getProperties()) {
             all.put(property.getID(), setting(property));
         }
         return all;
@@ -489,7 +489,7 @@ final class Tidying {
         }
         Diagrams.requireEditable(drawing);
         return edit(project, drawing, () -> {
-            PropertyManager changed = Faults.on("dsp_without_a_clone") ? of.getPropertyManager() : of.getPropertyManager().clone();
+            PropertyManager changed = Faults.on("dsp_without_a_clone") ? PresentationElementsManager.getInstance().getPropertyManager(of) : PresentationElementsManager.getInstance().getPropertyManager(of).clone();
             values.forEach((name, value) -> changed.getProperty(name).setValue(
                     value instanceof BigInteger ? (Object) ((BigInteger) value).intValue()
                             : settings.get(name).get("kind").equals("color") ? Color.decode((String) value) : value));

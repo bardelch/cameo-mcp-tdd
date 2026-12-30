@@ -21,7 +21,7 @@ PHASE6_FAULTS = (
     "search_without_a_filter", "association_owned_by_source", "directed_end_in_association", "unnamed_ends", "association_any_ends",
     "include_backwards", "include_cycle", "include_in_package", "dependency_on_itself", "ignores_given_name", "ignores_flow_guard",
     "ignores_end_name", "any_visibility", "condition_deletes_constraint", "condition_adds_another", "unnamed_condition", "condition_text_is_free",
-    "flow_guard_is_free", "check_only_writes", "details_unsorted", "hides_protection",
+    "directed_delete_keeps_block_end", "flow_guard_is_free", "check_only_writes", "details_unsorted", "hides_protection",
 )
 Reply = Tuple[int, Dict[str, Any]]
 STANDARD, SYSML = "fake-profile-standard", "fake-profile-sysml"

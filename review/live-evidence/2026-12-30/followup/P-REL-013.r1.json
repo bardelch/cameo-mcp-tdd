@@ -1,0 +1,1204 @@
+{
+  "clauses": [
+    "CL-REL-008",
+    "CL-DGM-011"
+  ],
+  "differing_steps": [],
+  "digest": "6dad1d3d49a28f5d",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A Connector keeps its two ends in the order given, with a role and a partWithPort each, and stays in the block that owns it. It can be found from its roles, its parts and its owner. A delete of a role, a part or the port's owner takes it; a delete of another feature does not. Its line meets the port's shape on the right part.",
+  "probe_id": "P-REL-013",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "frame": {
+              "after": {
+                "ends": [
+                  {
+                    "part": "none",
+                    "role": "Port:socket",
+                    "stereotypes": []
+                  },
+                  {
+                    "part": "Property:rear",
+                    "role": "Port:mount",
+                    "stereotypes": []
+                  }
+                ],
+                "owner": "Class:Car",
+                "stereotypes": [],
+                "type": "none"
+              },
+              "build": "ok",
+              "deletes": {
+                "connector": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "mount": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Port:mount"
+                  ],
+                  "ok",
+                  true
+                ],
+                "rear": [
+                  "ok",
+                  [
+                    "Property:rear",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "socket": [
+                  "ok",
+                  [
+                    "Port:socket",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ]
+              },
+              "foundBy": {
+                "front": [],
+                "mount": [
+                  "getEnd"
+                ],
+                "rear": [
+                  "get_connectorEndOfPartWithPort"
+                ],
+                "socket": [
+                  "getEnd"
+                ]
+              },
+              "make": "ok",
+              "ownedConnector": true,
+              "valid": "threw groovy.lang.MissingMethodException"
+            },
+            "ok": true,
+            "parts": {
+              "after": {
+                "ends": [
+                  {
+                    "part": "none",
+                    "role": "Property:front",
+                    "stereotypes": []
+                  },
+                  {
+                    "part": "none",
+                    "role": "Property:rear",
+                    "stereotypes": []
+                  }
+                ],
+                "owner": "Class:Car",
+                "stereotypes": [],
+                "type": "none"
+              },
+              "build": "ok",
+              "deletes": {
+                "connector": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "mount": [
+                  "ok",
+                  [
+                    "Port:mount"
+                  ],
+                  "ok",
+                  true
+                ],
+                "rear": [
+                  "ok",
+                  [
+                    "Property:rear",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "socket": [
+                  "ok",
+                  [
+                    "Port:socket"
+                  ],
+                  "ok",
+                  true
+                ]
+              },
+              "foundBy": {
+                "front": [
+                  "getEnd"
+                ],
+                "mount": [],
+                "rear": [
+                  "getEnd"
+                ],
+                "socket": []
+              },
+              "make": "ok",
+              "ownedConnector": true,
+              "valid": "threw groovy.lang.MissingMethodException"
+            },
+            "ports": {
+              "after": {
+                "ends": [
+                  {
+                    "part": "Property:front",
+                    "role": "Port:mount",
+                    "stereotypes": []
+                  },
+                  {
+                    "part": "Property:rear",
+                    "role": "Port:mount",
+                    "stereotypes": []
+                  }
+                ],
+                "owner": "Class:Car",
+                "stereotypes": [],
+                "type": "none"
+              },
+              "build": "ok",
+              "crossed": "ok",
+              "crossedMade": 4,
+              "deletes": {
+                "connector": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "mount": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Port:mount"
+                  ],
+                  "ok",
+                  true
+                ],
+                "rear": [
+                  "ok",
+                  [
+                    "Property:rear",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "socket": [
+                  "ok",
+                  [
+                    "Port:socket"
+                  ],
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "foundBy": {
+                "front": [
+                  "get_connectorEndOfPartWithPort"
+                ],
+                "mount": [
+                  "getEnd"
+                ],
+                "rear": [
+                  "get_connectorEndOfPartWithPort"
+                ],
+                "socket": []
+              },
+              "make": "ok",
+              "meets": {
+                "client": "front",
+                "supplier": "rear"
+              },
+              "onlyParts": [
+                "ok",
+                "threw java.lang.IllegalArgumentException",
+                "nothing"
+              ],
+              "ownedConnector": true,
+              "right": "ok",
+              "undo": "ok",
+              "valid": "threw groovy.lang.MissingMethodException"
+            },
+            "strange": "ok",
+            "strangeIs": {
+              "ends": [
+                {
+                  "part": "Property:front",
+                  "role": "Port:hub",
+                  "stereotypes": []
+                },
+                {
+                  "part": "none",
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "owner": "Class:Car",
+              "stereotypes": [],
+              "type": "none"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel013__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "frame": {
+              "after": {
+                "ends": [
+                  {
+                    "part": "none",
+                    "role": "Port:socket",
+                    "stereotypes": []
+                  },
+                  {
+                    "part": "Property:rear",
+                    "role": "Port:mount",
+                    "stereotypes": []
+                  }
+                ],
+                "owner": "Class:Car",
+                "stereotypes": [],
+                "type": "none"
+              },
+              "build": "ok",
+              "deletes": {
+                "connector": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "mount": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Port:mount"
+                  ],
+                  "ok",
+                  true
+                ],
+                "rear": [
+                  "ok",
+                  [
+                    "Property:rear",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "socket": [
+                  "ok",
+                  [
+                    "Port:socket",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ]
+              },
+              "foundBy": {
+                "front": [],
+                "mount": [
+                  "getEnd"
+                ],
+                "rear": [
+                  "get_connectorEndOfPartWithPort"
+                ],
+                "socket": [
+                  "getEnd"
+                ]
+              },
+              "make": "ok",
+              "ownedConnector": true,
+              "valid": "threw groovy.lang.MissingMethodException"
+            },
+            "ok": true,
+            "parts": {
+              "after": {
+                "ends": [
+                  {
+                    "part": "none",
+                    "role": "Property:front",
+                    "stereotypes": []
+                  },
+                  {
+                    "part": "none",
+                    "role": "Property:rear",
+                    "stereotypes": []
+                  }
+                ],
+                "owner": "Class:Car",
+                "stereotypes": [],
+                "type": "none"
+              },
+              "build": "ok",
+              "deletes": {
+                "connector": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "mount": [
+                  "ok",
+                  [
+                    "Port:mount"
+                  ],
+                  "ok",
+                  true
+                ],
+                "rear": [
+                  "ok",
+                  [
+                    "Property:rear",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "socket": [
+                  "ok",
+                  [
+                    "Port:socket"
+                  ],
+                  "ok",
+                  true
+                ]
+              },
+              "foundBy": {
+                "front": [
+                  "getEnd"
+                ],
+                "mount": [],
+                "rear": [
+                  "getEnd"
+                ],
+                "socket": []
+              },
+              "make": "ok",
+              "ownedConnector": true,
+              "valid": "threw groovy.lang.MissingMethodException"
+            },
+            "ports": {
+              "after": {
+                "ends": [
+                  {
+                    "part": "Property:front",
+                    "role": "Port:mount",
+                    "stereotypes": []
+                  },
+                  {
+                    "part": "Property:rear",
+                    "role": "Port:mount",
+                    "stereotypes": []
+                  }
+                ],
+                "owner": "Class:Car",
+                "stereotypes": [],
+                "type": "none"
+              },
+              "build": "ok",
+              "crossed": "ok",
+              "crossedMade": 4,
+              "deletes": {
+                "connector": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "mount": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Port:mount"
+                  ],
+                  "ok",
+                  true
+                ],
+                "rear": [
+                  "ok",
+                  [
+                    "Property:rear",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "socket": [
+                  "ok",
+                  [
+                    "Port:socket"
+                  ],
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "foundBy": {
+                "front": [
+                  "get_connectorEndOfPartWithPort"
+                ],
+                "mount": [
+                  "getEnd"
+                ],
+                "rear": [
+                  "get_connectorEndOfPartWithPort"
+                ],
+                "socket": []
+              },
+              "make": "ok",
+              "meets": {
+                "client": "front",
+                "supplier": "rear"
+              },
+              "onlyParts": [
+                "ok",
+                "threw java.lang.IllegalArgumentException",
+                "nothing"
+              ],
+              "ownedConnector": true,
+              "right": "ok",
+              "undo": "ok",
+              "valid": "threw groovy.lang.MissingMethodException"
+            },
+            "strange": "ok",
+            "strangeIs": {
+              "ends": [
+                {
+                  "part": "Property:front",
+                  "role": "Port:hub",
+                  "stereotypes": []
+                },
+                {
+                  "part": "none",
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "owner": "Class:Car",
+              "stereotypes": [],
+              "type": "none"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel013__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "frame": {
+              "after": {
+                "ends": [
+                  {
+                    "part": "none",
+                    "role": "Port:socket",
+                    "stereotypes": []
+                  },
+                  {
+                    "part": "Property:rear",
+                    "role": "Port:mount",
+                    "stereotypes": []
+                  }
+                ],
+                "owner": "Class:Car",
+                "stereotypes": [],
+                "type": "none"
+              },
+              "build": "ok",
+              "deletes": {
+                "connector": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "mount": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Port:mount"
+                  ],
+                  "ok",
+                  true
+                ],
+                "rear": [
+                  "ok",
+                  [
+                    "Property:rear",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "socket": [
+                  "ok",
+                  [
+                    "Port:socket",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ]
+              },
+              "foundBy": {
+                "front": [],
+                "mount": [
+                  "getEnd"
+                ],
+                "rear": [
+                  "get_connectorEndOfPartWithPort"
+                ],
+                "socket": [
+                  "getEnd"
+                ]
+              },
+              "make": "ok",
+              "ownedConnector": true,
+              "valid": "threw groovy.lang.MissingMethodException"
+            },
+            "ok": true,
+            "parts": {
+              "after": {
+                "ends": [
+                  {
+                    "part": "none",
+                    "role": "Property:front",
+                    "stereotypes": []
+                  },
+                  {
+                    "part": "none",
+                    "role": "Property:rear",
+                    "stereotypes": []
+                  }
+                ],
+                "owner": "Class:Car",
+                "stereotypes": [],
+                "type": "none"
+              },
+              "build": "ok",
+              "deletes": {
+                "connector": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "mount": [
+                  "ok",
+                  [
+                    "Port:mount"
+                  ],
+                  "ok",
+                  true
+                ],
+                "rear": [
+                  "ok",
+                  [
+                    "Property:rear",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "socket": [
+                  "ok",
+                  [
+                    "Port:socket"
+                  ],
+                  "ok",
+                  true
+                ]
+              },
+              "foundBy": {
+                "front": [
+                  "getEnd"
+                ],
+                "mount": [],
+                "rear": [
+                  "getEnd"
+                ],
+                "socket": []
+              },
+              "make": "ok",
+              "ownedConnector": true,
+              "valid": "threw groovy.lang.MissingMethodException"
+            },
+            "ports": {
+              "after": {
+                "ends": [
+                  {
+                    "part": "Property:front",
+                    "role": "Port:mount",
+                    "stereotypes": []
+                  },
+                  {
+                    "part": "Property:rear",
+                    "role": "Port:mount",
+                    "stereotypes": []
+                  }
+                ],
+                "owner": "Class:Car",
+                "stereotypes": [],
+                "type": "none"
+              },
+              "build": "ok",
+              "crossed": "ok",
+              "crossedMade": 4,
+              "deletes": {
+                "connector": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "front": [
+                  "ok",
+                  [
+                    "Property:front",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "left": [
+                  "ok",
+                  [
+                    "Property:left",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "mount": [
+                  "ok",
+                  [
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Port:mount"
+                  ],
+                  "ok",
+                  true
+                ],
+                "rear": [
+                  "ok",
+                  [
+                    "Property:rear",
+                    "Connector:link",
+                    "ConnectorEnd:",
+                    "ConnectorEnd:",
+                    "Association:",
+                    "Property:"
+                  ],
+                  "ok",
+                  true
+                ],
+                "socket": [
+                  "ok",
+                  [
+                    "Port:socket"
+                  ],
+                  "ok",
+                  true
+                ]
+              },
+              "draw": "ok",
+              "foundBy": {
+                "front": [
+                  "get_connectorEndOfPartWithPort"
+                ],
+                "mount": [
+                  "getEnd"
+                ],
+                "rear": [
+                  "get_connectorEndOfPartWithPort"
+                ],
+                "socket": []
+              },
+              "make": "ok",
+              "meets": {
+                "client": "front",
+                "supplier": "rear"
+              },
+              "onlyParts": [
+                "ok",
+                "threw java.lang.IllegalArgumentException",
+                "nothing"
+              ],
+              "ownedConnector": true,
+              "right": "ok",
+              "undo": "ok",
+              "valid": "threw groovy.lang.MissingMethodException"
+            },
+            "strange": "ok",
+            "strangeIs": {
+              "ends": [
+                {
+                  "part": "Property:front",
+                  "role": "Port:hub",
+                  "stereotypes": []
+                },
+                {
+                  "part": "none",
+                  "role": "Property:rear",
+                  "stereotypes": []
+                }
+              ],
+              "owner": "Class:Car",
+              "stereotypes": [],
+              "type": "none"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel013__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      475.5,
+      493.7,
+      558.8
+    ],
+    "precondition:sysml-present": [
+      45.0,
+      48.0,
+      49.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      66.0,
+      66.8,
+      67.8
+    ]
+  }
+}

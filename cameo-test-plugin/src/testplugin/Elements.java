@@ -554,6 +554,19 @@ final class Elements {
         }
     }
 
+    /** Only the part of a Composition from a Block to a Block or an InterfaceBlock outlives its Association (CL-ELM-003 B3). */
+    private static boolean keepsPart(List<Property> ends) {
+        if (Faults.on("preview_keeps_any_block_end")) {
+            return ends.stream().allMatch(end -> is(end, "Block"));
+        }
+        return ends.size() == 2 && ends.stream().filter(Property::isComposite).count() == 1
+                && ends.stream().allMatch(end -> is(end, "Block") || end.isComposite() && is(end, "InterfaceBlock"));
+    }
+
+    private static boolean is(Property end, String stereotype) {
+        return end.getType() != null && stereotypes(end.getType()).contains(stereotype);
+    }
+
     private static Collection<Element> elsewhere(Element e) {
         List<Element> out = new ArrayList<>(e.get_directedRelationshipOfSource());
         out.addAll(e.get_directedRelationshipOfTarget());
@@ -576,8 +589,7 @@ final class Elements {
         }
         if (e instanceof Association) {
             List<Property> ends = ((Association) e).getMemberEnd();
-            boolean blocks = ends.stream().allMatch(end -> end.getType() != null && stereotypes(end.getType()).contains("Block"));
-            if (!blocks || Faults.on("preview_takes_block_parts")) {
+            if (!keepsPart(ends) || Faults.on("preview_takes_block_parts")) {
                 out.addAll(ends);
             }
         }

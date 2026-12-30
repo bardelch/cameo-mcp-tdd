@@ -5,6 +5,7 @@ import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
 import com.nomagic.magicdraw.properties.Property;
 import com.nomagic.magicdraw.properties.PropertyManager;
 import com.nomagic.magicdraw.uml.symbols.PresentationElement;
+import com.nomagic.magicdraw.uml.symbols.layout.Layouting;
 import com.nomagic.magicdraw.uml.symbols.paths.PathElement;
 import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
@@ -157,9 +158,9 @@ final class Tidying {
     /** Cameo wants the whole line, from the supplier to the client, in a style that leaves bends alone (CL-DGM-007 B1). */
     private static void bend(Drawing drawing, PathElement path, List<Point> points) throws ReadOnlyElementException {
         PresentationElementsManager manager = PresentationElementsManager.getInstance();
-        Property style = path.getPropertyManager().getProperty(LINE_STYLE);
+        Property style = Display.manager(path).getProperty(LINE_STYLE);
         if (style != null && !KEEP_BENDS.contains(String.valueOf(style.getValue()))) {
-            PropertyManager changed = path.getPropertyManager().clone();
+            PropertyManager changed = Display.manager(path).clone();
             changed.getProperty(LINE_STYLE).setValue("OBLIQUE");
             manager.setPresentationElementProperties(path, changed);
         }
@@ -235,7 +236,7 @@ final class Tidying {
         }
         try {
             edit(drawing, "MCP lay out diagram", () -> {
-                if (!drawing.view.layout(true)) {
+                if (!Layouting.layout(drawing.view)) {
                     throw new IllegalStateException("Cameo did not lay the diagram out");
                 }
             }, () -> new HashSet<>(drawing.ids()).equals(before));

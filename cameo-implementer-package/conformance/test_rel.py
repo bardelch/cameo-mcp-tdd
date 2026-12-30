@@ -127,6 +127,22 @@ class CreateRelationshipTests(RelationshipCase):
             with self.subTest(piece=piece):
                 self.assertEqual(self.deleted("Class", piece), (sorted(line + also), False))
 
+    @needs(SYSML, mutates=True, api=3)
+    def test_t_rel_001_18_deleting_a_composition_of_a_block_and_a_class(self):
+        """CL-ELM-003 B3: only the part of a Block, itself a Block or an InterfaceBlock, stays."""
+        for whole, part, stays in (("Block", "Class", False), ("Class", "Block", False), ("Block", "InterfaceBlock", True)):
+            with self.subTest(whole=whole, part=part):
+                pkg = self.fresh_package("mixed")
+                a, b = (self.create_ok("Class", n, pkg)["id"] for n in ("Vehicle", "Engine"))
+                rel = self.compose(a, b)
+                for end, type_ in ((a, whole), (b, part)):       # CL-REL-001 B4 wants both alike, so they change afterwards
+                    if type_ != "Class":
+                        self.assert_ok(self.stereotype(end, stereotype=type_))
+                listed = {w["id"] for w in self.assert_ok(self.delete(rel["id"]))["would_delete"]}
+                self.assertEqual(rel["part_property_id"] in listed, not stays)
+                self.assertEqual(self.assert_ok(self.delete(rel["id"], {"allow_write": True}))["deleted_count"], len(listed))
+                self.assertEqual([e["id"] for e in self.query_all(parent_id=a)], [rel["part_property_id"]] if stays else [])
+
     @needs(*OPEN, mutates=True, api=2)
     def test_t_rel_001_07_unknown_type_and_ends(self):
         _, vehicle, car, _ = self.three()

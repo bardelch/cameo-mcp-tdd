@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.swing.SwingUtilities;
 
 /** One diagram and what is drawn on it (CL-DGM-001 to CL-DGM-004). The writes here run on the EDT. */
 final class Drawing {
@@ -44,8 +45,21 @@ final class Drawing {
         if (drawing == null) {
             throw ApiError.diagramNotFound(id);
         }
-        drawing.view.ensureLoaded();
+        drawing.load();
         return drawing;
+    }
+
+    /**
+     * On the EDT, unless it is loaded already (CL-DGM-004 B5): elsewhere a load gets stuck while a write runs, and until it is
+     * done Cameo refuses every session (P-DGM-024). Reads go through {@link Reads}, which sees to that.
+     */
+    void load() {
+        if (!view.isLoaded()) {
+            if (!SwingUtilities.isEventDispatchThread()) {
+                throw new IllegalStateException("a diagram must be loaded on the EDT");
+            }
+            view.ensureLoaded();
+        }
     }
 
     /** Null for anything that is not a diagram. It may not be loaded. */

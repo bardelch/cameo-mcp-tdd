@@ -50,7 +50,7 @@ EXPECTED = {
     "pins_are_nodes": "t_ver_003_02",
     "touching_is_overlap": "t_ver_005_01",
     "inside_is_overlap": "t_ver_005_03",
-    "flow_needs_a_line": "t_mcp_002_22",
+    "flow_on_a_connector_is_exempt": "t_mcp_002_22",
     "graph_ignores_depth": "t_ver_006_01",
     "scan_stops_at_first_page": "t_ver_007_01",
     "unfinished_passes": "t_ver_007_06",

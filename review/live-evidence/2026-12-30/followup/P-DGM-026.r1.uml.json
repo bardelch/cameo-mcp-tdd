@@ -1,0 +1,5449 @@
+{
+  "clauses": [
+    "CL-DGM-010"
+  ],
+  "differing_steps": [
+    "outcome",
+    "action:try"
+  ],
+  "digest": "aeae3363ac05126c",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "uml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "INCONCLUSIVE",
+  "family": "followup",
+  "hypothesis": "The five structure diagram types not tried before exist under the names the contract assumes. Each new diagram stays in the owner it was given, is empty, and brings nothing else into the model, for every owner the contract allows. Records what Cameo does with owners it refuses, and whether a SysML diagram in a UML project loads SysML.",
+  "probe_id": "P-DGM-026",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": true,
+      "outcome": "left_state",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Class Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              }
+            },
+            "Component Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              }
+            },
+            "Composite Structure Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:__probe_dgm026__"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:__probe_dgm026__",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:House"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:House",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              }
+            },
+            "Deployment Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              }
+            },
+            "Object Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              }
+            },
+            "Profile Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              }
+            },
+            "Requirement Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              }
+            },
+            "SysML Internal Block Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:__probe_dgm026__"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "Package",
+                    "Package:MD Customization for Requirements"
+                  ],
+                  [
+                    "Package",
+                    "Package:MD Customization for SysML"
+                  ],
+                  [
+                    "Package",
+                    "Package:MD Customization for ViewsViewpoints"
+                  ],
+                  [
+                    "Profile",
+                    "Profile:SysML"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:__probe_dgm026__",
+                "restored": false,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:House"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:House",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              }
+            },
+            "SysML Package Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              }
+            },
+            "SysML Parametric Diagram": {
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:__probe_dgm026__"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:__probe_dgm026__",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:House"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:House",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              }
+            },
+            "build": "ok",
+            "ok": true,
+            "sysmlAfter": true,
+            "sysmlBefore": false
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm026__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Class Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              }
+            },
+            "Component Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              }
+            },
+            "Composite Structure Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:__probe_dgm026__"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:__probe_dgm026__",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:House"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:House",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              }
+            },
+            "Deployment Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              }
+            },
+            "Object Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              }
+            },
+            "Profile Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              }
+            },
+            "Requirement Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              }
+            },
+            "SysML Internal Block Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:__probe_dgm026__"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:__probe_dgm026__",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:House"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:House",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              }
+            },
+            "SysML Package Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              }
+            },
+            "SysML Parametric Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:__probe_dgm026__"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:__probe_dgm026__",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:House"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:House",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              }
+            },
+            "build": "ok",
+            "ok": true,
+            "sysmlAfter": true,
+            "sysmlBefore": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm026__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Class Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Class Diagram",
+                "undo": "ok"
+              }
+            },
+            "Component Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Component Diagram",
+                "undo": "ok"
+              }
+            },
+            "Composite Structure Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:__probe_dgm026__"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:__probe_dgm026__",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:House"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:House",
+                "restored": true,
+                "type": "Composite Structure Diagram",
+                "undo": "ok"
+              }
+            },
+            "Deployment Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Deployment Diagram",
+                "undo": "ok"
+              }
+            },
+            "Object Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Object Diagram",
+                "undo": "ok"
+              }
+            },
+            "Profile Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Profile Diagram",
+                "undo": "ok"
+              }
+            },
+            "Requirement Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "Requirement Diagram",
+                "undo": "ok"
+              }
+            },
+            "SysML Internal Block Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:__probe_dgm026__"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:__probe_dgm026__",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:House"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:House",
+                "restored": true,
+                "type": "SysML Internal Block Diagram",
+                "undo": "ok"
+              }
+            },
+            "SysML Package Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Package Diagram",
+                "undo": "ok"
+              }
+            },
+            "SysML Parametric Diagram": {
+              "Block": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Class": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Component": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "ConstraintBlock": {
+                "added": [
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "as asked",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Package": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:__probe_dgm026__"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:__probe_dgm026__",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              },
+              "Profile": {
+                "added": [
+                  [
+                    "Class",
+                    "Class:House"
+                  ],
+                  [
+                    "Diagram",
+                    "Diagram:d"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ],
+                  [
+                    "StringTaggedValue",
+                    "StringTaggedValue:"
+                  ]
+                ],
+                "make": "ok",
+                "onIt": [
+                  "DiagramFrameView Diagram:d"
+                ],
+                "owner": "Class:House",
+                "restored": true,
+                "type": "SysML Parametric Diagram",
+                "undo": "ok"
+              }
+            },
+            "build": "ok",
+            "ok": true,
+            "sysmlAfter": true,
+            "sysmlBefore": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm026__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "flaky",
+  "timings_ms": {
+    "action:try": [
+      741.0,
+      781.6,
+      2284.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      58.1,
+      65.0,
+      68.8
+    ]
+  }
+}

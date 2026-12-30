@@ -49,6 +49,7 @@ FAULTS = {
     "preview_forgets_the_rest": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
     "preview_forgets_connectors": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
     "preview_forgets_events": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
+    "preview_keeps_any_block_end": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
     "preview_takes_block_parts": ELM3 + "test_t_elm_003_12_a_preview_lists_what_goes_elsewhere",
     "delete_in_many_sessions": ELM3 + "test_t_elm_003_11_a_delete_is_one_session_or_nothing",
 }
@@ -75,6 +76,8 @@ FAULTS_2 = {
     "dgm_client_is_the_source": DGM + "test_t_dgm_003_06_a_path_starts_where_cameo_wants_it",
     "dgm_shows_the_frame": DGM + "test_t_dgm_004_05_a_drawing_that_somebody_made",
     "dgm_never_loads": DGM + "test_t_dgm_004_06_other_kinds_and_unloaded_diagrams",
+    "dgm_loads_off_the_edt": DGM + "test_t_dgm_004_08_a_diagram_that_is_not_loaded_waits_for_the_edt",
+    "dgm_waits_as_for_a_write": DGM + "test_t_dgm_004_08_a_diagram_that_is_not_loaded_waits_for_the_edt",
     "reads_on_edt": DGM + "test_t_dgm_004_07_reads_do_not_wait_for_the_edt",
     "dgm_draws_lines": DGM + "test_the_black_box_tests_of_diagrams",
     "dgm_cancels_a_delete": DGM + "test_t_dgm_002_11_a_failed_delete_keeps_the_drawing",

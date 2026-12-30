@@ -1,0 +1,293 @@
+{
+  "clauses": [
+    "CL-DGM-001",
+    "CL-DGM-002",
+    "CL-DGM-004"
+  ],
+  "differing_steps": [],
+  "digest": "cbb2466f84119b36",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Diagrams can be listed, loaded and read on a thread that is not the EDT, also while the EDT is busy; getElementByID of a shape's ID gives the shape, which is not an Element. Records whether anything drawn has no bounds.",
+  "probe_id": "P-DGM-024",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "bounds": [
+              [
+                105,
+                55,
+                48,
+                33
+              ],
+              [
+                105,
+                55,
+                48,
+                33
+              ]
+            ],
+            "byId": {
+              "isAnElement": false,
+              "isTheShape": true
+            },
+            "ends": [
+              "Class:Car",
+              "Class:Vehicle"
+            ],
+            "found": true,
+            "listed": true,
+            "loadAgain": "ok",
+            "ok": true,
+            "onEdt": true,
+            "same": true,
+            "type": "SysML Block Definition Diagram",
+            "withoutBounds": []
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm024__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "bounds": [
+              [
+                105,
+                55,
+                48,
+                33
+              ],
+              [
+                105,
+                55,
+                48,
+                33
+              ]
+            ],
+            "byId": {
+              "isAnElement": false,
+              "isTheShape": true
+            },
+            "ends": [
+              "Class:Car",
+              "Class:Vehicle"
+            ],
+            "found": true,
+            "listed": true,
+            "loadAgain": "ok",
+            "ok": true,
+            "onEdt": true,
+            "same": true,
+            "type": "SysML Block Definition Diagram",
+            "withoutBounds": []
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm024__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "bounds": [
+              [
+                105,
+                55,
+                48,
+                33
+              ],
+              [
+                105,
+                55,
+                48,
+                33
+              ]
+            ],
+            "byId": {
+              "isAnElement": false,
+              "isTheShape": true
+            },
+            "ends": [
+              "Class:Car",
+              "Class:Vehicle"
+            ],
+            "found": true,
+            "listed": true,
+            "loadAgain": "ok",
+            "ok": true,
+            "onEdt": true,
+            "same": true,
+            "type": "SysML Block Definition Diagram",
+            "withoutBounds": []
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm024__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      304.6,
+      313.3,
+      399.2
+    ],
+    "precondition:sysml-present": [
+      70.9,
+      71.9,
+      76.0
+    ],
+    "teardown:cleanup-probe-elements": [
+      104.6,
+      110.4,
+      112.5
+    ]
+  }
+}

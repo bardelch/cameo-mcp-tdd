@@ -1,0 +1,1237 @@
+{
+  "clauses": [
+    "CL-VAL-001",
+    "CL-VAL-002"
+  ],
+  "differing_steps": [],
+  "digest": "2d5b3b64fdab1b91",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Every suite that comes with Cameo lies in a project that isStandardSystemProfile calls standard, and a suite in the open model does not, so the bridge can tell them apart (contract D-093). getStereotypedElements finds the same suites as the deprecated getExtendedElements. Runs no suite.",
+  "probe_id": "P-VAL-006",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "suite",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "fatal": "fatal",
+            "kinds": [
+              "UML Standard Profile::Validation Profile::activeValidationSuite",
+              "UML Standard Profile::Validation Profile::systemValidationSuite",
+              "UML Standard Profile::Validation Profile::validationSuite"
+            ],
+            "ok": true,
+            "ours": {
+              "found": true,
+              "root": [
+                false,
+                "sysml-project"
+              ],
+              "standard": [
+                false,
+                "sysml-project"
+              ]
+            },
+            "sameAsBefore": true,
+            "suites": [
+              [
+                "MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements",
+                [
+                  true,
+                  "Requirement constraints"
+                ],
+                false
+              ],
+              [
+                "MD Customization for Requirements::Requirement constraints::ValSuite - Requirements",
+                [
+                  true,
+                  "Requirement constraints"
+                ],
+                false
+              ],
+              [
+                "MD Customization for Requirements::Requirement constraints::ValSuite - Suspect Links",
+                [
+                  true,
+                  "Requirement constraints"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Allocations",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Non-normative Extensions",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Ports and Flows",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Requirements",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Value Specifications",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Activities",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Allocations",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Constraint Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Contextual Relationships",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Non-normative Extensions",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Ports and Flows",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Requirements",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::MagicDraw Profile::Merge::Diagram Merge",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Numbering Validation",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Parameters Synchronization",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Path Overlapping",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Pins Displaying",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Relations Ownership",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Shape Ownership",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Suspended Symbols (Auto)",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Text References Validation (Auto)",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::UML Correctness",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Composition Integrity",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Composition Integrity Analysis",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Deprecated JavaScript",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::MetricDefinitionValidation",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Project Integrity Correctness",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Spelling",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Text References Validation",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::UML completeness constraints",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::UML correctness constraints",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "__probe_val006__",
+                [
+                  false,
+                  "sysml-project"
+                ],
+                false
+              ]
+            ],
+            "sysml": [
+              true,
+              "SysML Profile"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_val006__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "suite",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "fatal": "fatal",
+            "kinds": [
+              "UML Standard Profile::Validation Profile::activeValidationSuite",
+              "UML Standard Profile::Validation Profile::systemValidationSuite",
+              "UML Standard Profile::Validation Profile::validationSuite"
+            ],
+            "ok": true,
+            "ours": {
+              "found": true,
+              "root": [
+                false,
+                "sysml-project"
+              ],
+              "standard": [
+                false,
+                "sysml-project"
+              ]
+            },
+            "sameAsBefore": true,
+            "suites": [
+              [
+                "MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements",
+                [
+                  true,
+                  "Requirement constraints"
+                ],
+                false
+              ],
+              [
+                "MD Customization for Requirements::Requirement constraints::ValSuite - Requirements",
+                [
+                  true,
+                  "Requirement constraints"
+                ],
+                false
+              ],
+              [
+                "MD Customization for Requirements::Requirement constraints::ValSuite - Suspect Links",
+                [
+                  true,
+                  "Requirement constraints"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Allocations",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Non-normative Extensions",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Ports and Flows",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Requirements",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Value Specifications",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Activities",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Allocations",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Constraint Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Contextual Relationships",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Non-normative Extensions",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Ports and Flows",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Requirements",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::MagicDraw Profile::Merge::Diagram Merge",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Numbering Validation",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Parameters Synchronization",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Path Overlapping",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Pins Displaying",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Relations Ownership",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Shape Ownership",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Suspended Symbols (Auto)",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Text References Validation (Auto)",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::UML Correctness",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Composition Integrity",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Composition Integrity Analysis",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Deprecated JavaScript",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::MetricDefinitionValidation",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Project Integrity Correctness",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Spelling",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Text References Validation",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::UML completeness constraints",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::UML correctness constraints",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "__probe_val006__",
+                [
+                  false,
+                  "sysml-project"
+                ],
+                false
+              ]
+            ],
+            "sysml": [
+              true,
+              "SysML Profile"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_val006__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "suite",
+          "ok": true,
+          "phase": "setup",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "fatal": "fatal",
+            "kinds": [
+              "UML Standard Profile::Validation Profile::activeValidationSuite",
+              "UML Standard Profile::Validation Profile::systemValidationSuite",
+              "UML Standard Profile::Validation Profile::validationSuite"
+            ],
+            "ok": true,
+            "ours": {
+              "found": true,
+              "root": [
+                false,
+                "sysml-project"
+              ],
+              "standard": [
+                false,
+                "sysml-project"
+              ]
+            },
+            "sameAsBefore": true,
+            "suites": [
+              [
+                "MD Customization for Requirements::Requirement constraints::ActiveValSuite - Requirements",
+                [
+                  true,
+                  "Requirement constraints"
+                ],
+                false
+              ],
+              [
+                "MD Customization for Requirements::Requirement constraints::ValSuite - Requirements",
+                [
+                  true,
+                  "Requirement constraints"
+                ],
+                false
+              ],
+              [
+                "MD Customization for Requirements::Requirement constraints::ValSuite - Suspect Links",
+                [
+                  true,
+                  "Requirement constraints"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Activities",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Allocations",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Constraint Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Non-normative Extensions",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Ports and Flows",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Requirements",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML ValSuite::SysML ValSuite - Value Specifications",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Activities",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Allocations",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Constraint Blocks",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Contextual Relationships",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Non-normative Extensions",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Ports and Flows",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "MD Customization for SysML::SysML constraints::SysML activeValSuite::SysML_activeValSuite - Requirements",
+                [
+                  true,
+                  "MD_customization_for_SysML"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::MagicDraw Profile::Merge::Diagram Merge",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Numbering Validation",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Parameters Synchronization",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Path Overlapping",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Pins Displaying",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Relations Ownership",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Shape Ownership",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Suspended Symbols (Auto)",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::Text References Validation (Auto)",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Active Validation::UML Correctness",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Composition Integrity",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Composition Integrity Analysis",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Deprecated JavaScript",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::MetricDefinitionValidation",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Project Integrity Correctness",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Spelling",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::Text References Validation",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::UML completeness constraints",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "UML Standard Profile::Validation Profile::UML correctness constraints",
+                [
+                  true,
+                  "UML_Standard_Profile"
+                ],
+                false
+              ],
+              [
+                "__probe_val006__",
+                [
+                  false,
+                  "sysml-project"
+                ],
+                false
+              ]
+            ],
+            "sysml": [
+              true,
+              "SysML Profile"
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_val006__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      402.4,
+      411.1,
+      499.1
+    ],
+    "setup:suite": [
+      205.5,
+      222.7,
+      245.9
+    ],
+    "teardown:cleanup-probe-elements": [
+      97.6,
+      99.9,
+      102.1
+    ]
+  }
+}

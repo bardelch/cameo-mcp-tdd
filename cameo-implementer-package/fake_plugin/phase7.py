@@ -1,17 +1,16 @@
 """Release 0.3 of the fake: structure diagrams, shapes inside shapes, connectors and item flows (contract 5.9, api_version 7).
 
-Most of what Cameo itself does here is ASSUMED until probes P-DGM-026 to -028, P-REL-013 and P-REL-014 have run. Where even
-the contract does not say what goes, such as a flow whose connector is deleted, the fake answers 501 UNMODELED.
+What Cameo itself does here was seen live on 2026-12-30 (P-DGM-026 to -029, P-REL-013 to -015).
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from contract_constants import (CONNECTOR_REQUEST_FIELDS, CONTEXT_TYPES, CONVEYED_MAX, CONVEYED_TYPES, COORDINATE_MAX, DIAGRAM_PARENTS,
                                 ENDS_V7, FLOW_REQUEST_FIELDS, INFORMATION_TYPES, INSIDE_DIAGRAMS, RELATED_NAME, REPARENT_FIELDS,
                                 SHOWN_DIRECTLY, SHOWN_INSIDE, SYSML_DIAGRAM_TYPES)
 
-from .common import ApiError, _integer, _invalid, _json_object, _new_id, _ok, _optional_string, _required_string, _unmodeled
+from .common import ApiError, _integer, _invalid, _json_object, _new_id, _ok, _optional_string, _required_string
 
 PHASE7_FAULTS = (
     "ibd_in_package", "ibd_makes_a_class", "ibd_without_profile", "shows_anything", "nests_anything", "nests_by_type_only",
@@ -19,7 +18,8 @@ PHASE7_FAULTS = (
     "nested_outside", "move_out_of_the_outer", "move_leaves_the_inside", "remove_leaves_the_inside", "guesses_the_shape", "any_shape_for_an_end",
     "reparent_moves_element", "reparent_in_a_circle", "reparent_leaves_the_inside", "reparent_ignores_place", "connector_in_package",
     "connector_anywhere", "connector_loses_part", "connector_not_found_from_part", "conveys_nothing", "conveys_anything",
-    "item_flow_is_information_flow", "flow_off_its_connector", "draws_a_flow_on_a_connector",
+    "item_flow_is_information_flow", "flow_off_its_connector", "refuses_a_flow_on_a_connector",
+    "flow_goes_with_its_connector", "flow_keeps_what_is_gone",
 )
 FEATURES = ("Property", "Port")
 Reply = Tuple[int, Dict[str, Any]]
@@ -309,16 +309,26 @@ class Phase7Mixin:
         self.relationships[rel_id] = {"type": kind, "source_id": source_id, "target_id": target_id, "target_end_id": None, **values}
         return rel_id
 
-    def _flows_left_dangling(self, doomed: Any) -> None:
-        """5.9.7: what Cameo makes of a flow that stays while its connector or what it conveys goes is not known."""
-        for rel_id, r in self.relationships.items():
-            if rel_id not in doomed and doomed & ({r.get("connector_id")} | set(r.get("conveyed_ids") or ())):
-                raise _unmodeled("CL-REL-009 B7")
+    def _flows_with_their_connector(self, doomed: Set[str]) -> List[str]:
+        """A mistake: a flow stays when only its connector goes (CL-REL-009 B7)."""
+        if "flow_goes_with_its_connector" not in self.faults:
+            return []
+        return [i for i, r in sorted(self.relationships.items()) if i not in doomed and r.get("connector_id") in doomed]
+
+    def _loosen_flows(self, doomed: Set[str]) -> None:
+        """CL-REL-009 B7: a flow that stays forgets the connector and the conveyed types that went."""
+        if "flow_keeps_what_is_gone" in self.faults:
+            return
+        for r in self.relationships.values():
+            if r.get("connector_id") in doomed:
+                r["connector_id"] = None
+            if r.get("conveyed_ids"):
+                r["conveyed_ids"] = [i for i in r["conveyed_ids"] if i not in doomed]
 
     def _check_drawable(self, rel_id: str) -> None:
-        """CL-REL-009 B5."""
+        """A mistake: every flow is drawn as a line of its own (CL-REL-009 B5)."""
         r = self.relationships[rel_id]
-        if r.get("connector_id") and "draws_a_flow_on_a_connector" not in self.faults:
+        if r.get("connector_id") and "refuses_a_flow_on_a_connector" in self.faults:
             raise ApiError("NOT_APPLICABLE", "this flow is shown on its connector", {"type": r["type"], "name": "path"})
 
 

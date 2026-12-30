@@ -377,6 +377,7 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin,
                     values["type_id"] = None
             for table in (self.diagrams, self.properties, self.documentation, self.tags, self.transitions, self.behaviors):
                 table.pop(i, None)
+        self._loosen_flows(set(doomed))
         if "delete_keeps_shapes" not in self.faults:
             self._erase(doomed)
 

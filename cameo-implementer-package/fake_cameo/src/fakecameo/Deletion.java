@@ -1,5 +1,7 @@
 package fakecameo;
 
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
+
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashSet;
@@ -45,18 +47,20 @@ final class Deletion {
         if (e.kind.equals("Extension")) {
             ends.forEach(this::take);
         } else if (!ends.isEmpty()) {
-            long blocks = ends.stream().filter(Deletion::isTypedByABlock).count();
-            if (blocks != 0 && blocks != ends.size()) {
-                throw World.notModeled("deleting a piece of an Association between a Block and something else (not probed)");
+            FakeElement part = ends.stream().filter(end -> end.aggregation == AggregationKindEnum.COMPOSITE).findFirst().orElse(null);
+            FakeElement whole = ends.stream().filter(end -> end != part).findFirst().orElse(null);
+            if (part != null && isTypedBy(whole, "InterfaceBlock")) {
+                throw World.notModeled("deleting a piece of a Composition whose whole is an InterfaceBlock (not probed)");
             }
-            if (blocks == 0) {
+            // P-REL-008, P-REL-010, P-REL-012: all of it goes, but the part of a Block when that is a Block or an InterfaceBlock.
+            if (part == null || !isTypedBy(whole, "Block") || !(isTypedBy(part, "Block") || isTypedBy(part, "InterfaceBlock"))) {
                 ends.forEach(this::take);
             }
         }
         events.addAll(e.linked("event"));                                 // P-STM-001, P-REL-009
     }
 
-    private static boolean isTypedByABlock(FakeElement end) {
-        return end.linked("type").stream().anyMatch(t -> t.stereotypes.stream().anyMatch(s -> s.name.equals("Block")));
+    private static boolean isTypedBy(FakeElement end, String stereotype) {
+        return end.linked("type").stream().anyMatch(t -> t.stereotypes.stream().anyMatch(s -> s.name.equals(stereotype)));
     }
 }

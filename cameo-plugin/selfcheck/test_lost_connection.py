@@ -360,11 +360,12 @@ class LostConnectionTests(unittest.TestCase):
 
         remote = self.session()
         remote.cameo_home = "C:\\Users\\someone"
-        with mock.patch("live_remote.subprocess.run", harness):
+        probes = ("P-REL-010", "P-REL-011", "P-ENV-002")                    # whatever is waiting for a live run now
+        with mock.patch("live_remote.subprocess.run", harness), mock.patch.object(live_remote, "PROBES", probes):
             self.quietly(remote.probes)
         self.assertEqual(remote.results["probes"], {"failed": []})
         self.assertEqual(len(remote.drops), 1)
-        self.assertEqual(sorted(os.listdir(os.path.join(self.out.name, "probes"))), sorted(p + ".json" for p in live_remote.PROBES))
+        self.assertEqual(sorted(os.listdir(os.path.join(self.out.name, "probes"))), sorted(p + ".json" for p in probes))
         self.assertEqual(os.listdir(os.path.join(self.out.name, "probes-interrupted-1")), ["P-REL-011.json"])
         self.assertEqual(sum("probe cleanup" in r for r in self.tunnel.seen), 1)
         with open(os.path.join(self.out.name, "probes", "P-REL-010.json"), encoding="utf-8") as f:

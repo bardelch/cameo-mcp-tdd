@@ -1,0 +1,362 @@
+{
+  "clauses": [
+    "CL-DGM-008",
+    "CL-DGM-009",
+    "CL-DSP-001"
+  ],
+  "differing_steps": [],
+  "digest": "cd03c9478fe419c2",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "The calls that replace two methods Cameo is going to remove do the same: Layouting.layout(diagram) for layout(true), with and without a selection, and PresentationElementsManager.getPropertyManager(shape) for getPropertyManager().",
+  "probe_id": "P-DGM-032",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "nothing": {
+              "changed": true,
+              "newer": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "old": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "same": true
+            },
+            "ok": true,
+            "one": {
+              "changed": true,
+              "newer": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "old": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "same": true
+            },
+            "settings": [
+              [
+                "ClassView Class:Vehicle",
+                true,
+                true,
+                127
+              ],
+              [
+                "GeneralizationView Generalization:",
+                true,
+                true,
+                28
+              ],
+              [
+                "DiagramPresentationElement Diagram:D",
+                true,
+                true,
+                35
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm032__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "nothing": {
+              "changed": true,
+              "newer": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "old": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "same": true
+            },
+            "ok": true,
+            "one": {
+              "changed": true,
+              "newer": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "old": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "same": true
+            },
+            "settings": [
+              [
+                "ClassView Class:Vehicle",
+                true,
+                true,
+                127
+              ],
+              [
+                "GeneralizationView Generalization:",
+                true,
+                true,
+                28
+              ],
+              [
+                "DiagramPresentationElement Diagram:D",
+                true,
+                true,
+                35
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm032__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "nothing": {
+              "changed": true,
+              "newer": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "old": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "same": true
+            },
+            "ok": true,
+            "one": {
+              "changed": true,
+              "newer": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "old": [
+                "ok",
+                true,
+                "ok",
+                true
+              ],
+              "same": true
+            },
+            "settings": [
+              [
+                "ClassView Class:Vehicle",
+                true,
+                true,
+                127
+              ],
+              [
+                "GeneralizationView Generalization:",
+                true,
+                true,
+                28
+              ],
+              [
+                "DiagramPresentationElement Diagram:D",
+                true,
+                true,
+                35
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm032__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      431.1,
+      564.4,
+      830.7
+    ],
+    "precondition:sysml-present": [
+      72.8,
+      76.3,
+      93.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      110.0,
+      110.0,
+      205.5
+    ]
+  }
+}

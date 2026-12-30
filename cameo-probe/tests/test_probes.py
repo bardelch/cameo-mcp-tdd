@@ -144,7 +144,11 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
                 "P-VAL-001", "P-VAL-003", "P-VAL-004", "P-THR-003",
                 # 2026-12-28, the live run of that day: the revisions named in review/live-evidence/README.md.
                 "P-DGM-001", "P-DGM-018", "P-DGM-023", "P-ELM-022", "P-GUI-001", "P-GUI-002", "P-REL-008", "P-REL-009",
-                "P-VAL-002", "P-VAL-005"}
+                "P-VAL-002", "P-VAL-005",
+                # 2026-12-30.
+                "P-REL-010", "P-REL-011", "P-DGM-024", "P-SPC-002", "P-DGM-025", "P-VAL-006", "P-REL-012", "P-SPC-003", "P-STR-006",
+                "P-DGM-026", "P-DGM-027", "P-DGM-028", "P-DGM-029", "P-DGM-030", "P-DGM-031", "P-DGM-032", "P-DGM-033",
+                "P-REL-013", "P-REL-014", "P-REL-015"}
 
     def test_reviewed_status_matches_the_review_record(self):
         reviewed = {p.id for p in builtin().all() if p.status == "reviewed"}

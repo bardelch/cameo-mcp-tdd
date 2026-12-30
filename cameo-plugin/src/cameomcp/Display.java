@@ -37,9 +37,14 @@ final class Display {
         return settings;
     }
 
+    /** The shape's own getPropertyManager() does the same, and Cameo is going to remove it (P-DGM-032). */
+    static PropertyManager manager(PresentationElement one) {
+        return PresentationElementsManager.getInstance().getPropertyManager(one);
+    }
+
     static String trace(PresentationElement one) {
         StringBuilder trace = new StringBuilder();
-        settings(one.getPropertyManager()).forEach((id, setting) ->
+        settings(manager(one)).forEach((id, setting) ->
                 trace.append(id).append('=').append(setting.getValue()).append(';'));
         return trace.toString();
     }
@@ -85,7 +90,7 @@ final class Display {
     static Map<String, Object> describe(Drawing drawing, String presentationId) {
         PresentationElement one = presentationId == null ? drawing.view : drawing.listed(presentationId);
         List<Object> settings = new ArrayList<>();
-        settings(one.getPropertyManager()).values().forEach(setting -> settings.add(describe(setting)));
+        settings(manager(one)).values().forEach(setting -> settings.add(describe(setting)));
         return Json.object("diagram_id", drawing.id(), "presentation_id", presentationId, "settings", settings);
     }
 
@@ -131,7 +136,7 @@ final class Display {
         Drawing drawing = Drawing.open(Model.open(request.projectId()), diagramId);
         String presentationId = request.presentationId();
         PresentationElement one = presentationId == null ? drawing.view : drawing.listed(presentationId);
-        SortedMap<String, Property> settings = settings(one.getPropertyManager());
+        SortedMap<String, Property> settings = settings(manager(one));
         for (String id : request.values().keySet()) {
             if (!settings.containsKey(id)) {
                 throw ApiError.notApplicable(presentationId == null ? "diagram"
@@ -142,7 +147,7 @@ final class Display {
         ready.replaceAll((id, value) -> resolve(settings.get(id), value));
         drawing.requireEditable();
         Tidying.edit(drawing, "MCP set display settings", () -> {
-            PropertyManager changed = one.getPropertyManager().clone();
+            PropertyManager changed = manager(one).clone();
             SortedMap<String, Property> copies = settings(changed);
             ready.forEach((id, value) -> copies.get(id).setValue(value));
             PresentationElementsManager.getInstance().setPresentationElementProperties(one, changed);

@@ -78,7 +78,7 @@ Optional: a `doctor` check for finding 2 would need to block Cameo's EDT for abo
 left as a manual check (`late_write.py` in the testbed).
 
 ## Reproduce
-    cd cameo-probe && python3 -m unittest discover -s tests -t .     # 90 tests
+    cd cameo-probe && python3 -m unittest discover -s tests -t .     # 97 tests
     review/shim-testbed/run_all.sh    # from the repo root: Groovy 2.5/3.0/4.0/5.0, no groovy-json; doctor, probes, parser
     # or one version by hand, from the repo root:
     W=$PWD/review/shim-testbed

@@ -35,7 +35,7 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 ```
 
 - The files are paths on Cameo's computer. Naming one says that it is disposable: the tests write to it.
-- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the four probes.
+- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the probe that still waits (P-ENV-002).
 - It stops before writing if both projects have the same `project_id`, and every write names the project it is meant for (G-023).
 - It never saves or closes a project, and removes only the package it made. It stops deleting as soon as one undo does not restore the model.
 - It leaves out P-PRJ-002, which saves the project. Do not use Cameo while it runs.
@@ -85,10 +85,8 @@ You can skip elements or stop at any point. The blocks, the requirement and the 
 
 ## 5. The probes
 
-With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-REL-010 (deletes nobody has tried), P-REL-011 (new
-compositions), P-DGM-024 (reading diagrams on another thread), P-SPC-002 (undoing
-changed details), P-DGM-025 (automatic layout with a selection, other
-kinds of diagram, and large diagrams), P-VAL-006 (which validation suites are Cameo's own), P-REL-012, P-SPC-003 and P-STR-006 (release 0.2), P-DGM-026 to -028, P-REL-013 and P-REL-014 (release 0.3: new diagram types, shapes inside shapes, connectors and flows; run P-DGM-026 a second time by hand with the UML project open, since it also asks whether that project gets SysML loaded) and P-ENV-002 (the names of Cameo's classes). Say no to P-PRJ-002, unless the project may be saved.
+With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-ENV-002 (the names of Cameo's classes). All
+other probes ran on 2026-12-30. Say no to P-PRJ-002, unless the project may be saved.
 
 ## Afterwards
 

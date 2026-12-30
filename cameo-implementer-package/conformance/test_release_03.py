@@ -472,16 +472,31 @@ class FlowTests(StructureCase):
         self.assertEqual(self.query_all(parent_id=m["pkg"], type="InformationFlow"), [])
 
     @needs(*ANY, mutates=True, api=7)
-    def test_t_rel_009_04_drawn_only_when_it_has_no_connector(self):
+    def test_t_rel_009_04_drawn_as_a_line_of_its_own(self):
+        """B5: Cameo shows nothing of a flow on its connector's line."""
         m = self.pipe()
         ask = {"type": "InformationFlow", "source_id": m["front"], "target_id": m["rear"], "conveyed_ids": [m["Force"]]}
         free, bound = self.related(**ask)["id"], self.related(**ask, connector_id=m["pipe"])["id"]
         dgm = self.inside(m)
         shapes = [self.shape(dgm, m[n], x=x)["id"] for n, x in (("front", 0), ("rear", 500))]
-        path = self.assert_ok(self.add_path(dgm, relationship_id=free))
-        self.assertEqual([path["source_shape_id"], path["target_shape_id"]], shapes)
-        self.assert_error(self.add_path(dgm, relationship_id=bound), "NOT_APPLICABLE", details={"type": "InformationFlow", "name": "path"})
-        self.assertEqual(self.contents(dgm)["paths"], [path])
+        paths = [self.assert_ok(self.add_path(dgm, relationship_id=r)) for r in (m["pipe"], free, bound)]
+        for path in paths:
+            self.assertEqual([path["source_shape_id"], path["target_shape_id"]], shapes)
+        by_id = lambda path: path["id"]  # noqa: E731
+        self.assertEqual(sorted(self.contents(dgm)["paths"], key=by_id), sorted(paths, key=by_id))
+
+    @needs(*ANY, mutates=True, api=7)
+    def test_t_rel_009_05_a_flow_outlives_its_connector_and_what_it_conveys(self):
+        """B7: the preview lists only what goes, and the flow then names neither."""
+        m = self.pipe()
+        heat = self.create_ok("Signal", "Heat", m["pkg"])["id"]
+        flow = self.related(type="InformationFlow", source_id=m["front"], target_id=m["rear"], conveyed_ids=[m["Force"], heat], connector_id=m["pipe"])
+        for gone, left in ((m["pipe"], {"connector_id": None}), (heat, {"conveyed_ids": [m["Force"]]}), (m["Force"], {"conveyed_ids": []})):
+            with self.subTest(left=left):
+                self.assertEqual([w["id"] for w in self.assert_ok(self.delete(gone))["would_delete"]], [gone])
+                self.assertEqual(self.assert_ok(self.delete(gone, {"allow_write": True}))["deleted_count"], 1)
+                flow.update(left)
+                self.assertEqual(self.pages(RELATED, {"element_id": m["front"], "type": "InformationFlow"}), [flow])
 
 
 class ReleaseThreeEndToEnd(StructureCase):
@@ -498,10 +513,12 @@ class ReleaseThreeEndToEnd(StructureCase):
         ibd = self.diagram("IBD", car, "Car inside")
         boxes = [self.shape(ibd, p, x=x, y=100, width=200, height=150)["id"] for p, x in zip(parts, (50, 500))]
         ports = [self.shape(ibd, p, x=x, y=150, inside=b)["id"] for p, x, b in zip((out, inlet), (249, 500), boxes)]
-        path = self.assert_ok(self.add_path(ibd, relationship_id=line["id"]))
+        path, drawn = (self.assert_ok(self.add_path(ibd, relationship_id=r["id"])) for r in (line, flow))
         data = self.contents(ibd)
         self.assertEqual({s["id"]: s["parent_shape_id"] for s in data["shapes"]}, {boxes[0]: None, boxes[1]: None, ports[0]: boxes[0], ports[1]: boxes[1]})
-        self.assertEqual((data["paths"], path["source_shape_id"], path["target_shape_id"]), ([path], *ports))
+        self.assertCountEqual(data["paths"], [path, drawn])
+        for one in (path, drawn):
+            self.assertEqual([one["source_shape_id"], one["target_shape_id"]], ports)
         self.assertEqual(self.pages(RELATED, {"element_id": out, "type": "ItemFlow"}), [flow])
         need = self.create_ok("Requirement", "Carries fuel", pkg)["id"]
         trace = self.related(type="Satisfy", source_id=car, target_id=need)["id"]

@@ -102,10 +102,28 @@ final class Diagrams {
             throw new ApiError(404, "DIAGRAM_NOT_FOUND", "id", id);
         }
         DiagramPresentationElement drawing = project.getDiagram((Diagram) found);
-        if (!Faults.on("dgm_never_loads")) {
-            drawing.ensureLoaded();
+        if (!Faults.on("dgm_never_loads") && !drawing.isLoaded()) {
+            load(project, drawing);
         }
         return drawing;
+    }
+
+    /** On the EDT, also for a read, which waits for it as long as a read may take (CL-DGM-004 B5). */
+    private static void load(Project project, DiagramPresentationElement drawing) {
+        if (Faults.on("dgm_loads_off_the_edt")) {
+            drawing.ensureLoaded();
+            return;
+        }
+        try {
+            Writes.turn(project, () -> {
+                drawing.ensureLoaded();
+                return null;
+            }, Faults.on("dgm_waits_as_for_a_write") ? 25 : 8);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     static List<ShapeElement> shapes(DiagramPresentationElement drawing) {

@@ -1,0 +1,1711 @@
+{
+  "clauses": [
+    "CL-DGM-010",
+    "CL-DGM-011"
+  ],
+  "differing_steps": [],
+  "digest": "71a4dfe41810d618",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Nodes, Artifacts and InstanceSpecifications can be drawn on a deployment, object and class diagram without a change to the model, and an Artifact inside its Node. Records each view.",
+  "probe_id": "P-DGM-031",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Class Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    840,
+                    60,
+                    68,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "ComponentView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    580,
+                    60,
+                    143,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    220,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    290,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ]
+            },
+            "Deployment Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    840,
+                    60,
+                    68,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "ComponentView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    580,
+                    60,
+                    143,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    220,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    290,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ]
+            },
+            "Object Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    840,
+                    60,
+                    100,
+                    21
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    580,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    90,
+                    220,
+                    100,
+                    21
+                  ],
+                  "NodeInstanceSpecificationView InstanceSpecification:"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeInstanceSpecificationView InstanceSpecification:"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    90,
+                    290,
+                    100,
+                    21
+                  ],
+                  "NodeInstanceSpecificationView InstanceSpecification:"
+                ]
+              ]
+            },
+            "SysML Package Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    840,
+                    60,
+                    68,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "ComponentView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    580,
+                    60,
+                    143,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    220,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    290,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ]
+            },
+            "make Artifact": "ok",
+            "make Component": "ok",
+            "make Device": "ok",
+            "make ExecutionEnvironment": "ok",
+            "make InstanceSpecification": "ok",
+            "make Node": "ok",
+            "makeInner": "ok",
+            "modelChanges": {
+              "added": [
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:"
+              ],
+              "gone": []
+            },
+            "nodeOwnsArtifact": "ok",
+            "ok": true,
+            "ownersChanged": {}
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm031__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Class Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    840,
+                    60,
+                    68,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "ComponentView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    580,
+                    60,
+                    143,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    220,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    290,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ]
+            },
+            "Deployment Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    840,
+                    60,
+                    68,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "ComponentView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    580,
+                    60,
+                    143,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    220,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    290,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ]
+            },
+            "Object Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    840,
+                    60,
+                    100,
+                    21
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    580,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    90,
+                    220,
+                    100,
+                    21
+                  ],
+                  "NodeInstanceSpecificationView InstanceSpecification:"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeInstanceSpecificationView InstanceSpecification:"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    90,
+                    290,
+                    100,
+                    21
+                  ],
+                  "NodeInstanceSpecificationView InstanceSpecification:"
+                ]
+              ]
+            },
+            "SysML Package Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    840,
+                    60,
+                    68,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "ComponentView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    580,
+                    60,
+                    143,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    220,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    290,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ]
+            },
+            "make Artifact": "ok",
+            "make Component": "ok",
+            "make Device": "ok",
+            "make ExecutionEnvironment": "ok",
+            "make InstanceSpecification": "ok",
+            "make Node": "ok",
+            "makeInner": "ok",
+            "modelChanges": {
+              "added": [
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:"
+              ],
+              "gone": []
+            },
+            "nodeOwnsArtifact": "ok",
+            "ok": true,
+            "ownersChanged": {}
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm031__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Class Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    840,
+                    60,
+                    68,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "ComponentView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    580,
+                    60,
+                    143,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    220,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    290,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ]
+            },
+            "Deployment Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    840,
+                    60,
+                    68,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "ComponentView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    580,
+                    60,
+                    143,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    220,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    290,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ]
+            },
+            "Object Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    840,
+                    60,
+                    100,
+                    21
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    580,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    90,
+                    220,
+                    100,
+                    21
+                  ],
+                  "NodeInstanceSpecificationView InstanceSpecification:"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeInstanceSpecificationView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeInstanceSpecificationView InstanceSpecification:"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    90,
+                    290,
+                    100,
+                    21
+                  ],
+                  "NodeInstanceSpecificationView InstanceSpecification:"
+                ]
+              ]
+            },
+            "SysML Package Diagram": {
+              "Artifact": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    840,
+                    60,
+                    68,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Component": [
+                "ok",
+                [
+                  "ComponentView",
+                  [
+                    1360,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Device": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    320,
+                    60,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "ExecutionEnvironment": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    580,
+                    60,
+                    143,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "InstanceSpecification": [
+                "ok",
+                [
+                  "InstanceSpecificationView",
+                  [
+                    1100,
+                    60,
+                    100,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "Node": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    65,
+                    65,
+                    100,
+                    70
+                  ],
+                  "DiagramObjectViewContainer null"
+                ]
+              ],
+              "artifactInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    220,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "made": "ok",
+              "nodeInNode": [
+                "ok",
+                [
+                  "NodeView",
+                  [
+                    90,
+                    120,
+                    100,
+                    70
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ],
+              "ownedInNode": [
+                "ok",
+                [
+                  "ArtifactView",
+                  [
+                    90,
+                    290,
+                    68,
+                    33
+                  ],
+                  "NodeView Node:aNode"
+                ]
+              ]
+            },
+            "make Artifact": "ok",
+            "make Component": "ok",
+            "make Device": "ok",
+            "make ExecutionEnvironment": "ok",
+            "make InstanceSpecification": "ok",
+            "make Node": "ok",
+            "makeInner": "ok",
+            "modelChanges": {
+              "added": [
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:",
+                "InstanceSpecification:"
+              ],
+              "gone": []
+            },
+            "nodeOwnsArtifact": "ok",
+            "ok": true,
+            "ownersChanged": {}
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm031__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      753.8,
+      973.2,
+      1488.9
+    ],
+    "precondition:sysml-present": [
+      60.9,
+      72.3,
+      72.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      162.4,
+      216.9,
+      219.6
+    ]
+  }
+}

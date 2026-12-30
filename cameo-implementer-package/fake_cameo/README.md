@@ -21,12 +21,12 @@ against it for the tests, and against the real Cameo for use.
 | New relationships | Generalizations and Associations can be made. The factory gives an Association its two ends; `addElement` moves one to the element at the other side. Between Blocks, closing the session gives the part `PartProperty`. Cameo checks neither ends nor cycles | P-REL-001, P-REL-005 |
 | `moveElement` | Refuses a second child of the same type and name; `addElement` does not. Assumed; P-REL-011 is to show it | Vendor's Javadoc |
 | Relationships | The command `relations` puts one of each kind in the model, also kinds that a plugin cannot make yet. The calls of CL-ELM-003 B12 find them | P-REL-006; the calls it did not try: vendor's Javadoc |
-| Deletes | `removeElement` takes what CL-ELM-003 B2 and B3 say; an element typed by a deleted one loses its type. A case nobody tried throws `NotModeled` | P-ELM-018, P-ELM-020, P-REL-008, P-REL-009, P-STM-001 |
+| Deletes | `removeElement` takes what CL-ELM-003 B2 and B3 say; an element typed by a deleted one loses its type. A case nobody tried throws `NotModeled` | P-ELM-018, P-ELM-020, P-REL-008 to -010, P-REL-012, P-STM-001 |
 | New diagrams | `createDiagram` makes a block definition diagram with a frame, named after its parent; it opens nothing, unless the form with four arguments asks for it. An unknown type throws `IllegalArgumentException`; other types, and parents nobody tried, throw `NotModeled`, and so does a project without SysML, where the real one loads SysML | P-DGM-001, P-DGM-017 |
 | Shapes | At least 44 by 33. Closing the session moves the first ones on a diagram by 5 to the right and down. Null for a Constraint or an Operation. `true` as third argument also draws lines | P-DGM-002, P-DGM-013, P-DGM-015, P-DGM-019, P-DGM-023 |
 | Paths | The client's shape first, or `IllegalArgumentException`; the client of an Association is the type of its second end. A second path for the same relationship is accepted | P-DGM-003, P-DGM-014, P-DGM-023 |
 | Drawings and deletes | Shapes and paths of deleted elements go when the session closes. After a cancelled delete they do not come back, and a cancel does not move a shape back; an undo does both | P-DGM-004, P-DGM-009, P-ELM-018, P-REL-009 |
-| Loading | A diagram that is not loaded shows nothing until `ensureLoaded()` | Vendor's Javadoc |
+| Loading | A diagram that is not loaded shows nothing until `ensureLoaded()`. Calling that on another thread than the EDT throws `NotModeled`: the real one can then hang and refuse every session. A loaded one can be read from any thread | Vendor's Javadoc, P-DGM-024, P-DGM-030 |
 | Documentation | The owned Comment that annotates its owner; `getComment` gives "" without one | P-SPC-001, P-ELM-022 |
 | Multiplicity | 1 to 1 without literals; `setMultiplicity` takes "0..*" or "2..5" | P-SPC-001, P-ELM-016 |
 | Tags | Those of SysML's six stereotypes, inherited, computed and internal ones too. An unknown tag is ignored, a number becomes text, text for an integer throws `IllegalArgumentException`. Computed tags cannot be read here | P-STR-001, P-STR-004 |
@@ -57,9 +57,9 @@ a contract defect (contract section 11).
 
 ## How sure the names and signatures are
 
-The fake's first 60 types and their methods, super types and checked exceptions were compared with a live Cameo (P-ENV-002,
-2026-12-28, Cameo 2024x Refresh 3 HF3) and agree. The classes for all later versions came after that: they follow the vendor's Javadoc
-of 2024x and are still to be compared. Mind three that surprise: `addElement` returns nothing, `getElementByID` returns
+The fake's types and their methods, super types and checked exceptions were compared with a live Cameo (P-ENV-002, 2026-12-30, Cameo 2024x
+Refresh 3 HF3), and all are there. Three methods came after that and follow the signatures read off that day: `isLoaded()`,
+`Layouting.layout` and the manager's `getPropertyManager`. Mind three that surprise: `addElement` returns nothing, `getElementByID` returns
 `BaseElement`, so cast it, and a pseudostate's kind is a `PseudostateKind`, whose values are constants in
 `PseudostateKindEnum`, which is not a Java enum. A real class has far more methods than the fake's.
 
@@ -67,11 +67,8 @@ of 2024x and are still to be compared. Mind three that surprise: `addElement` re
 
 - The used profiles hold only a few stereotypes here; the real ones hold hundreds.
 - Deleting a stereotype also takes its Extension, and deleting a profile the ProfileApplications that point at it.
-- Diagrams can be listed, loaded and read from any thread (P-DGM-024 is to show it).
-- `getElementByID` also finds shapes and paths (P-DGM-024).
 - `NoRectangleDefinedException` is a checked exception.
 - Shapes grow with the length of the name; the real minimum sizes are not modeled.
-- `do` and `exit` behaviors go like `entry` when they are replaced.
 - A deleted Signal leaves its events, without a signal (P-STM-002 saw the events stay).
 - Without a file, `getFileName()` gives the project's name (vendor's Javadoc).
 - `init()` is called once, before a project is open (contract A-006).

@@ -26,7 +26,7 @@ PHASE3_FAULTS = (
     "transition_across_regions", "unnamed_transition", "triggers_append", "behaviors_clear_unspecified",
     "tree_ignores_depth", "save_without_guard",
     "new_requirement_loses_id", "list_tagged_values", "guard_left_behind", "list_documentation", "list_profile_bookkeeping",
-    "apply_protected_stereotype", "edit_rules",
+    "apply_protected_stereotype", "edit_rules", "mixed_composition_keeps_its_part",
 )
 SWITCH_FAULTS = ("ignores_switches", "constraint_text_is_free", "any_time_is_plain", "previews_a_save_when_off", "says_nothing_is_on")
 Reply = Tuple[int, Dict[str, Any]]

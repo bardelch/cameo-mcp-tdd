@@ -1,0 +1,1839 @@
+{
+  "clauses": [
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "2da9a0818a570382",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Real deletes that no earlier probe tried: Compositions between a Block and a plain Class and with other SysML types, plain Associations, a Transition, a Trigger, one of two triggers of an event, one of two clients of a Dependency. Also whether the calls of CL-ELM-003 B12 find what goes, and whether a deleted element's ID still finds it.",
+  "probe_id": "P-REL-010",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "association between two Block": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "association between two Class": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "build": "ok",
+            "calls": {
+              "commentBody": "a text",
+              "getAssociation": "Association:A_vehicle_engine",
+              "getEnd": [
+                "Connector:link"
+              ],
+              "getEvent": "SignalEvent:Go event",
+              "getGeneral": [
+                "Class:B"
+              ],
+              "getMemberEnd": [
+                "Property:vehicle",
+                "Property:engine"
+              ],
+              "getTrigger": [
+                "Trigger:g1"
+              ],
+              "get_triggerOfEvent": [
+                "Trigger:g1"
+              ],
+              "nodeIncoming": [
+                "ControlFlow:flow"
+              ],
+              "nodeOutgoing": [
+                "ControlFlow:flow"
+              ]
+            },
+            "composition Block of Class": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Block of ConstraintBlock": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Block of InterfaceBlock": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Block of Requirement": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "StringTaggedValue:",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Class of Block": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition ConstraintBlock of ConstraintBlock": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "event": {
+              "foundAfterUndo": true,
+              "gone": [
+                "SignalEvent:Go event"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "SignalEvent:Go event",
+              "undo": "ok"
+            },
+            "ok": true,
+            "oneOfTwoClients": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Class:A"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Class:A",
+              "undo": "ok"
+            },
+            "oneOfTwoTriggers": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Trigger:g1"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Trigger:g1",
+              "undo": "ok"
+            },
+            "onlySupplier": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Class:C",
+                "Dependency:needs"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Class:C",
+              "undo": "ok"
+            },
+            "transition": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Transition:t1",
+                "Trigger:g1",
+                "SignalEvent:Go event"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Transition:t1",
+              "undo": "ok"
+            },
+            "trigger": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Trigger:g1",
+                "SignalEvent:Go event"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Trigger:g1",
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel010_calls__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "association between two Block": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "association between two Class": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "build": "ok",
+            "calls": {
+              "commentBody": "a text",
+              "getAssociation": "Association:A_vehicle_engine",
+              "getEnd": [
+                "Connector:link"
+              ],
+              "getEvent": "SignalEvent:Go event",
+              "getGeneral": [
+                "Class:B"
+              ],
+              "getMemberEnd": [
+                "Property:vehicle",
+                "Property:engine"
+              ],
+              "getTrigger": [
+                "Trigger:g1"
+              ],
+              "get_triggerOfEvent": [
+                "Trigger:g1"
+              ],
+              "nodeIncoming": [
+                "ControlFlow:flow"
+              ],
+              "nodeOutgoing": [
+                "ControlFlow:flow"
+              ]
+            },
+            "composition Block of Class": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Block of ConstraintBlock": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Block of InterfaceBlock": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Block of Requirement": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "StringTaggedValue:",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Class of Block": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition ConstraintBlock of ConstraintBlock": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "event": {
+              "foundAfterUndo": true,
+              "gone": [
+                "SignalEvent:Go event"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "SignalEvent:Go event",
+              "undo": "ok"
+            },
+            "ok": true,
+            "oneOfTwoClients": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Class:A"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Class:A",
+              "undo": "ok"
+            },
+            "oneOfTwoTriggers": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Trigger:g1"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Trigger:g1",
+              "undo": "ok"
+            },
+            "onlySupplier": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Class:C",
+                "Dependency:needs"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Class:C",
+              "undo": "ok"
+            },
+            "transition": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Transition:t1",
+                "Trigger:g1",
+                "SignalEvent:Go event"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Transition:t1",
+              "undo": "ok"
+            },
+            "trigger": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Trigger:g1",
+                "SignalEvent:Go event"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Trigger:g1",
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel010_calls__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "association between two Block": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "association between two Class": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "build": "ok",
+            "calls": {
+              "commentBody": "a text",
+              "getAssociation": "Association:A_vehicle_engine",
+              "getEnd": [
+                "Connector:link"
+              ],
+              "getEvent": "SignalEvent:Go event",
+              "getGeneral": [
+                "Class:B"
+              ],
+              "getMemberEnd": [
+                "Property:vehicle",
+                "Property:engine"
+              ],
+              "getTrigger": [
+                "Trigger:g1"
+              ],
+              "get_triggerOfEvent": [
+                "Trigger:g1"
+              ],
+              "nodeIncoming": [
+                "ControlFlow:flow"
+              ],
+              "nodeOutgoing": [
+                "ControlFlow:flow"
+              ]
+            },
+            "composition Block of Class": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Block of ConstraintBlock": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Block of InterfaceBlock": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Block of Requirement": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "StringTaggedValue:",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition Class of Block": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "composition ConstraintBlock of ConstraintBlock": {
+              "association": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Association:A_vehicle_engine",
+                "undo": "ok"
+              },
+              "part": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Class:Part",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Part",
+                "undo": "ok"
+              },
+              "part property": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Property:engine",
+                "undo": "ok"
+              },
+              "whole": {
+                "foundAfterUndo": true,
+                "gone": [
+                  "Class:Whole",
+                  "Property:engine",
+                  "Association:A_vehicle_engine",
+                  "Property:vehicle"
+                ],
+                "restored": true,
+                "result": "ok",
+                "stillFound": false,
+                "target": "Class:Whole",
+                "undo": "ok"
+              }
+            },
+            "event": {
+              "foundAfterUndo": true,
+              "gone": [
+                "SignalEvent:Go event"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "SignalEvent:Go event",
+              "undo": "ok"
+            },
+            "ok": true,
+            "oneOfTwoClients": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Class:A"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Class:A",
+              "undo": "ok"
+            },
+            "oneOfTwoTriggers": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Trigger:g1"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Trigger:g1",
+              "undo": "ok"
+            },
+            "onlySupplier": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Class:C",
+                "Dependency:needs"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Class:C",
+              "undo": "ok"
+            },
+            "transition": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Transition:t1",
+                "Trigger:g1",
+                "SignalEvent:Go event"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Transition:t1",
+              "undo": "ok"
+            },
+            "trigger": {
+              "foundAfterUndo": true,
+              "gone": [
+                "Trigger:g1",
+                "SignalEvent:Go event"
+              ],
+              "restored": true,
+              "result": "ok",
+              "stillFound": false,
+              "target": "Trigger:g1",
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_rel010_calls__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      2064.2,
+      2250.6,
+      2652.6
+    ],
+    "precondition:sysml-present": [
+      86.6,
+      86.8,
+      93.9
+    ],
+    "teardown:cleanup-probe-elements": [
+      117.3,
+      122.6,
+      156.3
+    ]
+  }
+}

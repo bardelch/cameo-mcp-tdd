@@ -38,7 +38,8 @@ public abstract class PresentationElement implements BaseElement {
         return view.diagram();
     }
 
-    /** Its display settings. */
+    /** Its display settings. Use PresentationElementsManager.getPropertyManager, which gives the same (P-DGM-032). */
+    @Deprecated(since = "2024x Refresh3", forRemoval = true)
     public final PropertyManager getPropertyManager() {
         return view.settings();
     }

@@ -23,6 +23,23 @@ final class Reads {
     private static final int PREVIEW_LIMIT = 500;
 
     private final Cursors cursors = new Cursors();
+    private final EdtWriter edt;
+
+    Reads(EdtWriter edt) {
+        this.edt = edt;
+    }
+
+    /** Only a diagram that nobody has opened yet waits for the EDT, and only as long as a read may take (CL-DGM-004 B5). */
+    private Model loaded(Model model, String diagramId) {
+        Drawing drawing = Drawing.ifFound(model, diagramId);
+        if (drawing != null && !drawing.view.isLoaded()) {
+            edt.look(() -> {
+                drawing.load();
+                return null;
+            });
+        }
+        return model;
+    }
 
     /** A read that collides with a write in progress is tried again (G-005: reads are not isolated). */
     private static <T> T retrying(Supplier<T> read) {
@@ -171,15 +188,18 @@ final class Reads {
     }
 
     Map<String, Object> diagram(String id) {
-        return retrying(() -> Drawing.open(Model.open(), id).contents());
+        return retrying(() -> Drawing.open(loaded(Model.open(), id), id).contents());
     }
 
     Map<String, Object> display(String id, String presentationId) {
-        return retrying(() -> Display.describe(Drawing.open(Model.open(), id), presentationId));
+        return retrying(() -> Display.describe(Drawing.open(loaded(Model.open(), id), id), presentationId));
     }
 
     Map<String, Object> layout(String id, Tidy.Layout request) {
-        return retrying(() -> Tidying.previewLayout(id, request));
+        return retrying(() -> {
+            loaded(Model.open(request.projectId()), id);
+            return Tidying.previewLayout(id, request);
+        });
     }
 
     /** CL-ELM-004. */
