@@ -61,8 +61,7 @@ breaks at any kind of request. It takes about two minutes.
 ## Known limits
 
 - A write runs even while a dialog is open in Cameo. Whether to refuse it is decided after the live test.
-- It serves api_version 1 unless told otherwise: no relationships, no diagrams, no editing of what exists.
-- The model checks (Phase 5) are not built yet.
+- It serves api_version 1 unless told otherwise: no relationships, no diagrams, no editing of what exists, no validation.
 
 ## Phase 2, switched off
 
@@ -72,7 +71,7 @@ Cameo has run them. To serve them, start Cameo with the Java argument `-Dcameo.m
 Placing the first shape on a diagram can take two undo steps in Cameo, because Cameo moves it when the first one ends (CL-DGM-002 B2).
 
 To test them, set `CAMEO_CONFORMANCE_API=2` and `CAMEO_PLUGIN_JVM_ARGS=-Dcameo.mcp.api=2` and run
-`plugin_conformance`: the whole suite works at version 2 too, and at versions 3 and 4 with that number in both.
+`plugin_conformance`: the whole suite works at version 2 too, and at versions 3 to 5 with that number in both.
 
 ## Phase 3, switched off
 
@@ -99,6 +98,20 @@ are built too, and again only the fake Cameo has run them. `-Dcameo.mcp.api=4` s
 - An automatic layout only previews unless the request says `allow_write: true`, and is refused above 500 shapes and paths.
 - After each edit of a drawing the plugin compares the elements of the model with those before. If one came, went or moved, it undoes the
   edit. On a very large model this may take a moment.
+
+## Phase 5, switched off
+
+Traces between requirements and design, control and object flows, and Cameo's own validation (contract 5.7) are built too, and again only
+the fake Cameo has run them. `-Dcameo.mcp.api=5` serves them, together with the phases before. The bridge's own five checks run in
+the Python server and need nothing more here.
+
+One more thing stays off even then (G-025):
+
+| Java argument | What it allows | Why it is off |
+| --- | --- | --- |
+| `-Dcameo.mcp.allow.model_suites=true` | Running a validation suite that did not come with Cameo | Its rules can hold scripts, and Cameo runs them. A model from somebody else can bring such a suite along |
+
+Cameo's own suites run without it, and all suites are listed. A run may take up to 25 s, and Cameo does not react meanwhile.
 
 ## Where it comes from
 

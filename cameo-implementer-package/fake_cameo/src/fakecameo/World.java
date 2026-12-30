@@ -123,6 +123,7 @@ public final class World {
                                              "ValidationBasedMetricDefinition"}) {
                 attach(Stereotype.class, name, validation);
             }
+            Validation.plantOwn(validation);
             FakeElement magic = attach(Profile.class, "MagicDraw Profile", standard);              // P-VAL-005
             attach(Package.class, "DSL Customization", magic);
             FakeElement rule = attach(Stereotype.class, "rule", magic);
@@ -147,7 +148,8 @@ public final class World {
                 attach(Stereotype.class, "PartProperty", childOf(root, "MD Customization for SysML"));
                 FakeElement profile = attach(Profile.class, "SysML", root);
                 String[][] owned = {{"Blocks", "Block", "ValueType"}, {"ConstraintBlocks", "ConstraintBlock"},
-                                    {"Ports&Flows", "InterfaceBlock", "FlowProperty"}, {"Requirements", "Requirement", "AbstractRequirement"}};
+                                    {"Ports&Flows", "InterfaceBlock", "FlowProperty"}, {"Requirements", "Requirement", "AbstractRequirement", "Satisfy", "Verify", "DeriveReqt", "Refine", "Trace"},
+                                    {"Allocations", "Allocate"}};         // P-REL-009
                 for (String[] names : owned) {
                     FakeElement pkg = attach(Package.class, names[0], profile);
                     for (int i = 1; i < names.length; i++) {
@@ -248,7 +250,7 @@ public final class World {
         }
     }
 
-    private static FakeElement attach(Class<? extends Element> type, String name, FakeElement owner) {
+    static FakeElement attach(Class<? extends Element> type, String name, FakeElement owner) {
         FakeElement e = plant(type, name, owner);
         e.attached = true;
         return e;
@@ -497,7 +499,7 @@ public final class World {
             }
             List<FakeElement> ends = e.linked("memberEnd");
             if (e.kind.equals("Generalization") && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
-                    || List.of("Transition", "ProfileApplication").contains(e.kind) && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
+                    || List.of("Transition", "ProfileApplication", "Abstraction", "ControlFlow", "ObjectFlow").contains(e.kind) && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
                     || e.kind.equals("Association") && (ends.size() != 2 || ends.stream().anyMatch(end -> end.linked("type").isEmpty()))) {
                 throw notModeled("closing a session that leaves a " + e.kind + " with an open end");
             }
@@ -606,6 +608,20 @@ public final class World {
         }
         if (wait != null) {
             await(wait);                          // outside the lock: reads go on (P-THR-001)
+        }
+    }
+
+    /** Where a validation can be held up, with the same command as an edit. */
+    static void pauseHere() {
+        CountDownLatch wait = null;
+        synchronized (LOCK) {
+            if (holdNextEdit) {
+                holdNextEdit = false;
+                wait = hold("edit");
+            }
+        }
+        if (wait != null) {
+            await(wait);
         }
     }
 
@@ -734,6 +750,8 @@ public final class World {
         return e.kind.equals("Generalization") && e.linked("source").contains(p)
                 || List.of("Association", "SignalEvent", "ChangeEvent", "TimeEvent").contains(e.kind) && PACKAGES.contains(p.kind)
                 || e.kind.equals("ProfileApplication") && PACKAGES.contains(p.kind) && e.linked("source").contains(p)
+                || e.kind.equals("Abstraction") && PACKAGES.contains(p.kind)                                  // P-REL-003
+                || e.kind.endsWith("Flow") && p.kind.equals("Activity")                                       // P-REL-004
                 || e.kind.equals("Transition") && p.kind.equals("Region") || e.kind.equals("Trigger") && p.kind.equals("Transition");
     }
 
@@ -1349,6 +1367,7 @@ public final class World {
             state.put("undo_steps", HISTORY.size());
             state.put("held", held);
             state.put("fail_pending", failAt > 0);
+            state.put("scripts", Validation.scripts());
             state.put("not_modeled", new ArrayList<>(NOT_MODELED));
             List<Object> sessions = new ArrayList<>();
             for (Session s : SESSIONS) {

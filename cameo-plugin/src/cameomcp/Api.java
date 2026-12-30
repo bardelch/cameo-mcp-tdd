@@ -13,9 +13,9 @@ final class Api {
     static final String PLUGIN_VERSION = "0.1.0";
     /**
      * 1 unless {@code -Dcameo.mcp.api} asks for more: 2 adds relationships and diagrams, 3 the editing of what exists,
-     * 4 the editing of diagrams, and pictures of them. No live Cameo has run any of these.
+     * 4 the editing of diagrams, and pictures of them, 5 traces, flows and Cameo's validation. No live Cameo has run any of these.
      */
-    static final int VERSION = List.of("2", "3", "4").contains(System.getProperty("cameo.mcp.api", ""))
+    static final int VERSION = List.of("2", "3", "4", "5").contains(System.getProperty("cameo.mcp.api", ""))
             ? Integer.parseInt(System.getProperty("cameo.mcp.api")) : 1;
     private final Switches switches = new Switches();
 
@@ -87,6 +87,13 @@ final class Api {
         }
         if (VERSION >= 4) {
             addTidying();
+        }
+        if (VERSION >= 5) {
+            add("POST", "/api/v1/validation/suites/query", (id, body) -> reads.suites(Validation.query(body)));
+            add("POST", "/api/v1/validation/run", (id, body) -> {
+                Validation.Run request = Validation.request(body);
+                return writer.run(() -> Validation.run(request, switches));
+            });
         }
     }
 

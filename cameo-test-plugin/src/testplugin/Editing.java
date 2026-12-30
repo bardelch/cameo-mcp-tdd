@@ -79,7 +79,7 @@ final class Editing {
     private final Map<String, Boolean> switches = new LinkedHashMap<>();
 
     Editing() {
-        for (String name : List.of("save_project", "runnable_text")) {
+        for (String name : TestPlugin.API >= 5 ? List.of("save_project", "runnable_text", "model_suites") : List.of("save_project", "runnable_text")) {
             String value = System.getProperty("cameo.mcp.allow." + name);
             switches.put(name, Faults.on("switch_in_any_case") ? "true".equalsIgnoreCase(value) : "true".equals(value));
         }

@@ -1,8 +1,8 @@
 """CL-REL-003 and -004, CL-VAL-001 and -002: traces, flows and native validation (Phase 5, api_version 5)."""
-from contract_constants import (FLOW_TYPES, NATIVE_FINDING_FIELDS, RELATIONSHIP_FIELDS, SEVERITIES, SUITE_FIELDS,
+from contract_constants import (FLOW_TYPES, MODEL_SUITES, NATIVE_FINDING_FIELDS, RELATIONSHIP_FIELDS, SEVERITIES, SUITE_FIELDS,
                                 TRACE_METACLASS, TRACE_TYPES, VALIDATION_FIELDS)
 
-from .base import ConformanceCase, needs
+from .base import ConformanceCase, declared_suite, declared_switches, needs
 
 SYSML = "sysml-project"
 ANY = (SYSML, "uml-project")
@@ -155,7 +155,11 @@ class ValidationTests(RelatedCase):
         pkg = self.fresh_package("val")
         self.make(pkg, ("Class", "Same"), ("Class", "Same"), ("Class", "Other"))
         inside = {pkg} | {e["id"] for e in self.query_all(parent_id=pkg)}
-        for suite in self.suites():
+        own = self.suites()
+        if MODEL_SUITES not in declared_switches():                              # then only Cameo's own can run (B5)
+            own = [s for s in own if self.post(RUN, {"suite_id": s["id"], "scope_id": pkg}).status != 403]
+            self.assertTrue(own, "none of the suites can run without the switch")
+        for suite in own:
             with self.subTest(suite=suite["name"]):
                 everything = self.run_ok(suite_id=suite["id"], scope_id=pkg)
                 self.assertEqual((everything["suite_id"], everything["scope_id"]), (suite["id"], pkg))
@@ -169,8 +173,17 @@ class ValidationTests(RelatedCase):
     @needs(*ANY, api=5)
     def test_t_val_002_02_unknown_suite_and_scope(self):
         self.assert_error(self.post(RUN, {"suite_id": "nope", "scope_id": "nope"}), "SUITE_NOT_FOUND", details={"suite_id": "nope"})
-        self.assert_error(self.post(RUN, {"suite_id": self.suites()[0]["id"], "scope_id": "nope"}), "ELEMENT_NOT_FOUND",
-                          details={"id": "nope"})
+        own = next(s["id"] for s in self.suites() if s["id"] != declared_suite())
+        self.assert_error(self.post(RUN, {"suite_id": own, "scope_id": "nope"}), "ELEMENT_NOT_FOUND", details={"id": "nope"})
+
+    @needs(*ANY, api=5, off=MODEL_SUITES)
+    def test_t_val_002_05_a_suite_of_the_model_needs_the_switch(self):
+        """B5: it is listed, but its rules can hold scripts."""
+        if not declared_suite():
+            self.skipTest("needs a suite made by hand: set CAMEO_CONFORMANCE_SUITE_ID (see README)")
+        self.assertIn(declared_suite(), [s["id"] for s in self.suites()])
+        for scope in ({}, {"scope_id": "nope"}):
+            self.assert_error(self.post(RUN, {"suite_id": declared_suite(), **scope}), "SWITCHED_OFF", details={"switch": MODEL_SUITES})
 
     @needs(api=5)
     def test_t_val_002_03_invalid_requests(self):

@@ -108,9 +108,10 @@ project, and remove the variable afterwards so a later run in the same window ca
 real one.
 
 From version 3 on, saving the project and storing text that Cameo might run are off until you start Cameo with
-`-Dcameo.mcp.allow.save_project=true` or `-Dcameo.mcp.allow.runnable_text=true` (contract G-025). Say what is on in
+`-Dcameo.mcp.allow.save_project=true` or `-Dcameo.mcp.allow.runnable_text=true` (contract G-025). From version 5 on there
+is a third, `-Dcameo.mcp.allow.model_suites=true`, for running validation suites that are not Cameo's own. Say what is on in
 `$env:CAMEO_CONFORMANCE_SWITCHES`, for example `"save_project,runnable_text"`; if you do not set it, the suite
-expects both to be off, checks that they are, and skips the tests that need them. T-PRJ-002-02 needs `save_project`. The
+expects them to be off, checks that they are, and skips the tests that need them. T-PRJ-002-02 needs `save_project`. The
 fake plugin has `--switch-on NAME` for this.
 
 Three of the G-019 tests (`test_glb_002.py`) check that nobody can write to a validation suite. The bridge

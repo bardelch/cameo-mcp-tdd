@@ -174,7 +174,7 @@ final class Requests {
         return limit;
     }
 
-    private static String cursor(Map<?, ?> map) {
+    static String cursor(Map<?, ?> map) {
         Object cursor = map.get("cursor");
         if (cursor != null && !(cursor instanceof String)) {
             throw ApiError.invalid("cursor", "wrong_type");

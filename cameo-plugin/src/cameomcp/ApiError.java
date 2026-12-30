@@ -84,6 +84,10 @@ final class ApiError extends RuntimeException {
                 Json.object("element_id", elementId));
     }
 
+    static ApiError suiteNotFound(String id) {
+        return new ApiError(404, "SUITE_NOT_FOUND", "No validation suite has this ID", Json.object("suite_id", id));
+    }
+
     static ApiError presentationNotFound(String id) {
         return new ApiError(404, "PRESENTATION_NOT_FOUND", "This is not on the diagram", Json.object("presentation_id", id));
     }

@@ -20,7 +20,7 @@ from urllib.parse import unquote, urlparse
 from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_3, API_VERSION_5, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT, REQUEST_ARRIVES_S, REQUESTS_MAX,
                                 MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
-                                SUPPORTED_TYPES, SWITCHES, SYSML_TYPES, names_project)
+                                SUPPORTED_TYPES, SWITCHES, SWITCHES_BY_API, SYSML_TYPES, names_project)
 
 from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
                      _optional_string, _required_string, _take_project_id, _unmodeled)
@@ -191,7 +191,8 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin):
         if self.api_version >= API_VERSION_2:
             data.update(relationship_types=list(RELATIONSHIP_TYPES_BY_API[self.api_version]), diagram_types=list(DIAGRAM_TYPES))
         if self.api_version >= API_VERSION_3:
-            data["switches"] = {name: name in self.switches and "says_nothing_is_on" not in self.faults for name in SWITCHES}
+            data["switches"] = {name: name in self.switches and "says_nothing_is_on" not in self.faults
+                                for name in SWITCHES_BY_API[self.api_version]}
         return _ok(data)
 
     # -- CL-PRJ-001

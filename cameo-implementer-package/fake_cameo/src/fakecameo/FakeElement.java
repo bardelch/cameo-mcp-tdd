@@ -176,6 +176,10 @@ final class FakeElement implements InvocationHandler {
                 }
                 case "getOwnedLiteral":
                     return selves(children.stream().filter(c -> c.kind.equals("EnumerationLiteral")).toList());
+                case "getClient":
+                    return Details.references(this, "source");
+                case "getSupplier":
+                    return Details.references(this, "target");
                 case "getSubject":
                     return Details.references(this, "subject");
                 case "getProfileApplication":
@@ -208,9 +212,9 @@ final class FakeElement implements InvocationHandler {
                 case "getSpecific":
                     return one("source");
                 case "getSource":
-                    return kind.equals("Transition") ? one("source") : selves(linked("source"));
+                    return List.of(World.EDGES).contains(kind) ? one("source") : selves(linked("source"));
                 case "getTarget":
-                    return kind.equals("Transition") ? one("target") : selves(linked("target"));
+                    return List.of(World.EDGES).contains(kind) ? one("target") : selves(linked("target"));
                 case "getGeneralization":
                     return pointing("source", "Generalization");
                 case "get_generalizationOfGeneral":

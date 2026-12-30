@@ -12,7 +12,7 @@ from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 from urllib.parse import unquote
 
 from contract_constants import (DIAGRAM_TYPES, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V5,
-                                SUPPORTED_TYPES, SWITCHES)
+                                SUPPORTED_TYPES, SWITCHES_BY_API)
 
 
 class Seen(NamedTuple):
@@ -86,7 +86,7 @@ class StubPlugin:
         if api >= 2:
             self.capabilities.update(relationship_types=list(RELATIONSHIP_TYPES_BY_API[api]), diagram_types=list(DIAGRAM_TYPES))
         if api >= 3:
-            self.capabilities["switches"] = {name: False for name in SWITCHES}
+            self.capabilities["switches"] = {name: False for name in SWITCHES_BY_API[api]}
         # template -> callable(Seen) -> (status, json-able or bytes, content_type)
         self.overrides: Dict[str, Callable[[Seen], Tuple[int, Any, str]]] = {}
         self.delays: Dict[str, float] = {}

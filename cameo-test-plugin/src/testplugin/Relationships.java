@@ -2,6 +2,9 @@ package testplugin;
 
 import com.nomagic.magicdraw.core.Project;
 import com.nomagic.magicdraw.openapi.uml.ModelElementsManager;
+import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
+import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
+import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
@@ -24,7 +27,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** CL-REL-001 and CL-REL-002. */
+/** CL-REL-001 and CL-REL-002; the types of version 5 are in Tracing. */
 final class Relationships {
     private static final Map<String, List<String>> ENDS = Map.of(
             "Generalization", List.of("Class", "Block", "Interface", "InterfaceBlock", "ConstraintBlock", "DataType", "ValueType",
@@ -43,12 +46,16 @@ final class Relationships {
         String partName = composition ? request.text("part_name", true) : null;
         Project project = request.project();
         boolean transition = type.equals("Transition") && TestPlugin.API >= 3;
-        if (!ENDS.containsKey(type) && !transition) {
+        boolean traced = TestPlugin.API >= 5 && (Tracing.TRACES.contains(type) || Tracing.FLOWS.contains(type));
+        if (!ENDS.containsKey(type) && !transition && !traced) {
             throw new ApiError(400, "UNSUPPORTED_TYPE", "type", type);
         }
         Element source = Elements.mustFind(project, sourceId);
         Element target = Elements.mustFind(project, targetId);
         Elements.refuseProtected(source);
+        if (traced) {
+            return relationship(Tracing.create(project, type, source, target));
+        }
         if (transition) {
             return relationship(Editing.createTransition(project, source, target));
         }
@@ -133,12 +140,17 @@ final class Relationships {
         Element source;
         Element target;
         Property part = null;
+        String type = null;
         if (e instanceof Generalization) {
             source = ((Generalization) e).getSpecific();
             target = ((Generalization) e).getGeneral();
         } else if (e instanceof Transition && TestPlugin.API >= 3) {
             source = ((Transition) e).getSource();
             target = ((Transition) e).getTarget();
+        } else if (TestPlugin.API >= 5 && (e instanceof Abstraction || e instanceof ActivityEdge) && Tracing.typeOf(e) != null) {
+            type = Tracing.typeOf(e);
+            source = Tracing.end(e, true);
+            target = Tracing.end(e, false);
         } else if (e instanceof Association && ((Association) e).getMemberEnd().size() == 2) {
             List<Property> ends = ((Association) e).getMemberEnd();
             List<Property> composite = ends.stream().filter(Property::isComposite).toList();
@@ -156,7 +168,7 @@ final class Relationships {
         }
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("id", e.getID());
-        data.put("type", e instanceof Transition ? "Transition" : part == null ? "Generalization" : "Composition");
+        data.put("type", type != null ? type : e instanceof Transition ? "Transition" : part == null ? "Generalization" : "Composition");
         data.put("name", Elements.nameOf(e));
         data.put("parent_id", e.getOwner().getID());
         data.put("source_id", source.getID());
@@ -187,6 +199,11 @@ final class Relationships {
             Set<Transition> joined = new java.util.LinkedHashSet<>(((Vertex) element).getIncoming());
             joined.addAll(((Vertex) element).getOutgoing());
             joined.forEach(t -> hits.add(relationship(t)));
+        }
+        if (element instanceof ActivityNode) {
+            List<ActivityEdge> joined = new ArrayList<>(((ActivityNode) element).getIncoming());
+            joined.addAll(((ActivityNode) element).getOutgoing());
+            joined.forEach(flow -> hits.add(relationship(flow)));
         }
         hits.removeIf(Objects::isNull);
         hits.removeIf(r -> type != null && !type.equals(r.get("type"))

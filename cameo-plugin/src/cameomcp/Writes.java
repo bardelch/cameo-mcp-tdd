@@ -5,6 +5,9 @@ import com.nomagic.magicdraw.openapi.uml.ModelElementsManager;
 import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
 import com.nomagic.magicdraw.openapi.uml.SessionManager;
 import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
+import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
+import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
+import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
@@ -128,12 +131,19 @@ final class Writes {
         Element source = found(model, request.sourceId());
         Element target = found(model, request.targetId());
         model.requireUnprotected(source);
+        Stereotype kind = Relations.TRACES.contains(type) ? model.sysmlStereotype(type) : null;
+        if (kind == null && Relations.TRACES.contains(type)) {
+            throw ApiError.profileMissing(type);
+        }
         Relations.requireEnds(model, type, source, target);
         if (!source.isEditable()) {                       // the target need not be (CL-REL-001 B9)
             throw ApiError.readOnly(request.sourceId());
         }
         if (type.equals(Relations.TRANSITION) && !source.getOwner().isEditable()) {
             throw ApiError.readOnly(source.getOwner().getID());
+        }
+        if ((kind != null || Relations.FLOWS.contains(type)) && !Relations.home(type, source).isEditable()) {
+            throw ApiError.readOnly(Relations.home(type, source).getID());
         }
         openSession(model, "MCP create " + type);
         boolean closed = false;
@@ -150,6 +160,18 @@ final class Writes {
                 made = transition;
                 id = made.getID();
                 Relations.addTransition(transition, (Vertex) source, (Vertex) target);
+            } else if (kind != null) {
+                Abstraction trace = model.project.getElementsFactory().createAbstractionInstance();
+                made = trace;
+                id = made.getID();
+                Relations.addTrace(trace, kind, (NamedElement) source, (NamedElement) target);
+            } else if (Relations.FLOWS.contains(type)) {
+                ActivityEdge flow = type.equals("ControlFlow")
+                        ? model.project.getElementsFactory().createControlFlowInstance()
+                        : model.project.getElementsFactory().createObjectFlowInstance();
+                made = flow;
+                id = made.getID();
+                Relations.addFlow(flow, (ActivityNode) source, (ActivityNode) target);
             } else {
                 Association association = model.project.getElementsFactory().createAssociationInstance();
                 made = association;

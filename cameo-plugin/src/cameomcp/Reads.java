@@ -165,6 +165,10 @@ final class Reads {
                 Arrays.asList("diagrams", asked.type()), asked.limit(), asked.cursor()));
     }
 
+    Map<String, Object> suites(Validation.Query asked) {
+        return retrying(() -> page(Validation.list(Model.open()), List.of("suites"), asked.limit(), asked.cursor()));
+    }
+
     Map<String, Object> diagram(String id) {
         return retrying(() -> Drawing.open(Model.open(), id).contents());
     }

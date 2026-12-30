@@ -4,7 +4,7 @@ T-HSK-002-05 (the Python server refuses non-status tools when a route is missing
 layer-C test of the Python MCP server and is not part of this black-box suite.
 """
 from contract_constants import (CAPABILITIES_FIELDS_BY_API, DIAGRAM_TYPES, MIN_CLIENT_API_VERSION,
-                                RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, SUPPORTED_TYPES, SWITCHES)
+                                RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, SUPPORTED_TYPES, SWITCHES_BY_API)
 
 from .base import ConformanceCase, declared_api, declared_switches, needs
 
@@ -67,4 +67,4 @@ class CapabilitiesTests(ConformanceCase):
 
     @needs(api=3)
     def test_t_hsk_002_07_switches_say_what_is_on(self):
-        self.assertEqual(self.capabilities()["switches"], {name: name in declared_switches() for name in SWITCHES})
+        self.assertEqual(self.capabilities()["switches"], {name: name in declared_switches() for name in SWITCHES_BY_API[declared_api()]})

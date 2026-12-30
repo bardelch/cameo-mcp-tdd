@@ -797,6 +797,23 @@ sm.createSession(project, "probe"); def pkg = add("Package", "__probe_dgm025_big
     if (last != null) { generalize(b, last); pem.createPathElement(b.getGeneralization().iterator().next(), v, lastShape) }; last = b; lastShape = v } }
 sm.closeSession(project); out.made = pkg.getOwnedElement().size()"""),),
            observe=(("layout-239", _layout(120)), ("layout-499", _layout(250)))),
+    _probe("P-VAL-006", ("CL-VAL-001", "CL-VAL-002"),
+           "Every suite that comes with Cameo lies in a project that isStandardSystemProfile calls standard, and a suite in the open model "
+           "does not, so the bridge can tell them apart (contract D-093). getStereotypedElements finds the same suites as the "
+           "deprecated getExtendedElements. Runs no suite.", r"""
+def utilities = com.nomagic.magicdraw.core.ProjectUtilities; def pkg = find("__probe_val006__")
+def standard = { Object e -> read { def p = utilities.getProject(e); p == null ? "no project" : [utilities.isStandardSystemProfile(p), p.getName()] } }
+def kinds = helper.getAllStereotypes(project).findAll { path(it) == "UML Standard Profile::Validation Profile::validationSuite" }
+for (int i = 0; i < 5; i++) { helper.getAllStereotypes(project).each { s -> if (!kinds.any { it.is(s) } && s.getGeneral().any { g -> kinds.any { it.is(g) } }) { kinds << s } } }
+out.kinds = kinds.collect { path(it) }.sort(); def suites = kinds.collectMany { helper.getStereotypedElements(it) }
+out.suites = suites.collect { [path(it), standard(it), read { utilities.isElementInAttachedProject(it) }] }.sort { it[0] }
+out.sameAsBefore = read { kinds.collectMany { helper.getExtendedElements(it) }.collect { it.getID() }.toSet() == suites.collect { it.getID() }.toSet() }
+out.ours = [found: suites.any { it.is(pkg) }, standard: standard(pkg), root: standard(primaryModel)]
+def fatal = read { com.nomagic.magicdraw.annotation.Annotation.getSeverityLevel(project, "fatal") }; out.sysml = read { standard(helper.getStereotype(project, "Block", "SysML")) }
+out.fatal = fatal instanceof String || fatal == null ? fatal : fatal.getName()""", sysml=False,
+           setup=(("suite", r"""
+def kind = helper.getStereotype(project, "validationSuite"); if (kind == null) { out.setup = "no such stereotype"; return __json(out) }
+sm.createSession(project, "probe"); def pkg = add("Package", "__probe_val006__", primaryModel); helper.addStereotype(pkg, kind); sm.closeSession(project)"""),)),
     # ---- the user interface, without needing the user ----
     _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
            "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "

@@ -40,13 +40,15 @@ class FakePassesConformance(unittest.TestCase):
     def test_everything_switched_off_passes(self):
         for scenario in SCENARIOS:
             with self.subTest(scenario=scenario):
-                result = run_suite(scenario, api=3, file_path="C:/work/demo.mdzip", switches=())
-                self.assertTrue(result.wasSuccessful(), describe(result))
+                for api in (3, 5):
+                    result = run_suite(scenario, api=api, file_path="C:/work/demo.mdzip", switches=())
+                    self.assertTrue(result.wasSuccessful(), describe(result))
 
     def test_every_conformance_test_runs_in_at_least_one_scenario(self):
         everything = {t.id() for t in flatten(discover())}
         ran = set(run_suite("uml-project", api=5, file_path="C:/work/demo.mdzip").passed)
         ran |= set(run_suite("uml-project", api=3, only="t_glb_004", switches=()).passed)
+        ran |= set(run_suite("uml-project", api=5, only="t_val_002_05", switches=()).passed)
         for scenario in SCENARIOS:
             ran |= set(run_suite(scenario, api=5).passed)
         missing = everything - ran

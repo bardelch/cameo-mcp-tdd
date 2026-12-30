@@ -140,9 +140,12 @@ class RelationshipTests(PluginCase):
                 self.assertEqual((found["type"], found["source_id"], found["target_id"]), (type_, element(source), element(target)))
                 self.assertEqual(found["part_property_id"], part and element(part))
         self.assertEqual([r["name"] for r in self.query(element("Far"), direction="out")], ["part first"])
-        for name in ("Engine", "Need", "read", "System"):
+        for name in ("Engine", "Need", "System"):
             with self.subTest(nothing_for=name):
                 self.assertEqual(self.query(element(name)), [])
+        # A flow counts from version 5 on (CL-REL-004).
+        self.assertEqual([(r["type"], r["source_id"], r["target_id"]) for r in self.query(element("read"))],
+                         [("ControlFlow", element("read"), element("write"))] if declared_api() >= 5 else [])
         # A Transition counts from version 3 on (CL-STM-001).
         self.assertEqual([(r["type"], r["source_id"], r["target_id"]) for r in self.query(element("Off"))],
                          [("Transition", element("Off"), element("On"))] if declared_api() >= 3 else [])

@@ -38,6 +38,7 @@ public final class TestPlugin extends Plugin {
     private static final String[][] ROUTES_4 = {{"GET", "/api/v1/ui"}, {"POST", "/api/v1/diagrams/{id}/image"},
         {"POST", "/api/v1/diagrams/{id}/shapes/move"}, {"POST", "/api/v1/diagrams/{id}/paths/route"}, {"POST", "/api/v1/diagrams/{id}/remove"},
         {"POST", "/api/v1/diagrams/{id}/layout"}, {"POST", "/api/v1/diagrams/{id}/display"}, {"POST", "/api/v1/diagrams/{id}/display/query"}};
+    private static final String[][] ROUTES_5 = {{"POST", "/api/v1/validation/suites/query"}, {"POST", "/api/v1/validation/run"}};
     private final Elements elements = new Elements();
     private final Relationships relationships = new Relationships();
     private final Diagrams diagrams = new Diagrams();
@@ -272,6 +273,10 @@ public final class TestPlugin extends Plugin {
                 return diagrams.addShape(segments[4], body);
             case "/api/v1/diagrams/{id}/paths":
                 return diagrams.addPath(segments[4], body);
+            case "/api/v1/validation/suites/query":
+                return new Checking(editing).suites(body);
+            case "/api/v1/validation/run":
+                return new Checking(editing).run(body);
             case "/api/v1/elements/query":
                 return read(() -> elements.query(body));
             case "/api/v1/elements/{id}":
@@ -291,6 +296,9 @@ public final class TestPlugin extends Plugin {
         }
         if (API >= 4) {
             routes.addAll(Arrays.asList(ROUTES_4));
+        }
+        if (API >= 5) {
+            routes.addAll(Arrays.asList(ROUTES_5));
         }
         return routes;
     }
@@ -351,7 +359,8 @@ public final class TestPlugin extends Plugin {
         data.put("routes", routes);
         data.put("element_types", Arrays.asList(Elements.TYPES));
         if (API >= 2) {
-            data.put("relationship_types", API >= 3 ? List.of("Generalization", "Composition", "Transition") : List.of("Generalization", "Composition"));
+            data.put("relationship_types", API >= 5 ? List.of("Generalization", "Composition", "Transition", "Satisfy", "Verify", "DeriveReqt",
+                    "Refine", "Trace", "Allocate", "ControlFlow", "ObjectFlow") : API >= 3 ? List.of("Generalization", "Composition", "Transition") : List.of("Generalization", "Composition"));
             data.put("diagram_types", List.of("BDD"));
         }
         if (API >= 3) {

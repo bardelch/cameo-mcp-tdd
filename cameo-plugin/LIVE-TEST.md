@@ -88,7 +88,7 @@ You can skip elements or stop at any point. The blocks, the requirement and the 
 With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-REL-010 (deletes nobody has tried), P-REL-011 (new
 compositions), P-DGM-024 (reading diagrams on another thread), P-SPC-002 (undoing
 changed details), P-DGM-025 (automatic layout with a selection, other
-kinds of diagram, and large diagrams) and P-ENV-002 (the names of Cameo's classes). Say no to P-PRJ-002, unless the project may be saved.
+kinds of diagram, and large diagrams), P-VAL-006 (which validation suites are Cameo's own) and P-ENV-002 (the names of Cameo's classes). Say no to P-PRJ-002, unless the project may be saved.
 
 ## Afterwards
 

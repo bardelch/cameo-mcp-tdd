@@ -1,4 +1,11 @@
 package com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities;
 
 public interface ActivityEdge extends com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement {
+    com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode getSource();
+
+    void setSource(com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode value);
+
+    com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode getTarget();
+
+    void setTarget(com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode value);
 }

@@ -6,6 +6,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import fakecameo.Tags;
+import fakecameo.Validation;
 import fakecameo.World;
 import java.util.Collection;
 import java.util.List;
@@ -40,6 +41,11 @@ public final class StereotypesHelper {
     /** Those of every profile, used ones included. */
     public static Collection<Stereotype> getAllStereotypes(Project project) {
         return Tags.stereotypes(project);
+    }
+
+    /** Only those with this very stereotype, not with one that specializes it (P-VAL-003). */
+    public static List<Element> getStereotypedElements(Stereotype stereotype) {
+        return Validation.with(stereotype);
     }
 
     /** Looser than the bridge needs: it also takes a Block for an Activity (P-STR-001, P-STR-005). */

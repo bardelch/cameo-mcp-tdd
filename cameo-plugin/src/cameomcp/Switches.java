@@ -11,11 +11,13 @@ import java.util.Map;
 final class Switches {
     static final String SAVE_PROJECT = "save_project";
     static final String RUNNABLE_TEXT = "runnable_text";
+    static final String MODEL_SUITES = "model_suites";
 
     private final Map<String, Object> on = new LinkedHashMap<>();
 
     Switches() {
-        for (String name : List.of(SAVE_PROJECT, RUNNABLE_TEXT)) {
+        for (String name : Api.VERSION >= 5 ? List.of(SAVE_PROJECT, RUNNABLE_TEXT, MODEL_SUITES)
+                : List.of(SAVE_PROJECT, RUNNABLE_TEXT)) {
             on.put(name, "true".equals(System.getProperty("cameo.mcp.allow." + name)));
         }
     }

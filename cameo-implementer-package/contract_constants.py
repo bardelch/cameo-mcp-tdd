@@ -187,7 +187,8 @@ ROUTES_BY_API = {1: ROUTES_V1, 2: ROUTES_V2, 3: ROUTES_V3}
 CAPABILITIES_FIELDS_BY_API = {1: CAPABILITIES_FIELDS, 2: CAPABILITIES_FIELDS_V2, 3: CAPABILITIES_FIELDS_V2 + ("switches",)}
 RELATIONSHIP_TYPES_BY_API = {2: RELATIONSHIP_TYPES, 3: RELATIONSHIP_TYPES + ("Transition",)}
 # G-025: what is off until whoever starts Cameo switches it on, with the system property SWITCH_PROPERTY + name = "true".
-SAVE_PROJECT, RUNNABLE_TEXT = SWITCHES = ("save_project", "runnable_text")
+SAVE_PROJECT, RUNNABLE_TEXT, MODEL_SUITES = SWITCHES = ("save_project", "runnable_text", "model_suites")
+SWITCHES_BY_API = {3: SWITCHES[:2], 4: SWITCHES[:2], 5: SWITCHES}
 SWITCH_PROPERTY = "cameo.mcp.allow."
 # The only expression of a time trigger that needs no switch: "after 5 s", "at 12:30", "2 min".
 PLAIN_TIME_RE = r"(?:(?:after|at) +)?[0-9][0-9.:-]*(?: *[A-Za-z]{1,12})?"

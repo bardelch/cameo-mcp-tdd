@@ -8,7 +8,7 @@ from fake_plugin.phase3 import PHASE3_FAULTS
 from fake_plugin.phase4 import PHASE4_FAULTS
 from fake_plugin.phase5 import PHASE5_FAULTS
 
-from .helpers import run_suite
+from .helpers import SWITCHES, run_suite
 
 
 class ConformanceHasTeeth(unittest.TestCase):
@@ -233,6 +233,7 @@ class ConformanceHasTeeth(unittest.TestCase):
         "flow_across_activities": ("uml-project", "t_rel_004_02"),
         "validation_ignores_severity": ("uml-project", "t_val_002_01"),
         "validation_ignores_scope": ("uml-project", "t_val_002_01"),
+        "runs_any_suite": ("uml-project", "t_val_002_05"),
         "validation_count_is_page": ("uml-project", "t_val_002_01"),
         "hide_related_elsewhere": ("uml-project", "t_rel_004_03"),
     }
@@ -241,7 +242,7 @@ class ConformanceHasTeeth(unittest.TestCase):
         self.assertEqual(set(self.PHASE5), set(PHASE5_FAULTS))
         for fault, (scenario, test) in self.PHASE5.items():
             with self.subTest(fault=fault):
-                self.assert_detected(fault, scenario, test, api=5)
+                self.assert_detected(fault, scenario, test, api=5, switches=() if fault == "runs_any_suite" else SWITCHES)
 
     @unittest.skipIf(non_loopback_ip() is None, "no non-loopback interface in this environment")
     def test_binding_all_interfaces_is_caught(self):

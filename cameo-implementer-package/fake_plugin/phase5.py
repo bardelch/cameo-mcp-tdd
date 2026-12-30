@@ -7,14 +7,14 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Set, Tuple
 
-from contract_constants import (FLOW_TYPES, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX, RELATED_ENDS, RELATED_NAME, SEVERITIES,
+from contract_constants import (FLOW_TYPES, MODEL_SUITES, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX, RELATED_ENDS, RELATED_NAME, SEVERITIES,
                                 SUITE_QUERY_FIELDS, TRACE_METACLASS, VALIDATION_REQUEST_FIELDS)
 
 from .common import ApiError, _check_paging, _integer, _invalid, _json_object, _ok, _optional_string, _required_string
 
 PHASE5_FAULTS = (
     "trace_backwards", "trace_without_profile", "trace_any_ends", "derive_cycle", "unnamed_trace", "flow_across_activities",
-    "validation_ignores_severity", "validation_ignores_scope", "validation_count_is_page",
+    "validation_ignores_severity", "validation_ignores_scope", "validation_count_is_page", "runs_any_suite",
     "hide_related_elsewhere",
 )
 Reply = Tuple[int, Dict[str, Any]]
@@ -113,6 +113,8 @@ class Phase5Mixin:
             self._require_project()
             if body["suite_id"] not in {s["id"] for s in self._suites()}:
                 raise ApiError("SUITE_NOT_FOUND", "no such suite", {"suite_id": body["suite_id"]})
+            if body["suite_id"] == self.suite_id and "runs_any_suite" not in self.faults:              # B5
+                self._require_switch(MODEL_SUITES)
             scope_id = body.get("scope_id", self.root_id)
             self._find(scope_id)
             found = self._native_findings(self._subtree(self.root_id if "validation_ignores_scope" in self.faults else scope_id))

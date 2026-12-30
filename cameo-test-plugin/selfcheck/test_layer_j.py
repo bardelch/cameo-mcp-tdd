@@ -142,12 +142,38 @@ FAULTS_4 = {
     "gui_waits_as_for_a_write": GUI + "test_t_gui_001_04_it_gives_up_before_the_client_does",
 }
 
+TRC, VAL = "test_val_001.TraceTests.", "test_val_001.ValidationTests."
+FAULTS_5 = {
+    "trc_owner_is_the_root": TRC + "test_t_rel_003_06_what_a_trace_is_in_the_model",
+    "trc_two_sessions": TRC + "test_t_rel_003_06_what_a_trace_is_in_the_model",
+    "trc_backwards": TRC + "test_t_rel_003_06_what_a_trace_is_in_the_model",
+    "failure_leaves_session_open": TRC + "test_t_rel_003_07_a_failure_leaves_nothing",
+    "trc_finds_only_near_circles": TRC + "test_t_rel_003_08_refused_before_any_session",
+    "trc_ignores_read_only": TRC + "test_t_rel_003_08_refused_before_any_session",
+    "trc_any_abstraction": TRC + "test_t_rel_003_09_traces_that_somebody_drew",
+    "trc_takes_the_first_client": TRC + "test_t_rel_003_09_traces_that_somebody_drew",
+    "flw_owned_beside_the_source": TRC + "test_t_rel_004_04_what_a_flow_is_in_the_model",
+    "flw_backwards": TRC + "test_t_rel_004_04_what_a_flow_is_in_the_model",
+    "val_only_plain_suites": VAL + "test_t_val_001_02_every_suite_is_listed",
+    "val_only_direct_kinds": VAL + "test_t_val_001_02_every_suite_is_listed",
+    "val_lists_in_a_turn": VAL + "test_t_val_001_02_every_suite_is_listed",
+    "val_in_a_session": VAL + "test_t_val_002_06_a_run_is_a_read",
+    "val_offers_the_settings": VAL + "test_t_val_002_06_a_run_is_a_read",
+    "val_keeps_ignored": VAL + "test_t_val_002_07_ignored_ones_and_ones_about_nothing",
+    "val_drops_findings_about_nothing": VAL + "test_t_val_002_07_ignored_ones_and_ones_about_nothing",
+    "val_runs_any_suite": VAL + "test_t_val_002_08_scripts_of_others_run_only_with_the_switch",
+    "val_trusts_used_projects": VAL + "test_t_val_002_08_scripts_of_others_run_only_with_the_switch",
+    "val_trusts_known_stereotypes": VAL + "test_t_val_002_08_scripts_of_others_run_only_with_the_switch",
+    "val_checks_after_running": VAL + "test_t_val_002_08_scripts_of_others_run_only_with_the_switch",
+    "val_waits_longer": VAL + "test_t_val_002_09_a_run_that_overruns",
+}
+
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_p_suite"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
@@ -168,8 +194,14 @@ class LayerJTests(unittest.TestCase):
         self.assertEqual(result.skipped, [])
         self.assertEqual(len(result.passed), 20 + 4)
 
+    def test_the_test_plugin_passes_the_tests_of_version_5(self):
+        result = run_layer_j("test_val_001", "test_p_suite", api=5)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 10 + 4)
+
     def test_every_mistake_is_caught(self):
-        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()]:
+        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()]:
             with self.subTest(fault=fault, api=api):
                 result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")

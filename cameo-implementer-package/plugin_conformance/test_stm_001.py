@@ -1,4 +1,7 @@
 """CL-STM-001, CL-STM-002, CL-PRJ-002 and G-025 in the fake Cameo (Phase 3, api_version 3): what the black-box suite cannot see."""
+from conformance.base import declared_api
+from contract_constants import SWITCHES_BY_API
+
 from .base import SWITCHED_ON
 from .test_spc_001 import EditingCase
 
@@ -125,8 +128,8 @@ class SwitchTests(MachineCase):
             with self.subTest(value=value):
                 self.launch(jvm_args=[arg.replace("true", value) for arg in SWITCHED_ON])
                 got = self.assert_ok(self.get("/api/v1/capabilities"))["switches"]
-                self.assertEqual(got, {"save_project": False, "runnable_text": False})
-        for i, name in enumerate(("save_project", "runnable_text")):
+                self.assertEqual(got, dict.fromkeys(SWITCHES_BY_API[declared_api()], False))
+        for i, name in enumerate(SWITCHES_BY_API[declared_api()]):
             with self.subTest(only=name):
                 self.launch(jvm_args=[SWITCHED_ON[i]])
                 got = self.assert_ok(self.get("/api/v1/capabilities"))["switches"]

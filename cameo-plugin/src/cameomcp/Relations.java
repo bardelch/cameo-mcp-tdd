@@ -2,14 +2,22 @@ package cameomcp;
 
 import com.nomagic.magicdraw.openapi.uml.ModelElementsManager;
 import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
+import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
+import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
+import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow;
+import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity;
+import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
+import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
@@ -35,10 +43,122 @@ final class Relations {
                     "ValueType", "Signal", "UseCase", "Actor", "Component"),
             COMPOSITION, Set.of("Class", "Block"));
 
+    /** CL-REL-003 and CL-REL-004, from api_version 5 on. */
+    static final List<String> TRACES = List.of("Satisfy", "Verify", "DeriveReqt", "Refine", "Trace", "Allocate");
+    static final List<String> FLOWS = List.of("ControlFlow", "ObjectFlow");
+    private static final Set<String> STEPS = Set.of("CallBehaviorAction", "OpaqueAction", "DecisionNode", "MergeNode",
+            "ForkNode", "JoinNode");
+    private static final Set<String> CONTROL = Set.of("DecisionNode", "MergeNode", "ForkNode", "JoinNode");
+    private static final Set<String> FINAL = Set.of("ActivityFinalNode", "FlowFinalNode");
+
     private Relations() {
     }
 
+    private static boolean canTrace(String type, String source, String target) {
+        boolean fromRequirement = source.equals("Requirement");
+        boolean toRequirement = target.equals("Requirement");
+        return isTraceable(source) && isTraceable(target) && switch (type) {
+            case "Satisfy", "Verify" -> !fromRequirement && toRequirement;
+            case "DeriveReqt" -> fromRequirement && toRequirement;
+            case "Refine" -> toRequirement;
+            case "Allocate" -> !fromRequirement && !toRequirement;
+            default -> true;
+        };
+    }
+
+    private static boolean isTraceable(String type) {
+        return Api.ELEMENT_TYPES.contains(type) && !type.equals("Comment");
+    }
+
+    private static boolean canFlow(String type, String source, String target) {
+        return type.equals("ControlFlow")
+                ? (STEPS.contains(source) || source.equals("InitialNode")) && (STEPS.contains(target) || FINAL.contains(target))
+                : (CONTROL.contains(source) || source.equals("OutputPin"))
+                        && (CONTROL.contains(target) || FINAL.contains(target) || target.equals("InputPin"));
+    }
+
+    /** The Activity that an action, node or pin belongs to, or null. */
+    private static Element activity(Element node) {
+        Element owner = node.getOwner();
+        while (owner != null && !(owner instanceof Activity)) {
+            owner = owner.getOwner();
+        }
+        return owner;
+    }
+
+    /** Would the requirement end up derived from itself? */
+    private static boolean derivesFrom(Element start, Element wanted) {
+        Set<Element> seen = new HashSet<>();
+        List<Element> open = new ArrayList<>(List.of(start));
+        while (!open.isEmpty()) {
+            Element next = open.remove(open.size() - 1);
+            if (next.equals(wanted)) {
+                return true;
+            }
+            if (!seen.add(next)) {
+                continue;
+            }
+            for (Element line : next.get_directedRelationshipOfSource()) {
+                if (line instanceof Abstraction derive && "DeriveReqt".equals(traceType(derive))) {
+                    open.addAll(derive.getSupplier());
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The first of the six SysML stereotypes that it has, or null. */
+    private static String traceType(Abstraction trace) {
+        List<String> applied = new ArrayList<>();
+        for (Stereotype stereotype : Model.stereotypes(trace)) {
+            if (Model.isSysml(stereotype)) {
+                applied.add(Model.name(stereotype));
+            }
+        }
+        return TRACES.stream().filter(applied::contains).findFirst().orElse(null);
+    }
+
+    /** What the new relationship will lie in; it must be editable. */
+    static Element home(String type, Element source) {
+        if (FLOWS.contains(type)) {
+            return activity(source);
+        }
+        Element home = source;
+        while (!(home instanceof Package)) {                      // Profile and Model are Packages too
+            home = home.getOwner();
+        }
+        return home;
+    }
+
+    private static String nameOf(Element source, Element target) {
+        return Model.name(source) + " to " + Model.name(target);
+    }
+
+    /** In an open session (CL-REL-003 B1). The stereotype goes on once it is in the model. */
+    static void addTrace(Abstraction made, Stereotype kind, NamedElement source, NamedElement target)
+            throws ReadOnlyElementException {
+        made.setName(nameOf(source, target));
+        made.getClient().add(source);
+        made.getSupplier().add(target);
+        ModelElementsManager.getInstance().addElement(made, home(Model.name(kind), source));
+        StereotypesHelper.addStereotype(made, kind);
+    }
+
+    /** In an open session (CL-REL-004 B1). */
+    static void addFlow(ActivityEdge made, ActivityNode source, ActivityNode target) throws ReadOnlyElementException {
+        made.setName(nameOf(source, target));
+        ModelElementsManager.getInstance().addElement(made, activity(source));
+        made.setSource(source);
+        made.setTarget(target);
+    }
+
     static List<String> types(int version) {
+        if (version >= 5) {
+            List<String> all = new ArrayList<>(List.of(GENERALIZATION, COMPOSITION, TRANSITION));
+            all.addAll(TRACES);
+            all.addAll(FLOWS);
+            return all;
+        }
         return version >= 3 ? List.of(GENERALIZATION, COMPOSITION, TRANSITION) : List.of(GENERALIZATION, COMPOSITION);
     }
 
@@ -54,6 +174,25 @@ final class Relations {
             }
             if (!(source.getOwner() instanceof Region region) || !region.equals(target.getOwner())) {
                 throw ApiError.invalidEndpoints(type, sourceType, targetType, "region");
+            }
+            return;
+        }
+        if (FLOWS.contains(type)) {
+            if (!canFlow(type, sourceType, targetType)) {
+                throw ApiError.invalidEndpoints(type, sourceType, targetType, "type");
+            }
+            if (activity(source) == null || !activity(source).equals(activity(target))) {
+                throw ApiError.invalidEndpoints(type, sourceType, targetType, "activity");
+            }
+            return;
+        }
+        if (TRACES.contains(type)) {
+            // When both are wrong, the type is what the reply names.
+            if (!canTrace(type, sourceType, targetType)) {
+                throw ApiError.invalidEndpoints(type, sourceType, targetType, "type");
+            }
+            if (source.equals(target) || type.equals("DeriveReqt") && derivesFrom(target, source)) {
+                throw ApiError.invalidEndpoints(type, sourceType, targetType, "cycle");
             }
             return;
         }
@@ -125,7 +264,7 @@ final class Relations {
         return name.substring(0, first).toLowerCase(Locale.ROOT) + name.substring(first);
     }
 
-    /** The relationship object, or null for anything that is not one of the three kinds (CL-REL-002 B2). */
+    /** The relationship object, or null for anything that is not one of the kinds this version knows (CL-REL-002 B2). */
     static Map<String, Object> describe(Model model, Element element) {
         String type;
         Element source;
@@ -139,6 +278,17 @@ final class Relations {
             type = TRANSITION;
             source = transition.getSource();
             target = transition.getTarget();
+        } else if (Api.VERSION >= 5 && element instanceof Abstraction trace) {
+            type = traceType(trace);
+            if (type == null || trace.getClient().size() != 1 || trace.getSupplier().size() != 1) {
+                return null;
+            }
+            source = trace.getClient().iterator().next();
+            target = trace.getSupplier().iterator().next();
+        } else if (Api.VERSION >= 5 && element instanceof ActivityEdge flow) {
+            type = element instanceof ControlFlow ? "ControlFlow" : "ObjectFlow";
+            source = flow.getSource();
+            target = flow.getTarget();
         } else if (element instanceof Association association && !model.isBookkeeping(association)) {
             List<Property> ends = new ArrayList<>(association.getMemberEnd());
             if (ends.size() != 2 || ends.get(0).isComposite() == ends.get(1).isComposite()) {
@@ -167,6 +317,10 @@ final class Relations {
         if (version >= 3 && element instanceof Vertex vertex) {    // not among the related ones (P-REL-006)
             joined.addAll(vertex.getIncoming());
             joined.addAll(vertex.getOutgoing());
+        }
+        if (version >= 5 && element instanceof ActivityNode node) {
+            joined.addAll(node.getIncoming());
+            joined.addAll(node.getOutgoing());
         }
         for (Element relationship : joined) {
             Map<String, Object> described = seen.add(relationship) ? describe(model, relationship) : null;

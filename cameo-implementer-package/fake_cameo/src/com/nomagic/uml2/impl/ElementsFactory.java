@@ -8,6 +8,18 @@ public class ElementsFactory {
         return World.create(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package.class);
     }
 
+    public com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction createAbstractionInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow createControlFlowInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ObjectFlow createObjectFlowInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ObjectFlow.class);
+    }
+
     public com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile createProfileInstance() {
         return World.create(com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile.class);
     }

@@ -89,6 +89,21 @@ public final class Main {
                 }
                 World.failDraw(command[1]);
                 break;
+            case "suites":                               // a used "House library" and a package "Company rules", each with a suite
+                SwingUtilities.invokeAndWait(Validation::plantSuites);
+                break;
+            case "ignore":                               // the user ignores what Cameo finds at this element
+                Validation.ignore(command[1]);
+                break;
+            case "nameless":                             // in this package a class and an attribute without a name, and an empty requirement
+                SwingUtilities.invokeAndWait(() -> Validation.plantNameless(command[1]));
+                break;
+            case "loose-finding":                        // the next validation also finds something without a rule or an element
+                Validation.looseFinding();
+                break;
+            case "traces":                               // a package "Traced" with Abstractions as a person can draw them
+                SwingUtilities.invokeAndWait(Validation::plantTraces);
+                break;
             case "fail-canvas":                          // the next layout is "false", route "elsewhere", picture "null" or "noisy"
                 if (!java.util.List.of("false", "elsewhere", "null", "noisy").contains(command[1])) {
                     throw new IllegalArgumentException("fail-canvas false, elsewhere, null or noisy");

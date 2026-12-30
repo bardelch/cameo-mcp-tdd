@@ -2,6 +2,16 @@
 
 Made from the fake's sources by `python -m tests.test_fake_api`; do not edit by hand."""
 FAKE_API = """\
+type com.nomagic.ci.persistence.IProject interface -
+type com.nomagic.magicdraw.annotation.Annotation class -
+constant DEBUG
+constant INFO
+constant WARNING
+constant ERROR
+constant FATAL
+method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.EnumerationLiteral getSeverityLevel(com.nomagic.magicdraw.core.Project,java.lang.String) -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.EnumerationLiteral getSeverity() -
+method java.lang.String getText() -
 type com.nomagic.magicdraw.commands.CommandHistory class -
 method void undo() -
 type com.nomagic.magicdraw.core.Application class -
@@ -23,6 +33,8 @@ method boolean isDirty() -
 method boolean isRemote() -
 type com.nomagic.magicdraw.core.ProjectUtilities class -
 method static boolean isElementInAttachedProject(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
+method static com.nomagic.ci.persistence.IProject getProject(org.eclipse.emf.ecore.EObject) -
+method static boolean isStandardSystemProfile(com.nomagic.ci.persistence.IProject) -
 type com.nomagic.magicdraw.core.project.ProjectDescriptor interface -
 type com.nomagic.magicdraw.core.project.ProjectDescriptorsFactory class -
 method static com.nomagic.magicdraw.core.project.ProjectDescriptor getDescriptorForProject(com.nomagic.magicdraw.core.Project) -
@@ -85,6 +97,7 @@ type com.nomagic.magicdraw.ui.browser.Node class javax.swing.tree.DefaultMutable
 method java.lang.Object getUserObject() -
 type com.nomagic.magicdraw.ui.browser.Tree class -
 type com.nomagic.magicdraw.uml.BaseElement interface -
+method java.lang.String getID() -
 type com.nomagic.magicdraw.uml.DiagramType class -
 method java.lang.String getType() -
 type com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement class com.nomagic.magicdraw.uml.symbols.PresentationElement
@@ -109,6 +122,23 @@ method com.nomagic.magicdraw.uml.symbols.PresentationElement getSupplier() -
 type com.nomagic.magicdraw.uml.symbols.shapes.DiagramFrameView class com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement
 type com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement class com.nomagic.magicdraw.uml.symbols.paths.PathConnector
 type com.nomagic.magicdraw.uml.symbols.shapes.TreeView class com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement
+type com.nomagic.magicdraw.validation.RuleViolationResult class -
+method com.nomagic.magicdraw.annotation.Annotation getAnnotation() -
+method com.nomagic.magicdraw.uml.BaseElement getElement() -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Constraint getRule() -
+method java.lang.String getErrorMessage() -
+method boolean isIgnored() -
+type com.nomagic.magicdraw.validation.ValidationHelper class -
+method static java.util.Collection<com.nomagic.magicdraw.validation.RuleViolationResult> validate(com.nomagic.magicdraw.validation.ValidationRunData,java.lang.String,com.nomagic.task.ProgressStatus) -
+type com.nomagic.magicdraw.validation.ValidationRunData class -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package> getSuites() -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.EnumerationLiteral getSeverity() -
+method boolean isExcludeReadOnly() -
+method void setAddElementsRecursively(boolean) -
+method boolean isAddElementsRecursively() -
+method void setEnableSettingsDialog(boolean) -
+method boolean isEnableSettingsDialog() -
+type com.nomagic.task.ProgressStatus interface -
 type com.nomagic.uml2.ext.jmi.helpers.CoreHelper class -
 method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getClientElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
 method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getSupplierElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
@@ -122,6 +152,7 @@ method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getProfile
 method static void addStereotype(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static java.util.List<com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype> getStereotypes(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
 method static java.util.Collection<com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype> getAllStereotypes(com.nomagic.magicdraw.core.Project) -
+method static java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getStereotypedElements(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static boolean canApplyStereotype(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class getMetaClassByName(com.nomagic.magicdraw.core.Project,java.lang.String) -
 method static java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class> getBaseClasses(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
@@ -137,6 +168,10 @@ type com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.InputPin interface co
 type com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OpaqueAction interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
 type com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OutputPin interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
 type com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
+method com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode getSource() -
+method void setSource(com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode) -
+method com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode getTarget() -
+method void setTarget(com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode) -
 type com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityFinalNode interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
 type com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow interface com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge
 type com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.InitialNode interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
@@ -156,6 +191,8 @@ type com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.MergeNod
 type com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdmodels.Model interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package
 type com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction interface com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Dependency
 type com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Dependency interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement> getClient() -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement> getSupplier() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdinterfaces.Interface interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind interface -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum class com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind
@@ -186,7 +223,7 @@ type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram interface com.nomag
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getSource() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getTarget() -
-type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element interface com.nomagic.magicdraw.uml.BaseElement
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element interface com.nomagic.magicdraw.uml.BaseElement,org.eclipse.emf.ecore.EObject
 method java.lang.String getID() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getOwner() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getOwnedElement() -
@@ -331,6 +368,9 @@ method java.util.Collection<com.nomagic.uml2.ext.magicdraw.statemachines.mdbehav
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition> getOutgoing() -
 type com.nomagic.uml2.impl.ElementsFactory class -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package createPackageInstance() -
+method com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction createAbstractionInstance() -
+method com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow createControlFlowInstance() -
+method com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ObjectFlow createObjectFlowInstance() -
 method com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile createProfileInstance() -
 method com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype createStereotypeInstance() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class createClassInstance() -
@@ -378,4 +418,6 @@ type org.eclipse.emf.common.util.EList interface java.util.List
 type org.eclipse.emf.ecore.EClass interface -
 method java.lang.String getName() -
 method org.eclipse.emf.common.util.EList<org.eclipse.emf.ecore.EClass> getEAllSuperTypes() -
+type org.eclipse.emf.ecore.EObject interface -
+method org.eclipse.emf.ecore.EClass eClass() -
 """
