@@ -122,6 +122,11 @@ final class Model {
         return children;
     }
 
+    /** Of a project that this one uses, such as Cameo's own profiles. */
+    static boolean isUsed(Element element) {
+        return ProjectUtilities.isElementInAttachedProject(element);
+    }
+
     /** Null for what cannot have a name, such as a Comment or a Generalization (CL-ELM-002 T2). */
     static String name(Element element) {
         if (element instanceof NamedElement named) {
@@ -197,7 +202,7 @@ final class Model {
     }
 
     boolean isReadOnly(Element element) {
-        return !element.isEditable() || ProjectUtilities.isElementInAttachedProject(element);
+        return !element.isEditable() || isUsed(element);
     }
 
     // G-019: stereotypes that can make Cameo run the text of an element.

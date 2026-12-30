@@ -169,11 +169,54 @@ FAULTS_5 = {
 }
 
 
+SRC, REL, PRP, CAT = ("test_release_02." + c + "Tests.test_t_" for c in ("Search", "Relationship", "Property", "Catalogue"))
+FAULTS_6 = {
+    "src_shows_used_projects": SRC + "elm_004_08_used_projects_stay_out",
+    "src_hides_a_used_root": SRC + "elm_004_08_used_projects_stay_out",
+    "src_never_stops": SRC + "elm_004_09_a_page_ends_after_20000_elements",
+    "src_opens_a_session": SRC + "elm_004_08_used_projects_stay_out",
+    "src_goes_on_outside": SRC + "elm_004_10_changes_between_two_pages",
+    "src_starts_again": SRC + "elm_004_10_changes_between_two_pages",
+    "asc_moves_the_far_end": REL + "rel_005_07_what_they_are_in_the_model",
+    "asc_keeps_the_far_end": REL + "rel_005_07_what_they_are_in_the_model",
+    "asc_two_sessions": REL + "rel_005_07_what_they_are_in_the_model",
+    "asc_goes_by_the_order": REL + "rel_005_08_associations_that_somebody_drew",
+    "asc_only_owned_ends_are_navigable": REL + "rel_005_08_associations_that_somebody_drew",
+    "asc_lists_extensions": REL + "rel_005_08_associations_that_somebody_drew",
+    "dep_takes_the_first_client": REL + "rel_005_08_associations_that_somebody_drew",
+    "asc_ignores_read_only": REL + "rel_005_09_what_must_be_editable",
+    "asc_forgets_the_package": REL + "rel_005_09_what_must_be_editable",
+    "asc_needs_an_editable_target": REL + "rel_005_09_what_must_be_editable",
+    "inc_owned_by_the_package": REL + "rel_006_03_use_cases_in_the_model",
+    "inc_finds_only_near_circles": REL + "rel_006_03_use_cases_in_the_model",
+    "grd_in_its_own_session": REL + "rel_007_02_a_guard_in_the_model",
+    "cnd_each_in_its_own_session": PRP + "spc_003_06_one_session_and_one_undo_step",
+    "failure_leaves_session_open": PRP + "spc_003_06_one_session_and_one_undo_step",
+    "cnd_takes_the_last": PRP + "spc_003_07_conditions_that_somebody_wrote",
+    "cnd_ignores_protection": PRP + "spc_003_07_conditions_that_somebody_wrote",
+    "cnd_ignores_read_only": PRP + "spc_003_07_conditions_that_somebody_wrote",
+    "dtl_shows_derived": PRP + "spc_004_03_what_the_details_leave_out",
+    "dtl_shows_ownership": PRP + "spc_004_03_what_the_details_leave_out",
+    "dtl_shows_ways_back": PRP + "spc_004_03_what_the_details_leave_out",
+    "dtl_shows_bookkeeping": PRP + "spc_004_03_what_the_details_leave_out",
+    "dtl_never_cuts": PRP + "spc_004_03_what_the_details_leave_out",
+    "dtl_cuts_in_silence": PRP + "spc_004_03_what_the_details_leave_out",
+    "dtl_fails_as_a_whole": PRP + "spc_004_03_what_the_details_leave_out",
+    "cat_protected_by_name": CAT + "str_003_05_stereotypes_of_the_users_own",
+    "cat_other_is_text": CAT + "str_003_05_stereotypes_of_the_users_own",
+    "cat_forgets_several": CAT + "str_003_05_stereotypes_of_the_users_own",
+    "cat_lists_computed_tags": CAT + "str_003_05_stereotypes_of_the_users_own",
+    "chk_opens_a_session": CAT + "str_004_03_a_check_opens_no_session",
+    "chk_reports_their_session": CAT + "str_004_03_a_check_opens_no_session",
+    "chk_always_says_yes": CAT + "str_004_03_a_check_opens_no_session",
+}
+
+
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_p_suite"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
@@ -200,8 +243,14 @@ class LayerJTests(unittest.TestCase):
         self.assertEqual(result.skipped, [])
         self.assertEqual(len(result.passed), 10 + 4)
 
+    def test_the_test_plugin_passes_the_tests_of_version_6(self):
+        result = run_layer_j("test_release_02", "test_p_suite", api=6)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 13 + 4)
+
     def test_every_mistake_is_caught(self):
-        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()]:
+        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()]:
             with self.subTest(fault=fault, api=api):
                 result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")

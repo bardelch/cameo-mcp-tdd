@@ -5,4 +5,7 @@ public interface Association extends Classifier, Relationship {
 
     /** The ends that the Association owns; the other ones are owned by the element at the far side. */
     java.util.List<Property> getOwnedEnd();
+
+    /** Those of its own ends that one can navigate to all the same. */
+    java.util.Collection<Property> getNavigableOwnedEnd();
 }

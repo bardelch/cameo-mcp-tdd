@@ -30,7 +30,7 @@ final class Tracing {
     private Tracing() {
     }
 
-    static Element create(Project project, String type, Element source, Element target) throws Exception {
+    static Element create(Project project, String type, Element source, Element target, String name, String guard) throws Exception {
         boolean flow = FLOWS.contains(type);
         Stereotype stereotype = flow ? null : Elements.sysml(project, type);
         if (!flow && stereotype == null) {
@@ -46,8 +46,8 @@ final class Tracing {
         if (!source.isEditable() && !Faults.on("trc_ignores_read_only")) {
             throw new ApiError(422, "ELEMENT_READ_ONLY", "id", source.getID());
         }
-        return Writes.run(project, () -> flow ? flow(project, type, (ActivityNode) source, (ActivityNode) target)
-                : trace(project, stereotype, (NamedElement) source, (NamedElement) target));
+        return Writes.run(project, () -> flow ? flow(project, type, (ActivityNode) source, (ActivityNode) target, name, guard)
+                : trace(project, stereotype, (NamedElement) source, (NamedElement) target, name));
     }
 
     private static boolean fits(String type, String from, String to) {
@@ -73,7 +73,7 @@ final class Tracing {
         }
     }
 
-    private static boolean known(String type) {
+    static boolean known(String type) {
         return Arrays.asList(Elements.TYPES).contains(type) && !type.equals("Comment");
     }
 
@@ -97,9 +97,9 @@ final class Tracing {
         return false;
     }
 
-    private static Element trace(Project project, Stereotype stereotype, NamedElement source, NamedElement target) throws Exception {
+    private static Element trace(Project project, Stereotype stereotype, NamedElement source, NamedElement target, String name) throws Exception {
         Abstraction made = project.getElementsFactory().createAbstractionInstance();
-        made.setName(source.getName() + " to " + target.getName());
+        made.setName(name != null ? name : source.getName() + " to " + target.getName());
         (Faults.on("trc_backwards") ? made.getSupplier() : made.getClient()).add(source);
         (Faults.on("trc_backwards") ? made.getClient() : made.getSupplier()).add(target);
         Element owner = Faults.on("trc_owner_is_the_root") ? project.getPrimaryModel() : source;
@@ -115,13 +115,19 @@ final class Tracing {
         return made;
     }
 
-    private static Element flow(Project project, String type, ActivityNode source, ActivityNode target) throws Exception {
+    private static Element flow(Project project, String type, ActivityNode source, ActivityNode target, String name, String guard) throws Exception {
         ActivityEdge made = type.equals("ControlFlow") ? project.getElementsFactory().createControlFlowInstance()
                 : project.getElementsFactory().createObjectFlowInstance();
-        made.setName(source.getName() + " to " + target.getName());
+        made.setName(name != null ? name : source.getName() + " to " + target.getName());
         ModelElementsManager.getInstance().addElement(made, Faults.on("flw_owned_beside_the_source") ? source.getOwner() : activityOf(source));
         made.setSource(Faults.on("flw_backwards") ? target : source);
         made.setTarget(Faults.on("flw_backwards") ? source : target);
+        if (guard != null) {
+            if (Faults.on("grd_in_its_own_session")) {
+                Linking.anotherSession(project);
+            }
+            Linking.guard(project, made, guard);
+        }
         return made;
     }
 

@@ -163,6 +163,18 @@ public final class Main {
             case "machine":                              // a package "Handmade" with a state machine and texts in it
                 SwingUtilities.invokeAndWait(World::plantMachine);
                 break;
+            case "uses":                                 // a package "Drawn by hand" with Associations, conditions and notes
+                SwingUtilities.invokeAndWait(World::plantUses);
+                break;
+            case "many":                                 // a package "Vast" with so many Classes
+                SwingUtilities.invokeAndWait(() -> World.plantMany(Integer.parseInt(command[1])));
+                break;
+            case "fail-feature":                         // from now on reading this feature through EMF throws
+                Features.fail(command[1]);
+                break;
+            case "lock":                                 // this one element can no longer be edited
+                World.lock(command[1]);
+                break;
             case "labels":                               // a package "Labelled" with a profile that has tags of every kind
                 SwingUtilities.invokeAndWait(World::plantLabels);
                 break;

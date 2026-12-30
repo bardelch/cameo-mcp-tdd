@@ -7,4 +7,7 @@ public interface EClass {
 
     /** Not the class itself. */
     EList<EClass> getEAllSuperTypes();
+
+    /** Also the inherited ones. */
+    EList<EStructuralFeature> getEAllStructuralFeatures();
 }

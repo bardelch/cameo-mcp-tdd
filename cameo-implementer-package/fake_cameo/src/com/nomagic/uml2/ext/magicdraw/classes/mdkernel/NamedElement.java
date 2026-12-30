@@ -6,4 +6,8 @@ public interface NamedElement extends Element {
     void setName(String name);
 
     String getQualifiedName();
+
+    VisibilityKind getVisibility();
+
+    void setVisibility(VisibilityKind value);
 }

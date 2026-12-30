@@ -200,7 +200,7 @@ final class Elements {
     }
 
     /** CL-ELM-002 B13: Cameo's own bookkeeping. */
-    private static boolean isBookkeeping(Element e) {
+    static boolean isBookkeeping(Element e) {
         if (Faults.on("lists_bookkeeping")) {
             return false;
         }
@@ -229,7 +229,7 @@ final class Elements {
         return out;
     }
 
-    private static List<String> stereotypes(Element e) {
+    static List<String> stereotypes(Element e) {
         List<String> names = new ArrayList<>();
         StereotypesHelper.getStereotypes(e).forEach(s -> names.add(s.getName()));
         names.sort(null);
@@ -281,12 +281,14 @@ final class Elements {
         hits.removeIf(e -> type != null && !type.equals(typeOf(e)) || name != null && !name.equals(nameOf(e))
                 || stereotype != null && !stereotypes(e).contains(stereotype));
         List<Map<String, Object>> items = new ArrayList<>();
-        for (Element e : hits) {
-            Map<String, Object> item = describe(e);
-            item.put("child_count", children(e).size());
-            items.add(item);
-        }
+        hits.forEach(e -> items.add(listed(e)));
         return page(items, limit, cursor, key);
+    }
+
+    static Map<String, Object> listed(Element e) {
+        Map<String, Object> item = describe(e);
+        item.put("child_count", children(e).size());
+        return item;
     }
 
     /** One page; the key says what a cursor belongs to. */

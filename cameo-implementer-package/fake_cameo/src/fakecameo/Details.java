@@ -53,7 +53,7 @@ public final class Details {
                 throw World.notModeled("a " + role + " that belongs to something already");
             }
             List<FakeElement> before = e.links.get(role);
-            if (PARTS.contains(role) && before != null) {
+            if ((PARTS.contains(role) || e.kind.endsWith("Flow")) && before != null) {     // a flow holds its guard itself: assumed, P-SPC-003
                 before.forEach(World::discard);
             }
             if (to != null) {

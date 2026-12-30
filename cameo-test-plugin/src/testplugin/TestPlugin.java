@@ -39,8 +39,10 @@ public final class TestPlugin extends Plugin {
         {"POST", "/api/v1/diagrams/{id}/shapes/move"}, {"POST", "/api/v1/diagrams/{id}/paths/route"}, {"POST", "/api/v1/diagrams/{id}/remove"},
         {"POST", "/api/v1/diagrams/{id}/layout"}, {"POST", "/api/v1/diagrams/{id}/display"}, {"POST", "/api/v1/diagrams/{id}/display/query"}};
     private static final String[][] ROUTES_5 = {{"POST", "/api/v1/validation/suites/query"}, {"POST", "/api/v1/validation/run"}};
+    private static final String[][] ROUTES_6 = {{"POST", "/api/v1/elements/search/query"}, {"GET", "/api/v1/elements/{id}/details"},
+        {"POST", "/api/v1/profiles/query"}, {"POST", "/api/v1/stereotypes/query"}};
     private final Elements elements = new Elements();
-    private final Relationships relationships = new Relationships();
+    private Relationships relationships;
     private final Diagrams diagrams = new Diagrams();
     private final Tidying tidying = new Tidying(diagrams);
     private Editing editing;
@@ -59,6 +61,7 @@ public final class TestPlugin extends Plugin {
     @Override
     public void init() {
         editing = new Editing();
+        relationships = new Relationships(editing);
         try {
             String wanted = System.getProperty("cameo.mcp.port", "18740");
             if (Faults.on("bad_port_means_default")) {
@@ -249,6 +252,14 @@ public final class TestPlugin extends Plugin {
                 return get ? read(() -> editing.behaviors(segments[4])) : editing.setBehaviors(segments[4], body);
             case "/api/v1/elements/tree":
                 return read(() -> elements.tree(body));
+            case "/api/v1/elements/search/query":
+                return read(() -> Finding.search(body));
+            case "/api/v1/elements/{id}/details":
+                return read(() -> Finding.details(segments[4]));
+            case "/api/v1/profiles/query":
+                return read(() -> Finding.profiles(body));
+            case "/api/v1/stereotypes/query":
+                return read(() -> Finding.stereotypes(body));
             case "/api/v1/project/save":
                 return editing.save(body);
             case "/api/v1/status":
@@ -299,6 +310,9 @@ public final class TestPlugin extends Plugin {
         }
         if (API >= 5) {
             routes.addAll(Arrays.asList(ROUTES_5));
+        }
+        if (API >= 6) {
+            routes.addAll(0, Arrays.asList(ROUTES_6));
         }
         return routes;
     }
@@ -359,8 +373,7 @@ public final class TestPlugin extends Plugin {
         data.put("routes", routes);
         data.put("element_types", Arrays.asList(Elements.TYPES));
         if (API >= 2) {
-            data.put("relationship_types", API >= 5 ? List.of("Generalization", "Composition", "Transition", "Satisfy", "Verify", "DeriveReqt",
-                    "Refine", "Trace", "Allocate", "ControlFlow", "ObjectFlow") : API >= 3 ? List.of("Generalization", "Composition", "Transition") : List.of("Generalization", "Composition"));
+            data.put("relationship_types", Linking.allTypes());
             data.put("diagram_types", List.of("BDD"));
         }
         if (API >= 3) {

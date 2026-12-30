@@ -8,6 +8,7 @@ import com.nomagic.magicdraw.openapi.uml.SessionManager;
 import com.nomagic.uml2.ext.jmi.helpers.CoreHelper;
 import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
 import com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction;
+import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
 import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
@@ -23,6 +24,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKindEnum;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.ChangeEvent;
@@ -78,6 +80,42 @@ final class Editing {
     /** G-025: read once, when Cameo starts the plugin, and on only for exactly "true". */
     private final Map<String, Boolean> switches = new LinkedHashMap<>();
 
+    /** CL-SPC-003: what the bridge calls the text, and the Constraint that Cameo keeps it in. */
+    private static final Map<String, String> CONDITIONS = Map.of("pre_condition", "Pre Condition", "post_condition", "Post Condition",
+            "goal", "Goal", "assumption", "Assumption");
+
+    static {
+        if (TestPlugin.API >= 6) {
+            Set<String> seen = new TreeSet<>(CLASSIFIERS);
+            seen.addAll(FEATURES);
+            seen.add("Operation");
+            PROPERTIES.put("visibility", seen);
+            PROPERTIES.put("guard", Set.of("ControlFlow", "ObjectFlow"));
+            List.of("is_behavior", "is_service").forEach(name -> PROPERTIES.put(name, Set.of("Port")));
+            List.of("is_ordered", "is_unique").forEach(name -> PROPERTIES.put(name, FEATURES));
+            CONDITIONS.keySet().forEach(name -> PROPERTIES.put(name, Set.of("UseCase")));
+        }
+    }
+
+    /** The first of its name, or null. */
+    private static Constraint condition(Element useCase, String name) {
+        List<Constraint> all = new ArrayList<>();
+        for (Element e : useCase.getOwnedElement()) {
+            if (e instanceof Constraint && CONDITIONS.get(name).equals(((Constraint) e).getName())) {
+                all.add((Constraint) e);
+            }
+        }
+        return all.isEmpty() ? null : all.get(Faults.on("cnd_takes_the_last") ? all.size() - 1 : 0);
+    }
+
+    static String guardOf(Element e) {
+        if (e instanceof ActivityEdge) {
+            return textOf(((ActivityEdge) e).getGuard());
+        }
+        Constraint held = e instanceof Transition ? ((Transition) e).getGuard() : null;
+        return held == null ? null : textOf(held.getSpecification());
+    }
+
     Editing() {
         for (String name : TestPlugin.API >= 5 ? List.of("save_project", "runnable_text", "model_suites") : List.of("save_project", "runnable_text")) {
             String value = System.getProperty("cameo.mcp.allow." + name);
@@ -89,7 +127,7 @@ final class Editing {
         return new LinkedHashMap<>(switches);
     }
 
-    private void require(String name, boolean needed) {
+    void require(String name, boolean needed) {
         if (needed && !switches.get(name)) {
             throw new ApiError(403, "SWITCHED_OFF", "switch", name);
         }
@@ -241,7 +279,23 @@ final class Editing {
     }
 
     private static Object property(Element e, String name) {
+        if (CONDITIONS.containsKey(name)) {
+            Constraint held = condition(e, name);
+            return held == null ? null : textOf(held.getSpecification());
+        }
         switch (name) {
+            case "guard":
+                return guardOf(e);
+            case "is_behavior":
+                return ((Port) e).isBehavior();
+            case "is_service":
+                return ((Port) e).isService();
+            case "is_ordered":
+                return ((Property) e).isOrdered();
+            case "is_unique":
+                return ((Property) e).isUnique();
+            case "visibility":
+                return ((NamedElement) e).getVisibility() == null ? null : ((NamedElement) e).getVisibility().toString();
             case "aggregation":
                 return ((Property) e).getAggregation().toString();
             case "behavior_id":
@@ -280,7 +334,7 @@ final class Editing {
     private static void checkProperty(String name, Object value) {
         String field = "properties." + name;
         boolean fits;
-        if (name.equals("body") || name.equals("expression")) {
+        if (name.equals("body") || name.equals("expression") || name.equals("guard") || CONDITIONS.containsKey(name)) {
             nullableText(value, field);
             return;
         } else if (name.startsWith("is_")) {
@@ -289,7 +343,7 @@ final class Editing {
             fits = value == null || value instanceof String;
         } else if (name.equals("subject_ids") || name.equals("metaclasses")) {
             fits = value instanceof List && ((List<?>) value).stream().allMatch(String.class::isInstance);
-        } else if (name.equals("aggregation")) {
+        } else if (name.equals("aggregation") || name.equals("visibility")) {
             fits = value instanceof String;
         } else {
             fits = value instanceof BigInteger || name.equals("upper") && value instanceof String;
@@ -298,6 +352,9 @@ final class Editing {
             throw ApiError.invalid("wrong_type", field);
         }
         if (name.equals("aggregation") && !List.of("none", "shared", "composite").contains(value)) {
+            throw ApiError.invalid("not_allowed", field);
+        }
+        if (name.equals("visibility") && !List.of("public", "private", "protected", "package").contains(value)) {
             throw ApiError.invalid("not_allowed", field);
         }
         if ((name.equals("lower") || name.equals("upper")) && !"*".equals(value) && (!(value instanceof BigInteger)
@@ -352,11 +409,18 @@ final class Editing {
             request.body.remove("properties");
         }
         Project project = request.projectAfter(() -> nothingLeft(request));
-        require("runnable_text", wanted.get("expression") != null);
+        require("runnable_text", wanted.get("expression") != null || wanted.get("guard") != null
+                || CONDITIONS.keySet().stream().anyMatch(name -> wanted.get(name) != null));
         return Writes.turn(project, () -> {
             Element e = target(project, id);
             Map<String, Object> resolved = checkSpecification(project, e, request.body, wanted);
             requireEditable(e);
+            for (String name : wanted.keySet()) {
+                Constraint held = CONDITIONS.containsKey(name) ? condition(e, name) : null;
+                if (held != null && !Faults.on("cnd_ignores_read_only")) {
+                    requireEditable(held);
+                }
+            }
             return session(project, e, () -> {
                 writeSpecification(project, e, request.body, resolved);
                 return e;
@@ -392,11 +456,20 @@ final class Editing {
             resolved.remove("upper");
             resolved.put("lower", lower + ".." + upper);
         }
+        if (e.getOwner() instanceof Package && List.of("protected", "package").contains(wanted.getOrDefault("visibility", ""))) {
+            throw badValue("visibility", "not_in_package");
+        }
+        for (String name : wanted.keySet()) {
+            Constraint held = CONDITIONS.containsKey(name) ? condition(e, name) : null;
+            if (held != null && !Faults.on("cnd_ignores_protection")) {
+                Elements.refuseProtected(held);
+            }
+        }
         return resolved;
     }
 
     @SuppressWarnings("unchecked")
-    private static void writeSpecification(Project project, Element e, Map<String, Object> body, Map<String, Object> resolved) {
+    private static void writeSpecification(Project project, Element e, Map<String, Object> body, Map<String, Object> resolved) throws Exception {
         if (body.containsKey("name")) {
             ((NamedElement) e).setName((String) body.get("name"));
         }
@@ -407,8 +480,46 @@ final class Editing {
         if (body.containsKey("documentation")) {
             CoreHelper.setComment(e, (String) body.get("documentation"));
         }
+        boolean fresh = false;
+        for (String name : resolved.keySet()) {
+            String text = CONDITIONS.containsKey(name) ? (String) resolved.get(name) : null;
+            Constraint held = CONDITIONS.containsKey(name) ? condition(e, name) : null;
+            if (held == null && text != null) {
+                if (fresh && Faults.on("cnd_each_in_its_own_session")) {
+                    Linking.anotherSession(project);
+                }
+                fresh = true;
+                held = made(project.getElementsFactory().createConstraintInstance(), CONDITIONS.get(name));
+                ModelElementsManager.getInstance().addElement(held, e);
+            }
+            if (held != null) {
+                held.setSpecification(text == null ? null : text(project.getElementsFactory(), text));
+            }
+        }
         resolved.forEach((name, value) -> {
+            if (CONDITIONS.containsKey(name)) {
+                return;
+            }
             switch (name) {
+                case "guard":
+                    Linking.guard(project, (ActivityEdge) e, (String) value);
+                    break;
+                case "is_behavior":
+                    ((Port) e).setBehavior((Boolean) value);
+                    break;
+                case "is_service":
+                    ((Port) e).setService((Boolean) value);
+                    break;
+                case "is_ordered":
+                    ((Property) e).setOrdered((Boolean) value);
+                    break;
+                case "is_unique":
+                    ((Property) e).setUnique((Boolean) value);
+                    break;
+                case "visibility":
+                    ((NamedElement) e).setVisibility(value.equals("public") ? VisibilityKindEnum.PUBLIC : value.equals("private")
+                            ? VisibilityKindEnum.PRIVATE : value.equals("package") ? VisibilityKindEnum.PACKAGE : VisibilityKindEnum.PROTECTED);
+                    break;
                 case "aggregation":
                     ((Property) e).setAggregation(value.equals("none") ? AggregationKindEnum.NONE
                             : value.equals("shared") ? AggregationKindEnum.SHARED : AggregationKindEnum.COMPOSITE);
@@ -458,10 +569,10 @@ final class Editing {
     // ---- CL-STR-001
 
     /** CL-SPC-001 B4: the tags a user can set, by name. */
-    private static Map<String, Property> tags(Stereotype stereotype) {
+    static Map<String, Property> tags(Stereotype stereotype) {
         Map<String, Property> tags = new TreeMap<>();
         for (Property p : StereotypesHelper.getPropertiesWithDerived(stereotype)) {
-            if (!p.isDerived() && !(p.getAssociation() instanceof Extension)) {
+            if ((!p.isDerived() || Faults.on("cat_lists_computed_tags")) && !(p.getAssociation() instanceof Extension)) {
                 tags.putIfAbsent(p.getName(), p);
             }
         }
@@ -511,7 +622,7 @@ final class Editing {
     }
 
     /** Null for one that is in no profile. */
-    private static String profileOf(Stereotype s) {
+    static String profileOf(Stereotype s) {
         Package profile = StereotypesHelper.getProfileForStereotype(s);
         return profile == null ? null : profile.getName();
     }
@@ -548,7 +659,8 @@ final class Editing {
     }
 
     Object applyStereotype(String id, byte[] raw) throws Exception {
-        Elements.Request request = Elements.Request.changing(raw, "stereotype", "profile", "values");
+        Elements.Request request = Elements.Request.changing(raw, TestPlugin.API >= 6
+                ? new String[] {"stereotype", "profile", "values", "check_only"} : new String[] {"stereotype", "profile", "values"});
         String name = request.text("stereotype", true);
         String profile = request.text("profile", false);
         if (!(request.body.getOrDefault("values", Map.of()) instanceof Map)) {
@@ -556,8 +668,9 @@ final class Editing {
         }
         Map<String, Object> values = new TreeMap<>();
         ((Map<?, ?>) request.body.getOrDefault("values", Map.of())).forEach((k, v) -> values.put((String) k, v));
+        boolean checkOnly = checkOnly(request);
         Project project = request.project();
-        Writes.turn(project, () -> {
+        Object checked = Writes.turn(project, () -> {
             Element e = target(project, id);
             Stereotype s = stereotype(project, name, profile);
             if (!fits(e, s)) {
@@ -582,6 +695,9 @@ final class Editing {
             boolean add = !StereotypesHelper.getStereotypes(e).contains(s);
             if (add && values.containsKey("Id") && !Faults.on("str_id_in_the_first_session")) {
                 later.put("Id", values.remove("Id"));                                          // B6 (D-054)
+            }
+            if (checkOnly) {
+                return checked(project, id, add || !values.isEmpty() || !later.isEmpty());
             }
             if (!add && values.isEmpty()) {
                 return e;
@@ -609,7 +725,33 @@ final class Editing {
             }
             return e;
         });
-        return specification(id);
+        return checkOnly ? checked : specification(id);
+    }
+
+    /** CL-STR-004; the last field to be checked. */
+    private static boolean checkOnly(Elements.Request request) {
+        Object asked = request.body.getOrDefault("check_only", false);
+        if (!(asked instanceof Boolean)) {
+            throw ApiError.invalid("wrong_type", "check_only");
+        }
+        return (Boolean) asked;
+    }
+
+    private static Object checked(Project project, String id, boolean wouldChange) {
+        SessionManager sessions = SessionManager.getInstance();
+        if (sessions.isSessionCreated(project)) {
+            if (Faults.on("chk_reports_their_session")) {
+                throw new ApiError(409, "SESSION_CONFLICT");
+            }
+        } else if (Faults.on("chk_opens_a_session")) {
+            sessions.createSession(project, "Cameo MCP Bridge");
+            sessions.cancelSession(project);
+        }
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("id", id);
+        data.put("check_only", true);
+        data.put("would_change", wouldChange || Faults.on("chk_always_says_yes"));
+        return data;
     }
 
     private static void set(Element e, Stereotype s, Map<String, Object> values) {
@@ -625,8 +767,9 @@ final class Editing {
     // ---- CL-STR-002
 
     Object applyProfile(String id, byte[] raw) throws Exception {
-        Elements.Request request = Elements.Request.changing(raw, "profile_id");
+        Elements.Request request = Elements.Request.changing(raw, TestPlugin.API >= 6 ? new String[] {"profile_id", "check_only"} : new String[] {"profile_id"});
         String profileId = request.text("profile_id", true);
+        boolean checkOnly = checkOnly(request);
         Project project = request.project();
         return Writes.turn(project, () -> {
             Element e = target(project, id);
@@ -639,6 +782,9 @@ final class Editing {
             }
             requireEditable(e);
             Package to = (Package) e;
+            if (checkOnly) {
+                return checked(project, id, to.getProfileApplication().stream().noneMatch(a -> a.getAppliedProfile() == profile));
+            }
             if (to.getProfileApplication().stream().noneMatch(a -> a.getAppliedProfile() == profile) || Faults.on("str_applies_a_profile_again")) {
                 session(project, e, () -> {
                     ProfileApplication made = project.getElementsFactory().createProfileApplicationInstance();
@@ -658,7 +804,7 @@ final class Editing {
 
     // ---- CL-STM-001
 
-    static Element createTransition(Project project, Element source, Element target) throws Exception {
+    static Element createTransition(Project project, Element source, Element target, String name) throws Exception {
         boolean start = source instanceof Pseudostate && ((Pseudostate) source).getKind() == PseudostateKindEnum.INITIAL;
         String[] types = {Elements.typeOf(source), Elements.typeOf(target)};
         if (!(source instanceof State || start || source instanceof Pseudostate && Faults.on("stm_from_any_pseudostate")) || !(target instanceof State)) {
@@ -671,7 +817,7 @@ final class Editing {
         requireEditable(region);
         return Writes.run(project, () -> {
             Transition made = made(project.getElementsFactory().createTransitionInstance(),
-                    ((NamedElement) source).getName() + " to " + ((NamedElement) target).getName());
+                    name != null ? name : ((NamedElement) source).getName() + " to " + ((NamedElement) target).getName());
             ModelElementsManager.getInstance().addElement(made, region);
             made.setSource((Vertex) source);
             made.setTarget((Vertex) target);

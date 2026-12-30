@@ -152,6 +152,7 @@ method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getProfile
 method static void addStereotype(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static java.util.List<com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype> getStereotypes(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
 method static java.util.Collection<com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype> getAllStereotypes(com.nomagic.magicdraw.core.Project) -
+method static java.util.Collection<com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile> getAllProfiles(com.nomagic.magicdraw.core.Project) -
 method static java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getStereotypedElements(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static boolean canApplyStereotype(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class getMetaClassByName(com.nomagic.magicdraw.core.Project,java.lang.String) -
@@ -172,6 +173,8 @@ method com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activit
 method void setSource(com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode) -
 method com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode getTarget() -
 method void setTarget(com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode) -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification getGuard() -
+method void setGuard(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification) -
 type com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityFinalNode interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
 type com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow interface com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge
 type com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.InitialNode interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
@@ -203,6 +206,7 @@ method java.lang.String toString() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Relationship
 method java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property> getMemberEnd() -
 method java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property> getOwnedEnd() -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property> getNavigableOwnedEnd() -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.BooleanTaggedValue interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TaggedValue
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type
@@ -256,10 +260,16 @@ method void setValue(int) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.MultiplicityElement interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 method int getLower() -
 method int getUpper() -
+method boolean isOrdered() -
+method void setOrdered(boolean) -
+method boolean isUnique() -
+method void setUnique(boolean) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element
 method java.lang.String getName() -
 method void setName(java.lang.String) -
 method java.lang.String getQualifiedName() -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKind getVisibility() -
+method void setVisibility(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKind) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification
 method java.util.List<java.lang.String> getBody() -
@@ -289,6 +299,13 @@ type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.TypedElement interface com.
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type getType() -
 method void setType(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type) -
 type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKind interface -
+type com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKindEnum class com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKind
+constant PUBLIC
+constant PRIVATE
+constant PROTECTED
+constant PACKAGE
+method java.lang.String toString() -
 type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class
 type com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior interface com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior
 method java.util.List<java.lang.String> getBody() -
@@ -323,6 +340,10 @@ method com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.C
 type com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property
 method boolean isConjugated() -
 method void setConjugated(boolean) -
+method boolean isService() -
+method void setService(boolean) -
+method boolean isBehavior() -
+method void setBehavior(boolean) -
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.Extension interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.ExtensionEnd interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package
@@ -333,8 +354,19 @@ method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package getApplyingPackag
 method void setApplyingPackage(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package) -
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class
 type com.nomagic.uml2.ext.magicdraw.mdusecases.Actor interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
+type com.nomagic.uml2.ext.magicdraw.mdusecases.Extend interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship
+method com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase getExtension() -
+method void setExtension(com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase) -
+method com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase getExtendedCase() -
+method void setExtendedCase(com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase) -
+type com.nomagic.uml2.ext.magicdraw.mdusecases.Include interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.DirectedRelationship
+method com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase getIncludingCase() -
+method void setIncludingCase(com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase) -
+method com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase getAddition() -
+method void setAddition(com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase) -
 type com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier> getSubject() -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.mdusecases.Include> getInclude() -
 type com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate interface com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vertex
 method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind getKind() -
 method void setKind(com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind) -
@@ -369,6 +401,9 @@ method java.util.Collection<com.nomagic.uml2.ext.magicdraw.statemachines.mdbehav
 type com.nomagic.uml2.impl.ElementsFactory class -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package createPackageInstance() -
 method com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction createAbstractionInstance() -
+method com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Dependency createDependencyInstance() -
+method com.nomagic.uml2.ext.magicdraw.mdusecases.Include createIncludeInstance() -
+method com.nomagic.uml2.ext.magicdraw.mdusecases.Extend createExtendInstance() -
 method com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow createControlFlowInstance() -
 method com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ObjectFlow createObjectFlowInstance() -
 method com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile createProfileInstance() -
@@ -418,6 +453,15 @@ type org.eclipse.emf.common.util.EList interface java.util.List
 type org.eclipse.emf.ecore.EClass interface -
 method java.lang.String getName() -
 method org.eclipse.emf.common.util.EList<org.eclipse.emf.ecore.EClass> getEAllSuperTypes() -
+method org.eclipse.emf.common.util.EList<org.eclipse.emf.ecore.EStructuralFeature> getEAllStructuralFeatures() -
 type org.eclipse.emf.ecore.EObject interface -
 method org.eclipse.emf.ecore.EClass eClass() -
+method java.lang.Object eGet(org.eclipse.emf.ecore.EStructuralFeature) -
+method boolean eIsSet(org.eclipse.emf.ecore.EStructuralFeature) -
+type org.eclipse.emf.ecore.EReference interface org.eclipse.emf.ecore.EStructuralFeature
+method boolean isContainment() -
+method boolean isContainer() -
+type org.eclipse.emf.ecore.EStructuralFeature interface -
+method java.lang.String getName() -
+method boolean isDerived() -
 """

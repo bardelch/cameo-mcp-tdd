@@ -817,8 +817,8 @@ sm.createSession(project, "probe"); def pkg = add("Package", "__probe_val006__",
     # ---- release 0.2 ----
     _probe("P-REL-012", ("CL-REL-005", "CL-REL-006", "CL-ELM-003"),
            "An Association with both ends its own, one with a reference property at the source, a Dependency, an Include and an Extend without "
-           "extension point stay as they were made after the session. Whether Cameo calls an end navigable, and what a real delete of either "
-           "end or of the relationship takes.", r"""
+           "extension point stay as they were made after the session. Which calls find each of them from either end, whether Cameo calls an "
+           "end navigable, and what a real delete of either end or of the relationship takes.", r"""
 def named_ = { String kind, String n, Object pkg -> kind == "Block" ? makeBlock(n, pkg) : add(kind, n, pkg) }
 def associate = { Object a, Object b, Object pkg, boolean directed -> def x = ef.createAssociationInstance(); x.setName("A_a_b"); def e = new ArrayList(x.getMemberEnd()); e[0].setName("a"); e[0].setType(a); e[1].setName("b"); e[1].setType(b)
   mem.addElement(x, pkg); if (directed) { mem.addElement(e[1], a) }; return x }
@@ -831,17 +831,20 @@ def looks = { String kind, Object x -> kind == "association" || kind == "directe
 def one = { String kind, String from, String to, Closure make, String victim ->
   def pkg = null; def m = [:]; def r = [make: inSession { pkg = add("Package", "__probe_rel012__", primaryModel); m.source = named_(from, "Source", pkg); m.target = named_(to, "Target", pkg); m.relationship = make(m.source, m.target, pkg) }]
   if (r.make != "ok") { inSession { if (pkg != null) { mem.removeElement(pkg) } }; return r }
-  if (victim == "relationship") { r.owner = read { label(m.relationship.getOwner()) }; r.after = looks(kind, m.relationship); r.valid = read { m.relationship.isInvalid() } }
+  def found = { Object e -> ["get_relationshipOfRelatedElement", "get_directedRelationshipOfSource", "get_directedRelationshipOfTarget"].findAll { c -> def l = read { e."$c"() }; !(l instanceof String) && l != null && l.any { it.is(m.relationship) } } }
+  if (victim == "relationship") { r.foundBy = [source: found(m.source), target: found(m.target)]; r.owner = read { label(m.relationship.getOwner()) }; r.after = looks(kind, m.relationship); r.valid = read { m.relationship.isInvalid() } }
   def before = tree(pkg); r.delete = inSession { mem.removeElement(m[victim]) }; r.gone = diff(before, tree(pkg)).gone; r.undo = undo(); r.restored = tree(pkg) == before
   inSession { mem.removeElement(pkg) }; return r }
 [["association", "Actor", "UseCase", { a, b, p -> associate(a, b, p, false) }], ["association", "Class", "Class", { a, b, p -> associate(a, b, p, false) }], ["association", "Block", "Block", { a, b, p -> associate(a, b, p, false) }],
  ["directed", "Class", "Class", { a, b, p -> associate(a, b, p, true) }], ["directed", "Block", "Block", { a, b, p -> associate(a, b, p, true) }], ["directed", "Block", "Actor", { a, b, p -> associate(a, b, p, true) }],
+ ["directed", "DataType", "Class", { a, b, p -> associate(a, b, p, true) }], ["directed", "Signal", "Class", { a, b, p -> associate(a, b, p, true) }],
+ ["directed", "Interface", "Class", { a, b, p -> associate(a, b, p, true) }], ["directed", "Component", "Class", { a, b, p -> associate(a, b, p, true) }],
  ["dependency", "Class", "Package", depend], ["include", "UseCase", "UseCase", include], ["extend", "UseCase", "UseCase", extend]].each { kind, from, to, make ->
   out[kind + " " + from + " " + to] = ["relationship", "source", "target"].collectEntries { v -> [(v): one(kind, from, to, make, v)] } }"""),
     _probe("P-SPC-003", ("CL-SPC-003", "CL-SPC-004", "CL-REL-007"),
            "New elements are public or have no visibility; a use case's conditions are Constraints named as in Cameo's own description; a "
            "LiteralString as a flow's guard is replaced and undone without leaving anything. Records which features of eight kinds of "
-           "element are set, which of them are derived or hold owned elements, and any that cannot be read.", r"""
+           "element are set, how their values read as text, which of them are derived or hold owned elements, and any that cannot be read.", r"""
 def kinds_ = com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKindEnum; def m = [:]
 out.build = inSession { def pkg = add("Package", "__probe_spc003__", primaryModel); m.Package = pkg; m.Block = makeBlock("B", pkg); m.Property = add("Property", "p", m.Block); m.Port = add("Port", "q", m.Block); m.Operation = add("Operation", "o", m.Block)
   m.Class = makeClass("C", pkg); m.UseCase = add("UseCase", "U", pkg); m.Activity = add("Activity", "Y", pkg); def a = add("OpaqueAction", "a", m.Activity); def b = add("OpaqueAction", "b", m.Activity)
@@ -862,7 +865,7 @@ out.guard = [atFirst: text()]; out.guard.set = [inSession { flow.setGuard(litera
 out.guard.replaced = [inSession { flow.setGuard(literal("two")) }, text(), tree(m.Activity).size() == was.size()]; out.guard.undone = [undo(), text()]
 out.guard.cleared = [inSession { flow.setGuard(null) }, text()]; out.guard.undoneAgain = [undo(), text()]
 out.features = m.collectEntries { k, e -> [(k): read { e.eClass().getEAllStructuralFeatures().findAll { f -> def x = read { e.eIsSet(f) }; x instanceof String || x }.collect { f ->
-  def v = read { e.eGet(f) }; def isRef = f instanceof org.eclipse.emf.ecore.EReference; [f.getName(), f.isDerived() ? "derived" : "", isRef && f.isContainment() ? "holds" : "", isRef && f.isContainer() ? "owner" : "", v instanceof Collection ? v.size() : v == null ? "null" : v.getClass().getSimpleName()] }.sort { it[0] } }] }"""),
+  def v = read { e.eGet(f) }; def isRef = f instanceof org.eclipse.emf.ecore.EReference; [f.getName(), f.isDerived() ? "derived" : "", isRef && f.isContainment() ? "holds" : "", isRef && f.isContainer() ? "owner" : "", v instanceof Collection ? v.size() : v == null ? "null" : [v.getClass().getSimpleName(), isRef ? "" : String.valueOf(v).take(40)]] }.sort { it[0] } }] }"""),
     _probe("P-STR-006", ("CL-STR-003", "CL-ELM-004"),
            "getAllProfiles and getAllStereotypes also list those of used projects and a profile just made, each once; every stereotype has a "
            "profile. timings_ms shows how long it takes to look at the first 20,000 elements of the project, used projects included.", r"""

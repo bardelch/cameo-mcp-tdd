@@ -10,6 +10,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.RealTaggedValue;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Extension;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.ExtensionEnd;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,6 +33,14 @@ public final class Tags {
         synchronized (World.LOCK) {
             List<Stereotype> all = new ArrayList<>();
             World.everything().stream().filter(e -> e.kind.equals("Stereotype")).forEach(e -> all.add((Stereotype) e.self));
+            return all;
+        }
+    }
+
+    public static Collection<Profile> profiles(Project of) {
+        synchronized (World.LOCK) {
+            List<Profile> all = new ArrayList<>();
+            World.everything().stream().filter(e -> e.kind.equals("Profile")).forEach(e -> all.add((Profile) e.self));
             return all;
         }
     }

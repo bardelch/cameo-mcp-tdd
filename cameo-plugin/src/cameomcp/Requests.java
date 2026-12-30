@@ -22,8 +22,9 @@ final class Requests {
     record Query(String parentId, String type, String name, String stereotype, int limit, String cursor) {
     }
 
-    /** {@code partName} is null for a Generalization. */
-    record Relate(String projectId, String type, String sourceId, String targetId, String partName) {
+    /** What is null was not given. {@code partName} is null for anything but a Composition. */
+    record Relate(String projectId, String type, String sourceId, String targetId, String partName, String endName,
+                  String name, String guard) {
     }
 
     record Related(String elementId, String direction, String type, int limit, String cursor) {
@@ -182,8 +183,10 @@ final class Requests {
         return (String) cursor;
     }
 
-    static Relate relate(byte[] body) {
-        Map<?, ?> map = changing(body, Set.of("project_id", "type", "source_id", "target_id", "part_name"));
+    static Relate relate(byte[] body, int version) {
+        Map<?, ?> map = changing(body, version >= 6
+                ? Set.of("project_id", "type", "source_id", "target_id", "part_name", "end_name", "name", "guard")
+                : Set.of("project_id", "type", "source_id", "target_id", "part_name"));
         String type = required(map, "type");
         String sourceId = required(map, "source_id");
         String targetId = required(map, "target_id");
@@ -191,8 +194,27 @@ final class Requests {
         if (!composition && map.containsKey("part_name")) {
             throw ApiError.invalid("part_name", "not_allowed");
         }
-        return new Relate((String) map.get("project_id"), type, sourceId, targetId,
-                composition ? required(map, "part_name") : null);
+        String partName = composition ? required(map, "part_name") : null;
+        String endName = allowed(map, "end_name", Relations.ASSOCIATIONS.contains(type));
+        String name = allowed(map, "name", !type.equals(Relations.GENERALIZATION));
+        String guard = allowed(map, "guard", Relations.FLOWS.contains(type));
+        return new Relate((String) map.get("project_id"), type, sourceId, targetId, partName, endName, name, guard);
+    }
+
+    private static String allowed(Map<?, ?> map, String field, boolean fits) {
+        if (!fits && map.containsKey(field)) {
+            throw ApiError.invalid(field, "not_allowed");
+        }
+        return optional(map, field);
+    }
+
+    /** False unless it is there. */
+    static boolean flag(Map<?, ?> map, String field) {
+        Object given = map.containsKey(field) ? map.get(field) : Boolean.FALSE;
+        if (!(given instanceof Boolean on)) {
+            throw ApiError.invalid(field, "wrong_type");
+        }
+        return on;
     }
 
     static Related related(byte[] body) {
@@ -256,11 +278,7 @@ final class Requests {
 
     /** Only a JSON true allows it (CL-ELM-003 B10). */
     static boolean allowWrite(Map<?, ?> map) {
-        Object allow = map.containsKey("allow_write") ? map.get("allow_write") : Boolean.FALSE;
-        if (!(allow instanceof Boolean allowWrite)) {
-            throw ApiError.invalid("allow_write", "wrong_type");
-        }
-        return allowWrite;
+        return flag(map, "allow_write");
     }
 
     static Delete delete(byte[] body) {

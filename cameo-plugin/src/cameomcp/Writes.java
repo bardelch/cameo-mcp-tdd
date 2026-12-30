@@ -8,6 +8,7 @@ import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
 import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
 import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
 import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction;
+import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Dependency;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
@@ -16,6 +17,9 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
+import com.nomagic.uml2.ext.magicdraw.mdusecases.Extend;
+import com.nomagic.uml2.ext.magicdraw.mdusecases.Include;
+import com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
@@ -122,8 +126,11 @@ final class Writes {
         }
     }
 
-    static Map<String, Object> relate(Requests.Relate request, int version) {
+    static Map<String, Object> relate(Requests.Relate request, int version, Switches switches) {
         Model model = Model.open(request.projectId());
+        if (request.guard() != null) {
+            switches.require(Switches.RUNNABLE_TEXT);
+        }
         String type = request.type();
         if (!Relations.types(version).contains(type)) {
             throw ApiError.unsupportedType(type);
@@ -142,7 +149,9 @@ final class Writes {
         if (type.equals(Relations.TRANSITION) && !source.getOwner().isEditable()) {
             throw ApiError.readOnly(source.getOwner().getID());
         }
-        if ((kind != null || Relations.FLOWS.contains(type)) && !Relations.home(type, source).isEditable()) {
+        boolean lyingElsewhere = kind != null || Relations.FLOWS.contains(type) || Relations.ASSOCIATIONS.contains(type)
+                || type.equals(Relations.DEPENDENCY);
+        if (lyingElsewhere && !Relations.home(type, source).isEditable()) {
             throw ApiError.readOnly(Relations.home(type, source).getID());
         }
         openSession(model, "MCP create " + type);
@@ -172,11 +181,37 @@ final class Writes {
                 made = flow;
                 id = made.getID();
                 Relations.addFlow(flow, (ActivityNode) source, (ActivityNode) target);
+                if (request.guard() != null) {
+                    flow.setGuard(Specifications.literal(model, request.guard()));
+                }
+            } else if (Relations.ASSOCIATIONS.contains(type)) {
+                Association association = model.project.getElementsFactory().createAssociationInstance();
+                made = association;
+                id = made.getID();
+                Relations.addAssociation(model, association, type, (Type) source, (Type) target, request.endName());
+            } else if (type.equals(Relations.DEPENDENCY)) {
+                Dependency dependency = model.project.getElementsFactory().createDependencyInstance();
+                made = dependency;
+                id = made.getID();
+                Relations.addDependency(dependency, (NamedElement) source, (NamedElement) target);
+            } else if (type.equals(Relations.INCLUDE)) {
+                Include include = model.project.getElementsFactory().createIncludeInstance();
+                made = include;
+                id = made.getID();
+                Relations.addInclude(include, (UseCase) source, (UseCase) target);
+            } else if (type.equals(Relations.EXTEND)) {
+                Extend extend = model.project.getElementsFactory().createExtendInstance();
+                made = extend;
+                id = made.getID();
+                Relations.addExtend(extend, (UseCase) source, (UseCase) target);
             } else {
                 Association association = model.project.getElementsFactory().createAssociationInstance();
                 made = association;
                 id = made.getID();
                 Relations.addComposition(association, (Type) source, (Type) target, request.partName());
+            }
+            if (request.name() != null) {
+                ((NamedElement) made).setName(request.name());
             }
             SessionManager.getInstance().closeSession(model.project);
             closed = true;

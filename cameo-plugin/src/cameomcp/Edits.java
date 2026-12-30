@@ -21,14 +21,15 @@ final class Edits {
     record Specification(String projectId, String name, boolean documented, String documentation,
                          SortedMap<String, Object> properties) {
         boolean isRunnable() {
-            return properties.get("expression") != null;
+            return Specifications.RUNNABLE.stream().anyMatch(name -> properties.get(name) != null);
         }
     }
 
-    record Stereotype(String projectId, String stereotype, String profile, SortedMap<String, Object> values) {
+    record Stereotype(String projectId, String stereotype, String profile, SortedMap<String, Object> values,
+                      boolean checkOnly) {
     }
 
-    record Profile(String projectId, String profileId) {
+    record Profile(String projectId, String profileId, boolean checkOnly) {
     }
 
     record Code(String language, String body) {
@@ -124,7 +125,7 @@ final class Edits {
     private static Object property(String name, Object value) {
         String where = "properties." + name;
         switch (name) {
-            case "body", "expression":
+            case "body", "expression", "guard", "pre_condition", "post_condition", "goal", "assumption":
                 return nullableText(value, where);
             case "type_id", "behavior_id", "represents_id":
                 return require(value == null || value instanceof String, value, where);
@@ -134,6 +135,12 @@ final class Edits {
             case "aggregation":
                 require(value instanceof String, value, where);
                 if (!Set.of("none", "shared", "composite").contains(value)) {
+                    throw ApiError.invalid(where, "not_allowed");
+                }
+                return value;
+            case "visibility":
+                require(value instanceof String, value, where);
+                if (!Specifications.VISIBILITIES.containsKey(value)) {
                     throw ApiError.invalid(where, "not_allowed");
                 }
                 return value;
@@ -160,8 +167,8 @@ final class Edits {
         return value;
     }
 
-    static Stereotype stereotype(byte[] body) {
-        Map<?, ?> map = Requests.changing(body, Set.of("project_id", "stereotype", "profile", "values"));
+    static Stereotype stereotype(byte[] body, int version) {
+        Map<?, ?> map = Requests.changing(body, checkable(version, "project_id", "stereotype", "profile", "values"));
         String stereotype = Requests.required(map, "stereotype");
         String profile = Requests.optional(map, "profile");
         SortedMap<String, Object> values = new TreeMap<>(Model::codePointOrder);
@@ -171,12 +178,21 @@ final class Edits {
             }
             given.forEach((key, value) -> values.put((String) key, value));
         }
-        return new Stereotype(projectId(map), stereotype, profile, values);
+        return new Stereotype(projectId(map), stereotype, profile, values, Requests.flag(map, "check_only"));
     }
 
-    static Profile profile(byte[] body) {
-        Map<?, ?> map = Requests.changing(body, Set.of("project_id", "profile_id"));
-        return new Profile(projectId(map), Requests.required(map, "profile_id"));
+    static Profile profile(byte[] body, int version) {
+        Map<?, ?> map = Requests.changing(body, checkable(version, "project_id", "profile_id"));
+        return new Profile(projectId(map), Requests.required(map, "profile_id"), Requests.flag(map, "check_only"));
+    }
+
+    /** CL-STR-004: an older plugin does not know {@code check_only}, and so refuses it. */
+    private static Set<String> checkable(int version, String... fields) {
+        Set<String> all = new java.util.HashSet<>(List.of(fields));
+        if (version >= 6) {
+            all.add("check_only");
+        }
+        return all;
     }
 
     private static Code code(Object value, String where) {

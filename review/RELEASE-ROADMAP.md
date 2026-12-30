@@ -78,7 +78,7 @@ reading, not by running it. The last column names the decision in the contract.
 **Not settled:** making PPT and PDF files (0.8) may need an exception to "standard library only".
 
 **Not intended, only not built yet:** the other diagram types and relationships, searching the whole model by part of a name, guards on
-flows, and the properties we do not read or write. Releases 0.2 to 0.4 close these. Naming traces and flows ourselves becomes the
+flows, and the properties we do not read or write. Releases 0.2 to 0.4 close these; what 0.2 closes is built, but not yet proven in Cameo. Naming traces and flows ourselves becomes the
 default rather than the rule once 0.2 lets the client choose a name.
 
 ## 0.1 Core
@@ -100,7 +100,7 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 **Left before release**
 
-- Without Cameo: nothing. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5; the plugin serves the later
+- Without Cameo: nothing. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5 and release 0.2; the plugin serves the later
   ones only when asked.
 - The blind build of the Java plugin, phase by phase. Phase 1 was built on 2026-12-28; its corrected copy, `cameo-plugin/`, waits for
   its first live test (`cameo-plugin/LIVE-TEST.md`), then for the tag `v0.1.0-alpha.1`. `review/make_handoff.py` makes the folder for a build,
@@ -119,6 +119,10 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
   assumption). A read of everything else Cameo shows, as text.
 - Which profiles and stereotypes exist, with their tags.
 - `preview_profile_operation` writes nothing. A general "check only" option on our write tools would serve the same purpose.
+
+**State (2026-12-30).** Contract 5.8, its tests and the plugin are written, and pass against the fake Cameo only (`api_version` 6, off unless
+asked for). Direction needs no property of its own: it is a tag of FlowProperty, which 0.1 can set. The "check only" option is `check_only`.
+Left: probes P-REL-012, P-SPC-003 and P-STR-006, the live run, and decisions D-094 to D-101, which are Proposed.
 
 **Done when:** a use case model with includes, extends and conditions is built, found again by search, and read back.
 

@@ -34,8 +34,20 @@ final class Relationships {
                     "Signal", "UseCase", "Actor", "Component"),
             "Composition", List.of("Class", "Block"));
 
+    private final Editing editing;
+
+    Relationships(Editing editing) {
+        this.editing = editing;
+    }
+
+    static boolean isClassifier(String type) {
+        return ENDS.get("Generalization").contains(type);
+    }
+
     Object create(byte[] raw) throws Exception {
-        Elements.Request request = Elements.Request.changing(raw, "type", "source_id", "target_id", "part_name");
+        Elements.Request request = Elements.Request.changing(raw, TestPlugin.API >= 6
+                ? new String[] {"type", "source_id", "target_id", "part_name", "end_name", "name", "guard"}
+                : new String[] {"type", "source_id", "target_id", "part_name"});
         String type = request.text("type", true);
         String sourceId = request.text("source_id", true);
         String targetId = request.text("target_id", true);
@@ -44,29 +56,43 @@ final class Relationships {
             throw ApiError.invalid("not_allowed", "part_name");
         }
         String partName = composition ? request.text("part_name", true) : null;
+        for (String field : List.of("end_name", "name", "guard")) {
+            if (request.body.containsKey(field) && !Linking.takes(type, field)) {
+                throw ApiError.invalid("not_allowed", field);
+            }
+            request.text(field, false);
+        }
+        String endName = request.text("end_name", false);
+        String name = request.text("name", false);
+        String guard = request.text("guard", false);
         Project project = request.project();
+        editing.require("runnable_text", guard != null);
         boolean transition = type.equals("Transition") && TestPlugin.API >= 3;
         boolean traced = TestPlugin.API >= 5 && (Tracing.TRACES.contains(type) || Tracing.FLOWS.contains(type));
-        if (!ENDS.containsKey(type) && !transition && !traced) {
+        boolean linked = TestPlugin.API >= 6 && Linking.TYPES.contains(type);
+        if (!ENDS.containsKey(type) && !transition && !traced && !linked) {
             throw new ApiError(400, "UNSUPPORTED_TYPE", "type", type);
         }
         Element source = Elements.mustFind(project, sourceId);
         Element target = Elements.mustFind(project, targetId);
         Elements.refuseProtected(source);
         if (traced) {
-            return relationship(Tracing.create(project, type, source, target));
+            return relationship(Tracing.create(project, type, source, target, name, guard));
+        }
+        if (linked) {
+            return relationship(Linking.create(project, type, source, target, endName, name));
         }
         if (transition) {
-            return relationship(Editing.createTransition(project, source, target));
+            return relationship(Editing.createTransition(project, source, target, name));
         }
         if (Faults.on("rel_checks_in_a_session")) {
             return Writes.run(project, () -> {
                 check(type, source, target);
-                return relationship(relate(project, type, source, target, partName));
+                return relationship(relate(project, type, source, target, partName, name));
             });
         }
         check(type, source, target);
-        return relationship(Writes.run(project, () -> relate(project, type, source, target, partName)));
+        return relationship(Writes.run(project, () -> relate(project, type, source, target, partName, name)));
     }
 
     private static void check(String type, Element source, Element target) {
@@ -94,7 +120,7 @@ final class Relationships {
         return from == ancestor || seen.add(from) && from.getGeneral().stream().anyMatch(g -> inherits(g, ancestor, seen));
     }
 
-    private static Element relate(Project project, String type, Element source, Element target, String partName) throws Exception {
+    private static Element relate(Project project, String type, Element source, Element target, String partName, String name) throws Exception {
         ModelElementsManager manager = ModelElementsManager.getInstance();
         if (type.equals("Generalization")) {
             Generalization made = project.getElementsFactory().createGeneralizationInstance();
@@ -111,7 +137,7 @@ final class Relationships {
             parent = parent.getOwner();
         }
         Association made = project.getElementsFactory().createAssociationInstance();
-        made.setName("A_" + whole + "_" + partName);
+        made.setName(name != null ? name : "A_" + whole + "_" + partName);
         List<Property> ends = new ArrayList<>(made.getMemberEnd());
         ends.get(0).setName(whole);
         ends.get(0).setType((Type) source);
@@ -141,7 +167,14 @@ final class Relationships {
         Element target;
         Property part = null;
         String type = null;
-        if (e instanceof Generalization) {
+        Property end = null;
+        Linking.Line line = TestPlugin.API >= 6 ? Linking.read(e) : null;
+        if (line != null) {
+            type = line.type();
+            source = line.source();
+            target = line.target();
+            end = line.end();
+        } else if (e instanceof Generalization) {
             source = ((Generalization) e).getSpecific();
             target = ((Generalization) e).getGeneral();
         } else if (e instanceof Transition && TestPlugin.API >= 3) {
@@ -174,6 +207,11 @@ final class Relationships {
         data.put("source_id", source.getID());
         data.put("target_id", target.getID());
         data.put("part_property_id", part == null ? null : part.getID());
+        if (TestPlugin.API >= 6) {
+            Property far = part != null ? part : end;
+            data.put("target_end_id", far == null ? null : far.getID());
+            data.put("guard", Editing.guardOf(e));
+        }
         return data;
     }
 
@@ -192,7 +230,7 @@ final class Relationships {
         String cursor = request.cursor();
         Element element = Elements.mustFind(Elements.openProject(), id);
         List<Map<String, Object>> hits = new ArrayList<>();
-        for (Relationship r : element.get_relationshipOfRelatedElement()) {
+        for (Relationship r : new java.util.LinkedHashSet<>(element.get_relationshipOfRelatedElement())) {
             hits.add(relationship(r));
         }
         if (element instanceof Vertex) {

@@ -32,6 +32,11 @@ def _lower_first(name: Optional[str], type_: str) -> str:
     return name[:1].lower() + name[1:]
 
 
+def _folded(text: str) -> str:
+    """CL-ELM-004 B1: each character by itself. str.lower() looks at its neighbours, and can make two of one."""
+    return "".join(c.lower()[0] for c in text)
+
+
 def validate_search(raw: bytes, faults: frozenset) -> Dict[str, Any]:
     """CL-ELM-004 B6."""
     body = _json_object(raw, SEARCH_FIELDS)
@@ -89,7 +94,7 @@ class Phase6Mixin:
         if "search_misses_the_deep" in self.faults and e["parent_id"] != root_id:
             return False
         if "name_contains" in body:
-            fold = (lambda t: t) if "search_is_case_sensitive" in self.faults else str.lower
+            fold = (lambda t: t) if "search_is_case_sensitive" in self.faults else _folded
             tests.append(e["name"] is not None and fold(body["name_contains"]) in fold(e["name"]))
         if "type" in body:
             tests.append(e["type"] == body["type"])
@@ -250,9 +255,9 @@ class Phase6Mixin:
                 if profile is None or profile["type"] != "Profile":
                     raise ApiError("INVALID_VALUE", "no such profile", {
                         "name": "profile_id", "reason": "not_found" if profile is None else "wrong_element_type"})
-            part = body.get("name_contains", "").lower()
+            part = _folded(body.get("name_contains", ""))
             hits = [{k: v for k, v in s.items() if k != "in"} for s in self._all_stereotypes()
-                    if wanted in (None, s["in"]) and part in s["name"].lower()]
+                    if wanted in (None, s["in"]) and part in _folded(s["name"])]
             return self._paged(hits, body, "stereotypes", wanted, body.get("name_contains"))
 
     # -- CL-STR-004

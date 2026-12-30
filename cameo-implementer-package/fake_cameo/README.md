@@ -1,6 +1,6 @@
 # The fake Cameo (test layer J)
 
-A stand-in for the parts of Cameo that a plugin for Phases 1 to 4a uses, for running your plugin without Cameo. All of it was
+A stand-in for the parts of Cameo that a plugin for release 0.1 and 0.2 uses, for running your plugin without Cameo. All of it was
 written for this package from the contract and its evidence. None of it is Cameo's code.
 
 `python -m fake_cameo build --out DIR` makes one jar with these classes under Cameo's names. Compile your plugin
@@ -44,6 +44,11 @@ against it for the tests, and against the real Cameo for use.
 | Traces | Six SysML stereotypes on an Abstraction, five in Requirements and Allocate in Allocations; one with an open end cannot be closed | P-REL-003, P-REL-009 |
 | Flows | In an Activity only; Cameo itself checks no ends | P-REL-004 |
 | Validation | Three suites of Cameo's own. One finds classes and attributes without a name and requirements without a text. A suite in the model or in a used library "runs scripts": the state lists them. No session, no change | P-VAL-001 to P-VAL-005 |
+| Associations | Any classifier but a UseCase or an Actor can own the far end. Which of its own ends can be navigated is kept, and only the command `uses` sets it | P-ELM-010; P-REL-012 is to show the rest |
+| Include, Extend, Dependency | Listed by the calls that list a Generalization; Cameo checks neither ends nor circles | Vendor's Javadoc; P-REL-012 is to show it |
+| A flow's guard | A value the flow owns; a replaced one goes | Assumed; P-SPC-003 is to show it |
+| Visibility, ordering, uniqueness, service and behavior ports | Stored as given. New elements are public, unique, not ordered, and a Port a service | Vendor's Javadoc; P-SPC-003 is to show it |
+| What EMF tells about an element | A few features, one of every sort: plain, reference, derived, owned, and one whose name begins with "_" | Assumed; P-SPC-003 is to show it |
 | Version | Only in the name of the jar that holds `Application` | P-ENV-001 |
 
 Anything else throws `fakecameo.NotModeled` or does not compile. That is not Cameo's answer. It means that the
@@ -53,7 +58,7 @@ a contract defect (contract section 11).
 ## How sure the names and signatures are
 
 The fake's first 60 types and their methods, super types and checked exceptions were compared with a live Cameo (P-ENV-002,
-2026-12-28, Cameo 2024x Refresh 3 HF3) and agree. The classes for relationships and diagrams came later: they follow the vendor's Javadoc
+2026-12-28, Cameo 2024x Refresh 3 HF3) and agree. The classes for all later versions came after that: they follow the vendor's Javadoc
 of 2024x and are still to be compared. Mind three that surprise: `addElement` returns nothing, `getElementByID` returns
 `BaseElement`, so cast it, and a pseudostate's kind is a `PseudostateKind`, whose values are constants in
 `PseudostateKindEnum`, which is not a Java enum. A real class has far more methods than the fake's.
@@ -72,6 +77,7 @@ of 2024x and are still to be compared. Mind three that surprise: `addElement` re
 - `init()` is called once, before a project is open (contract A-006).
 
 - `isStandardSystemProfile` is true for the UML and SysML profiles that come with Cameo and for nothing else (P-VAL-006 is to show it).
+- `getAllProfiles` lists the profiles of used projects too (P-STR-006 is to show it).
 - What the made-up suites find, except in "UML completeness constraints", and that `isIgnored` tells what the user has marked.
 
 ## Commands for tests
@@ -82,6 +88,6 @@ stdout; it opens no port of its own. Commands: `state`, `hold-edt`, `hold-edit` 
 `open`, `closed` or `rolled-back`; made up, nobody has seen Cameo do it), `sync`, `open-session` and `close-session` (somebody
 else's), `switch-project` (to another project with the same elements and IDs, and back again), `rename ID NAME` and `move ID OWNER-ID` (what a user does, outside any session), `own-stereotype NAME` (one the user made, in a profile of their own), `own-rule` (a Constraint
 whose stereotype specializes `validationRule`), `relations` (a package "Wired" with relationships of every kind), `library`
-(a used package "Library" with two classes and a diagram that can be read but not changed), `machine` (a package "Handmade" with a state machine, texts, a shared event and a trigger without one), `labels` (a package "Labelled" with a stereotype that has a tag of every kind), `fail-save HOW` (the next save returns `false`, or `throws`), `no-file` and `remote` (from now on the project was never saved, or is on a server), `fail-draw HOW` (the next shape or path is `null`, or `vanishes` when the session closes), `fail-canvas HOW` (the next layout returns `false`, the next line runs `elsewhere`, the next picture is `null` or `noisy`), `surprise HOW` (the next edit of a drawing also `adds`, `loses` or `moves` an element beside the diagram, or adds `bookkeeping`; made up; it needs an element "Bystander"), `show DIAGRAM-ID SHAPE-ID…` and `select-tree ID…` (what a user opens and selects; `-` is a line of the tree without an element), `crowd N` (a diagram "Crowded" with N text boxes), `traces` (a package "Traced" with Abstractions as a person can draw them), `suites` (a used "House library" and a package "Company rules", each with a validation suite), `nameless PACKAGE-ID` (elements that the completeness suite finds), `ignore ID` (the user ignores what validation finds there), `loose-finding` (the next validation also finds something without a rule and an element), `drawings` (a package "Drawn" with
+(a used package "Library" with two classes and a diagram that can be read but not changed), `machine` (a package "Handmade" with a state machine, texts, a shared event and a trigger without one), `labels` (a package "Labelled" with a stereotype that has a tag of every kind), `fail-save HOW` (the next save returns `false`, or `throws`), `no-file` and `remote` (from now on the project was never saved, or is on a server), `fail-draw HOW` (the next shape or path is `null`, or `vanishes` when the session closes), `fail-canvas HOW` (the next layout returns `false`, the next line runs `elsewhere`, the next picture is `null` or `noisy`), `surprise HOW` (the next edit of a drawing also `adds`, `loses` or `moves` an element beside the diagram, or adds `bookkeeping`; made up; it needs an element "Bystander"), `show DIAGRAM-ID SHAPE-ID…` and `select-tree ID…` (what a user opens and selects; `-` is a line of the tree without an element), `crowd N` (a diagram "Crowded" with N text boxes), `traces` (a package "Traced" with Abstractions as a person can draw them), `uses` (a package "Drawn by hand" with Associations and Dependencies in every arrangement, use cases with conditions, and Comments), `many N` (a package "Vast" with N Classes, ten in each of its packages), `lock ID` (an element of the project that cannot be edited), `fail-feature NAME` (from now on reading that feature throws), `suites` (a used "House library" and a package "Company rules", each with a validation suite), `nameless PACKAGE-ID` (elements that the completeness suite finds), `ignore ID` (the user ignores what validation finds there), `loose-finding` (the next validation also finds something without a rule and an element), `drawings` (a package "Drawn" with
 diagrams as a person may have left them, not loaded yet: two shapes of one element, a text box, a nested shape, a tree, paths without an
 element or a listed end, and a package diagram), `unload` (every diagram, as after opening the project again), `close-plugin` (calls the plugin's `close()`), `undo`.

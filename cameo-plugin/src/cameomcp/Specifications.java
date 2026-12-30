@@ -1,8 +1,11 @@
 package cameomcp;
 
+import com.nomagic.magicdraw.openapi.uml.ModelElementsManager;
+import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
 import com.nomagic.uml2.ext.jmi.helpers.CoreHelper;
 import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
 import com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction;
+import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
 import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
@@ -14,9 +17,12 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralString;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKind;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKindEnum;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior;
 import com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
@@ -24,6 +30,7 @@ import com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -31,7 +38,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/** What the bridge can read and set on an element (CL-SPC-001, CL-SPC-002). */
+/** What the bridge can read and set on an element (CL-SPC-001 to CL-SPC-003). */
 final class Specifications {
     /** An upper bound without a limit, as Cameo gives it (P-SPC-001). */
     static final Integer MANY = -1;
@@ -40,6 +47,16 @@ final class Specifications {
             "ConstraintBlock", "DataType", "ValueType", "Signal", "UseCase", "Actor", "Component", "Requirement",
             "Activity", "StateMachine", "Enumeration");
     private static final Set<String> FEATURES = Set.of("Property", "FlowProperty", "Port");
+
+    /** The names of the Constraints that hold a use case's conditions (CL-SPC-003 B3). */
+    private static final Map<String, String> CONDITIONS = Map.of("pre_condition", "Pre Condition",
+            "post_condition", "Post Condition", "goal", "Goal", "assumption", "Assumption");
+    static final Map<String, VisibilityKind> VISIBILITIES = Map.of("public", VisibilityKindEnum.PUBLIC,
+            "private", VisibilityKindEnum.PRIVATE, "protected", VisibilityKindEnum.PROTECTED,
+            "package", VisibilityKindEnum.PACKAGE);
+    /** Text that Cameo might run (G-025). */
+    static final Set<String> RUNNABLE = Set.of("expression", "guard", "pre_condition", "post_condition", "goal",
+            "assumption");
 
     /** Which types have each property (CL-SPC-001 B1), in alphabetical order. */
     static final SortedMap<String, Set<String>> PROPERTIES = new TreeMap<>(Map.ofEntries(
@@ -57,6 +74,21 @@ final class Specifications {
             Map.entry("subject_ids", Set.of("UseCase")),
             Map.entry("type_id", FEATURES),
             Map.entry("upper", FEATURES)));
+
+    static {
+        if (Api.VERSION >= 6) {                                    // CL-SPC-003
+            PROPERTIES.put("guard", Set.copyOf(Relations.FLOWS));
+            PROPERTIES.put("is_behavior", Set.of("Port"));
+            PROPERTIES.put("is_ordered", FEATURES);
+            PROPERTIES.put("is_service", Set.of("Port"));
+            PROPERTIES.put("is_unique", FEATURES);
+            CONDITIONS.keySet().forEach(name -> PROPERTIES.put(name, Set.of("UseCase")));
+            Set<String> visible = new HashSet<>(CLASSIFIERS);
+            visible.addAll(FEATURES);
+            visible.add("Operation");
+            PROPERTIES.put("visibility", visible);
+        }
+    }
 
     private Specifications() {
     }
@@ -91,7 +123,17 @@ final class Specifications {
             case "behavior_id" -> id(((CallBehaviorAction) element).getBehavior());
             case "body" -> emptyToNull(((Comment) element).getBody());
             case "expression" -> text(((Constraint) element).getSpecification());
+            case "guard" -> text(((ActivityEdge) element).getGuard());
             case "is_abstract" -> ((Classifier) element).isAbstract();
+            case "is_behavior" -> ((Port) element).isBehavior();
+            case "is_ordered" -> ((Property) element).isOrdered();
+            case "is_service" -> ((Port) element).isService();
+            case "is_unique" -> ((Property) element).isUnique();
+            case "pre_condition", "post_condition", "goal", "assumption" -> {
+                Constraint condition = condition(element, property);
+                yield condition == null ? null : text(condition.getSpecification());
+            }
+            case "visibility" -> visibility(((NamedElement) element).getVisibility());
             case "is_conjugated" -> ((Port) element).isConjugated();
             case "is_derived" -> ((Property) element).isDerived();
             case "is_read_only" -> ((Property) element).isReadOnly();
@@ -104,6 +146,21 @@ final class Specifications {
             case "upper" -> ((Property) element).getUpper() < 0 ? "*" : (Object) ((Property) element).getUpper();
             default -> throw new IllegalStateException(property);
         };
+    }
+
+    /** The first Constraint of the use case that has the condition's name, or null (CL-SPC-003 B3). */
+    private static Constraint condition(Element useCase, String property) {
+        for (Element child : useCase.getOwnedElement()) {
+            if (child instanceof Constraint constraint && CONDITIONS.get(property).equals(Model.name(constraint))) {
+                return constraint;
+            }
+        }
+        return null;
+    }
+
+    private static String visibility(VisibilityKind kind) {
+        return VISIBILITIES.entrySet().stream().filter(one -> one.getValue().equals(kind)).map(Map.Entry::getKey)
+                .findFirst().orElse(null);
     }
 
     private static String aggregation(AggregationKind kind) {
@@ -231,7 +288,22 @@ final class Specifications {
             ready.remove("lower");
             ready.remove("upper");
         }
+        if (Set.of("protected", "package").contains(ready.getOrDefault("visibility", ""))
+                && element.getOwner() instanceof Package) {        // Profile and Model are Packages too
+            throw ApiError.invalidValue("visibility", "not_in_package");
+        }
+        List<Constraint> conditions = new ArrayList<>();
+        for (String property : ready.keySet()) {
+            Constraint condition = CONDITIONS.containsKey(property) ? condition(element, property) : null;
+            if (condition != null) {
+                model.requireUnprotected(condition);
+                conditions.add(condition);
+            }
+        }
         requireEditable(model, element);
+        for (Constraint condition : conditions) {
+            requireEditable(model, condition);
+        }
 
         String bounds = multiplicity;
         Writes.change(model, "MCP set specification", element, () -> {
@@ -244,9 +316,29 @@ final class Specifications {
             if (bounds != null) {
                 CoreHelper.setMultiplicity(bounds, (Property) element);
             }
-            ready.forEach((property, value) -> write(model, element, property, value));
+            for (Map.Entry<String, Object> one : ready.entrySet()) {
+                if (CONDITIONS.containsKey(one.getKey())) {
+                    writeCondition(model, element, one.getKey(), (String) one.getValue());
+                } else {
+                    write(model, element, one.getKey(), one.getValue());
+                }
+            }
         });
         return describe(model, element);
+    }
+
+    /** Clearing one leaves its Constraint, without a text: only a delete removes an element (CL-SPC-003 B4). */
+    private static void writeCondition(Model model, Element useCase, String property, String text)
+            throws ReadOnlyElementException {
+        Constraint condition = condition(useCase, property);
+        if (condition == null && text != null) {
+            condition = model.project.getElementsFactory().createConstraintInstance();
+            condition.setName(CONDITIONS.get(property));
+            ModelElementsManager.getInstance().addElement(condition, useCase);
+        }
+        if (condition != null) {
+            condition.setSpecification(text == null ? null : literal(model, text));
+        }
     }
 
     private static void write(Model model, Element element, String property, Object value) {
@@ -258,7 +350,13 @@ final class Specifications {
             case "body" -> ((Comment) element).setBody((String) value);
             case "expression" -> ((Constraint) element).setSpecification(
                     value == null ? null : literal(model, (String) value));
+            case "guard" -> ((ActivityEdge) element).setGuard(value == null ? null : literal(model, (String) value));
             case "is_abstract" -> ((Classifier) element).setAbstract((Boolean) value);
+            case "is_behavior" -> ((Port) element).setBehavior((Boolean) value);
+            case "is_ordered" -> ((Property) element).setOrdered((Boolean) value);
+            case "is_service" -> ((Port) element).setService((Boolean) value);
+            case "is_unique" -> ((Property) element).setUnique((Boolean) value);
+            case "visibility" -> ((NamedElement) element).setVisibility(VISIBILITIES.get(value));
             case "is_conjugated" -> ((Port) element).setConjugated((Boolean) value);
             case "is_derived" -> ((Property) element).setDerived((Boolean) value);
             case "is_read_only" -> ((Property) element).setReadOnly((Boolean) value);

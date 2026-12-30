@@ -4,4 +4,12 @@ public interface Port extends com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Pr
     boolean isConjugated();
 
     void setConjugated(boolean value);
+
+    boolean isService();
+
+    void setService(boolean value);
+
+    boolean isBehavior();
+
+    void setBehavior(boolean value);
 }

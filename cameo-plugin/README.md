@@ -61,7 +61,7 @@ breaks at any kind of request. It takes about two minutes.
 ## Known limits
 
 - A write runs even while a dialog is open in Cameo. Whether to refuse it is decided after the live test.
-- It serves api_version 1 unless told otherwise: no relationships, no diagrams, no editing of what exists, no validation.
+- It serves api_version 1 unless told otherwise: no relationships, no diagrams, no editing of what exists, no validation, no search.
 
 ## Phase 2, switched off
 
@@ -71,7 +71,7 @@ Cameo has run them. To serve them, start Cameo with the Java argument `-Dcameo.m
 Placing the first shape on a diagram can take two undo steps in Cameo, because Cameo moves it when the first one ends (CL-DGM-002 B2).
 
 To test them, set `CAMEO_CONFORMANCE_API=2` and `CAMEO_PLUGIN_JVM_ARGS=-Dcameo.mcp.api=2` and run
-`plugin_conformance`: the whole suite works at version 2 too, and at versions 3 to 5 with that number in both.
+`plugin_conformance`: the whole suite works at version 2 too, and at versions 3 to 6 with that number in both.
 
 ## Phase 3, switched off
 
@@ -112,6 +112,16 @@ One more thing stays off even then (G-025):
 | `-Dcameo.mcp.allow.model_suites=true` | Running a validation suite that did not come with Cameo | Its rules can hold scripts, and Cameo runs them. A model from somebody else can bring such a suite along |
 
 Cameo's own suites run without it, and all suites are listed. A run may take up to 25 s, and Cameo does not react meanwhile.
+
+## Release 0.2, switched off
+
+Search, five more relationships, guards on flows, more properties, the details of an element, the list of profiles and stereotypes, and
+checking a stereotype or profile without applying it (contract 5.8) are built too, and again only the fake Cameo has run them.
+`-Dcameo.mcp.api=6` serves them, together with everything before.
+
+- Guards on flows and the conditions of a use case need `-Dcameo.mcp.allow.runnable_text=true`, as guards on transitions do.
+- Clearing a condition empties its Constraint and leaves it in the model; only a delete removes it.
+- One search request looks at 20,000 elements at most. An empty page with a `next_cursor` is not the end.
 
 ## Where it comes from
 

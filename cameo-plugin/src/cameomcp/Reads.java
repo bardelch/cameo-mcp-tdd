@@ -12,6 +12,7 @@ import java.util.ConcurrentModificationException;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -181,10 +182,36 @@ final class Reads {
         return retrying(() -> Tidying.previewLayout(id, request));
     }
 
+    /** CL-ELM-004. */
+    Map<String, Object> search(Search.Query asked) {
+        return retrying(() -> Search.run(Model.open(), asked, cursors));
+    }
+
+    /** CL-STR-003. */
+    Map<String, Object> profiles(Catalogue.Profiles asked) {
+        return retrying(() -> page(Catalogue.list(Model.open()), List.of("profiles"), asked.limit(), asked.cursor()));
+    }
+
+    Map<String, Object> kinds(Catalogue.Stereotypes asked) {
+        return retrying(() -> {
+            Model model = Model.open();
+            return page(Catalogue.list(model, asked), kind -> Catalogue.describe(model, kind),
+                    Arrays.asList("stereotypes", asked.profileId(), asked.nameContains()), asked.limit(), asked.cursor());
+        });
+    }
+
     private Map<String, Object> page(List<Map<String, Object>> all, List<String> bound, int limit, String cursor) {
+        return page(all, item -> item, bound, limit, cursor);
+    }
+
+    /** Describes only what is on the page. */
+    private <T> Map<String, Object> page(List<T> all, Function<T, Map<String, Object>> description, List<String> bound,
+                                         int limit, String cursor) {
         int from = Math.min(cursors.offset(bound, cursor), all.size());
         int to = Math.min(from + limit, all.size());
-        return Json.object("items", new ArrayList<Object>(all.subList(from, to)),
+        List<Object> items = new ArrayList<>();
+        all.subList(from, to).forEach(one -> items.add(description.apply(one)));
+        return Json.object("items", items,
                 "next_cursor", to < all.size() ? cursors.issue(bound, to) : null);
     }
 

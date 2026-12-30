@@ -22,6 +22,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PrimitiveType;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKind;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Extension;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.ExtensionEnd;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
@@ -60,7 +61,7 @@ public final class World {
     private static Project project;
     private static Project otherProject;
     private static FakeElement root;
-    static final String[] DIRECTED = {"Generalization", "Abstraction", "Dependency", "PackageImport", "ProfileApplication"};
+    static final String[] DIRECTED = {"Generalization", "Abstraction", "Dependency", "PackageImport", "ProfileApplication", "Include", "Extend"};
     static final String[] EDGES = {"ControlFlow", "ObjectFlow", "Transition"};
     private static final List<String> PACKAGES = List.of("Package", "Profile", "Model");
     private static final Map<String, FakeElement> BY_ID = new LinkedHashMap<>();
@@ -250,6 +251,13 @@ public final class World {
         }
     }
 
+    /** What Cameo does in a shared project: this element belongs to the user's own model, and yet cannot be edited. */
+    static void lock(String id) {
+        synchronized (LOCK) {
+            BY_ID.get(id).locked = true;
+        }
+    }
+
     static FakeElement attach(Class<? extends Element> type, String name, FakeElement owner) {
         FakeElement e = plant(type, name, owner);
         e.attached = true;
@@ -290,6 +298,25 @@ public final class World {
             attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, "Library part", library);
             FakeElement diagram = attach(Diagram.class, "Library diagram", library);
             DRAWINGS.put(diagram, View.diagram(newId(), diagram, BDD));
+        }
+    }
+
+    /** Associations as somebody could have drawn them, two texts under one name, and more, in a package "Drawn by hand". See the README. */
+    static void plantUses() {
+        synchronized (LOCK) {
+            Relations.plantUses(plant(Package.class, "Drawn by hand", root));
+        }
+    }
+
+    /** So many Classes, ten to a package, in a package "Vast". */
+    static void plantMany(int count) {
+        synchronized (LOCK) {
+            FakeElement vast = plant(Package.class, "Vast", root);
+            FakeElement home = vast;
+            for (int i = 0; i < count; i++) {
+                home = i % 10 == 0 ? plant(Package.class, "Box " + i / 10, vast) : home;
+                plant(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, "Thing " + i, home);
+            }
         }
     }
 
@@ -494,12 +521,12 @@ public final class World {
     /** What Cameo does itself when a session closes. */
     private static void atClose() {
         for (FakeElement e : List.copyOf(BY_ID.values())) {
-            if (!inModel(e)) {
+            if (!inModel(e) || e.byHand) {
                 continue;
             }
             List<FakeElement> ends = e.linked("memberEnd");
             if (e.kind.equals("Generalization") && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
-                    || List.of("Transition", "ProfileApplication", "Abstraction", "ControlFlow", "ObjectFlow").contains(e.kind) && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
+                    || List.of("Transition", "ProfileApplication", "Abstraction", "Dependency", "Include", "Extend", "ControlFlow", "ObjectFlow").contains(e.kind) && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
                     || e.kind.equals("Association") && (ends.size() != 2 || ends.stream().anyMatch(end -> end.linked("type").isEmpty()))) {
                 throw notModeled("closing a session that leaves a " + e.kind + " with an open end");
             }
@@ -750,7 +777,8 @@ public final class World {
         return e.kind.equals("Generalization") && e.linked("source").contains(p)
                 || List.of("Association", "SignalEvent", "ChangeEvent", "TimeEvent").contains(e.kind) && PACKAGES.contains(p.kind)
                 || e.kind.equals("ProfileApplication") && PACKAGES.contains(p.kind) && e.linked("source").contains(p)
-                || e.kind.equals("Abstraction") && PACKAGES.contains(p.kind)                                  // P-REL-003
+                || List.of("Include", "Extend").contains(e.kind) && e.linked("source").contains(p)            // assumed; P-REL-012
+                || List.of("Abstraction", "Dependency").contains(e.kind) && PACKAGES.contains(p.kind)                                  // P-REL-003
                 || e.kind.endsWith("Flow") && p.kind.equals("Activity")                                       // P-REL-004
                 || e.kind.equals("Transition") && p.kind.equals("Region") || e.kind.equals("Trigger") && p.kind.equals("Transition");
     }
@@ -790,8 +818,8 @@ public final class World {
     /** P-REL-001: an end of an Association moves to the element at the other side. */
     private static void movePart(FakeElement e, FakeElement p) {
         mustBeOurs(p, "moving an element to a parent");
-        if (!e.owner.kind.equals("Association") || !e.owner.linked("memberEnd").contains(e) || !p.kind.equals("Class")) {
-            throw notModeled("moving anything but an end of an Association to a Class");
+        if (!e.owner.kind.equals("Association") || !e.owner.linked("memberEnd").contains(e) || !List.of("Class", "Interface", "DataType", "Signal", "Component").contains(p.kind)) {
+            throw notModeled("moving anything but an end of an Association to a classifier that can hold it");
         }
         FakeElement from = e.owner;
         int at = from.children.indexOf(e);
@@ -867,8 +895,8 @@ public final class World {
     }
 
     static void mustBeOurs(FakeElement e, String what) {
-        if (e.attached) {
-            throw notModeled(what + " of a used profile");
+        if (e.attached || e.locked) {
+            throw notModeled(what + (e.locked ? " that cannot be edited" : " of a used profile"));
         }
     }
 
@@ -1433,7 +1461,9 @@ public final class World {
             one.put("pseudostate_kind", e.pseudostateKind.toString());
         }
         if (!e.values.isEmpty()) {
-            one.put("values", new TreeMap<>(e.values));
+            Map<String, Object> values = new TreeMap<>(e.values);
+            values.replaceAll((n, v) -> v instanceof VisibilityKind ? v.toString() : v);
+            one.put("values", values);
         }
         Map<String, Object> refers = new TreeMap<>();
         e.links.forEach((role, to) -> {

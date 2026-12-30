@@ -71,6 +71,9 @@ class SearchTests(RelatedCase):
             with self.subTest(limit=limit):
                 self.assertEqual([i["id"] for i in self.search(name_contains=tag.upper() + " \u00e9T\u00c9", limit=limit)], made)
 
+        way = self.create_ok("Class", "\u039f\u0394\u039f\u03a3", pkg)["id"]          # a capital sigma at the end of a word
+        self.assertEqual([i["id"] for i in self.search(root_id=pkg, name_contains="\u03b4\u03bf\u03c3")], [way], "letter by letter")
+
     @needs(*ANY, mutates=True, api=6)
     def test_t_elm_004_04_cursors(self):
         pkg, *_ = self.garden()

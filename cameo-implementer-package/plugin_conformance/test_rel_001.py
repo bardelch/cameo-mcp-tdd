@@ -135,6 +135,8 @@ class RelationshipTests(PluginCase):
                                                   ("Near", "Composition", "Far", "Near", "part first near")):
             with self.subTest(element=name):
                 hits = self.query(element(name))
+                if declared_api() >= 6:                                      # a plain Association counts too (CL-REL-005 B7)
+                    hits = [r for r in hits if r["type"] != "Association"]
                 self.assertEqual(len(hits), 1, hits)
                 found = hits[0]
                 self.assertEqual((found["type"], found["source_id"], found["target_id"]), (type_, element(source), element(target)))

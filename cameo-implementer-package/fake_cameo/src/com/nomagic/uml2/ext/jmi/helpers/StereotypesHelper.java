@@ -43,6 +43,11 @@ public final class StereotypesHelper {
         return Tags.stereotypes(project);
     }
 
+    /** Every loaded one, used ones included (vendor's Javadoc; P-STR-006 is to show it). */
+    public static Collection<com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile> getAllProfiles(Project project) {
+        return Tags.profiles(project);
+    }
+
     /** Only those with this very stereotype, not with one that specializes it (P-VAL-003). */
     public static List<Element> getStereotypedElements(Stereotype stereotype) {
         return Validation.with(stereotype);

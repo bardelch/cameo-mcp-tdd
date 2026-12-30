@@ -8,6 +8,7 @@ import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow;
 import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity;
 import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
 import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction;
+import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Dependency;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
@@ -17,7 +18,11 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
+import com.nomagic.uml2.ext.magicdraw.mdusecases.Extend;
+import com.nomagic.uml2.ext.magicdraw.mdusecases.Include;
+import com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
@@ -30,13 +35,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
-/** Generalizations, Compositions and Transitions: what counts as one, and how to build one (CL-REL-001, CL-REL-002). */
+/** Relationships of every kind: what counts as one, and how to build one (CL-REL-001 to CL-REL-007). */
 final class Relations {
     static final String GENERALIZATION = "Generalization";
     static final String COMPOSITION = "Composition";
     static final String TRANSITION = "Transition";
+
+    /** CL-REL-005 and CL-REL-006, from api_version 6 on. */
+    static final String DIRECTED = "DirectedAssociation";
+    static final String DEPENDENCY = "Dependency";
+    static final String INCLUDE = "Include";
+    static final String EXTEND = "Extend";
+    static final List<String> ASSOCIATIONS = List.of("Association", DIRECTED);
 
     private static final Map<String, Set<String>> ENDS = Map.of(
             GENERALIZATION, Set.of("Class", "Block", "Interface", "InterfaceBlock", "ConstraintBlock", "DataType",
@@ -157,6 +170,10 @@ final class Relations {
             List<String> all = new ArrayList<>(List.of(GENERALIZATION, COMPOSITION, TRANSITION));
             all.addAll(TRACES);
             all.addAll(FLOWS);
+            if (version >= 6) {
+                all.addAll(ASSOCIATIONS);
+                all.addAll(List.of(DEPENDENCY, INCLUDE, EXTEND));
+            }
             return all;
         }
         return version >= 3 ? List.of(GENERALIZATION, COMPOSITION, TRANSITION) : List.of(GENERALIZATION, COMPOSITION);
@@ -196,12 +213,47 @@ final class Relations {
             }
             return;
         }
+        if (ASSOCIATIONS.contains(type)) {                         // CL-REL-005 B6
+            Set<String> classifiers = ENDS.get(GENERALIZATION);
+            boolean canOwnAnEnd = !type.equals(DIRECTED) || !Set.of("UseCase", "Actor").contains(sourceType);
+            if (!classifiers.contains(sourceType) || !classifiers.contains(targetType) || !canOwnAnEnd) {
+                throw ApiError.invalidEndpoints(type, sourceType, targetType, "type");
+            }
+            return;
+        }
+        if (Set.of(DEPENDENCY, INCLUDE, EXTEND).contains(type)) {
+            boolean fits = type.equals(DEPENDENCY) ? isTraceable(sourceType) && isTraceable(targetType)
+                    : source instanceof UseCase && target instanceof UseCase;
+            if (!fits) {
+                throw ApiError.invalidEndpoints(type, sourceType, targetType, "type");
+            }
+            if (source.equals(target) || type.equals(INCLUDE) && includes((UseCase) target, (UseCase) source)) {
+                throw ApiError.invalidEndpoints(type, sourceType, targetType, "cycle");
+            }
+            return;
+        }
         if (!sourceType.equals(targetType) || !ENDS.get(type).contains(sourceType)) {
             throw ApiError.invalidEndpoints(type, sourceType, targetType, "type");
         }
         if (type.equals(GENERALIZATION) && isOrInherits((Classifier) target, (Classifier) source)) {
             throw ApiError.invalidEndpoints(type, sourceType, targetType, "cycle");
         }
+    }
+
+    /** Is it the wanted one, or does it include that one over any number of steps? */
+    private static boolean includes(UseCase start, UseCase wanted) {
+        Set<UseCase> seen = new HashSet<>();
+        List<UseCase> open = new ArrayList<>(List.of(start));
+        while (!open.isEmpty()) {
+            UseCase next = open.remove(open.size() - 1);
+            if (next.equals(wanted)) {
+                return true;
+            }
+            if (seen.add(next)) {
+                next.getInclude().stream().map(Include::getAddition).filter(Objects::nonNull).forEach(open::add);
+            }
+        }
+        return false;
     }
 
     private static boolean isOrInherits(Classifier start, Classifier ancestor) {
@@ -248,6 +300,57 @@ final class Relations {
         ModelElementsManager.getInstance().addElement(partEnd, whole);
     }
 
+    /** An end is named after the classifier there, or after its type if that has no name (CL-REL-005 B3). */
+    private static String endName(Model model, Type at) {
+        return uncapitalized(Requests.isBlank(Model.name(at)) ? model.type(at) : Model.name(at));
+    }
+
+    /** In an open session (CL-REL-005 B1, B2). The new Association already has both its ends, and owns them. */
+    static void addAssociation(Model model, Association made, String type, Type source, Type target, String targetName)
+            throws ReadOnlyElementException {
+        List<Property> ends = new ArrayList<>(made.getMemberEnd());
+        Property near = ends.get(0);
+        Property far = ends.get(1);
+        near.setName(endName(model, source));
+        near.setType(source);
+        far.setName(targetName == null ? endName(model, target) : targetName);
+        far.setType(target);
+        made.setName("A_" + near.getName() + "_" + far.getName());
+        ModelElementsManager.getInstance().addElement(made, home(type, source));
+        if (type.equals(DIRECTED)) {
+            ModelElementsManager.getInstance().addElement(far, source);
+        }
+    }
+
+    /** In an open session (CL-REL-005). */
+    static void addDependency(Dependency made, NamedElement source, NamedElement target) throws ReadOnlyElementException {
+        made.setName(nameOf(source, target));
+        made.getClient().add(source);
+        made.getSupplier().add(target);
+        ModelElementsManager.getInstance().addElement(made, home(DEPENDENCY, source));
+    }
+
+    /** In an open session (CL-REL-006 B1). */
+    static void addInclude(Include made, UseCase source, UseCase target) throws ReadOnlyElementException {
+        made.setName(nameOf(source, target));
+        made.setIncludingCase(source);
+        made.setAddition(target);
+        ModelElementsManager.getInstance().addElement(made, source);
+    }
+
+    /** In an open session (CL-REL-006 B2). */
+    static void addExtend(Extend made, UseCase source, UseCase target) throws ReadOnlyElementException {
+        made.setName(nameOf(source, target));
+        made.setExtension(source);
+        made.setExtendedCase(target);
+        ModelElementsManager.getInstance().addElement(made, source);
+    }
+
+    /** Can one get to this end from the other side (CL-REL-005 B7)? */
+    private static boolean isNavigable(Association association, Property end) {
+        return !association.getOwnedEnd().contains(end) || association.getNavigableOwnedEnd().contains(end);
+    }
+
     /** In an open session (CL-STM-001 B1). */
     static void addTransition(Transition made, Vertex source, Vertex target) throws ReadOnlyElementException {
         made.setName(Model.name(source) + " to " + Model.name(target));
@@ -270,6 +373,8 @@ final class Relations {
         Element source;
         Element target;
         Property part = null;
+        Property far = null;
+        ValueSpecification guard = null;
         if (element instanceof Generalization generalization) {
             type = GENERALIZATION;
             source = generalization.getSpecific();
@@ -278,6 +383,7 @@ final class Relations {
             type = TRANSITION;
             source = transition.getSource();
             target = transition.getTarget();
+            guard = transition.getGuard() == null ? null : transition.getGuard().getSpecification();
         } else if (Api.VERSION >= 5 && element instanceof Abstraction trace) {
             type = traceType(trace);
             if (type == null || trace.getClient().size() != 1 || trace.getSupplier().size() != 1) {
@@ -289,24 +395,53 @@ final class Relations {
             type = element instanceof ControlFlow ? "ControlFlow" : "ObjectFlow";
             source = flow.getSource();
             target = flow.getTarget();
-        } else if (element instanceof Association association && !model.isBookkeeping(association)) {
-            List<Property> ends = new ArrayList<>(association.getMemberEnd());
-            if (ends.size() != 2 || ends.get(0).isComposite() == ends.get(1).isComposite()) {
+            guard = flow.getGuard();
+        } else if (Api.VERSION >= 6 && Model.metaclass(element).equals(DEPENDENCY)) {
+            Dependency dependency = (Dependency) element;
+            if (dependency.getClient().size() != 1 || dependency.getSupplier().size() != 1) {
                 return null;
             }
-            type = COMPOSITION;
-            part = ends.get(ends.get(0).isComposite() ? 0 : 1);
-            source = ends.get(ends.get(0).isComposite() ? 1 : 0).getType();
-            target = part.getType();
+            type = DEPENDENCY;
+            source = dependency.getClient().iterator().next();
+            target = dependency.getSupplier().iterator().next();
+        } else if (Api.VERSION >= 6 && element instanceof Include include) {
+            type = INCLUDE;
+            source = include.getIncludingCase();
+            target = include.getAddition();
+        } else if (Api.VERSION >= 6 && element instanceof Extend extend) {
+            type = EXTEND;
+            source = extend.getExtension();
+            target = extend.getExtendedCase();
+        } else if (element instanceof Association association && !model.isBookkeeping(association)) {
+            List<Property> ends = new ArrayList<>(association.getMemberEnd());
+            if (ends.size() != 2) {
+                return null;
+            }
+            boolean composition = ends.get(0).isComposite() != ends.get(1).isComposite();
+            if (!composition && (Api.VERSION < 6 || ends.get(0).isComposite())) {
+                return null;
+            }
+            boolean oneWay = isNavigable(association, ends.get(0)) != isNavigable(association, ends.get(1));
+            // Which end is the target's: the part, the one that can be navigated to, or else the second.
+            far = ends.get((composition ? ends.get(0).isComposite() : oneWay && isNavigable(association, ends.get(0))) ? 0 : 1);
+            type = composition ? COMPOSITION : oneWay ? DIRECTED : "Association";
+            part = composition ? far : null;
+            source = ends.get(far == ends.get(0) ? 1 : 0).getType();
+            target = far.getType();
         } else {
             return null;
         }
         if (source == null || target == null || element.getOwner() == null) {
             return null;
         }
-        return Json.object("id", element.getID(), "type", type, "name", Model.name(element),
+        Map<String, Object> described = Json.object("id", element.getID(), "type", type, "name", Model.name(element),
                 "parent_id", element.getOwner().getID(), "source_id", source.getID(), "target_id", target.getID(),
                 "part_property_id", part == null ? null : part.getID());
+        if (Api.VERSION >= 6) {                                    // CL-REL-005 T2
+            described.put("target_end_id", far == null ? null : far.getID());
+            described.put("guard", Specifications.text(guard));
+        }
+        return described;
     }
 
     /** Every relationship at this element that the request asks for, by ID. */

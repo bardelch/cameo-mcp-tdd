@@ -13,9 +13,10 @@ final class Api {
     static final String PLUGIN_VERSION = "0.1.0";
     /**
      * 1 unless {@code -Dcameo.mcp.api} asks for more: 2 adds relationships and diagrams, 3 the editing of what exists,
-     * 4 the editing of diagrams, and pictures of them, 5 traces, flows and Cameo's validation. No live Cameo has run any of these.
+     * 4 the editing of diagrams, and pictures of them, 5 traces, flows and Cameo's validation, 6 release 0.2: search, more
+     * relationships and more properties. No live Cameo has run any of these.
      */
-    static final int VERSION = List.of("2", "3", "4", "5").contains(System.getProperty("cameo.mcp.api", ""))
+    static final int VERSION = List.of("2", "3", "4", "5", "6").contains(System.getProperty("cameo.mcp.api", ""))
             ? Integer.parseInt(System.getProperty("cameo.mcp.api")) : 1;
     private final Switches switches = new Switches();
 
@@ -63,8 +64,8 @@ final class Api {
         });
         if (VERSION >= 2) {
             add("POST", "/api/v1/relationships", (id, body) -> {
-                Requests.Relate request = Requests.relate(body);
-                return writer.run(() -> Writes.relate(request, VERSION));
+                Requests.Relate request = Requests.relate(body, VERSION);
+                return writer.run(() -> Writes.relate(request, VERSION, switches));
             });
             add("POST", "/api/v1/relationships/query", (id, body) -> reads.related(Requests.related(body), VERSION));
             add("POST", "/api/v1/diagrams", (id, body) -> {
@@ -94,6 +95,12 @@ final class Api {
                 Validation.Run request = Validation.request(body);
                 return writer.run(() -> Validation.run(request, switches));
             });
+        }
+        if (VERSION >= 6) {
+            add("POST", "/api/v1/elements/search/query", (id, body) -> reads.search(Search.query(body)));
+            add("GET", "/api/v1/elements/{id}/details", (id, body) -> reads.about(id, Details::describe));
+            add("POST", "/api/v1/profiles/query", (id, body) -> reads.profiles(Catalogue.profiles(body)));
+            add("POST", "/api/v1/stereotypes/query", (id, body) -> reads.kinds(Catalogue.stereotypes(body)));
         }
     }
 
@@ -134,11 +141,11 @@ final class Api {
             return writer.run(() -> Specifications.set(id, request, switches));
         });
         add("POST", "/api/v1/elements/{id}/stereotypes", (id, body) -> {
-            Edits.Stereotype request = Edits.stereotype(body);
+            Edits.Stereotype request = Edits.stereotype(body, VERSION);
             return writer.run(() -> Tags.apply(id, request));
         });
         add("POST", "/api/v1/elements/{id}/profiles", (id, body) -> {
-            Edits.Profile request = Edits.profile(body);
+            Edits.Profile request = Edits.profile(body, VERSION);
             return writer.run(() -> Tags.applyProfile(id, request));
         });
         add("GET", "/api/v1/transitions/{id}", (id, body) ->

@@ -7,6 +7,7 @@ import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow;
 import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ObjectFlow;
 import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity;
 import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction;
+import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Dependency;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
@@ -33,6 +34,7 @@ import com.nomagic.uml2.ext.magicdraw.mdprofiles.ExtensionEnd;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.ProfileApplication;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
+import com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Pseudostate;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State;
@@ -145,10 +147,66 @@ final class Relations {
         between(add(ProfileApplication.class, "", pkg), pkg, profile);
         FakeElement mark = add(Stereotype.class, "mark", profile);
         FakeElement base = add(Property.class, "base_Class", mark);
+        base.link("type", World.metaclass("Class"));
         FakeElement extension = add(Extension.class, "", profile);
         FakeElement end = add(ExtensionEnd.class, "extension_mark", extension);
         end.link("type", mark);
         extension.link("memberEnd", base, end);
+    }
+
+    /** Associations with ends in every arrangement, a stereotype's Extension, a UseCase with odd conditions, and Comments. */
+    static void plantUses(FakeElement pkg) {
+        FakeElement near = cls("Here", pkg);
+        FakeElement far = cls("There", pkg);
+        // Who owns the ends, and which of the Association's own ends can be navigated to all the same.
+        for (String name : new String[] {"both own", "far of here", "near of there", "each other's", "far navigable", "near navigable", "both navigable",
+                "both composite", "three ends", "far untyped"}) {
+            FakeElement line = add(Association.class, name, pkg);
+            line.byHand = true;
+            boolean crossed = name.equals("each other's");
+            FakeElement one = add(Property.class, name + " 1", crossed || name.equals("near of there") ? far : line);
+            FakeElement two = add(Property.class, name + " 2", crossed || name.equals("far of here") ? near : line);
+            one.link("type", near);
+            if (!name.equals("far untyped")) {
+                two.link("type", far);
+            }
+            line.link("memberEnd", one, two);
+            if (name.equals("near navigable") || name.equals("both navigable")) {
+                line.link("navigable", one);
+            }
+            if (name.equals("far navigable") || name.equals("both navigable")) {
+                line.link("navigable", two);
+            }
+            if (name.equals("both composite")) {
+                one.aggregation = AggregationKindEnum.COMPOSITE;
+                two.aggregation = AggregationKindEnum.COMPOSITE;
+            }
+            if (name.equals("three ends")) {
+                FakeElement three = add(Property.class, name + " 3", line);
+                three.link("type", near);
+                line.link("memberEnd", three);
+            }
+        }
+        FakeElement needs = add(Dependency.class, "two clients", pkg);
+        between(needs, near, far);
+        needs.link("source", cls("Third", pkg));
+        between(add(Dependency.class, "one client", pkg), near, far);
+
+        FakeElement goals = add(UseCase.class, "Two goals", pkg);
+        for (String goal : new String[] {"First goal.", "Second goal."}) {
+            text(goal, add(Constraint.class, "Goal", goals), "specification");
+        }
+        FakeElement both = part(OpaqueExpression.class, "", add(Constraint.class, "Assumption", goals), "specification");
+        both.values.put("body", List.of("One language.", "Another."));
+        both.values.put("language", List.of("English", "OCL2.0"));
+        FakeElement guarded = add(UseCase.class, "Checked", pkg);
+        FakeElement rule = add(Constraint.class, "Pre Condition", guarded);
+        text("It runs a script.", rule, "specification");
+        rule.stereotypes.add(World.find("validationRule", "Validation Profile"));
+
+        FakeElement note = add(Comment.class, "", pkg);
+        note.body = "x".repeat(3000);
+        note.link("annotated", near, World.find("validationRule", "Validation Profile"), goals.children.get(0).children.get(0));   // the last one is a text
     }
 
     private static FakeElement text(String text, FakeElement owner, String role) {

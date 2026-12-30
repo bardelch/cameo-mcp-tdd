@@ -48,7 +48,7 @@ final class Tags {
     }
 
     /** The tags a user can set: not those Cameo computes, and not the ends of Extensions. */
-    private static SortedMap<String, Property> settable(Stereotype stereotype) {
+    static SortedMap<String, Property> settable(Stereotype stereotype) {
         SortedMap<String, Property> tags = new TreeMap<>(Model::codePointOrder);
         for (Property tag : StereotypesHelper.getPropertiesWithDerived(stereotype)) {
             if (!tag.isDerived() && !(tag.getAssociation() instanceof Extension)) {
@@ -58,7 +58,7 @@ final class Tags {
         return tags;
     }
 
-    private static boolean takesSeveral(Property tag) {
+    static boolean takesSeveral(Property tag) {
         return tag.getUpper() != 1;
     }
 
@@ -208,6 +208,9 @@ final class Tags {
         Specifications.requireEditable(model, element);
 
         boolean isNew = !Model.stereotypes(element).contains(stereotype);
+        if (request.checkOnly()) {
+            return checked(id, isNew || !values.isEmpty());
+        }
         SortedMap<String, Object> later = new TreeMap<>();
         if (isNew && values.containsKey("Id") && isRequirement(stereotype, new HashSet<>())) {
             later.put("Id", values.remove("Id"));            // Cameo would overwrite it when the first session closes
@@ -234,6 +237,11 @@ final class Tags {
         return Specifications.describe(model, element);
     }
 
+    /** CL-STR-004: everything was checked, and nothing is written. */
+    private static Map<String, Object> checked(String id, boolean wouldChange) {
+        return Json.object("id", id, "check_only", true, "would_change", wouldChange);
+    }
+
     private static void write(Element element, Stereotype stereotype, Map<String, Object> values) {
         values.forEach((tag, value) -> {
             if (value == null) {
@@ -257,6 +265,9 @@ final class Tags {
             throw ApiError.invalidValue("profile_id", found == null ? "not_found" : "wrong_element_type");
         }
         Specifications.requireEditable(model, element);
+        if (request.checkOnly()) {
+            return checked(id, !appliedTo(user).contains(profile.getID()));
+        }
         if (!appliedTo(user).contains(profile.getID())) {
             addApplication(model, user, profile);
         }

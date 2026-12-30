@@ -3,6 +3,7 @@ package fakecameo;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKindEnum;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKind;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.PseudostateKindEnum;
 import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 /** The state behind one element. The element itself is a proxy for its UML interface. */
 final class FakeElement implements InvocationHandler {
@@ -33,6 +35,8 @@ final class FakeElement implements InvocationHandler {
     String name = "";                                                   // CL-ELM-001 B8: never null
     FakeElement owner;
     boolean attached;                                                   // part of a used profile (P-ELM-021)
+    boolean byHand;                                                     // somebody drew it so, whole or not
+    boolean locked;                                                     // not to be edited, though not of a used project
     PseudostateKind pseudostateKind = PseudostateKindEnum.EXITPOINT; // what the factory gives (P-ELM-014)
 
     FakeElement(Class<? extends Element> type, String id) {
@@ -88,7 +92,7 @@ final class FakeElement implements InvocationHandler {
             case "eClass":
                 return new Metaclass(self.getClass().getInterfaces()[0]);
             case "isEditable":
-                return !attached;
+                return !attached && !locked;
             case "setName":
                 World.setName(this, (String) args[0]);
                 return null;
@@ -116,15 +120,30 @@ final class FakeElement implements InvocationHandler {
             case "setApplyingPackage":
                 World.setLink(this, "source", (Element) args[0]);
                 return null;
+            case "setIncludingCase", "setExtension":
+                World.setLink(this, "source", (Element) args[0]);
+                return null;
+            case "setAddition", "setExtendedCase":
+                World.setLink(this, "target", (Element) args[0]);
+                return null;
             case "setSource", "setTarget", "setEvent", "setSignal", "setBehavior", "setRepresents":
+                if (kind.equals("Port")) {                              // there it is an attribute, and nothing to point at
+                    Details.set(this, "behavior", args[0]);
+                    return null;
+                }
                 World.setLink(this, property(method), (Element) args[0]);
                 return null;
             case "setGuard", "setEffect", "setEntry", "setDoActivity", "setExit", "setSpecification", "setChangeExpression", "setWhen", "setExpr":
                 Details.setPart(this, property(method), (Element) args[0]);
                 return null;
-            case "setValue", "setReadOnly", "setDerived", "setConjugated", "setAbstract", "setRelative":
+            case "setValue", "setReadOnly", "setDerived", "setConjugated", "setAbstract", "setRelative", "setVisibility", "setOrdered", "setUnique",
+                    "setService":
                 Details.set(this, property(method), args[0]);
                 return null;
+            case "eIsSet":
+                return ((Features.Feature) args[0]).of(this) != null;
+            case "eGet":
+                return ((Features.Feature) args[0]).of(this);
             default:
                 return read(method.getName());
         }
@@ -166,6 +185,20 @@ final class FakeElement implements InvocationHandler {
                     return Details.bound(this, "upperValue");
                 case "isReadOnly", "isDerived", "isConjugated", "isAbstract", "isRelative":
                     return values.getOrDefault(Character.toLowerCase(method.charAt(2)) + method.substring(3), false);
+                case "isOrdered", "isBehavior":
+                    return values.getOrDefault(Character.toLowerCase(method.charAt(2)) + method.substring(3), false);
+                case "isUnique", "isService":                           // vendor's Javadoc
+                    return values.getOrDefault(Character.toLowerCase(method.charAt(2)) + method.substring(3), true);
+                case "getVisibility":                                   // assumed; P-SPC-003 is to show it
+                    return values.containsKey("visibility") ? values.get("visibility") : VisibilityKindEnum.PUBLIC;
+                case "getInclude":
+                    return selves(children.stream().filter(c -> c.kind.equals("Include")).toList());
+                case "getIncludingCase", "getExtension":
+                    return one("source");
+                case "getAddition", "getExtendedCase":
+                    return one("target");
+                case "getNavigableOwnedEnd":
+                    return selves(linked("memberEnd").stream().filter(end -> end.owner == this && linked("navigable").contains(end)).toList());
                 case "getValue": {
                     if (!kind.endsWith("TaggedValue")) {
                         return values.getOrDefault("value", kind.equals("LiteralString") ? null : (Object) 0);
@@ -269,6 +302,11 @@ final class FakeElement implements InvocationHandler {
             Supers all = new Supers();
             collect(type, all);
             return all;
+        }
+
+        @Override
+        public EList<EStructuralFeature> getEAllStructuralFeatures() {
+            return Features.of(type);
         }
 
         private static void collect(Class<?> type, Supers into) {
