@@ -20,7 +20,13 @@ This makes `dist\cameo.mcp.bridge\` with `cameo-mcp-bridge.jar` and `plugin.xml`
 
 Build against the Cameo you will install into. A jar built against the fake's jar is for tests only.
 
+## Load it without installing, while developing
+
+Run `../cameo-probe/shim/plugin_loader.groovy` as a macro in Cameo; see the README there. Run it again after each build.
+
 ## Install
+
+For the final version.
 
 1. Close Cameo.
 2. Copy the folder `cameo.mcp.bridge` into Cameo's `plugins` folder.

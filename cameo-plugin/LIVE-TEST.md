@@ -13,6 +13,9 @@ py build.py --cameo "C:\Program Files\<your Cameo folder>\lib"
 - It must end with the path of `dist\cameo.mcp.bridge`. If `javac` reports errors, stop and keep the text: the contract has a call wrong.
 - Close Cameo. Copy the folder `dist\cameo.mcp.bridge` into Cameo's `plugins` folder (as administrator, if Windows asks).
 
+While developing, `..\cameo-probe\shim\plugin_loader.groovy` loads the build as a macro instead, without installing it or restarting Cameo
+(see the README there). Sections 3 to 5 work the same then. Section 2 needs the installed plugin, so only that can show that it loads.
+
 ## 2. Does it load?
 
 Start Cameo **without opening a project**, then:

@@ -7,6 +7,8 @@ tooling**: never give it, the harness or the reference repository to implementer
 | --- | --- |
 | `probe_shim.groovy` | Starts the shim on `127.0.0.1:18750` and prints a token. Re-running restarts it. |
 | `probe_shim_stop.groovy` | Stops it and forgets the token. |
+| `plugin_loader.groovy` | Development only: loads the plugin's newest build into a running Cameo. Re-running reloads it. |
+| `plugin_loader_stop.groovy` | Stops the plugin that the loader loaded. |
 
 ## Run it
 
@@ -47,6 +49,28 @@ away from `127.0.0.1`.
 - The result is stringified; `null` stays `null`.
 - Compile-error line numbers are 27 higher than in the probe, because the harness prepends the
   27-line `__json` prelude.
+
+## Load the plugin while developing
+
+`plugin_loader.groovy` saves installing the plugin and restarting Cameo after every change. Only the final version belongs in Cameo's
+`plugins` folder. The loader does not need the shim, and both can run at once.
+
+1. Build: `py build.py --cameo "C:\path\to\Cameo\lib"` in `cameo-plugin`.
+2. Run `plugin_loader.groovy` as a Groovy macro, like the shim. The first time it asks for `cameo-mcp-bridge.jar`, which is in
+   `cameo-plugin\dist\cameo.mcp.bridge`; it remembers that until Cameo closes. To skip the question, set the environment variable
+   `CAMEO_DEV_PLUGIN_JAR` to the jar's full path before starting Cameo.
+3. The message window shows when the jar was built, its SHA-256 and the plugin's status. After each build, run the macro again.
+
+- It serves `api_version` 1 unless Cameo was started with `-Dcameo.mcp.api`; `cfg.api` at the top of the macro sets another, 2 to 6.
+- The switches for risky functions (`cameo.mcp.allow...`) stay as Cameo was started; the macro cannot turn them on.
+- A jar that cannot be loaded leaves the last copy running. If the port is taken, for example by an installed plugin, nothing is loaded.
+- The plugin has no password: while loaded, any program on this computer can use it, on `127.0.0.1` only. It stops itself after 4 hours, or
+  with `plugin_loader_stop.groovy`. `cfg.sha256` limits the macro to one exact jar.
+- **It does not test the installation:** `plugin.xml`, the start and stop by Cameo itself, and how Cameo loads the classes. The final version
+  still has to pass sections 1 and 2 of `../../cameo-plugin/LIVE-TEST.md` from the `plugins` folder.
+
+Tried on Groovy 4.0 and 5.0 (Java 17) with the fake Cameo: load, reload, a broken jar, a wrong hash, a taken port, stop and automatic stop.
+**Not run in a real Cameo yet.**
 
 ## Security
 
