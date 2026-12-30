@@ -188,7 +188,7 @@ CAPABILITIES_FIELDS_BY_API = {1: CAPABILITIES_FIELDS, 2: CAPABILITIES_FIELDS_V2,
 RELATIONSHIP_TYPES_BY_API = {2: RELATIONSHIP_TYPES, 3: RELATIONSHIP_TYPES + ("Transition",)}
 # G-025: what is off until whoever starts Cameo switches it on, with the system property SWITCH_PROPERTY + name = "true".
 SAVE_PROJECT, RUNNABLE_TEXT, MODEL_SUITES = SWITCHES = ("save_project", "runnable_text", "model_suites")
-SWITCHES_BY_API = {3: SWITCHES[:2], 4: SWITCHES[:2], 5: SWITCHES}
+SWITCHES_BY_API = {3: SWITCHES[:2], 4: SWITCHES[:2], 5: SWITCHES, 6: SWITCHES}
 SWITCH_PROPERTY = "cameo.mcp.allow."
 # The only expression of a time trigger that needs no switch: "after 5 s", "at 12:30", "2 min".
 PLAIN_TIME_RE = r"(?:(?:after|at) +)?[0-9][0-9.:-]*(?: *[A-Za-z]{1,12})?"
@@ -324,6 +324,60 @@ VALIDATION_FIELDS = ("suite_id", "scope_id", "finding_count", "findings", "trunc
 NATIVE_FINDING_FIELDS = ("severity", "message", "rule_id", "rule_name", "element_id")
 SEVERITIES = ("debug", "info", "warning", "error", "fatal")     # lowest first
 
+# ---------------------------------------------------------------- Release 0.2 = api_version 6 (Section 5.8)
+API_VERSION_6 = 6
+ROUTES_V6 = ROUTES_V5 + (
+    ("POST", "/api/v1/elements/search/query"),
+    ("GET", "/api/v1/elements/{id}/details"),
+    ("POST", "/api/v1/profiles/query"),
+    ("POST", "/api/v1/stereotypes/query"),
+)
+ROUTES_BY_API[6] = ROUTES_V6
+CAPABILITIES_FIELDS_BY_API[6] = CAPABILITIES_FIELDS_BY_API[3]
+PATH_FIELDS_BY_API[6] = PATH_FIELDS_BY_API[4]
+SEARCH_FIELDS = ("root_id", "name_contains", "type", "stereotype", "include_used", "limit", "cursor")   # CL-ELM-004
+SEARCH_SCAN_MAX = 20_000                # CL-ELM-004 B5: elements looked at for one page
+ASSOCIATION_TYPES = ("Association", "DirectedAssociation")                                   # CL-REL-005
+USE_CASE_TYPES = ("Include", "Extend")                                                       # CL-REL-006
+NEW_TYPES_V6 = ASSOCIATION_TYPES + ("Dependency",) + USE_CASE_TYPES
+RELATIONSHIP_TYPES_BY_API[6] = RELATIONSHIP_TYPES_BY_API[5] + NEW_TYPES_V6
+_ASSOCIABLE = ENDPOINT_TYPES["Generalization"]
+_CASE = frozenset({"UseCase"})
+ENDS_V6 = {      # type -> (what may be the source, what may be the target)
+    "Association": (_ASSOCIABLE, _ASSOCIABLE),
+    "DirectedAssociation": (_ASSOCIABLE - {"UseCase", "Actor"}, _ASSOCIABLE),    # the source must be able to own the end
+    "Dependency": (_ANY, _ANY), "Include": (_CASE, _CASE), "Extend": (_CASE, _CASE),
+}
+RELATIONSHIP_REQUEST_FIELDS_BY_API = {**{v: RELATIONSHIP_REQUEST_FIELDS for v in (2, 3, 4, 5)},
+                                      6: RELATIONSHIP_REQUEST_FIELDS + ("end_name", "name", "guard")}
+RELATIONSHIP_FIELDS_BY_API = {**{v: RELATIONSHIP_FIELDS for v in (2, 3, 4, 5)}, 6: RELATIONSHIP_FIELDS + ("target_end_id", "guard")}
+# CL-SPC-003: what a specification has besides PROPERTIES from version 6 on.
+CONDITIONS = {"pre_condition": "Pre Condition", "post_condition": "Post Condition", "goal": "Goal", "assumption": "Assumption"}
+VISIBILITIES, PACKAGE_VISIBILITIES = ("public", "private", "protected", "package"), ("public", "private")
+VISIBLE_TYPES = CLASSIFIER_TYPES | _FEATURES | {"Operation"}
+PROPERTIES_V6 = {
+    **PROPERTIES,
+    **{name: ("text", _CASE) for name in CONDITIONS},
+    "guard": ("text", frozenset(FLOW_TYPES)),
+    "is_behavior": ("boolean", frozenset({"Port"})),
+    "is_ordered": ("boolean", _FEATURES),
+    "is_service": ("boolean", frozenset({"Port"})),
+    "is_unique": ("boolean", _FEATURES),
+    "visibility": ("visibility", VISIBLE_TYPES),
+}
+PROPERTIES_BY_API = {3: PROPERTIES, 4: PROPERTIES, 5: PROPERTIES, 6: PROPERTIES_V6}
+RUNNABLE_PROPERTIES = ("expression", "guard") + tuple(CONDITIONS)                            # G-025
+DETAILS_FIELDS, DETAIL_FIELDS = ("id", "type", "name", "details"), ("name", "kind", "values", "truncated")   # CL-SPC-004
+DETAIL_KINDS = ("value", "reference")
+DETAIL_VALUES_MAX, DETAIL_TEXT_MAX = 100, 2000
+PROFILE_QUERY_FIELDS = ("limit", "cursor")                                                   # CL-STR-003
+PROFILE_FIELDS = ("id", "name", "qualified_name", "stereotype_count")
+STEREOTYPE_QUERY_FIELDS = ("profile_id", "name_contains", "limit", "cursor")
+STEREOTYPE_ITEM_FIELDS = ("id", "name", "profile", "metaclasses", "protected", "tags")
+TAG_FIELDS, TAG_KINDS = ("name", "kind", "type", "choices", "several"), ("text", "boolean", "integer", "number", "choice", "element", "other")
+CHECK_ONLY = "check_only"                                                                    # CL-STR-004
+CHECK_ONLY_FIELDS = ("id", "check_only", "would_change")
+
 # CL-VER-001 to -005: check -> rule -> severity. These run in the Python server.
 CHECK_FIELDS = ("check", "passed", "complete", "checked_count", "finding_count", "findings")
 FINDING_FIELDS = ("rule", "severity", "element_id", "element_name", "message", "details")
@@ -391,7 +445,7 @@ REQUEST_ARRIVES_S = 10                   # G-024: from its first byte to its las
 
 # ---------------------------------------------------------------- Python MCP server (Section 5.3)
 MCP_PROTOCOL_VERSION = "2025-06-18"      # CL-MCP-001 T2
-SERVER_API_VERSION = 1                   # CL-MCP-003 T2: a Phase 1 server; later ones use 2 to 5 (5.4.6, 5.7.6)
+SERVER_API_VERSION = 1                   # CL-MCP-003 T2: a Phase 1 server; later ones use 2 to 6 (5.4.6, 5.8.7)
 READ_TIMEOUT_S_DEFAULT = 10              # CL-MCP-001 T2, G-008
 WRITE_TIMEOUT_S_DEFAULT = 30
 SERVER_ENV = ("CAMEO_BRIDGE_PORT", "CAMEO_BRIDGE_READ_TIMEOUT_S", "CAMEO_BRIDGE_WRITE_TIMEOUT_S")
@@ -486,7 +540,21 @@ TOOLS_V5 = {
     "cameo_run_validation": (VALIDATION_REQUEST_FIELDS, ("suite_id",), (("POST", "/api/v1/validation/run"),), "write"),
     **CHECK_TOOLS,
 }
-TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5}
+def _with(tool: str, fields: tuple) -> tuple:
+    return (fields,) + TOOLS_V5[tool][1:]
+
+
+TOOLS_V6 = {   # 5.8.7
+    **TOOLS_V5,
+    "cameo_create_relationship": _with("cameo_create_relationship", RELATIONSHIP_REQUEST_FIELDS_BY_API[6]),
+    "cameo_apply_stereotype": _with("cameo_apply_stereotype", ("id",) + STEREOTYPE_REQUEST_FIELDS + (CHECK_ONLY,)),
+    "cameo_apply_profile": _with("cameo_apply_profile", ("id",) + PROFILE_REQUEST_FIELDS + (CHECK_ONLY,)),
+    "cameo_search_elements": (SEARCH_FIELDS, (), (("POST", "/api/v1/elements/search/query"),), "read"),
+    "cameo_get_element_details": (("id",), ("id",), (("GET", "/api/v1/elements/{id}/details"),), "read"),
+    "cameo_list_profiles": (PROFILE_QUERY_FIELDS, (), (("POST", "/api/v1/profiles/query"),), "read"),
+    "cameo_list_stereotypes": (STEREOTYPE_QUERY_FIELDS, (), (("POST", "/api/v1/stereotypes/query"),), "read"),
+}
+TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5, 6: TOOLS_V6}
 
 
 # G-023: every POST that is not one of these names the project it is meant for, in the required body field project_id.
@@ -504,8 +572,10 @@ for _tools in TOOLS_BY_API.values():       # so every such tool has it as a requ
 IMAGE_TOOL = "cameo_get_diagram_image"   # CL-MCP-002 B10: its result carries an MCP image item, not base64 text
 PATH_ARGUMENT = {"cameo_get_element": "id", "cameo_delete_element": "id", "cameo_get_diagram": "diagram_id",
                  "cameo_add_to_diagram": "diagram_id", "cameo_add_diagram_path": "diagram_id",
+                 "cameo_get_element_details": "id",
                  **{name: "id" for name in TOOLS_V3 if name not in TOOLS_V2 and "id" in TOOLS_V3[name][0]},
                  **{name: "diagram_id" for name in TOOLS_V4 if "diagram_id" in TOOLS_V4[name][0]}}
 STATUS_COMPATIBILITY_FIELDS_V2 = STATUS_COMPATIBILITY_FIELDS + ("unavailable_tools",)       # CL-MCP-003 B10 (5.4.6)
 STATUS_COMPATIBILITY_FIELDS_BY_API = {1: STATUS_COMPATIBILITY_FIELDS, 2: STATUS_COMPATIBILITY_FIELDS_V2, 3: STATUS_COMPATIBILITY_FIELDS_V2,
-                                      4: STATUS_COMPATIBILITY_FIELDS_V2, 5: STATUS_COMPATIBILITY_FIELDS_V2}
+                                      4: STATUS_COMPATIBILITY_FIELDS_V2, 5: STATUS_COMPATIBILITY_FIELDS_V2,
+                                      6: STATUS_COMPATIBILITY_FIELDS_V2}

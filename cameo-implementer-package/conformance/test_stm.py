@@ -1,5 +1,5 @@
 """CL-STM-001, CL-STM-002, CL-TRE-001 and CL-PRJ-002 (Phase 3, api_version 3)."""
-from contract_constants import TRANSITION_FIELDS, TRIGGER_FIELDS
+from contract_constants import RELATIONSHIP_FIELDS, TRANSITION_FIELDS, TRIGGER_FIELDS
 
 from .base import ConformanceCase, needs
 
@@ -33,7 +33,7 @@ class TransitionTests(MachineCase):
     def test_t_stm_001_01_create_a_transition(self):
         _, _, region, start, idle, running = self.machine()
         rel = self.transition(idle, running)
-        self.assertEqual({k: v for k, v in rel.items() if k != "id"}, {
+        self.assertEqual({k: rel[k] for k in RELATIONSHIP_FIELDS if k != "id"}, {
             "type": "Transition", "name": "Idle to Running", "parent_id": region, "source_id": idle, "target_id": running,
             "part_property_id": None})
         got = self.assert_ok(self.get("/api/v1/transitions/" + self.quoted(rel["id"])))

@@ -1,0 +1,124 @@
+{
+  "clause": "CL-ELM-004",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <CASE>, <OTHER>, <STEP>, <CHOICE> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-ELM-004-a",
+      "scenario": "uml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Actor",
+              "name": "Customer",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<CASE>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "UseCase",
+              "name": "Buy ticket",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<OTHER>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "UseCase",
+              "name": "Pay for ticket",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/elements/search/query",
+        "body": {
+          "root_id": "<PKG>",
+          "name_contains": "TICKET",
+          "type": "UseCase"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "items": [
+              {
+                "id": "<CASE>",
+                "type": "UseCase",
+                "name": "Buy ticket",
+                "parent_id": "<PKG>",
+                "applied_stereotypes": [],
+                "child_count": 0
+              },
+              {
+                "id": "<OTHER>",
+                "type": "UseCase",
+                "name": "Pay for ticket",
+                "parent_id": "<PKG>",
+                "applied_stereotypes": [],
+                "child_count": 0
+              }
+            ],
+            "next_cursor": null
+          }
+        }
+      }
+    },
+    {
+      "id": "F-ELM-004-b",
+      "scenario": "uml-project",
+      "given": [],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/elements/search/query",
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "INVALID_REQUEST",
+            "details": {
+              "reason": "nothing_to_search"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

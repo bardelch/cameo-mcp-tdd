@@ -11,8 +11,8 @@ import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES, PROTECTED_BY_RULE, PROTECTED_EXAMPLES,
-                                PLAIN_TIME_RE, PROFILE_REQUEST_FIELDS, PROPERTIES, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
-                                REFERENCE_TYPES, RUNNABLE_TEXT, SAVE_PROJECT, SAVE_REQUEST_FIELDS, SPECIFICATION_REQUEST_FIELDS,
+                                PACKAGE_VISIBILITIES, PLAIN_TIME_RE, PROFILE_REQUEST_FIELDS, PROPERTIES_BY_API, PROPERTIES_V6, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
+                                REFERENCE_TYPES, RUNNABLE_PROPERTIES, RUNNABLE_TEXT, VISIBILITIES, CHECK_ONLY, SAVE_PROJECT, SAVE_REQUEST_FIELDS, SPECIFICATION_REQUEST_FIELDS,
                                 STEREOTYPE_REQUEST_FIELDS, SYSML_TAGS, SYSML_TYPES, TRANSITION_NAME,
                                 TRANSITION_REQUEST_FIELDS, TREE_DEPTH_DEFAULT, TREE_DEPTH_MAX, TREE_REQUEST_FIELDS,
                                 TRIGGER_FIELDS, TRIGGER_KINDS, UNNAMED_TYPES)
@@ -31,7 +31,8 @@ PHASE3_FAULTS = (
 SWITCH_FAULTS = ("ignores_switches", "constraint_text_is_free", "any_time_is_plain", "previews_a_save_when_off", "says_nothing_is_on")
 Reply = Tuple[int, Dict[str, Any]]
 DEFAULTS = {"aggregation": "none", "lower": 1, "upper": 1, "is_abstract": False, "is_conjugated": False,
-            "is_derived": False, "is_read_only": False, "metaclasses": [], "subject_ids": []}
+            "is_derived": False, "is_read_only": False, "is_ordered": False, "is_unique": True, "is_service": True,
+            "is_behavior": False, "visibility": "public", "metaclasses": [], "subject_ids": []}
 
 
 # ---------------------------------------------------------------- validation (needs no model)
@@ -52,24 +53,24 @@ def _something(body: Dict[str, Any]) -> Dict[str, Any]:
 
 def _check_property(name: str, value: Any) -> None:
     """CL-SPC-002 B6: the JSON form of one property value."""
-    kind, field = PROPERTIES[name][0], "properties." + name
+    kind, field = PROPERTIES_V6[name][0], "properties." + name
     number = isinstance(value, int) and not isinstance(value, bool)
     if kind == "text":
         return _nullable_text({name: value}, name, field)
     strings = isinstance(value, list) and all(isinstance(v, str) for v in value)
     fits = {"boolean": isinstance(value, bool), "aggregation": isinstance(value, str), "lower": number,
             "upper": number or isinstance(value, str), "reference": value is None or isinstance(value, str),
-            "references": strings, "names": strings}[kind]
+            "references": strings, "names": strings, "visibility": isinstance(value, str)}[kind]
     if not fits:
         raise _invalid("wrong_type", field)
-    if kind == "aggregation" and value not in AGGREGATIONS:
+    if kind == "aggregation" and value not in AGGREGATIONS or kind == "visibility" and value not in VISIBILITIES:
         raise _invalid("not_allowed", field)
     if (number and value > 2 ** 31 - 1 or kind == "lower" and value < 0
             or kind == "upper" and value != "*" and (not number or value < 1)):
         raise _invalid("out_of_range", field)
 
 
-def validate_specification(raw: bytes, faults: frozenset) -> Dict[str, Any]:
+def validate_specification(raw: bytes, faults: frozenset, known: Dict[str, Any]) -> Dict[str, Any]:
     body = _json_object(raw, SPECIFICATION_REQUEST_FIELDS)
     _optional_string(body, "name")
     _nullable_text(body, "documentation", "documentation")
@@ -77,21 +78,26 @@ def validate_specification(raw: bytes, faults: frozenset) -> Dict[str, Any]:
         if not isinstance(body["properties"], dict):
             raise _invalid("wrong_type", "properties")
         for name in sorted(body["properties"]):
-            if name not in PROPERTIES:
+            if name not in known:
                 if "ignore_unknown_property" in faults:
                     continue
                 raise _invalid("unknown", "properties." + name)
-        for name in sorted(set(body["properties"]) & set(PROPERTIES)):
+        for name in sorted(set(body["properties"]) & set(known)):
             _check_property(name, body["properties"][name])
     return _something({k: v for k, v in body.items() if k != "properties" or v})
 
 
-def validate_stereotype(raw: bytes) -> Dict[str, Any]:
-    body = _json_object(raw, STEREOTYPE_REQUEST_FIELDS)
+def _checkable(fields: Tuple[str, ...], api_version: int) -> Tuple[str, ...]:
+    return fields + ((CHECK_ONLY,) if api_version >= 6 else ())            # CL-STR-004
+
+
+def validate_stereotype(raw: bytes, api_version: int = 3) -> Dict[str, Any]:
+    body = _json_object(raw, _checkable(STEREOTYPE_REQUEST_FIELDS, api_version))
     _required_string(body, "stereotype")
     _optional_string(body, "profile")
     if not isinstance(body.get("values", {}), dict):
         raise _invalid("wrong_type", "values")
+    _boolean(body, CHECK_ONLY)
     return body
 
 
@@ -173,6 +179,12 @@ def _not_applicable(element: Dict[str, Any], name: str) -> ApiError:
 class Phase3Mixin:
     """Mixed into FakeModel, which owns properties, documentation, tags, transitions and behaviors."""
 
+    def _needs_switch(self, name: str, value: Any) -> bool:
+        free = {"constraint_text_is_free": ("expression",), "condition_text_is_free": RUNNABLE_PROPERTIES[2:],
+                "flow_guard_is_free": ("guard",)}
+        return name in RUNNABLE_PROPERTIES and value is not None and not any(
+            name in names for fault, names in free.items() if fault in self.faults)
+
     def _require_switch(self, name: str, needed: bool = True) -> None:
         """G-025."""
         if needed and name not in self.switches and "ignores_switches" not in self.faults:
@@ -197,7 +209,8 @@ class Phase3Mixin:
         e = self.elements[element_id]
         values = self.properties.get(element_id, {})
         properties = {n: json.loads(json.dumps(values.get(n, DEFAULTS.get(n))))
-                      for n, (_, types) in PROPERTIES.items() if e["type"] in types}
+                      for n, (_, types) in PROPERTIES_BY_API[self.api_version].items() if e["type"] in types}
+        properties.update(self._conditions(element_id, properties))
         if "omit_unset_properties" in self.faults:
             properties = {n: v for n, v in properties.items() if n in values}
         tags = self.tags.get(element_id, {})
@@ -227,27 +240,31 @@ class Phase3Mixin:
                 raise _bad_value(name, "wrong_element_type")
 
     def set_specification(self, element_id: str, raw: bytes) -> Reply:
-        body = validate_specification(raw, self.faults)
+        known = PROPERTIES_BY_API[self.api_version]
+        body = validate_specification(raw, self.faults, known)
         with self.lock:
             self._require_project()
-            self._require_switch(RUNNABLE_TEXT, body.get("properties", {}).get("expression") is not None
-                                 and "constraint_text_is_free" not in self.faults)
+            self._require_switch(RUNNABLE_TEXT, any(self._needs_switch(n, v) for n, v in body.get("properties", {}).items()))
             element = self._find(element_id)
             if "edit_rules" not in self.faults:
                 self._refuse_protected(element_id)                         # G-019
-            wanted = {k: v for k, v in body.get("properties", {}).items() if k in PROPERTIES}
+            wanted = {k: v for k, v in body.get("properties", {}).items() if k in known}
             if "partial_specification" in self.faults and "name" in body:
                 element["name"] = body["name"]                             # written before everything is checked
             if "name" in body and element["type"] in UNNAMED_TYPES:
                 raise _not_applicable(element, "name")
             for name in sorted(wanted):
-                if element["type"] not in PROPERTIES[name][1]:
+                if element["type"] not in known[name][1]:
                     raise _not_applicable(element, name)
             for name in sorted(wanted):
                 if name in REFERENCE_TYPES:
                     self._check_references(name, wanted[name])
                 if name == "metaclasses" and not set(wanted[name]) <= set(PARENT_RULES):
                     raise _bad_value(name, "not_found")
+            if wanted.get("visibility", "public") not in PACKAGE_VISIBILITIES and "any_visibility" not in self.faults:   # CL-SPC-003 B2
+                if self.elements[element["parent_id"]]["type"] in ("Model", "Package", "Profile"):
+                    raise _bad_value("visibility", "not_in_package")
+            self._check_conditions(element_id, wanted)
             after = {**DEFAULTS, **self.properties.get(element_id, {}), **wanted}
             if {"lower", "upper"} & set(wanted) and "lower_above_upper" not in self.faults:
                 if after["upper"] != "*" and after["lower"] > after["upper"]:
@@ -270,6 +287,7 @@ class Phase3Mixin:
                     self._add("Extension", "", element_id)
             if "subject_ids" in wanted:
                 wanted["subject_ids"] = sorted(set(wanted["subject_ids"]))
+            wanted = self._write_conditions(element_id, wanted)
             if wanted:
                 self.properties.setdefault(element_id, {}).update(wanted)
             return _ok(self._specification(element_id))
@@ -289,7 +307,7 @@ class Phase3Mixin:
             raise _bad_value(tag, "unknown_literal")
 
     def apply_stereotype(self, element_id: str, raw: bytes) -> Reply:
-        body = validate_stereotype(raw)
+        body = validate_stereotype(raw, self.api_version)
         with self.lock:
             self._require_project()
             element, name = self._find(element_id), body["stereotype"]
@@ -315,6 +333,8 @@ class Phase3Mixin:
             for tag in sorted(values):
                 self._check_tag(name, tag, values[tag])
             new = name not in element["stereotypes"]
+            if body.get(CHECK_ONLY) and "check_only_writes" not in self.faults:                # CL-STR-004
+                return self._checked(element_id, new or bool(values))
             if new:
                 element["stereotypes"].append(name)
                 if name == "Requirement":
@@ -330,20 +350,23 @@ class Phase3Mixin:
 
     # -- CL-STR-002
     def apply_profile(self, element_id: str, raw: bytes) -> Reply:
-        body = _json_object(raw, PROFILE_REQUEST_FIELDS)
+        body = _json_object(raw, _checkable(PROFILE_REQUEST_FIELDS, self.api_version))
         _required_string(body, "profile_id")
+        _boolean(body, CHECK_ONLY)
         with self.lock:
             self._require_project()
             element = self._find(element_id)
             self._refuse_protected(element_id)                             # G-019
             if element["type"] not in ("Model", "Package", "Profile"):
                 raise _not_applicable(element, "profile_id")
-            profile = self.elements.get(body["profile_id"])
+            profile = self.elements.get(body["profile_id"], self._own_profiles().get(body["profile_id"]))
             if profile is None:
                 raise _bad_value("profile_id", "not_found")
             if profile["type"] != "Profile":
                 raise _bad_value("profile_id", "wrong_element_type")
             applied = element.setdefault("profiles", set())
+            if body.get(CHECK_ONLY):
+                return self._checked(element_id, body["profile_id"] not in applied)
             applied.add(body["profile_id"])
             return _ok({"id": element_id, "applied_profile_ids": sorted(applied)})
 

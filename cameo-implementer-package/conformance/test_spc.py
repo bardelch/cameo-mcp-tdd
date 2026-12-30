@@ -1,9 +1,14 @@
 """CL-SPC-001, CL-SPC-002, CL-STR-001 and CL-STR-002: read and change what exists (Phase 3, api_version 3)."""
-from contract_constants import PROPERTIES, SPECIFICATION_FIELDS, STEREOTYPE_FIELDS, SUPPORTED_TYPES
+from contract_constants import PROPERTIES, PROPERTIES_BY_API, SPECIFICATION_FIELDS, STEREOTYPE_FIELDS, SUPPORTED_TYPES
 
-from .base import ConformanceCase, needs
+from .base import ConformanceCase, declared_api, needs
 
 OPEN, SYSML = ("uml-project", "sysml-project"), "sysml-project"
+
+
+def old(spec):
+    """The properties of version 3; later versions add some (5.8.4)."""
+    return {n: v for n, v in spec["properties"].items() if n in PROPERTIES}
 
 
 class SpecificationTests(ConformanceCase):
@@ -22,9 +27,9 @@ class SpecificationTests(ConformanceCase):
                 self.assertEqual(set(spec), set(SPECIFICATION_FIELDS))
                 element = self.assert_ok(self.get_element(element_id))
                 self.assertEqual({k: spec[k] for k in ("id", "type", "name")}, {k: element[k] for k in ("id", "type", "name")})
-                self.assertEqual(set(spec["properties"]), {n for n, (_, types) in PROPERTIES.items() if type_ in types})
+                self.assertEqual(set(spec["properties"]), {n for n, (_, types) in PROPERTIES_BY_API[declared_api()].items() if type_ in types})
                 self.assertIsNone(spec["documentation"])
-        self.assertEqual(self.specification(prop)["properties"], {
+        self.assertEqual(old(self.specification(prop)), {
             "aggregation": "none", "is_derived": False, "is_read_only": False, "lower": 1, "type_id": None, "upper": 1})
 
     @needs(*OPEN, mutates=True, api=3)
@@ -41,7 +46,7 @@ class SpecificationTests(ConformanceCase):
         spec = self.assert_ok(self.set_spec(prop, name="speed", documentation="In m/s.\nNever negative.", properties={
             "type_id": cls, "lower": 0, "upper": "*", "aggregation": "shared", "is_read_only": True}))
         self.assertEqual((spec["name"], spec["documentation"]), ("speed", "In m/s.\nNever negative."))
-        self.assertEqual(spec["properties"], {"aggregation": "shared", "is_derived": False, "is_read_only": True, "lower": 0,
+        self.assertEqual(old(spec), {"aggregation": "shared", "is_derived": False, "is_read_only": True, "lower": 0,
                                               "type_id": cls, "upper": "*"})
         self.assertEqual(self.specification(prop), spec)
         cleared = self.assert_ok(self.set_spec(prop, documentation=None, properties={"type_id": None}))

@@ -16,8 +16,8 @@ Python 3.10+, standard library only. Commands are for Windows PowerShell, run fr
 py -m unittest discover -s selfcheck -t . -v
 ```
 
-- `test_reference_passes`: every server conformance test passes, none skipped, at version 5; at
-  versions 1 to 4 only the later tests are skipped (about 10 minutes).
+- `test_reference_passes`: every server conformance test passes, none skipped, at version 6; at
+  versions 1 to 5 only the later tests are skipped (about 10 minutes).
 - `test_server_suite_has_teeth`: 54 injected faults (`CAMEO_REFSERVER_FAULTS`, listed in
   `reference_server/server.py`), each caught by the test it targets (a few minutes), and a launch
   command without `-S` (contract A-005), caught by T-MCP-001-09.
@@ -33,7 +33,7 @@ The selfcheck finds the implementer package next to this folder, or at `CAMEO_IM
 ```powershell
 cd ..\cameo-implementer-package
 $env:CAMEO_SERVER_CMD = "py -S -m reference_server"
-$env:CAMEO_SERVER_API = "5"          # for version 1 to 4, set this and CAMEO_REFSERVER_API to it
+$env:CAMEO_SERVER_API = "6"          # for version 1 to 5, set this and CAMEO_REFSERVER_API to it
 $env:PYTHONPATH = (Resolve-Path ..\cameo-reference-server).Path
 py -m unittest discover -s server_conformance -t . -v
 Remove-Item Env:CAMEO_SERVER_CMD, Env:CAMEO_SERVER_API, Env:PYTHONPATH

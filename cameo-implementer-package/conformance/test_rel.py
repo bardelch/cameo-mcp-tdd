@@ -1,9 +1,9 @@
 """CL-REL-001 Create relationship and CL-REL-002 Query relationships (Phase 2, api_version 2)."""
 import uuid
 
-from contract_constants import RELATIONSHIP_FIELDS
+from contract_constants import RELATIONSHIP_FIELDS, RELATIONSHIP_FIELDS_BY_API
 
-from .base import ConformanceCase, needs
+from .base import ConformanceCase, declared_api, needs
 
 OPEN = ("uml-project", "sysml-project")
 SYSML = "sysml-project"
@@ -28,8 +28,8 @@ class CreateRelationshipTests(RelationshipCase):
     def test_t_rel_001_01_generalization(self):
         pkg, vehicle, car, _ = self.three()
         rel = self.generalize(car, vehicle)
-        self.assertEqual(set(rel), set(RELATIONSHIP_FIELDS))
-        self.assertEqual({k: v for k, v in rel.items() if k != "id"}, {
+        self.assertEqual(set(rel), set(RELATIONSHIP_FIELDS_BY_API[declared_api()]))
+        self.assertEqual({k: rel[k] for k in RELATIONSHIP_FIELDS if k != "id"}, {
             "type": "Generalization", "name": None, "parent_id": car, "source_id": car, "target_id": vehicle,
             "part_property_id": None})
         element = self.assert_ok(self.get_element(rel["id"]))
@@ -144,7 +144,7 @@ class CreateRelationshipTests(RelationshipCase):
         without = lambda field: {k: v for k, v in ok.items() if k != field}  # noqa: E731
         cases = [
             ("array", [], {"reason": "not_a_json_object"}),
-            ("unknown", {**ok, "name": "n"}, {"field": "name", "reason": "unknown"}),
+            ("unknown", {**ok, "nome": "n"}, {"field": "nome", "reason": "unknown"}),
             ("no type", without("type"), {"field": "type", "reason": "missing"}),
             ("null source", {**ok, "source_id": None}, {"field": "source_id", "reason": "wrong_type"}),
             ("blank target", {**ok, "target_id": " "}, {"field": "target_id", "reason": "blank"}),

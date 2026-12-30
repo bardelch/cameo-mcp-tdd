@@ -10,11 +10,11 @@ import hashlib
 import json
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from contract_constants import (ASSOCIATION_NAME, COORDINATE_MAX, DIAGRAM_ELEMENT_TYPES, DIAGRAM_PARENT_KINDS,
+from contract_constants import (ASSOCIATION_NAME, ASSOCIATION_TYPES, COORDINATE_MAX, DIAGRAM_ELEMENT_TYPES, DIAGRAM_PARENT_KINDS,
                                 DIAGRAM_QUERY_FIELDS, DIAGRAM_REQUEST_FIELDS, DIAGRAM_TYPES, DIRECTIONS,
                                 ENDPOINT_TYPES, PATH_REQUEST_FIELDS, QUERY_LIMIT_DEFAULT,
-                                RELATIONSHIP_QUERY_FIELDS, RELATIONSHIP_REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API,
-                                RELATED_ENDS, SHAPE_REQUEST_FIELDS, SIZE_MAX)
+                                RELATIONSHIP_FIELDS_BY_API, RELATIONSHIP_QUERY_FIELDS, RELATIONSHIP_REQUEST_FIELDS_BY_API,
+                                RELATIONSHIP_TYPES_BY_API, RELATED_ENDS, ENDS_V6, FLOW_TYPES, RUNNABLE_TEXT, SHAPE_REQUEST_FIELDS, SIZE_MAX)
 
 from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
                      _optional_string, _required_string, _unmodeled)
@@ -32,15 +32,20 @@ DEFAULT_SIZE = (120, 60)   # invented
 Reply = Tuple[int, Dict[str, Any]]
 
 
-def validate_relationship(raw: bytes) -> Dict[str, Any]:
-    """CL-REL-001 B7."""
-    body = _json_object(raw, RELATIONSHIP_REQUEST_FIELDS)
+def validate_relationship(raw: bytes, api_version: int = 2) -> Dict[str, Any]:
+    """CL-REL-001 B7, and CL-REL-005 B5 from version 6 on."""
+    body = _json_object(raw, RELATIONSHIP_REQUEST_FIELDS_BY_API[api_version])
     for field in ("type", "source_id", "target_id"):
         _required_string(body, field)
     if body["type"] == "Composition":
         _required_string(body, "part_name")
     elif "part_name" in body:
         raise _invalid("not_allowed", "part_name")
+    for field, allowed in (("end_name", body["type"] in ASSOCIATION_TYPES), ("name", body["type"] != "Generalization"),
+                           ("guard", body["type"] in FLOW_TYPES)):
+        if field in body and not allowed:
+            raise _invalid("not_allowed", field)
+        _optional_string(body, field)
     return body
 
 
@@ -119,8 +124,11 @@ class Phase2Mixin:
     # -- CL-REL-001
     def _relationship(self, rel_id: str) -> Dict[str, Any]:
         r, e = self.relationships[rel_id], self.elements[rel_id]
-        return {"id": rel_id, "type": r["type"], "name": e["name"], "parent_id": e["parent_id"],
-                "source_id": r["source_id"], "target_id": r["target_id"], "part_property_id": r["part_property_id"]}
+        guard = self.transitions[rel_id]["guard"] if r["type"] == "Transition" else self.properties.get(rel_id, {}).get("guard")
+        whole = {"id": rel_id, "type": r["type"], "name": e["name"], "parent_id": e["parent_id"],
+                 "source_id": r["source_id"], "target_id": r["target_id"], "part_property_id": r["part_property_id"],
+                 "target_end_id": r.get("target_end_id", r["part_property_id"]), "guard": guard}
+        return {field: whole[field] for field in RELATIONSHIP_FIELDS_BY_API[self.api_version]}
 
     def _specializes(self, element_id: str, ancestor_id: str) -> bool:
         """element_id is ancestor_id, or inherits from it."""
@@ -141,9 +149,10 @@ class Phase2Mixin:
         return element_id
 
     def create_relationship(self, raw: bytes) -> Reply:
-        body = validate_relationship(raw)
+        body = validate_relationship(raw, self.api_version)
         with self.lock:
             self._require_project()
+            self._require_switch(RUNNABLE_TEXT, "guard" in body and "flow_guard_is_free" not in self.faults)
             kind, source_id, target_id = body["type"], body["source_id"], body["target_id"]
             if kind not in RELATIONSHIP_TYPES_BY_API[self.api_version]:
                 raise ApiError("UNSUPPORTED_TYPE", f"unsupported relationship type {kind!r}", {"type": kind})
@@ -151,10 +160,15 @@ class Phase2Mixin:
             if "relate_in_suite" not in self.faults:
                 self._refuse_protected(source_id)                                          # G-019
             details = {"type": kind, "source_type": source["type"], "target_type": target["type"]}
+            made = None
             if kind == "Transition":                                                       # Phase 3, CL-STM-001 B1
-                return _ok(self._relationship(self._create_transition(source_id, target_id, details)))
-            if kind in RELATED_ENDS:                                                       # Phase 5, CL-REL-003, -004
-                return _ok(self._relationship(self._create_related(kind, source_id, target_id, details)))
+                made = self._create_transition(source_id, target_id, details)
+            elif kind in RELATED_ENDS:                                                     # Phase 5, CL-REL-003, -004
+                made = self._create_related(kind, source_id, target_id, details)
+            elif kind in ENDS_V6:                                                          # Release 0.2, CL-REL-005, -006
+                made = self._create_v6(kind, source_id, target_id, details, body.get("end_name"))
+            if made is not None:
+                return _ok(self._relationship(self._finish(made, body)))
             if "any_endpoints" not in self.faults and (
                     source["type"] != target["type"] or source["type"] not in ENDPOINT_TYPES[kind]):
                 raise ApiError("INVALID_ENDPOINTS", "these ends cannot be related", {**details, "reason": "type"})
@@ -173,7 +187,15 @@ class Phase2Mixin:
                 self.properties[part_id] = {"type_id": target_id, "aggregation": "composite"}
             self.relationships[rel_id] = {"type": kind, "source_id": source_id, "target_id": target_id,
                                           "part_property_id": part_id}
-            return _ok(self._relationship(rel_id))
+            return _ok(self._relationship(self._finish(rel_id, body)))
+
+    def _finish(self, rel_id: str, body: Dict[str, Any]) -> str:
+        """CL-REL-005 B4: the client's own name, and the guard of a flow."""
+        if "name" in body and "ignores_given_name" not in self.faults:
+            self.elements[rel_id]["name"] = body["name"]
+        if "guard" in body and "ignores_flow_guard" not in self.faults:
+            self.properties[rel_id] = {"guard": body["guard"]}
+        return rel_id
 
     # -- CL-REL-002
     def query_relationships(self, raw: bytes) -> Reply:
@@ -194,12 +216,12 @@ class Phase2Mixin:
     def _doomed_elsewhere(self, tree: List[str]) -> List[str]:
         doomed, extra = set(tree), []
         for rel_id, r in sorted(self.relationships.items()):
-            touched = {r["source_id"], r["target_id"], r["part_property_id"], rel_id} & doomed
+            touched = {r["source_id"], r["target_id"], r["part_property_id"], r.get("target_end_id"), rel_id} & doomed
             if not touched:
                 continue
-            if r["type"] == "Composition":
+            if r["type"] == "Composition" or r["type"] in ASSOCIATION_TYPES:
                 extra += [i for i in self._composition_pieces(rel_id, r, doomed) if i not in doomed and i not in extra]
-            elif r["type"] == "Transition" or r["type"] in RELATED_ENDS:
+            elif r["type"] == "Transition" or r["type"] in RELATED_ENDS or r["type"] in ENDS_V6:
                 if rel_id not in doomed and "hide_related_elsewhere" not in self.faults:
                     extra.append(rel_id)
             elif rel_id not in doomed and "hide_generalization_elsewhere" not in self.faults:
@@ -213,7 +235,9 @@ class Phase2Mixin:
     def _composition_pieces(self, rel_id: str, r: Dict[str, Any], doomed: Set[str]) -> List[str]:
         """P-REL-008: the Association goes with any piece; the part property too between Classes, not between Blocks."""
         blocks = {self.elements[r[end]]["type"] == "Block" for end in ("source_id", "target_id")}
-        part = r["part_property_id"]
+        part = r["part_property_id"] or r["target_end_id"]
+        if self.elements.get(part, {}).get("parent_id") == rel_id:
+            return self._subtree(rel_id)                       # an Association owns both its ends
         if len(blocks) > 1 and part not in doomed:
             raise _unmodeled("CL-ELM-003 B3")                  # a Block and a plain Class: not tried
         takes_part = blocks == {False} and "composition_delete_keeps_class_part" not in self.faults

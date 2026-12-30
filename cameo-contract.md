@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. No Phase 1 statement rests on REF or OBSERVED any more; what keeps Phase 1 from READY is what is still ASSUMED (in A-006 and CL-ELM-003 B12) and the runs on a live Cameo, which need a plugin. A plugin for Phase 1 was built blind on 2026-12-28 (section 11). It passed 18 of 20 tests at once, and has not run in a live Cameo yet. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 64 later probes, 57 have run live, on 2026-12-27 and 2026-12-28; P-PRJ-002, which saves a project, P-REL-010, on deletes not tried before, P-REL-011, on new Compositions, P-DGM-024, on reading diagrams off the EDT, P-SPC-002, on undoing changed details, P-DGM-025, on automatic layout and other kinds of diagram, and P-VAL-006, on telling Cameo's own validation suites from others, have not. P-ENV-002 must run again, because the fake Cameo has new classes; the other 56 are reviewed. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). A Java plugin for all phases of 0.1 can be tested without Cameo, in the fake Cameo (section 13), whose class and method signatures were compared with the real ones.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. No Phase 1 statement rests on REF or OBSERVED any more; what keeps Phase 1 from READY is what is still ASSUMED (in A-006 and CL-ELM-003 B12) and the runs on a live Cameo, which need a plugin. A plugin for Phase 1 was built blind on 2026-12-28 (section 11). It passed 18 of 20 tests at once, and has not run in a live Cameo yet. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 67 later probes, 57 have run live, on 2026-12-27 and 2026-12-28; P-PRJ-002, which saves a project, P-REL-010, on deletes not tried before, P-REL-011, on new Compositions, P-DGM-024, on reading diagrams off the EDT, P-SPC-002, on undoing changed details, P-DGM-025, on automatic layout and other kinds of diagram, P-VAL-006, on telling Cameo's own validation suites from others, and the three of release 0.2, P-REL-012, P-SPC-003 and P-STR-006, have not. P-ENV-002 must run again, because the fake Cameo has new classes; the other 56 are reviewed. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Release 0.2 (search and relationships, 5.8) has its clauses, tests and probes, and a fake plugin that passes them; no statement of it has been tried in Cameo. A Java plugin for all phases of 0.1 can be tested without Cameo, in the fake Cameo (section 13), whose class and method signatures were compared with the real ones.
 
 ## 2. How to read this contract
 
@@ -135,11 +135,11 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
   | model\_suites | `cameo.mcp.allow.model_suites` | From api\_version 5 on: running a validation suite that is not Cameo's own (CL-VAL-002 B5) |
 
   - Why: a save overwrites the user's file, and nobody has seen one on a live Cameo yet (P-PRJ-002). The bridge never runs text (G-019), but Cameo's simulation, if a user starts it, may run what a state machine holds. Nobody has tried that.
-  - **Runnable text** is, when it is not null: `guard`, `effect` and a trigger of kind `change` (CL-STM-001); `entry`, `do` and `exit` (CL-STM-002). (DECISION, D-083) Two more, because a client could get the same text in through them: `properties.expression` of any Constraint (CL-SPC-002), since a guard is a Constraint; and the `expression` of a `time` trigger, unless it is a **plain time**. That is, in this order: optionally `after` or `at` and a space; an ASCII digit and then any number of ASCII digits, `.`, `:` and `-`; optionally spaces and a unit of 1 to 12 ASCII letters. "after 5 s", "at 12:30" and "2 min" are plain times.
+  - **Runnable text** is, when it is not null: `guard`, `effect` and a trigger of kind `change` (CL-STM-001); `entry`, `do` and `exit` (CL-STM-002). (DECISION, D-083) Two more, because a client could get the same text in through them: `properties.expression` of any Constraint (CL-SPC-002), since a guard is a Constraint; and the `expression` of a `time` trigger, unless it is a **plain time**. That is, in this order: optionally `after` or `at` and a space; an ASCII digit and then any number of ASCII digits, `.`, `:` and `-`; optionally spaces and a unit of 1 to 12 ASCII letters. "after 5 s", "at 12:30" and "2 min" are plain times. (DECISION, D-097) From version 6 on also the `guard` of a flow (CL-REL-007) and the four conditions of a UseCase (CL-SPC-003), because each is text that could be a guard or a Constraint's expression.
   - Setting such a text to null, or leaving it out, needs no switch, and neither does reading.
   - The refusal is 403 SWITCHED\_OFF with `details` `{"switch": "runnable_text"}`, `"save_project"` or `"model_suites"`. For the first two it comes right after NO\_ACTIVE\_PROJECT and PROJECT\_CHANGED (G-010), before the plugin looks at the model.
   - Capabilities say what is on (CL-HSK-002 B6).
-  - Tests: T-GLB-004-01 to -03 and T-VAL-002-05 with the switches off, T-GLB-004-04 (layer J: only `true` switches on), T-HSK-002-07. The tests that need one switched on say so; the suite is told by `CAMEO_CONFORMANCE_SWITCHES`.
+  - Tests: T-GLB-004-01 to -03, -05 and T-VAL-002-05 with the switches off, T-GLB-004-04 (layer J: only `true` switches on), T-HSK-002-07. The tests that need one switched on say so; the suite is told by `CAMEO_CONFORMANCE_SWITCHES`.
 
 ## 5. Clause catalogue (vertical slice)
 
@@ -153,8 +153,8 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 | CL-ELM-002 | Get and query elements | 1 Basics | Read with paging | PROBED (tests written, 5.2) |
 | CL-ELM-003 | Delete element, guarded | 1 Basics | Guarded write (absorbs CL-GRD-001) | DRAFT again since blind build 3, until P-REL-010 has run (tests written, 5.2) |
 | CL-MCP-001 | Server transport, lifecycle and configuration | 1 Basics | MCP stdio server | DRAFT (tests written, 5.3) |
-| CL-MCP-002 | Tool surface and result mapping | 1 Basics, extended in 2 to 5 | Tool-to-route adapter | DRAFT (tests written, 5.3, 5.4.6) |
-| CL-MCP-003 | Plugin guard: compatibility, reachability, timeouts | 1 Basics, extended in 2 and 5 | Fail-fast client of the plugin | DRAFT (tests written, 5.3, 5.4.6) |
+| CL-MCP-002 | Tool surface and result mapping | 1 Basics, extended in 2 to 5 and 0.2 | Tool-to-route adapter | DRAFT (tests written, 5.3, 5.4.6) |
+| CL-MCP-003 | Plugin guard: compatibility, reachability, timeouts | 1 Basics, extended in 2, 5 and 0.2 | Fail-fast client of the plugin | DRAFT (tests written, 5.3, 5.4.6) |
 | CL-REL-001 | Create relationship (Generalization and Composition first) | 2 Diagrams | Write with ownership rules | DRAFT (tests written, 5.4) |
 | CL-REL-002 | Query relationships | 2 Diagrams | Read across owners | DRAFT (tests written, 5.4) |
 | CL-DGM-001 | Create and list diagrams (BDD first) | 2 Diagrams | Diagram as a model element | DRAFT (tests written, 5.4) |
@@ -187,12 +187,20 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 | CL-VER-004 | Check interfaces | 5 Checks | As CL-VER-001 | DRAFT (tests written, 5.7) |
 | CL-VER-005 | Check a diagram | 5 Checks | Geometry over readback | DRAFT (tests written, 5.7) |
 | CL-VER-006 | Trace graph | 5 Checks | Bounded graph walk | DRAFT (tests written, 5.7) |
+| CL-ELM-004 | Search | 0.2 | Bounded read of the whole model | DRAFT (tests written, 5.8) |
+| CL-REL-005 | Associations and Dependencies | 0.2 | Write with ownership rules | DRAFT (tests written, 5.8) |
+| CL-REL-006 | Include and Extend | 0.2 | As CL-REL-005 | DRAFT (tests written, 5.8) |
+| CL-REL-007 | Guards on flows | 0.2 | Switched text | DRAFT (tests written, 5.8) |
+| CL-SPC-003 | More properties | 0.2 | Atomic multi-field write | DRAFT (tests written, 5.8) |
+| CL-SPC-004 | Details as text | 0.2 | Generic read | DRAFT (tests written, 5.8) |
+| CL-STR-003 | Which profiles and stereotypes there are | 0.2 | Self-describing read | DRAFT (tests written, 5.8) |
+| CL-STR-004 | Checking without writing | 0.2 | Dry run | DRAFT (tests written, 5.8) |
 
 Calibration note for CL-VER-001: the reference describes this check only as testing requirement IDs, non-blank text and basic measurability. A contract for a heuristic tool must contain the rule table itself (each rule, its input, its threshold and its finding code). Otherwise the implementer invents the heuristic. Section 5.7.5 has these tables.
 
 ### 5.1 Delivery phases
 
-The bridge is built in releases, 0.1 to 1.0 (D-062). Release 0.1 is what this contract now specifies, and is built in phases 1, 2, 3, 4a and 5 (D-009, D-031). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
+The bridge is built in releases, 0.1 to 1.0 (D-062). Release 0.1 is built in phases 1, 2, 3, 4a and 5 (D-009, D-031); this contract specifies it and release 0.2 (5.8). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
 
 **Phase 1, Basics.** A client can check health and compatibility, find the root, create an element, read it back, and delete it safely. Exit criteria:
 
@@ -1324,7 +1332,7 @@ Tests (J): T-REL-003-06 (each type in the model: one Abstraction, its stereotype
 
 - **B3 One activity.** (DECISION) Ends in different Activities return the same error with `reason` "activity".
 
-Guards on flows are out of scope. No profile is needed. Tests (P): T-REL-004-01 (both kinds), -02 (what UML forbids), -03 (deleting an action takes its flows, CL-ELM-003 B3); (J): T-REL-004-04 (what a flow is in the model, also between pins; one session; a failure leaves nothing). (LIVE, P-REL-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo itself refused none of the four forbidden flows tried (into an InitialNode, out of an ActivityFinalNode, an ObjectFlow without pins, across two Activities), at least until the session closes, so the plugin must check.
+Guards on flows come with release 0.2 (CL-REL-007). No profile is needed. Tests (P): T-REL-004-01 (both kinds), -02 (what UML forbids), -03 (deleting an action takes its flows, CL-ELM-003 B3); (J): T-REL-004-04 (what a flow is in the model, also between pins; one session; a failure leaves nothing). (LIVE, P-REL-004, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo itself refused none of the four forbidden flows tried (into an InitialNode, out of an ActivityFinalNode, an ObjectFlow without pins, across two Activities), at least until the session closes, so the plugin must check.
 
 #### 5.7.3 CL-VAL-001 List suites and CL-VAL-002 run one
 
@@ -1495,6 +1503,204 @@ Tests (C): T-VER-007-03 (a version 4 plugin), T-VER-007-04 (arguments and errors
 - Whether 50 s is enough for a large model: inside Cameo, reading 2,000 elements took under half a second, and so did finding them by ID (LIVE, P-THR-003, 2026-12-27, Cameo 2024x Refresh 3 HF3); the time over HTTP is still to be measured (B12).
 - Native validation: ignored findings, read-only elements and unsaved changes have no probe yet (CL-VAL-002 B2, B3).
 - CL-VER-003 needs no probe of its own, but rests on P-REL-004; the others rest on earlier clauses.
+
+### 5.8 Release 0.2 clauses: search and relationships
+
+These clauses let a client find things without knowing where they are, build a use case model, and see which profiles there are. They add to earlier clauses and change none of them at an older version.
+
+**Exit scenario (T-PH6-001, T-SPC-003-02).** Build a use case model with an actor, an include, an extend and conditions; find the use cases again by part of their name; read everything back; delete the package.
+
+**Versioning.** (DECISION) Release 0.2 is `api_version` 6: the thirty-four routes of versions 1 to 5, plus the four below. `min_client_api_version` stays 1. `relationship_types` gains `Association`, `DirectedAssociation`, `Dependency`, `Include` and `Extend`. The switches stay those of version 5.
+
+| Method | Path | Clause |
+| --- | --- | --- |
+| POST | /api/v1/elements/search/query | CL-ELM-004 |
+| POST | /api/v1/relationships (five more types, three more fields) | CL-REL-005, -006, -007 |
+| GET, POST | /api/v1/elements/{id}/specification (more properties) | CL-SPC-003 |
+| GET | /api/v1/elements/{id}/details | CL-SPC-004 |
+| POST | /api/v1/profiles/query | CL-STR-003 |
+| POST | /api/v1/stereotypes/query | CL-STR-003 |
+| POST | /api/v1/elements/{id}/stereotypes and /profiles (`check_only`) | CL-STR-004 |
+
+#### 5.8.1 CL-ELM-004 Search
+
+**T1 Intent.** Find elements by part of a name, by type or by stereotype, anywhere in the model.
+
+**T2 Interface.** `POST /api/v1/elements/search/query`. Reply: `items`, each as in a CL-ELM-002 query, and `next_cursor`.
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| root\_id | string | Where to look: this element and everything below it. Default: the root model |
+| name\_contains | string | This text occurs in the name, in any letter case |
+| type | string | Exact match on the reported type, as in CL-ELM-002 |
+| stereotype | string | The element's `applied_stereotypes` contains it |
+| include\_used | boolean | Default false (B2) |
+| limit, cursor | as in CL-ELM-002 | |
+
+Errors: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND (`root_id`).
+
+**T3 Behavior.**
+
+- **B1 What matches.** (DECISION) All filters that are given (AND). `name_contains` is plain text, not a pattern: both it and the name are turned to lower case character by character, without regard to a language, and compared. What has no name (CL-ELM-002 T2) never matches it. The element `root_id` itself can match. Cameo's bookkeeping (CL-ELM-002 B13) is never found.
+- **B2 Used projects.** (DECISION, D-094) What belongs to a used project, such as Cameo's own profiles, is left out with everything below it, unless `include_used` is true or `root_id` itself belongs to one. `ProjectUtilities.isElementInAttachedProject` tells it (LIVE, P-ELM-021, 2026-12-23, Cameo 2024x Refresh 3 HF3).
+- **B3 Order.** (DECISION) Depth-first in containment order, an element before what it owns, as in CL-TRE-001.
+- **B4 Cursors.** (DECISION) A cursor stands for the last element that was looked at, and is bound to every field but `limit`. The next page goes on after that element, wherever it is now. If it no longer exists, or lies outside `root_id`, the cursor is `invalid`, and the client starts again.
+- **B5 Short pages.** (DECISION, D-094) One request looks at no more than 20,000 elements. Then the page ends, with whatever was found. So a page can hold fewer items than `limit`, or none, while `next_cursor` is a string: only a null `next_cursor` means that the search is finished. Without this a search of a large model would hold a thread inside Cameo longer than the client waits (CL-MCP-003 B6).
+- **B6 Validation.** (DECISION) Not an object; unknown field; `root_id`, `name_contains`, `type`, `stereotype`: `wrong_type`, `blank`; `include_used`: `wrong_type`; `limit`; `cursor`; and last, with none of `name_contains`, `type` and `stereotype`, `{"reason": "nothing_to_search"}`: to list everything there is CL-TRE-001. Then NO\_ACTIVE\_PROJECT, ELEMENT\_NOT\_FOUND, an invalid cursor.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-ELM-004-01 | P | Part of a name at any depth, in any letter case; the root counts; order; no patterns | B1, B3 |
+| T-ELM-004-02 | P | Filters combine; a Comment has no name | B1 |
+| T-ELM-004-03 | P | The whole model by default; every page size gives the same list; letters outside ASCII | B1, B4 |
+| T-ELM-004-04 | P | A cursor cannot be used with another query | B4 |
+| T-ELM-004-05 to -07 | P | Invalid bodies; an unknown root; no project open | B6 |
+| T-ELM-004-08 | J | Used projects stay out unless asked for, or searched from inside | B2 |
+| T-ELM-004-09 | J | A model of 20,500 elements: the first page is short, the second finds the rest; no session, and not on the EDT | B5, G-005 |
+| T-ELM-004-10 | J | An element deleted, moved or added between two pages | B4 |
+
+#### 5.8.2 CL-REL-005 Associations and Dependencies
+
+**T2 Interface.** CL-REL-001 with three more optional fields and, in the reply and in CL-REL-002, two more:
+
+| Field | In | Rule |
+| --- | --- | --- |
+| end\_name | request | The name of the end at the target. Only for Association and DirectedAssociation |
+| name | request | The relationship's name instead of the default. Not for a Generalization, which cannot have one |
+| guard | request | Only for ControlFlow and ObjectFlow (CL-REL-007) |
+| target\_end\_id | reply | The Property at the target's end of an Association, DirectedAssociation or Composition (there the same as `part_property_id`); null for the others |
+| guard | reply | The guard's text of a flow or a Transition, or null, read as in CL-SPC-001 B5 |
+
+| Type | Source | Target | Owner |
+| --- | --- | --- | --- |
+| Association | a classifier of CL-REL-001 B4 | the same | the nearest Package, Profile or Model that contains the source |
+| DirectedAssociation | the same, but not UseCase or Actor | a classifier of CL-REL-001 B4 | the same |
+| Dependency | any element (5.7.1) | any element | the same; a source that is itself one owns it |
+
+**T3 Behavior.**
+
+- **B1 Association.** (DECISION, D-095) A UML Association with two ends, the first typed by the source and the second by the target, both owned by the Association. Neither classifier changes. The ends need not be of the same type, and may be one element.
+- **B2 DirectedAssociation.** (DECISION, D-095) The same, but the target's end is a Property of the source, without aggregation: a reference property, when the source is a Block. That is why a UseCase or an Actor, which Cameo does not let own a Property (CL-ELM-001 B6), cannot be the source. Only the source must be editable, and the package (CL-REL-001 B9).
+- **B3 Names.** (DECISION) Nothing is unnamed. An end takes `end_name`, or else the name of its classifier with the first letter in lower case; if that classifier has a blank name, its reported type is used in its place. The Association is "A\_<source's end>\_<target's end>", a Dependency "<source> to <target>".
+- **B4 A name of the client's choice.** (DECISION) `name` is stored exactly as given, for every type but Generalization. It changes no name but the relationship's own.
+- **B5 Validation.** (DECISION) After CL-REL-001 B7: `end_name`, `name`, `guard`, in this order, each `not_allowed` for a type that does not take it (an unknown type takes `name` only), then `wrong_type`, `blank`.
+- **B6 Ends.** (DECISION) Ends outside the table return INVALID\_ENDPOINTS with `reason` "type"; a Dependency of an element on itself, `reason` "cycle".
+- **B7 What a query reports.** (DECISION; extends CL-REL-002 B2) From version 6 on, whoever made it: an Association that is no Extension, has exactly two ends, both with a type, and none of them composite. An end is **navigable** if the Association does not own it or lists it in `getNavigableOwnedEnd()`. With exactly one navigable end it is a DirectedAssociation, and that end is the target's; otherwise an Association, whose first member end is the source's. And an element whose metaclass is exactly Dependency, Include or Extend, with one element at each end.
+- **B8 Deleting.** (DECISION, D-071; ASSUMED until P-REL-010 and P-REL-012) As CL-ELM-003 B3 and B13 say: the relationship goes with either of its ends.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-REL-005-01 | P | An Association between an Actor and a UseCase, its two ends, and what neither end gained | B1, B3 |
+| T-REL-005-02 | P | A DirectedAssociation, with a name for it and for its end | B2 to B4 |
+| T-REL-005-03 | P | Seven pairs of ends that are refused, for all five types | B6, CL-REL-006 |
+| T-REL-005-04 | P | A Dependency, and that it goes with its target | B3, B8 |
+| T-REL-005-05, -06 | P | The client's own name, also for a Composition; eight invalid bodies | B4, B5 |
+| T-REL-005-07 | J | Each type in the model: owner, ends, types and aggregation; one session, one undo; a failure at any step leaves nothing | B1, B2, G-006 |
+| T-REL-005-08 | J | Associations that somebody drew: navigable ends in every arrangement; three ends, an untyped end and a stereotype's Extension are not listed | B7 |
+| T-REL-005-09 | J | A source, or its package, in a used project is refused before any session; a target there is fine | CL-REL-001 B9 |
+
+#### 5.8.3 CL-REL-006 Include and Extend, CL-REL-007 Guards on flows
+
+- **B1 Include.** (DECISION) Source and target are UseCases; the source includes the target (`setIncludingCase`, `setAddition`) and owns the Include. The default name is "<source> to <target>".
+- **B2 Extend.** (DECISION) The source is the UseCase that extends (`setExtension`), the target the one that is extended (`setExtendedCase`), and the source owns the Extend. UML wants an extension point in the extended case; the bridge makes none, and sets no condition. (ASSUMED, P-REL-012) Cameo accepts that.
+- **B3 No circles.** (DECISION, D-096) A UseCase related to itself, and an Include that would make a UseCase include itself over any number of steps, return INVALID\_ENDPOINTS with `reason` "cycle". UML forbids both. Circles of Extends are allowed.
+- **B4 Guards.** (DECISION) `guard` of a new ControlFlow or ObjectFlow, and the property `guard` of an existing one (CL-SPC-003), is stored as a LiteralString in the flow's `guard`. It is a value specification, so it is no child element (CL-ELM-002 B13).
+- **B5 Guards need the switch.** (DECISION, D-097) A guard is runnable text (G-025), as on a Transition: `runnable_text` must be on.
+
+Tests (P): T-REL-006-01 (both, their owners, and a delete), -02 (circles), T-REL-007-01 (a guard, read in every place, and cleared), T-GLB-004-05 (switched off). Tests (J): T-REL-006-03 (both in the model; one session; a failure leaves nothing), T-REL-007-02 (the guard in the model, made and replaced in one session and undone).
+
+#### 5.8.4 CL-SPC-003 More properties
+
+**T2 Interface.** The routes of CL-SPC-001 and CL-SPC-002, with these properties as well from version 6 on:
+
+| Property | Value | Types |
+| --- | --- | --- |
+| guard | text or null | ControlFlow, ObjectFlow |
+| is\_behavior, is\_service | boolean | Port |
+| is\_ordered, is\_unique | boolean | Property, FlowProperty, Port |
+| pre\_condition, post\_condition, goal, assumption | text or null | UseCase |
+| visibility | `public`, `private`, `protected` or `package`; null only in a reply | the classifiers, Property, FlowProperty, Port, Operation |
+
+- **B1 Defaults.** (DECISION, from the vendor's Javadoc, 2024x) A new Port is a service and no behavior port; a new feature is unique and not ordered. What visibility Cameo gives a new element is not said here (P-SPC-003).
+- **B2 Visibility.** (DECISION, D-100) UML knows `protected` and `package` only inside a classifier. For an element that lies directly in a Package, a Profile or the root model they return INVALID\_VALUE `{"name": "visibility", "reason": "not_in_package"}`. One that somebody set by hand is reported as it is.
+- **B3 Conditions.** (DECISION, D-098) A condition is a Constraint that the UseCase owns, named exactly "Pre Condition", "Post Condition", "Goal" or "Assumption"; its text is read as in CL-SPC-001 B5 and written as a LiteralString. (REF) That is where Cameo's own Use Case description keeps them. Such a Constraint is an ordinary child: queries list it, and its `expression` is the same text. If there are several of a name, the first in containment order counts.
+- **B4 Setting and clearing a condition.** (DECISION, D-098) Setting one makes the Constraint if there is none. Setting null empties the Constraint and leaves it there, because a specification never deletes an element; if there is none, nothing is made. For that there is CL-ELM-003.
+- **B5 They need the switch.** (DECISION, D-097) A condition is the text of a Constraint, so setting one to anything but null needs `runnable_text`, like `expression`. Otherwise this would be a way around it.
+- **B6 The Constraint counts too.** (DECISION) If the Constraint that holds a condition has a protected stereotype, the request returns PROTECTED\_STEREOTYPE (G-019), and if it is read-only, ELEMENT\_READ\_ONLY, each with the Constraint's ID.
+- **B7 Direction.** (DECISION) There is no property for it: a FlowProperty's direction is the tag `direction` of its stereotype (CL-STR-001).
+- **B8 Validation.** (DECISION) As CL-SPC-002 B6. `visibility` is `wrong_type` unless a string, null included, and `not_allowed` for any other string.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-SPC-003-01 | P | Exactly the properties of the type; defaults; set and read back; types that lack them | T2, B1 |
+| T-SPC-003-02 | P | Conditions set, changed and cleared, and the Constraints that hold them | B3, B4 |
+| T-SPC-003-03, -04 | P | Visibility in a package; six invalid values | B2, B8 |
+| T-SPC-003-05 | P | Clearing what is not there makes nothing | B4 |
+| T-SPC-003-06 | J | However much is set, one session and one undo; a failure at any step leaves nothing, new Constraints included | CL-SPC-002 B8, G-006 |
+| T-SPC-003-07 | J | A condition whose Constraint is a validation rule, or read-only; two Constraints of one name; a text in two languages | B3, B6 |
+
+#### 5.8.5 CL-SPC-004 Details as text
+
+**T1 Intent.** Show what else Cameo knows about an element, for a person or a model to read. No other clause depends on it.
+
+**T2 Interface.** `GET /api/v1/elements/{id}/details`. Reply: `id`, `type`, `name`, and `details`, an array of `{name, kind, values, truncated}`.
+
+- **B1 What is in it.** (DECISION, D-101) One entry for every feature of the element's metaclass (`eClass().getEAllStructuralFeatures()`) that is set (`eIsSet`) and holds something, sorted by name. Left out: features that are derived, that hold owned elements or the owner (queries give those), and those whose name begins with "\_", which are Cameo's way back from other elements. So which entries there are is Cameo's business, and may change with its version; `name` is among them for whatever has a name.
+- **B2 Values.** (DECISION) `kind` is `reference` when the values are the IDs of elements, else `value`. A value is its text: `true`, `3`, or an enumeration literal's name. Elements that the bridge does not show (CL-ELM-002 B13) are left out, and an entry with nothing left as well.
+- **B3 Limits.** (DECISION, D-101) At most 100 values for each entry, each cut to 2,000 characters (code points); `truncated` is true if anything was cut.
+- **B4 Only reading.** (DECISION) Nothing here can be set. Text of a model is data: whoever passes it to a language model must treat it so.
+- **B5 A feature that fails.** (DECISION) If Cameo throws while one feature is read, that entry is left out and the others stay.
+
+Tests (P): T-SPC-004-01, -02. Tests (J): T-SPC-004-03 (what is left out, references, 101 values, a feature that throws; no session).
+
+#### 5.8.6 CL-STR-003 Which profiles and stereotypes there are, CL-STR-004 Checking without writing
+
+**T2 Interface.** Both queries page as in 5.4 and sort by ID.
+
+- `POST /api/v1/profiles/query` with `limit` and `cursor`. Items: `id`, `name`, `qualified_name`, `stereotype_count`.
+- `POST /api/v1/stereotypes/query` with `profile_id`, `name_contains` (as in CL-ELM-004 B1), `limit` and `cursor`. Items: `id`, `name`; `profile`, the name that CL-STR-001 takes, null outside any profile; `metaclasses`, as in CL-SPC-001; `protected`, a boolean; and `tags`, sorted by name.
+- A tag is `{name, kind, type, choices, several}`: `kind` is `text`, `boolean`, `integer`, `number`, `choice`, `element` or `other`; `type` the name of its type, or null; `choices` the literals in their own order for a `choice`, else null; `several` whether it takes an array.
+
+**T3 Behavior.**
+
+- **B1 What is listed.** (DECISION) `StereotypesHelper.getAllProfiles` and `getAllStereotypes`: those of the open model and of used projects alike. A profile counts the stereotypes whose `profile` it is, so SysML's count under "SysML", whatever sub-package holds them.
+- **B2 Tags.** (DECISION) The tags of CL-SPC-001 B4, inherited ones included. The kinds are those of CL-STR-001 B5; `other` cannot be set.
+- **B3 Protected.** (DECISION) True exactly when CL-STR-001 would refuse the stereotype with PROTECTED\_STEREOTYPE (G-019).
+- **B4 Errors.** (DECISION) A `profile_id` that is unknown or no Profile is INVALID\_VALUE, as in CL-STR-002 B2.
+
+**CL-STR-004.** (DECISION, D-099) The two writes of 5.5.3 and 5.5.4 take `check_only`, a boolean, false by default. With true they do every check of a real request, in the same order and on the EDT, and then answer `{"id", "check_only": true, "would_change"}` without opening a session. `would_change` is false exactly when the real request would open none (CL-STR-001 B7, CL-STR-002 B1). It is no promise: the model can change before the real request. A session that is open is not reported either. `check_only` comes last in validation (`wrong_type`). A plugin below version 6 refuses the field as unknown, so it writes nothing.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-STR-003-01 | P | A profile and stereotype just made, counted, filtered and paged | B1 |
+| T-STR-003-02 | P | Every protected stereotype says so | B3 |
+| T-STR-003-03 | P | SysML's stereotypes with their tags and choices | B2 |
+| T-STR-003-04 | P | Unusable IDs and invalid bodies | B4 |
+| T-STR-004-01, -02 | P | Checking writes nothing, reports what is wrong, and says whether a write would change anything | CL-STR-004 |
+| T-STR-003-05 | J | Tags of every kind on a stereotype of the user's own; one that specializes a protected one is protected | B2, B3 |
+| T-STR-004-03 | J | A check opens no session, not even when one is open | CL-STR-004 |
+
+#### 5.8.7 The MCP server at version 6
+
+(DECISION) 5.4.6 and CL-MCP-002 B10 apply with version 6: `client_api_version` is 6, a `min_client_api_version` above 6 is incompatible, and `missing_routes` in status covers all thirty-eight routes. A version 6 server has the forty tools of version 5, three of them with more properties, and these four.
+
+| Tool | Properties (required in bold) | Route | Kind |
+| --- | --- | --- | --- |
+| cameo\_search\_elements | root\_id, name\_contains, type, stereotype, include\_used, limit, cursor | POST /api/v1/elements/search/query | read |
+| cameo\_get\_element\_details | **id** | GET /api/v1/elements/{id}/details | read |
+| cameo\_list\_profiles | limit, cursor | POST /api/v1/profiles/query | read |
+| cameo\_list\_stereotypes | profile\_id, name\_contains, limit, cursor | POST /api/v1/stereotypes/query | read |
+| cameo\_create\_relationship | also end\_name, name, guard | as before | write |
+| cameo\_apply\_stereotype, cameo\_apply\_profile | also check\_only | as before | write |
+
+The server passes the new arguments on like any others, also to an older plugin, which refuses them as unknown fields and changes nothing. The description of cameo\_search\_elements should tell the client to go on until `next_cursor` is null, also after an empty page.
+
+Tests (C): T-MCP-002-20 (the new arguments, with a plugin of version 6 and of version 5), and the tests of 5.3 to 5.7 at version 6 (`CAMEO_SERVER_API=6`).
+
+#### 5.8.8 Still open in release 0.2
+
+- P-REL-012: the five relationships as Cameo keeps them, and what a delete of an end takes. P-SPC-003: where Cameo itself puts a use case's conditions, default visibility, a guard on a flow, and what the details of a few elements hold. P-STR-006: which profiles are listed, how `getAllStereotypes` treats used projects, and how long a search takes. None has run.
+- Leaving out what used projects hold is decided element by element; how fast that is on a large model is not known.
 
 ## 6. Worked clause: CL-HSK-001 Status
 
@@ -1742,6 +1948,9 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-SPC-002 | Undoing a replaced or cleared guard, trigger, behavior or expression; orphans of `do` and `exit`; an element tag given another kind of element; whether the file name is an absolute path | CL-SPC-002, CL-STR-001, CL-STM-001, CL-STM-002, CL-PRJ-002 | Follow-up | Written 2026-12-29, not run yet |
 | P-DGM-025 | Automatic layout with and without a selection, on a closed and an open diagram; whether edits on six other kinds of diagram touch the model; the time for 239 and 499 shapes and lines | CL-DGM-006, CL-DGM-008, CL-DGM-009 | Follow-up | Written 2026-12-30, not run yet |
 | P-VAL-006 | Whether `isStandardSystemProfile` tells Cameo's own validation suites from one in the open model; whether two methods find the same suites | CL-VAL-001, CL-VAL-002 | Follow-up | Written 2026-12-30, not run yet |
+| P-REL-012 | Association, DirectedAssociation, Dependency, Include and Extend as Cameo keeps them after the session: ends, owners, navigability, an Extend without extension point; what a delete of either end takes | CL-REL-005, CL-REL-006, CL-ELM-003 | 0.2 | Written 2026-12-30, not run yet |
+| P-SPC-003 | Default visibility; `protected` in a package; a UseCase's conditions; a LiteralString as a flow's guard, set, replaced and undone; which features the details of eight kinds of element hold | CL-SPC-003, CL-SPC-004, CL-REL-007 | 0.2 | Written 2026-12-30, not run yet |
+| P-STR-006 | Which profiles and stereotypes the helpers list, also of used projects; the time to look at every element for a search | CL-STR-003, CL-ELM-004 | 0.2 | Written 2026-12-30, not run yet |
 | P-ELM-022 | How to tell the documentation's Comment from an ordinary one; recognizing the other elements B13 hides | CL-ELM-002, CL-SPC-001 | Follow-up | Reviewed (2026-12-28) |
 | P-VAL-005 | Whether Cameo runs script text in a validation rule, in a plain Constraint, or on creation; which stereotypes have tags for code | G-019, CL-VAL-002, CL-STR-001 | Follow-up | Reviewed (2026-12-28): it does, in a rule when its suite runs; not on creation, nor in a plain Constraint |
 | P-ENV-002 | Whether the Java names, signatures and checked exceptions the fake Cameo assumes are Cameo's; where used profiles are; whether the root model refuses a Region | CL-ELM-001, CL-ELM-002, CL-ELM-003 | Follow-up | To run again, for the classes added after r4. Reviewed (r4, 2026-12-28): four assumptions were wrong and are corrected |
@@ -1780,6 +1989,12 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | Judge a model by stated rules | CL-VER-001 to -005 | T-VER-001-01 to T-VER-005-01, T-VER-007-01 to -04 | None of their own |
 | See what an element is connected to | CL-VER-006 | T-VER-006-01 | None of its own |
 | Run Cameo's own validation | CL-VAL-001, CL-VAL-002 | T-VAL-001-01 to T-VAL-002-09 | P-VAL-001, P-VAL-002; F-VAL-001-a, F-VAL-002-a |
+| Find elements anywhere in the model | CL-ELM-004 | T-ELM-004-01 to -10 | P-STR-006; F-ELM-004-a, -b |
+| Build a use case model | CL-REL-005, CL-REL-006, CL-SPC-003 | T-REL-005-01 to T-REL-006-03, T-SPC-003-01 to -07 | P-REL-012, P-SPC-003; F-REL-005-a to F-REL-006-a, F-SPC-003-a |
+| Say when a flow is taken | CL-REL-007 | T-REL-007-01, -02, T-GLB-004-05 | P-SPC-003; F-REL-007-a |
+| See everything about an element | CL-SPC-004 | T-SPC-004-01 to -03 | P-SPC-003; F-SPC-004-a |
+| Know which stereotypes can be applied, and try it first | CL-STR-003, CL-STR-004 | T-STR-003-01 to T-STR-004-03 | P-STR-006; F-STR-003-a to F-STR-004-b |
+| Release 0.2 works end to end | 5.8 exit scenario | T-PH6-001, T-SPC-003-02 | All probes of 0.2 |
 
 ## 10. Decisions log
 
@@ -1878,6 +2093,14 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-091 | An integer display setting takes 0 to 2147483647; anything else is `out_of_range` (CL-DSP-002 B4) | Proposed |
 | D-092 | If closing a session that must not be cancelled fails and leaves it open, the plugin closes it once more and undoes it; it cancels only if that fails too, because a cancel does not restore a drawing (G-006) | Proposed: nobody has seen Cameo do this |
 | D-093 | **Security.** A validation suite that is not one of Cameo's own runs only when whoever starts Cameo has switched `model_suites` on, because its rules can hold scripts and the model may come from somebody else (CL-VAL-002 B5, G-025) | Proposed: P-VAL-006 looks at it |
+| D-094 | A search needs a filter, looks at no more than 20,000 elements for one page, and leaves out used projects unless asked, so that it can neither hold up Cameo nor drown the answer in Cameo's own profiles (CL-ELM-004 B2, B5) | Proposed: P-STR-006 times it |
+| D-095 | An Association owns both its ends; a DirectedAssociation gives the source a reference property, and so cannot start at a UseCase or an Actor (CL-REL-005 B1, B2) | Proposed: P-REL-012 looks at it |
+| D-096 | A UseCase cannot include itself, directly or over others; an Extend makes no extension point (CL-REL-006 B2, B3) | Proposed |
+| D-097 | **Security.** Guards on flows and the conditions of a UseCase are runnable text, and need the switch `runnable_text`: they are stored as the same kind of thing as texts that need it, and nobody has tried what the simulation does with them (G-025) | Proposed |
+| D-098 | A UseCase's conditions are owned Constraints with Cameo's names; clearing one empties it and never deletes it, because deleting is guarded (CL-SPC-003 B3, B4) | Proposed: P-SPC-003 looks at it |
+| D-099 | `check_only` exists only for applying stereotypes and profiles, where it replaces the reference's separate preview; it writes nothing and is no promise (CL-STR-004) | Proposed |
+| D-100 | `protected` and `package` visibility are refused for what lies directly in a package, as in UML (CL-SPC-003 B2) | Proposed |
+| D-101 | The details of an element are read only, have no fixed list of names, and are cut to 100 values of 2,000 characters (CL-SPC-004) | Proposed |
 
 ## 11. Contract defect log (blind builds)
 
@@ -1975,16 +2198,16 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
-| Conformance suite | Implementer | 198 black-box test methods. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (39, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
-| Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `5`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
-| Fixtures | Implementer | 56 request and response pairs for 30 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
-| Fault injection | Implementer | 120 deliberate defects in the fake, each breaking one rule | All 120 caught by the intended test |
-| Server conformance suite | Implementer | 72 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on and twenty-three (CL-VER) from version 5 on: CL-MCP-001 (12), CL-MCP-002 (19), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 5; at versions 1 to 4 only the later tests are skipped |
+| Conformance suite | Implementer | 229 black-box test methods. Release 0.2 (31, `CAMEO_CONFORMANCE_API=6`): 5.8. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (39, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
+| Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `6`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
+| Fixtures | Implementer | 68 request and response pairs for 38 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
+| Fault injection | Implementer | 146 deliberate defects in the fake, each breaking one rule | All 146 caught by the intended test |
+| Server conformance suite | Implementer | 73 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on and one from version 6 on: CL-MCP-001 (12), CL-MCP-002 (20), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 6; at versions 1 to 5 only the later tests are skipped |
 | Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for all phases of 0.1 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines, saving, pictures, lines, layout, display settings, what the user has selected, traces, flows and validation. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 140 types and 268 methods: the 60 and 71 it had before blind build 3 agree with the real Cameo (P-ENV-002, 2026-12-28, Cameo 2024x Refresh 3 HF3); the new ones follow the vendor's Javadoc and wait for P-ENV-002 |
 | Plugin conformance suite | Implementer | 103 layer-J test methods. For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (3), CL-STR-002 (1), CL-STM-001 (5), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (32): CL-GLB-001 (1), G-019 (1), G-023 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (6), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves Phases 2 to 4a only when asked |
 | Test plugin | Authors | A plugin for all phases of 0.1, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 139 deliberate mistakes, each caught by the intended test |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 55 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 82 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 42 follow-up probes at the end of section 8 | 74 probes reviewed against live evidence, ten of them in part, most of those completed by a later probe; P-PRJ-002, P-REL-010, P-REL-011, P-DGM-024, P-SPC-002, P-DGM-025 and P-VAL-006 await a live run, and P-ENV-002 another one; 97 harness tests pass |
+| Probe harness | Authors | 85 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 45 follow-up probes at the end of section 8 | 74 probes reviewed against live evidence, ten of them in part, most of those completed by a later probe; P-PRJ-002, P-REL-010, P-REL-011, P-DGM-024, P-SPC-002, P-DGM-025, P-VAL-006, P-REL-012, P-SPC-003 and P-STR-006 await a live run, and P-ENV-002 another one; 97 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the clauses still marked Outline.

@@ -32,6 +32,10 @@ PHASE4_CALLS = [
     ("cameo_set_display_settings", {"diagram_id": "d", "values": {"SHOW": True}}),
 ]
 PHASE5_CALLS = [("cameo_list_validation_suites", {}), ("cameo_run_validation", {"suite_id": "v"})]
+PHASE6_CALLS = [
+    ("cameo_search_elements", {"name_contains": "x"}), ("cameo_get_element_details", {"id": "e"}), ("cameo_list_profiles", {}),
+    ("cameo_list_stereotypes", {"profile_id": "p"}),
+]
 # The checks run in the server and send many requests (5.7.6), so the one-request tests leave them out.
 CHECK_CALLS = [
     ("cameo_check_requirements", {"root_id": "r"}), ("cameo_check_traceability", {"root_id": "r"}),
@@ -40,7 +44,8 @@ CHECK_CALLS = [
 ] if server_api() >= 5 else []
 LATER_CALLS = ((PHASE2_CALLS if server_api() >= 2 else []) + (PHASE3_CALLS if server_api() >= 3 else [])
                + (PHASE4_CALLS if server_api() >= 4 else [])
-               + (PHASE5_CALLS if server_api() >= 5 else []))   # after Phase 1
+               + (PHASE5_CALLS if server_api() >= 5 else [])
+               + (PHASE6_CALLS if server_api() >= 6 else []))   # after Phase 1
 
 
 class ToolSurfaceTests(ServerCase):
@@ -441,3 +446,19 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual(base64.b64decode(image["content"][1]["data"])[:4], b"\x89PNG")
         self.assertEqual(call("cameo_remove_from_diagram", diagram_id=dgm, ids=[bottom])["removed_ids"], sorted([bottom, path]))
         self.assertIsNone(call("cameo_get_ui_state")["active_diagram"])
+
+    @needs_api(6)
+    def test_t_mcp_002_20_check_only_and_the_new_arguments_reach_the_plugin(self):
+        """5.8.7: also to an older plugin, which refuses them as unknown and so writes nothing."""
+        calls = [("cameo_create_relationship", {"type": "DirectedAssociation", "source_id": "a", "target_id": "b", "end_name": 1,
+                                                "name": "n", "guard": None}, {}, "/api/v1/relationships"),
+                 ("cameo_apply_stereotype", {"stereotype": "Block", "check_only": "maybe"}, {"id": "e/1"}, "/api/v1/elements/{id}/stereotypes"),
+                 ("cameo_apply_profile", {"profile_id": "p", "check_only": True}, {"id": "e/1"}, "/api/v1/elements/{id}/profiles")]
+        for api in (6, 5):
+            stub = self.stub(api=api)
+            client = self.server(stub.port)
+            for tool, body, path, template in calls:
+                with self.subTest(tool=tool, plugin=api):
+                    self.assert_tool_ok(client.call_tool(tool, {**body, **path, "project_id": "q"}))
+                    seen, = stub.requests_to(template)
+                    self.assertEqual(seen.body, {**body, "project_id": "q"})

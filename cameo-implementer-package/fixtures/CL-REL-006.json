@@ -1,0 +1,93 @@
+{
+  "clause": "CL-REL-006",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <CASE>, <OTHER>, <STEP>, <CHOICE> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-REL-006-a",
+      "scenario": "uml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Actor",
+              "name": "Customer",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<CASE>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "UseCase",
+              "name": "Buy ticket",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<OTHER>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "UseCase",
+              "name": "Pay for ticket",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/relationships",
+        "body": {
+          "project_id": "<PROJECT>",
+          "type": "Include",
+          "source_id": "<CASE>",
+          "target_id": "<OTHER>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<NEW:1>",
+            "type": "Include",
+            "name": "Buy ticket to Pay for ticket",
+            "parent_id": "<CASE>",
+            "source_id": "<CASE>",
+            "target_id": "<OTHER>",
+            "part_property_id": null,
+            "target_end_id": null,
+            "guard": null
+          }
+        }
+      }
+    }
+  ]
+}

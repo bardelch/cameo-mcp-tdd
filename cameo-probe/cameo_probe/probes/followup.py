@@ -814,6 +814,71 @@ out.fatal = fatal instanceof String || fatal == null ? fatal : fatal.getName()""
            setup=(("suite", r"""
 def kind = helper.getStereotype(project, "validationSuite"); if (kind == null) { out.setup = "no such stereotype"; return __json(out) }
 sm.createSession(project, "probe"); def pkg = add("Package", "__probe_val006__", primaryModel); helper.addStereotype(pkg, kind); sm.closeSession(project)"""),)),
+    # ---- release 0.2 ----
+    _probe("P-REL-012", ("CL-REL-005", "CL-REL-006", "CL-ELM-003"),
+           "An Association with both ends its own, one with a reference property at the source, a Dependency, an Include and an Extend without "
+           "extension point stay as they were made after the session. Whether Cameo calls an end navigable, and what a real delete of either "
+           "end or of the relationship takes.", r"""
+def named_ = { String kind, String n, Object pkg -> kind == "Block" ? makeBlock(n, pkg) : add(kind, n, pkg) }
+def associate = { Object a, Object b, Object pkg, boolean directed -> def x = ef.createAssociationInstance(); x.setName("A_a_b"); def e = new ArrayList(x.getMemberEnd()); e[0].setName("a"); e[0].setType(a); e[1].setName("b"); e[1].setType(b)
+  mem.addElement(x, pkg); if (directed) { mem.addElement(e[1], a) }; return x }
+def depend = { Object a, Object b, Object pkg -> def d = ef.createDependencyInstance(); d.setName("a to b"); d.getClient().add(a); d.getSupplier().add(b); mem.addElement(d, pkg); return d }
+def include = { Object a, Object b, Object pkg -> def i = ef.createIncludeInstance(); i.setName("a to b"); i.setIncludingCase(a); i.setAddition(b); mem.addElement(i, a); return i }
+def extend = { Object a, Object b, Object pkg -> def x = ef.createExtendInstance(); x.setName("a to b"); x.setExtension(a); x.setExtendedCase(b); mem.addElement(x, a); return x }
+def ends = { Object x -> read { new ArrayList(x.getMemberEnd()).collect { [label(it), label(it.getOwner()), String.valueOf(it.getAggregation()), [ownedEnd: x.getOwnedEnd().any { o -> o.is(it) }, navigable: x.getNavigableOwnedEnd().any { o -> o.is(it) }, isNavigable: read { it.isNavigable() }]] } } }
+def looks = { String kind, Object x -> kind == "association" || kind == "directed" ? ends(x) : kind == "dependency" ? read { [x.getClient().collect { label(it) }, x.getSupplier().collect { label(it) }] }
+  : kind == "include" ? read { [label(x.getIncludingCase()), label(x.getAddition())] } : read { [label(x.getExtension()), label(x.getExtendedCase()), x.getExtensionLocation().size(), x.getCondition() == null] } }
+def one = { String kind, String from, String to, Closure make, String victim ->
+  def pkg = null; def m = [:]; def r = [make: inSession { pkg = add("Package", "__probe_rel012__", primaryModel); m.source = named_(from, "Source", pkg); m.target = named_(to, "Target", pkg); m.relationship = make(m.source, m.target, pkg) }]
+  if (r.make != "ok") { inSession { if (pkg != null) { mem.removeElement(pkg) } }; return r }
+  if (victim == "relationship") { r.owner = read { label(m.relationship.getOwner()) }; r.after = looks(kind, m.relationship); r.valid = read { m.relationship.isInvalid() } }
+  def before = tree(pkg); r.delete = inSession { mem.removeElement(m[victim]) }; r.gone = diff(before, tree(pkg)).gone; r.undo = undo(); r.restored = tree(pkg) == before
+  inSession { mem.removeElement(pkg) }; return r }
+[["association", "Actor", "UseCase", { a, b, p -> associate(a, b, p, false) }], ["association", "Class", "Class", { a, b, p -> associate(a, b, p, false) }], ["association", "Block", "Block", { a, b, p -> associate(a, b, p, false) }],
+ ["directed", "Class", "Class", { a, b, p -> associate(a, b, p, true) }], ["directed", "Block", "Block", { a, b, p -> associate(a, b, p, true) }], ["directed", "Block", "Actor", { a, b, p -> associate(a, b, p, true) }],
+ ["dependency", "Class", "Package", depend], ["include", "UseCase", "UseCase", include], ["extend", "UseCase", "UseCase", extend]].each { kind, from, to, make ->
+  out[kind + " " + from + " " + to] = ["relationship", "source", "target"].collectEntries { v -> [(v): one(kind, from, to, make, v)] } }"""),
+    _probe("P-SPC-003", ("CL-SPC-003", "CL-SPC-004", "CL-REL-007"),
+           "New elements are public or have no visibility; a use case's conditions are Constraints named as in Cameo's own description; a "
+           "LiteralString as a flow's guard is replaced and undone without leaving anything. Records which features of eight kinds of "
+           "element are set, which of them are derived or hold owned elements, and any that cannot be read.", r"""
+def kinds_ = com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKindEnum; def m = [:]
+out.build = inSession { def pkg = add("Package", "__probe_spc003__", primaryModel); m.Package = pkg; m.Block = makeBlock("B", pkg); m.Property = add("Property", "p", m.Block); m.Port = add("Port", "q", m.Block); m.Operation = add("Operation", "o", m.Block)
+  m.Class = makeClass("C", pkg); m.UseCase = add("UseCase", "U", pkg); m.Activity = add("Activity", "Y", pkg); def a = add("OpaqueAction", "a", m.Activity); def b = add("OpaqueAction", "b", m.Activity)
+  def f = ef.createControlFlowInstance(); f.setName("flow"); f.setSource(a); f.setTarget(b); mem.addElement(f, m.Activity); m.ControlFlow = f }
+if (out.build != "ok") { return __json(out) }
+out.visibility = m.collectEntries { k, e -> [(k): read { String.valueOf(e.getVisibility()) }] }
+out.defaults = [Property: read { [m.Property.isOrdered(), m.Property.isUnique()] }, Port: read { [m.Port.isOrdered(), m.Port.isUnique(), m.Port.isService(), m.Port.isBehavior()] }]
+def tried = { Object e, Object v -> def r = [set: inSession { e.setVisibility(v) }]; r.now = read { String.valueOf(e.getVisibility()) }; if (r.set == "ok") { r.undo = undo() }; r.back = read { String.valueOf(e.getVisibility()) }; return r }
+out.setVisibility = [inClass: tried(m.Property, kinds_.PROTECTED), inPackage: tried(m.Class, kinds_.PROTECTED), packageInPackage: tried(m.Class, kinds_.PACKAGE), same: tried(m.Class, m.Class.getVisibility())]
+// Conditions as the bridge stores them. Whether Cameo's own description shows them is for a person to see: look at U in a kept copy.
+def literal = { String t -> def l = ef.createLiteralStringInstance(); l.setValue(t); return l }
+out.condition = inSession { ["Pre Condition", "Goal"].each { n -> def c = add("Constraint", n, m.UseCase); c.setSpecification(literal("text of " + n)); c.getConstrainedElement().add(m.UseCase) } }
+out.conditions = tree(m.UseCase); out.derivedConditions = read { m.UseCase.eClass().getEAllStructuralFeatures().collect { it.getName() }.findAll { it =~ /(?i)condition|goal|assumption/ }.sort() }
+// Cameo's own place for them, if it has stereotypes or tags of these names.
+out.ownPlaces = read { helper.getAllStereotypes(project).collectMany { s -> s.getOwnedAttribute().findAll { it.getName() =~ /(?i)^(pre|post) ?condition|^goal|^assumption/ }.collect { path(s) + "." + it.getName() } }.sort() }
+def flow = m.ControlFlow; def text = { read { flow.getGuard() == null ? "none" : [flow.getGuard().eClass().getName(), String.valueOf(flow.getGuard().hasProperty("value") ? flow.getGuard().getValue() : "?")] } }
+out.guard = [atFirst: text()]; out.guard.set = [inSession { flow.setGuard(literal("one")) }, text()]; def was = tree(m.Activity)
+out.guard.replaced = [inSession { flow.setGuard(literal("two")) }, text(), tree(m.Activity).size() == was.size()]; out.guard.undone = [undo(), text()]
+out.guard.cleared = [inSession { flow.setGuard(null) }, text()]; out.guard.undoneAgain = [undo(), text()]
+out.features = m.collectEntries { k, e -> [(k): read { e.eClass().getEAllStructuralFeatures().findAll { f -> def x = read { e.eIsSet(f) }; x instanceof String || x }.collect { f ->
+  def v = read { e.eGet(f) }; def isRef = f instanceof org.eclipse.emf.ecore.EReference; [f.getName(), f.isDerived() ? "derived" : "", isRef && f.isContainment() ? "holds" : "", isRef && f.isContainer() ? "owner" : "", v instanceof Collection ? v.size() : v == null ? "null" : v.getClass().getSimpleName()] }.sort { it[0] } }] }"""),
+    _probe("P-STR-006", ("CL-STR-003", "CL-ELM-004"),
+           "getAllProfiles and getAllStereotypes also list those of used projects and a profile just made, each once; every stereotype has a "
+           "profile. timings_ms shows how long it takes to look at the first 20,000 elements of the project, used projects included.", r"""
+def utilities = com.nomagic.magicdraw.core.ProjectUtilities; def ours = null
+out.build = inSession { def pkg = add("Package", "__probe_str006__", primaryModel); def p = add("Profile", "ProbeProfile", pkg); ours = add("Stereotype", "ProbeKind", p) }
+def profiles = new ArrayList(helper.getAllProfiles(project)); def all = new ArrayList(helper.getAllStereotypes(project))
+out.profiles = profiles.collect { p -> [path(p), read { utilities.isElementInAttachedProject(p) }, all.count { s -> def q = helper.getProfileForStereotype(s); q != null && q.is(p) }] }.sort { it[0] }
+out.eachOnce = [profiles: profiles.collect { it.getID() }.toSet().size() == profiles.size(), stereotypes: all.collect { it.getID() }.toSet().size() == all.size()]
+out.ours = all.any { it.is(ours) }; out.withoutProfile = all.findAll { helper.getProfileForStereotype(it) == null }.collect { path(it) }.sort()
+out.unlisted = all.collect { helper.getProfileForStereotype(it) }.findAll { q -> q != null && !profiles.any { it.is(q) } }.collect { path(it) }.unique().sort()
+out.tagTypes = read { all.collectMany { helper.getPropertiesWithDerivedOrdered(it) }.collect { it.getType() == null ? "none" : it.getType().eClass().getName() }.countBy { it }.keySet().sort() }""",
+           observe=(("search-20000", r"""
+def utilities = com.nomagic.magicdraw.core.ProjectUtilities; int seen = 0; int used = 0; def todo = new ArrayDeque([primaryModel])
+while (!todo.isEmpty() && seen < 20000) { def e = todo.pop(); seen++; if (utilities.isElementInAttachedProject(e)) { used++ }; if (named.isInstance(e)) { e.getName()?.toLowerCase() }
+  new ArrayList(e.getOwnedElement()).reverse().each { todo.push(it) } }
+out.reachedTheLimit = seen == 20000; out.anyUsed = used > 0"""),)),
     # ---- the user interface, without needing the user ----
     _probe("P-GUI-002", ("CL-GUI-001", "CL-DGM-001"),
            "With a diagram open and a shape selected by the probe itself, the active diagram and the selection can be read, and edits "

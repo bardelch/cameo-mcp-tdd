@@ -47,6 +47,7 @@ CLAUSES_BY_API = {
     4: (("CL-DGM-005", "CL-DGM-006", "CL-DGM-007", "CL-DGM-008", "CL-DGM-009", "CL-DSP-", "CL-GUI-"),
         ", <GEN>, <DGM>, <SHAPE-A>, <SHAPE-B>, <PATH>"),
     5: (("CL-REL-003", "CL-REL-004", "CL-VAL-"), ", <REQ>, <START>, <STEP>"),
+    6: (("CL-ELM-004", "CL-REL-005", "CL-REL-006", "CL-REL-007", "CL-SPC-003", "CL-SPC-004", "CL-STR-003", "CL-STR-004"), ", <CASE>, <OTHER>, <STEP>, <CHOICE>"),
 }
 
 
@@ -59,6 +60,11 @@ TRACED = TREE[:1] + [("<A>", "POST", E, {"type": "Block", "name": "Pump", "paren
 FLOWING = TREE[:1] + [("<A>", "POST", E, {"type": "Activity", "name": "Drive", "parent_id": "<PKG>"}),
                       ("<START>", "POST", E, {"type": "InitialNode", "name": "start", "parent_id": "<A>"}),
                       ("<STEP>", "POST", E, {"type": "OpaqueAction", "name": "step", "parent_id": "<A>"})]
+CASES = TREE[:1] + [("<A>", "POST", E, {"type": "Actor", "name": "Customer", "parent_id": "<PKG>"}),
+                    ("<CASE>", "POST", E, {"type": "UseCase", "name": "Buy ticket", "parent_id": "<PKG>"}),
+                    ("<OTHER>", "POST", E, {"type": "UseCase", "name": "Pay for ticket", "parent_id": "<PKG>"})]
+CHOOSING = FLOWING[:2] + [("<CHOICE>", "POST", E, {"type": "DecisionNode", "name": "ready?", "parent_id": "<A>"}), FLOWING[3]]
+HOUSE = TREE[:2] + [("<B>", "POST", E, {"type": "Profile", "name": "House", "parent_id": "<PKG>"})]
 
 # id, clause, scenario, setup, (method, path, body)
 FIXTURES = [
@@ -146,6 +152,22 @@ FIXTURES = [
     ("F-VAL-001-a", "CL-VAL-001", "sysml-project", [], ("POST", "/api/v1/validation/suites/query", {})),
     ("F-VAL-002-a", "CL-VAL-002", "sysml-project", TREE[:2],
      ("POST", "/api/v1/validation/run", {"suite_id": "fake-suite-1", "scope_id": "<A>"})),
+    ("F-ELM-004-a", "CL-ELM-004", "uml-project", CASES,
+     ("POST", E + "/search/query", {"root_id": "<PKG>", "name_contains": "TICKET", "type": "UseCase"})),
+    ("F-ELM-004-b", "CL-ELM-004", "uml-project", [], ("POST", E + "/search/query", {})),
+    ("F-REL-005-a", "CL-REL-005", "uml-project", CASES, ("POST", R, {"type": "Association", "source_id": "<A>", "target_id": "<CASE>"})),
+    ("F-REL-005-b", "CL-REL-005", "sysml-project", TREE,
+     ("POST", R, {"type": "DirectedAssociation", "source_id": "<A>", "target_id": "<B>", "end_name": "home", "name": "lives in"})),
+    ("F-REL-006-a", "CL-REL-006", "uml-project", CASES, ("POST", R, {"type": "Include", "source_id": "<CASE>", "target_id": "<OTHER>"})),
+    ("F-REL-007-a", "CL-REL-007", "uml-project", CHOOSING,
+     ("POST", R, {"type": "ControlFlow", "source_id": "<CHOICE>", "target_id": "<STEP>", "guard": "speed > 0"})),
+    ("F-SPC-003-a", "CL-SPC-003", "uml-project", CASES,
+     ("POST", E + "/<CASE>/specification", {"properties": {"goal": "Get a ticket", "visibility": "public"}})),
+    ("F-SPC-004-a", "CL-SPC-004", "uml-project", TREE[:2], ("GET", E + "/<A>/details", None)),
+    ("F-STR-003-a", "CL-STR-003", "sysml-project", [], ("POST", "/api/v1/profiles/query", {})),
+    ("F-STR-003-b", "CL-STR-003", "sysml-project", [], ("POST", "/api/v1/stereotypes/query", {"name_contains": "flow"})),
+    ("F-STR-004-a", "CL-STR-004", "sysml-project", TREE[:2], ("POST", E + "/<A>/stereotypes", {"stereotype": "Block", "check_only": True})),
+    ("F-STR-004-b", "CL-STR-004", "uml-project", HOUSE, ("POST", E + "/<PKG>/profiles", {"profile_id": "<B>", "check_only": True})),
     ("F-PRJ-002-a", "CL-PRJ-002", "sysml-project", [], ("POST", "/api/v1/project/save", {})),
 ]
 
@@ -223,10 +245,10 @@ def _build_one(scenario: str, setup: List[tuple], request: tuple, api_version: i
                 if isinstance(v.get("id"), str) and v["id"] not in reverse and v["id"].startswith("el-"):
                     fresh += 1
                     reverse[v["id"]] = f"<NEW:{fresh}>"
-                part = v.get("part_property_id")
-                if part and part not in reverse:
-                    fresh += 1
-                    reverse[part] = f"<NEW:{fresh}>"
+                for part in (v.get("part_property_id"), v.get("target_end_id")):
+                    if part and part not in reverse:
+                        fresh += 1
+                        reverse[part] = f"<NEW:{fresh}>"
                 for x in v.values():
                     collect(x)
             elif isinstance(v, list):

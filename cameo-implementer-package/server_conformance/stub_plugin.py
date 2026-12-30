@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 from urllib.parse import unquote
 
-from contract_constants import (DIAGRAM_TYPES, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V5,
+from contract_constants import (DIAGRAM_TYPES, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V6,
                                 SUPPORTED_TYPES, SWITCHES_BY_API)
 
 
@@ -24,7 +24,7 @@ class Seen(NamedTuple):
 
 
 def template_of(raw_path: str) -> Optional[str]:
-    templates = [path for _, path in ROUTES_V5]
+    templates = [path for _, path in ROUTES_V6]
     if raw_path in templates:                       # a literal segment beats {id} (G-011)
         return raw_path
     segs = raw_path.split("?")[0].split("/")
@@ -73,6 +73,12 @@ PHASE4_REPLIES = {
 PHASE5_REPLIES = {
     "/api/v1/validation/suites/query": {"items": [{"id": "v-1", "name": "S", "qualified_name": "P::S"}], "next_cursor": None},
     "/api/v1/validation/run": {"suite_id": "v-1", "scope_id": "root", "finding_count": 0, "findings": [], "truncated": False},
+}
+PHASE6_REPLIES = {
+    "/api/v1/elements/search/query": {"items": [{**ELEMENT, "child_count": 0}], "next_cursor": None},
+    "/api/v1/elements/{id}/details": {"id": "el-1", "type": "Class", "name": "C", "details": []},
+    "/api/v1/profiles/query": {"items": [{"id": "pr-1", "name": "P", "qualified_name": "P", "stereotype_count": 0}], "next_cursor": None},
+    "/api/v1/stereotypes/query": {"items": [], "next_cursor": None},
 }
 
 
@@ -130,7 +136,7 @@ class StubPlugin:
         self.port = self.server.server_address[1]
 
     def default(self, seen: Seen, template: Optional[str]) -> Tuple[int, Any, str]:
-        if template and (seen.method, template) not in ROUTES_V5:            # G-011: GET /elements/query is no element
+        if template and (seen.method, template) not in ROUTES_V6:            # G-011: GET /elements/query is no element
             return error("METHOD_NOT_ALLOWED", 405)(seen)
         ok = lambda data: (200, {"ok": True, "data": data}, "application/json")
         if template == "/api/v1/status":
@@ -160,6 +166,8 @@ class StubPlugin:
             return ok(PHASE4_REPLIES[template])
         if template in PHASE5_REPLIES and self.api >= 5:
             return ok(PHASE5_REPLIES[template])
+        if template in PHASE6_REPLIES and self.api >= 6:
+            return ok(PHASE6_REPLIES[template])
         return (404, {"ok": False, "error": {"code": "ROUTE_NOT_FOUND", "message": "no route", "details": {}}},
                 "application/json")
 

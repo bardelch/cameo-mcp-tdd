@@ -1,0 +1,86 @@
+{
+  "clause": "CL-STR-003",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <CASE>, <OTHER>, <STEP>, <CHOICE> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-STR-003-a",
+      "scenario": "sysml-project",
+      "given": [],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/profiles/query",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "items": [
+              {
+                "id": "fake-profile-standard",
+                "name": "UML Standard Profile",
+                "qualified_name": "UML Standard Profile",
+                "stereotype_count": 8
+              },
+              {
+                "id": "fake-profile-sysml",
+                "name": "SysML",
+                "qualified_name": "SysML",
+                "stereotype_count": 6
+              }
+            ],
+            "next_cursor": null
+          }
+        }
+      }
+    },
+    {
+      "id": "F-STR-003-b",
+      "scenario": "sysml-project",
+      "given": [],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/stereotypes/query",
+        "body": {
+          "name_contains": "flow"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "items": [
+              {
+                "id": "fake-profile-sysml-FlowProperty",
+                "name": "FlowProperty",
+                "profile": "SysML",
+                "metaclasses": [
+                  "Property"
+                ],
+                "protected": false,
+                "tags": [
+                  {
+                    "name": "direction",
+                    "kind": "choice",
+                    "type": "FlowDirection",
+                    "choices": [
+                      "in",
+                      "out",
+                      "inout"
+                    ],
+                    "several": false
+                  }
+                ]
+              }
+            ],
+            "next_cursor": null
+          }
+        }
+      }
+    }
+  ]
+}

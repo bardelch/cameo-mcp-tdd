@@ -1,8 +1,8 @@
 """CL-REL-003 and -004, CL-VAL-001 and -002: traces, flows and native validation (Phase 5, api_version 5)."""
-from contract_constants import (FLOW_TYPES, MODEL_SUITES, NATIVE_FINDING_FIELDS, RELATIONSHIP_FIELDS, SEVERITIES, SUITE_FIELDS,
+from contract_constants import (FLOW_TYPES, MODEL_SUITES, NATIVE_FINDING_FIELDS, RELATIONSHIP_FIELDS, RELATIONSHIP_FIELDS_BY_API, SEVERITIES, SUITE_FIELDS,
                                 TRACE_METACLASS, TRACE_TYPES, VALIDATION_FIELDS)
 
-from .base import ConformanceCase, declared_suite, declared_switches, needs
+from .base import ConformanceCase, declared_api, declared_suite, declared_switches, needs
 
 SYSML = "sysml-project"
 ANY = (SYSML, "uml-project")
@@ -41,8 +41,8 @@ class TraceTests(RelatedCase):
             with self.subTest(type=kind):
                 source, target = ends.get(kind, (block, req))
                 rel = self.related(kind, source, target)
-                self.assertEqual(set(rel), set(RELATIONSHIP_FIELDS))
-                self.assertEqual({k: v for k, v in rel.items() if k != "id"}, {
+                self.assertEqual(set(rel), set(RELATIONSHIP_FIELDS_BY_API[declared_api()]))
+                self.assertEqual({k: rel[k] for k in RELATIONSHIP_FIELDS if k != "id"}, {
                     "type": kind, "name": f"{names[source]} to {names[target]}", "parent_id": pkg, "source_id": source,
                     "target_id": target, "part_property_id": None})
                 element = self.assert_ok(self.get_element(rel["id"]))
@@ -101,7 +101,7 @@ class FlowTests(RelatedCase):
                                            (FLOW_TYPES[1], out, into, "data out to data in")):
             with self.subTest(flow=name):
                 rel = self.related(kind, source, target)
-                self.assertEqual({k: v for k, v in rel.items() if k != "id"}, {
+                self.assertEqual({k: rel[k] for k in RELATIONSHIP_FIELDS if k != "id"}, {
                     "type": kind, "name": name, "parent_id": activity, "source_id": source, "target_id": target, "part_property_id": None})
                 self.assertEqual(self.assert_ok(self.get_element(rel["id"]))["type"], kind)
 

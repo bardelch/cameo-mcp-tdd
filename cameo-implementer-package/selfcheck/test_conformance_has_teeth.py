@@ -7,6 +7,7 @@ from fake_plugin.phase2 import PHASE2_FAULTS
 from fake_plugin.phase3 import PHASE3_FAULTS
 from fake_plugin.phase4 import PHASE4_FAULTS
 from fake_plugin.phase5 import PHASE5_FAULTS
+from fake_plugin.phase6 import PHASE6_FAULTS
 
 from .helpers import SWITCHES, run_suite
 
@@ -243,6 +244,42 @@ class ConformanceHasTeeth(unittest.TestCase):
         for fault, (scenario, test) in self.PHASE5.items():
             with self.subTest(fault=fault):
                 self.assert_detected(fault, scenario, test, api=5, switches=() if fault == "runs_any_suite" else SWITCHES)
+
+    # ---- release 0.2 (api_version 6)
+    PHASE6 = {
+        "search_is_case_sensitive": "t_elm_004_01",
+        "search_misses_the_deep": "t_elm_004_01",
+        "search_skips_the_root": "t_elm_004_01",
+        "search_filters_with_or": "t_elm_004_02",
+        "search_ignores_cursor": "t_elm_004_03",
+        "search_without_a_filter": "t_elm_004_05",
+        "association_owned_by_source": "t_rel_005_01",
+        "directed_end_in_association": "t_rel_005_02",
+        "unnamed_ends": "t_rel_005_01",
+        "ignores_end_name": "t_rel_005_02",
+        "association_any_ends": "t_rel_005_03",
+        "dependency_on_itself": "t_rel_005_03",
+        "ignores_given_name": "t_rel_005_05",
+        "include_backwards": "t_rel_006_01",
+        "include_in_package": "t_rel_006_01",
+        "include_cycle": "t_rel_006_02",
+        "ignores_flow_guard": "t_rel_007_01",
+        "any_visibility": "t_spc_003_03",
+        "condition_deletes_constraint": "t_spc_003_02",
+        "condition_adds_another": "t_spc_003_02",
+        "unnamed_condition": "t_spc_003_02",
+        "condition_text_is_free": "t_glb_004_05",
+        "flow_guard_is_free": "t_glb_004_05",
+        "check_only_writes": "t_str_004_01",
+        "details_unsorted": "t_spc_004_01",
+        "hides_protection": "t_str_003_02",
+    }
+
+    def test_each_release_0_2_fault_is_caught(self):
+        self.assertEqual(set(self.PHASE6), set(PHASE6_FAULTS))
+        for fault, test in self.PHASE6.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "sysml-project", test, api=6, switches=() if fault.endswith("_is_free") else SWITCHES)
 
     @unittest.skipIf(non_loopback_ip() is None, "no non-loopback interface in this environment")
     def test_binding_all_interfaces_is_caught(self):

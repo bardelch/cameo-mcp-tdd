@@ -1,0 +1,74 @@
+{
+  "clause": "CL-SPC-004",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <CASE>, <OTHER>, <STEP>, <CHOICE> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-SPC-004-a",
+      "scenario": "uml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Class",
+              "name": "A",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/elements/<A>/details",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<A>",
+            "type": "Class",
+            "name": "A",
+            "details": [
+              {
+                "name": "name",
+                "kind": "value",
+                "values": [
+                  "A"
+                ],
+                "truncated": false
+              },
+              {
+                "name": "ownedElementCount",
+                "kind": "value",
+                "values": [
+                  "0"
+                ],
+                "truncated": false
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
