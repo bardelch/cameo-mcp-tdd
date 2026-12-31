@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** The kinds of diagram: who may own one, and what it shows where (CL-DGM-001, CL-DGM-002, CL-DGM-010, CL-DGM-011 B2). */
+/** The kinds of diagram: who may own one, and what it shows where (CL-DGM-001, CL-DGM-002, CL-DGM-010, CL-DGM-011 B2, 5.10). */
 final class DiagramTypes {
     static final String BDD = "BDD";
     static final Set<String> FEATURES = Set.of("Property", "Port");
@@ -21,7 +21,11 @@ final class DiagramTypes {
             "CompositeStructureDiagram", "Composite Structure Diagram",
             "DeploymentDiagram", "Deployment Diagram",
             "ObjectDiagram", "Object Diagram",
-            "ProfileDiagram", "Profile Diagram");
+            "ProfileDiagram", "Profile Diagram",
+            "ActivityDiagram", "SysML Activity Diagram",
+            "StateMachineDiagram", "SysML State Machine Diagram",
+            "UseCaseDiagram", "SysML Use Case Diagram",
+            "SequenceDiagram", "SysML Sequence Diagram");
     /** Cameo would load SysML into a project without it. */
     private static final Set<String> SYSML = Set.of(BDD, "IBD", "RequirementDiagram", "ParametricDiagram", "PackageDiagram");
     /** They show the inside of the element that owns them. */
@@ -29,17 +33,21 @@ final class DiagramTypes {
 
     private static final Set<String> PACKAGES = Set.of("Model", "Package", "Profile");
     /** Not for a BDD, where Cameo decides (CL-DGM-001 B3). */
-    private static final Map<String, Set<String>> OWNERS = Map.of(
-            "IBD", Set.of("Block", "Class"),
-            "ParametricDiagram", Set.of("Block", "Class", "ConstraintBlock"),
-            "CompositeStructureDiagram", Set.of("Block", "Class", "Component"),
-            "ProfileDiagram", Set.of("Profile"),
-            "RequirementDiagram", PACKAGES,
-            "PackageDiagram", PACKAGES,
-            "ClassDiagram", PACKAGES,
-            "ComponentDiagram", PACKAGES,
-            "DeploymentDiagram", PACKAGES,
-            "ObjectDiagram", PACKAGES);
+    private static final Map<String, Set<String>> OWNERS = Map.ofEntries(
+            Map.entry("IBD", Set.of("Block", "Class")),
+            Map.entry("ParametricDiagram", Set.of("Block", "Class", "ConstraintBlock")),
+            Map.entry("CompositeStructureDiagram", Set.of("Block", "Class", "Component")),
+            Map.entry("ProfileDiagram", Set.of("Profile")),
+            Map.entry("RequirementDiagram", PACKAGES),
+            Map.entry("PackageDiagram", PACKAGES),
+            Map.entry("ClassDiagram", PACKAGES),
+            Map.entry("ComponentDiagram", PACKAGES),
+            Map.entry("DeploymentDiagram", PACKAGES),
+            Map.entry("ObjectDiagram", PACKAGES),
+            Map.entry("ActivityDiagram", Set.of("Activity")),
+            Map.entry("StateMachineDiagram", Set.of("StateMachine")),
+            Map.entry("UseCaseDiagram", PACKAGES),
+            Map.entry("SequenceDiagram", Set.of("Interaction")));
 
     private static final Set<String> NEARLY_ALL = Set.of("Activity", "Actor", "Block", "Class", "Component", "ConstraintBlock",
             "DataType", "Enumeration", "Interface", "InterfaceBlock", "Package", "Requirement", "Signal", "StateMachine",
@@ -56,8 +64,13 @@ final class DiagramTypes {
             Map.entry("ComponentDiagram", Set.of("Class", "Component", "Interface", "Package")),
             Map.entry("DeploymentDiagram", Set.of("Artifact", "Component", "Device", "ExecutionEnvironment", "Node")),
             Map.entry("ObjectDiagram", Set.of("InstanceSpecification")),
-            Map.entry("ProfileDiagram", Set.of("DataType", "Enumeration", "Stereotype")));
+            Map.entry("ProfileDiagram", Set.of("DataType", "Enumeration", "Stereotype")),
+            Map.entry("ActivityDiagram", Behaviors.NODES),
+            Map.entry("StateMachineDiagram", Behaviors.STATES),
+            Map.entry("UseCaseDiagram", Set.of("Actor", "Block", "Class", "Component", "UseCase")),
+            Map.entry("SequenceDiagram", Set.of("Lifeline")));
     private static final Set<String> PORT = Set.of("Port");
+    private static final Set<String> CASE = Set.of("UseCase");
     /** Diagram, then the type of the outer shape's element. */
     private static final Map<String, Map<String, Set<String>>> INSIDE = Map.of(
             "IBD", Map.of("Property", FEATURES),
@@ -66,13 +79,17 @@ final class DiagramTypes {
             BDD, Map.of("Block", PORT, "InterfaceBlock", PORT),
             "ClassDiagram", Map.of("Class", PORT, "Component", PORT),
             "ComponentDiagram", Map.of("Class", PORT, "Component", PORT),
-            "PackageDiagram", Map.of("Package", NEARLY_ALL));
+            "PackageDiagram", Map.of("Package", NEARLY_ALL),
+            "ActivityDiagram", Map.of("ActivityPartition", Behaviors.NODES, "CallBehaviorAction", Behaviors.PINS, "OpaqueAction", Behaviors.PINS),
+            "StateMachineDiagram", Map.of("State", Behaviors.STATES),
+            "UseCaseDiagram", Map.of("Block", CASE, "Class", CASE, "Component", CASE));
 
     private DiagramTypes() {
     }
 
     static List<String> all(int version) {
-        return version >= 7 ? List.copyOf(IN_CAMEO.keySet()) : List.of(BDD);
+        return version < 7 ? List.of(BDD)
+                : IN_CAMEO.keySet().stream().filter(token -> version >= 8 || !Behaviors.TYPES.contains(token)).toList();
     }
 
     static boolean isKnown(String token) {
@@ -89,7 +106,7 @@ final class DiagramTypes {
     }
 
     static boolean needsSysml(String token) {
-        return SYSML.contains(token);
+        return SYSML.contains(token) || Behaviors.TYPES.contains(token);
     }
 
     static boolean showsInside(String token) {

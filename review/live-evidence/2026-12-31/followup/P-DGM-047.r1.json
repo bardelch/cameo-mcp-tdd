@@ -1,0 +1,1617 @@
+{
+  "clauses": [
+    "CL-DGM-004",
+    "CL-DGM-007",
+    "CL-DSP-001",
+    "CL-DSP-002"
+  ],
+  "differing_steps": [],
+  "digest": "143d253ac5cf1a7b",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE",
+  "family": "followup",
+  "hypothesis": "A line's labels are shapes in the line, with their text as getName(). One can be moved, resetLabelPositions puts it back, an undo restores both and a cancel does not. Display settings hide and show them. Records how labels follow a line that is bent, and what hiding does to a label that was moved.",
+  "probe_id": "P-DGM-047",
+  "probe_status": "reviewed",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "changedModel": [],
+            "choices": [
+              "SUSPEND_LABEL_AUTO_DISPLAY_SAME_AS_DIAGRAM",
+              "SUSPEND_LABEL_AUTO_DISPLAY_TRUE",
+              "SUSPEND_LABEL_AUTO_DISPLAY_FALSE"
+            ],
+            "draw": "ok",
+            "go": {
+              "drawn": [
+                [],
+                [
+                  [
+                    465,
+                    91
+                  ],
+                  [
+                    77,
+                    91
+                  ]
+                ]
+              ],
+              "none": true
+            },
+            "include": {
+              "bent": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    498,
+                    110
+                  ],
+                  [
+                    300,
+                    250
+                  ],
+                  [
+                    130,
+                    110
+                  ]
+                ]
+              ],
+              "cancelled": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      340,
+                      173,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "drawn": [
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      300,
+                      83,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    465,
+                    98
+                  ],
+                  [
+                    165,
+                    98
+                  ]
+                ]
+              ],
+              "hidden": [
+                "ok",
+                [
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      264,
+                      228,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "moved": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      340,
+                      173,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "movedAgain": "ok",
+              "removed": [
+                "ok",
+                [
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      264,
+                      228,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "a much longer name than before",
+                    [
+                      154,
+                      228,
+                      157,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "renamed": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "a much longer name than before",
+                    [
+                      154,
+                      228,
+                      157,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "reset": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      300,
+                      83,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "resetBent": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "resetTwice": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "shown": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "undoReset": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      300,
+                      83,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "lines": "ok",
+            "make": "ok",
+            "notAChoice": [
+              "ok",
+              "NO_SUCH_CHOICE",
+              "ok"
+            ],
+            "ok": true,
+            "suspended": [
+              false,
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "a much longer name than before",
+                  [
+                    154,
+                    228,
+                    157,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxWithIconView",
+                  "«include»",
+                  [
+                    285,
+                    213,
+                    47,
+                    12
+                  ]
+                ]
+              ],
+              "ok",
+              [
+                [
+                  "TextBoxWithIconView",
+                  "«include»",
+                  [
+                    264,
+                    228,
+                    47,
+                    12
+                  ]
+                ]
+              ],
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "a much longer name than before",
+                  [
+                    154,
+                    228,
+                    157,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxWithIconView",
+                  "«include»",
+                  [
+                    285,
+                    213,
+                    47,
+                    12
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm047__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "changedModel": [],
+            "choices": [
+              "SUSPEND_LABEL_AUTO_DISPLAY_SAME_AS_DIAGRAM",
+              "SUSPEND_LABEL_AUTO_DISPLAY_TRUE",
+              "SUSPEND_LABEL_AUTO_DISPLAY_FALSE"
+            ],
+            "draw": "ok",
+            "go": {
+              "drawn": [
+                [],
+                [
+                  [
+                    465,
+                    91
+                  ],
+                  [
+                    77,
+                    91
+                  ]
+                ]
+              ],
+              "none": true
+            },
+            "include": {
+              "bent": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    498,
+                    110
+                  ],
+                  [
+                    300,
+                    250
+                  ],
+                  [
+                    130,
+                    110
+                  ]
+                ]
+              ],
+              "cancelled": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      340,
+                      173,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "drawn": [
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      300,
+                      83,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    465,
+                    98
+                  ],
+                  [
+                    165,
+                    98
+                  ]
+                ]
+              ],
+              "hidden": [
+                "ok",
+                [
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      264,
+                      228,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "moved": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      340,
+                      173,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "movedAgain": "ok",
+              "removed": [
+                "ok",
+                [
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      264,
+                      228,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "a much longer name than before",
+                    [
+                      154,
+                      228,
+                      157,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "renamed": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "a much longer name than before",
+                    [
+                      154,
+                      228,
+                      157,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "reset": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      300,
+                      83,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "resetBent": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "resetTwice": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "shown": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "undoReset": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      300,
+                      83,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "lines": "ok",
+            "make": "ok",
+            "notAChoice": [
+              "ok",
+              "NO_SUCH_CHOICE",
+              "ok"
+            ],
+            "ok": true,
+            "suspended": [
+              false,
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "a much longer name than before",
+                  [
+                    154,
+                    228,
+                    157,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxWithIconView",
+                  "«include»",
+                  [
+                    285,
+                    213,
+                    47,
+                    12
+                  ]
+                ]
+              ],
+              "ok",
+              [
+                [
+                  "TextBoxWithIconView",
+                  "«include»",
+                  [
+                    264,
+                    228,
+                    47,
+                    12
+                  ]
+                ]
+              ],
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "a much longer name than before",
+                  [
+                    154,
+                    228,
+                    157,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxWithIconView",
+                  "«include»",
+                  [
+                    285,
+                    213,
+                    47,
+                    12
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm047__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "changedModel": [],
+            "choices": [
+              "SUSPEND_LABEL_AUTO_DISPLAY_SAME_AS_DIAGRAM",
+              "SUSPEND_LABEL_AUTO_DISPLAY_TRUE",
+              "SUSPEND_LABEL_AUTO_DISPLAY_FALSE"
+            ],
+            "draw": "ok",
+            "go": {
+              "drawn": [
+                [],
+                [
+                  [
+                    465,
+                    91
+                  ],
+                  [
+                    77,
+                    91
+                  ]
+                ]
+              ],
+              "none": true
+            },
+            "include": {
+              "bent": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    498,
+                    110
+                  ],
+                  [
+                    300,
+                    250
+                  ],
+                  [
+                    130,
+                    110
+                  ]
+                ]
+              ],
+              "cancelled": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      340,
+                      173,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "drawn": [
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      300,
+                      83,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                [
+                  [
+                    465,
+                    98
+                  ],
+                  [
+                    165,
+                    98
+                  ]
+                ]
+              ],
+              "hidden": [
+                "ok",
+                [
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      264,
+                      228,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "moved": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      340,
+                      173,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "movedAgain": "ok",
+              "removed": [
+                "ok",
+                [
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      264,
+                      228,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "a much longer name than before",
+                    [
+                      154,
+                      228,
+                      157,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "renamed": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "a much longer name than before",
+                    [
+                      154,
+                      228,
+                      157,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "reset": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      300,
+                      83,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "resetBent": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "resetTwice": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ],
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "shown": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "undoReset": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      280,
+                      228,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      285,
+                      213,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "needs",
+                    [
+                      300,
+                      83,
+                      31,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxWithIconView",
+                    "«include»",
+                    [
+                      292,
+                      68,
+                      47,
+                      12
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "lines": "ok",
+            "make": "ok",
+            "notAChoice": [
+              "ok",
+              "NO_SUCH_CHOICE",
+              "ok"
+            ],
+            "ok": true,
+            "suspended": [
+              false,
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "a much longer name than before",
+                  [
+                    154,
+                    228,
+                    157,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxWithIconView",
+                  "«include»",
+                  [
+                    285,
+                    213,
+                    47,
+                    12
+                  ]
+                ]
+              ],
+              "ok",
+              [
+                [
+                  "TextBoxWithIconView",
+                  "«include»",
+                  [
+                    264,
+                    228,
+                    47,
+                    12
+                  ]
+                ]
+              ],
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "a much longer name than before",
+                  [
+                    154,
+                    228,
+                    157,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxWithIconView",
+                  "«include»",
+                  [
+                    285,
+                    213,
+                    47,
+                    12
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm047__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      682.3,
+      786.9,
+      816.7
+    ],
+    "precondition:sysml-present": [
+      63.0,
+      69.0,
+      72.0
+    ],
+    "teardown:cleanup-probe-elements": [
+      105.4,
+      125.6,
+      158.6
+    ]
+  }
+}

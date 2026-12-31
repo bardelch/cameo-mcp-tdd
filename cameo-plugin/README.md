@@ -140,6 +140,17 @@ Ten more kinds of structure diagram, shapes inside shapes, moving a shape into a
 - Moving a shape out of a package's shape has not been tried in a real Cameo. If Cameo does not do it, the plugin undoes the write and says
   INTERNAL_ERROR.
 
+## Release 0.4, switched off
+
+Activity, state machine, use case and sequence diagrams, swimlanes, Interactions with Lifelines, and the partitions of a node (contract 5.10)
+are built too, and again only the fake Cameo has run them. `-Dcameo.mcp.api=8` serves them, together with everything before.
+
+- A node goes into a lane, a state into a state and a use case into its subject only where the model already has it there.
+- Lanes are drawn on an empty diagram, and removed all at once. A diagram with lanes is not laid out automatically.
+- Moved out of a lane, a node would leave that partition in the model. The plugin puts it back before the session ends.
+- Cameo itself decides where pins and lifelines go; the reply says where that is.
+- Messages are neither made nor drawn.
+
 ## Where it comes from
 
 Blind build 3 (`review/blind-builds/2026-12-28-phase1-plugin/`), corrected for the contract changes that build led to: the `Host` check

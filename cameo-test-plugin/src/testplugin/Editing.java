@@ -9,6 +9,7 @@ import com.nomagic.uml2.ext.jmi.helpers.CoreHelper;
 import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
 import com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction;
 import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
+import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
 import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Classifier;
@@ -37,6 +38,7 @@ import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdsimpletime.TimeExpressio
 import com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Extension;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
+import com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Lifeline;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.ProfileApplication;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase;
@@ -94,6 +96,10 @@ final class Editing {
             List.of("is_behavior", "is_service").forEach(name -> PROPERTIES.put(name, Set.of("Port")));
             List.of("is_ordered", "is_unique").forEach(name -> PROPERTIES.put(name, FEATURES));
             CONDITIONS.keySet().forEach(name -> PROPERTIES.put(name, Set.of("UseCase")));
+        }
+        if (Acting.ON) {
+            PROPERTIES.put("represents_id", Set.of("ActivityPartition", "Lifeline"));
+            PROPERTIES.put("partition_ids", Set.of(Acting.NODES.split(" ")));
         }
     }
 
@@ -319,7 +325,9 @@ final class Editing {
             case "metaclasses":
                 return StereotypesHelper.getBaseClasses((Stereotype) e).stream().map(NamedElement::getName).sorted().toList();
             case "represents_id":
-                return idOf(((ActivityPartition) e).getRepresents());
+                return idOf(e instanceof Lifeline ? ((Lifeline) e).getRepresents() : ((ActivityPartition) e).getRepresents());
+            case "partition_ids":
+                return Acting.ids(((ActivityNode) e).getInPartition());
             case "subject_ids":
                 return ((UseCase) e).getSubject().stream().map(Element::getID).sorted().toList();
             case "type_id":
@@ -341,7 +349,7 @@ final class Editing {
             fits = value instanceof Boolean;
         } else if (name.endsWith("_id")) {
             fits = value == null || value instanceof String;
-        } else if (name.equals("subject_ids") || name.equals("metaclasses")) {
+        } else if (name.endsWith("_ids") || name.equals("metaclasses")) {
             fits = value instanceof List && ((List<?>) value).stream().allMatch(String.class::isInstance);
         } else if (name.equals("aggregation") || name.equals("visibility")) {
             fits = value instanceof String;
@@ -375,7 +383,7 @@ final class Editing {
         return found;
     }
 
-    private static Element reference(Project project, String name, Object id) {
+    private static Element reference(Project project, Element of, String name, Object id) {
         if (id == null) {
             return null;
         }
@@ -384,10 +392,15 @@ final class Editing {
             throw badValue(name, "not_found");
         }
         String type = Elements.typeOf(found);
-        boolean fits = name.equals("behavior_id") ? List.of("Activity", "StateMachine").contains(type)
+        boolean fits = name.equals("partition_ids") ? type.equals("ActivityPartition")
+                : of instanceof Lifeline ? List.of("Property", "Port").contains(type)
+                : name.equals("behavior_id") ? List.of("Activity", "StateMachine").contains(type)
                 : CLASSIFIERS.contains(type) || name.equals("represents_id") && type.equals("Property");
         if (!fits) {
             throw badValue(name, "wrong_element_type");
+        }
+        if (name.equals("partition_ids") && Acting.activity(found) != Acting.activity(of)) {
+            throw badValue(name, "other_activity");
         }
         return found;
     }
@@ -440,9 +453,9 @@ final class Editing {
         Map<String, Object> resolved = new TreeMap<>(wanted);
         wanted.forEach((name, value) -> {
             if (name.endsWith("_id")) {
-                resolved.put(name, reference(project, name, value));
-            } else if (name.equals("subject_ids")) {
-                resolved.put(name, new TreeSet<>((List<?>) value).stream().map(one -> reference(project, name, one)).toList());
+                resolved.put(name, reference(project, e, name, value));
+            } else if (name.endsWith("_ids")) {
+                resolved.put(name, new TreeSet<>((List<?>) value).stream().map(one -> reference(project, e, name, one)).toList());
             } else if (name.equals("metaclasses")) {
                 resolved.put(name, metaclasses(project, (List<?>) value));
             }
@@ -552,7 +565,15 @@ final class Editing {
                     StereotypesHelper.setBaseClasses((Stereotype) e, (List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class>) value);
                     break;
                 case "represents_id":
-                    ((ActivityPartition) e).setRepresents((Element) value);
+                    if (e instanceof Lifeline) {
+                        ((Lifeline) e).setRepresents((com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement) value);
+                    } else {
+                        ((ActivityPartition) e).setRepresents((Element) value);
+                    }
+                    break;
+                case "partition_ids":
+                    ((ActivityNode) e).getInPartition().clear();
+                    ((ActivityNode) e).getInPartition().addAll((List<ActivityPartition>) value);
                     break;
                 case "subject_ids": {
                     Collection<Classifier> subjects = ((UseCase) e).getSubject();

@@ -48,13 +48,12 @@ import java.util.TreeSet;
 
 /** CL-PRJ-001 and CL-ELM-001 to CL-ELM-003. */
 final class Elements {
-    static final String[] TYPES = {
+    static final String[] TYPES = types(TestPlugin.API >= 8,
         "Package", "Profile", "Stereotype", "Class", "Block", "Property", "FlowProperty", "Port", "Interface", "Activity",
         "UseCase", "Actor", "StateMachine", "Region", "State", "Pseudostate", "InitialState", "Requirement", "InterfaceBlock",
         "ConstraintBlock", "ValueType", "DataType", "Signal", "Enumeration", "Component", "Comment", "Constraint",
         "CallBehaviorAction", "OpaqueAction", "ActivityPartition", "InitialNode", "ActivityFinalNode", "FlowFinalNode",
-        "DecisionNode", "MergeNode", "ForkNode", "JoinNode", "InputPin", "OutputPin", "Operation",
-    };
+        "DecisionNode", "MergeNode", "ForkNode", "JoinNode", "InputPin", "OutputPin", "Operation");
     private static final Map<String, String> SYSML = Map.of("Block", "Class", "Requirement", "Class", "InterfaceBlock", "Class",
             "ConstraintBlock", "Class", "ValueType", "DataType", "FlowProperty", "Property");
     private static final List<String> PROTECTED = List.of("UML Standard Profile::Validation Profile::",
@@ -339,6 +338,12 @@ final class Elements {
         }
     }
 
+    private static String[] types(boolean two, String... first) {
+        List<String> all = new ArrayList<>(Arrays.asList(first));
+        all.addAll(two ? List.of("Interaction", "Lifeline") : List.of());
+        return all.toArray(new String[0]);
+    }
+
     // ---- creating
     Object create(byte[] raw) throws Exception {
         Request request = Request.changing(raw, "type", "name", "parent_id", "metaclasses");
@@ -376,7 +381,7 @@ final class Elements {
         List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class> bases =
                 Editing.metaclasses(project, (List<?>) request.body.getOrDefault("metaclasses", List.of()));
         boolean initial = type.equals("Pseudostate") || type.equals("InitialState");
-        if (initial && !(parent instanceof Region)) {                                   // CL-ELM-001 B12
+        if (initial && !(parent instanceof Region) || type.equals("Lifeline") && !typeOf(parent).equals("Interaction")) {                                   // CL-ELM-001 B12
             throw wrongParent(type, parent);
         }
         Element created = Writes.run(project, () -> {
@@ -497,10 +502,10 @@ final class Elements {
             }
         }
         Writes.turn(project, () -> {
-            Set<String> gone = Tidying.model(project);
+            Set<String> gone = Tidying.owners(project);
             Writes.run(project, Faults.on("preview_compared_too_early") || Faults.on("delete_in_many_sessions") ? () -> { } : asPreviewed,
                     () -> remove(target));
-            gone.removeAll(Tidying.model(project));
+            gone.removeAll(Tidying.owners(project));
             gone.removeIf(one -> doomed.stream().anyMatch(e -> one.startsWith(((Map<?, ?>) e).get("id") + " in ")));
             if (!gone.isEmpty() && !Faults.on("delete_trusts_the_preview")) {                // B15
                 project.getCommandHistory().undo();

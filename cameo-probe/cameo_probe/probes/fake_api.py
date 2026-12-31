@@ -57,6 +57,7 @@ method static com.nomagic.magicdraw.openapi.uml.PresentationElementsManager getI
 method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,boolean) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,boolean,java.awt.Point) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method com.nomagic.magicdraw.uml.symbols.shapes.SwimlaneView createSwimlane(java.util.List<? java.lang.extends com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition>,java.util.List<? java.lang.extends com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition>,com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method com.nomagic.magicdraw.uml.symbols.paths.PathElement createPathElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void reshapeShapeElement(com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement,java.awt.Rectangle) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void movePresentationElement(com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.uml.symbols.PresentationElement,java.awt.Point) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
@@ -130,6 +131,7 @@ method com.nomagic.magicdraw.uml.symbols.PresentationElement getClient() -
 method com.nomagic.magicdraw.uml.symbols.PresentationElement getSupplier() -
 type com.nomagic.magicdraw.uml.symbols.shapes.DiagramFrameView class com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement
 type com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement class com.nomagic.magicdraw.uml.symbols.paths.PathConnector
+type com.nomagic.magicdraw.uml.symbols.shapes.SwimlaneView class com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement
 type com.nomagic.magicdraw.uml.symbols.shapes.TreeView class com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement
 type com.nomagic.magicdraw.validation.RuleViolationResult class -
 method com.nomagic.magicdraw.annotation.Annotation getAnnotation() -
@@ -370,6 +372,10 @@ type com.nomagic.uml2.ext.magicdraw.deployments.mdartifacts.Artifact interface c
 type com.nomagic.uml2.ext.magicdraw.deployments.mdnodes.Device interface com.nomagic.uml2.ext.magicdraw.deployments.mdnodes.Node
 type com.nomagic.uml2.ext.magicdraw.deployments.mdnodes.ExecutionEnvironment interface com.nomagic.uml2.ext.magicdraw.deployments.mdnodes.Node
 type com.nomagic.uml2.ext.magicdraw.deployments.mdnodes.Node interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class
+type com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Interaction interface com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior
+type com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Lifeline interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
+method com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement getRepresents() -
+method void setRepresents(com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement) -
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.Extension interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.ExtensionEnd interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property
 type com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package
@@ -441,6 +447,8 @@ method com.nomagic.uml2.ext.magicdraw.classes.mdinterfaces.Interface createInter
 method com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity createActivityInstance() -
 method com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase createUseCaseInstance() -
 method com.nomagic.uml2.ext.magicdraw.mdusecases.Actor createActorInstance() -
+method com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Interaction createInteractionInstance() -
+method com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Lifeline createLifelineInstance() -
 method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine createStateMachineInstance() -
 method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region createRegionInstance() -
 method com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State createStateInstance() -

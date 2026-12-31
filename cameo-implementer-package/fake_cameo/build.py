@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import zipfile
 
-from contract_constants import DIAGRAM_PARENTS, DIAGRAM_TYPES_V7, SHOWN_DIRECTLY, SHOWN_INSIDE, MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL
+from contract_constants import DIAGRAM_PARENTS_V8, DIAGRAM_TYPES_BY_API, SHOWN_DIRECTLY_V8, SHOWN_INSIDE_V8, MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, PARENT_RULES_V8
 
 SOURCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
 JAR_NAME = "core-2024.3.0-36-a3eb0400.jar"  # the name seen on the target Cameo (CL-HSK-001 B5)
@@ -46,15 +46,17 @@ def parent_rules() -> str:
                 lines.append(f"{child} {parent} {'yes' if parent in parents else 'no'}")
     for parent, children in MORE_PARENTS.items():
         lines.extend(f"{child} {parent} {'yes' if child in children else 'no'}" for child in sorted(MORE_PARENTS_TRIED))
+    lines.extend(f"{child} {parent} yes" for child, parents in PARENT_RULES_V8.items() for parent in parents)
     lines.extend(f"Region {parent} no" for parent in REGION_REFUSED)
     return "\n".join(lines) + "\n"
 
 
 def diagram_pairs() -> str:
-    """What the probes drew where (CL-DGM-010, CL-DGM-011). Anything else is "not modeled" in the fake."""
-    lines = [f"{DIAGRAM_TYPES_V7[t]}|{owner}" for t, owners in DIAGRAM_PARENTS.items() for owner in sorted(owners)]
-    lines += [f"{DIAGRAM_TYPES_V7[t]}|-|{element}" for t, shown in SHOWN_DIRECTLY.items() for element in sorted(shown)]
-    lines += [f"{DIAGRAM_TYPES_V7[t]}|{outer}|{element}" for t, inside in SHOWN_INSIDE.items() for outer, shown in inside.items()
+    """What the probes drew where (CL-DGM-010, CL-DGM-011, CL-DGM-013, CL-DGM-014). Anything else is "not modeled" in the fake."""
+    names = DIAGRAM_TYPES_BY_API[8]
+    lines = [f"{names[t]}|{owner}" for t, owners in DIAGRAM_PARENTS_V8.items() for owner in sorted(owners)]
+    lines += [f"{names[t]}|-|{element}" for t, shown in SHOWN_DIRECTLY_V8.items() for element in sorted(shown)]
+    lines += [f"{names[t]}|{outer}|{element}" for t, inside in SHOWN_INSIDE_V8.items() for outer, shown in inside.items()
               for element in sorted(shown)]
     return "\n".join(lines) + "\n"
 

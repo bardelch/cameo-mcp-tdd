@@ -191,6 +191,9 @@ public final class Canvas {
             if (take("false") != null) {
                 return false;
             }
+            if (drawing.children.stream().anyMatch(View::isSwimlane)) {
+                throw World.notModeled("a layout with lanes, which moves them and leaves the nodes (P-DGM-040)");
+            }
             List<View> shapes = drawing.children.stream().filter(View::isShape)
                     .filter(v -> drawing.selection.isEmpty() || drawing.selection.contains(v)).toList();
             Map<View, Rectangle> places = drawing.places();
@@ -201,7 +204,7 @@ public final class Canvas {
                 shape.bounds.width = Math.max(80, shape.bounds.width);
                 y += shape.bounds.height + 30;
             }
-            for (View path : drawing.children.stream().filter(View::isPath).toList()) {
+            for (View path : drawing.all().stream().filter(View::isPath).toList()) {
                 if (shapes.stream().anyMatch(s -> path.client.isIn(s) || path.supplier.isIn(s))) {
                     bends.put(path, path.bends);
                     path.bends = List.of();
@@ -229,8 +232,8 @@ public final class Canvas {
         int bottom = 53;
         for (View shown : drawing.all()) {
             if (shown.isShape()) {
-                right = Math.max(right, shown.bounds.x + shown.bounds.width);
-                bottom = Math.max(bottom, shown.bounds.y + shown.bounds.height);
+                right = Math.max(right, shown.place().x + shown.place().width);
+                bottom = Math.max(bottom, shown.place().y + shown.place().height);
             }
             for (Point bend : shown.bends) {
                 right = Math.max(right, bend.x);
@@ -377,7 +380,8 @@ public final class Canvas {
                 World.discard(one);
                 World.attachTo(one, World.rootElement(), 0);
             }
-            default -> throw new IllegalArgumentException("surprise bookkeeping, adds, loses or moves");
+            case "inPartition", "subject" -> Lanes.surprise(view.root(), how);
+            default -> throw new IllegalArgumentException("surprise bookkeeping, adds, loses, moves, inPartition or subject");
         }
     }
 

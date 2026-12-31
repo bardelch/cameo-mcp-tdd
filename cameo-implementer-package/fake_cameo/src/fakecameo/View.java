@@ -6,6 +6,7 @@ import com.nomagic.magicdraw.uml.symbols.PresentationElement;
 import com.nomagic.magicdraw.uml.symbols.paths.PathElement;
 import com.nomagic.magicdraw.uml.symbols.shapes.DiagramFrameView;
 import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
+import com.nomagic.magicdraw.uml.symbols.shapes.SwimlaneView;
 import com.nomagic.magicdraw.uml.symbols.shapes.TreeView;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.magicdraw.properties.PropertyManager;
@@ -33,6 +34,8 @@ public final class View {
     List<Point> bends = List.of();                // a path's, from the supplier to the client
     List<View> selection = List.of();             // a diagram's
     PropertyManager settings;
+    View cell;                                    // a lane's header: the rest of the lane
+    View lane;                                    // a lane's cell: its header
     boolean loaded = true;
     boolean settled;                              // the first close with a shape on it is over (P-DGM-015)
 
@@ -68,7 +71,7 @@ public final class View {
     }
 
     /** One of the parts that Cameo makes a shape of: its header, a compartment, a row. */
-    private View inner(String look, FakeElement shown) {
+    View inner(String look, FakeElement shown) {
         View made = new View(World.newId(), shown, this, "inner", look);
         made.bounds = new Rectangle(bounds == null ? new Rectangle() : bounds);
         children.add(made);
@@ -79,8 +82,27 @@ public final class View {
         return kind.equals("shape");
     }
 
+    /** On the border of its outer shape: a port, or an action's pin. */
     boolean isPort() {
-        return isShape() && element != null && element.kind.equals("Port");
+        return isShape() && element != null && (element.kind.equals("Port") || isPin());
+    }
+
+    private boolean isPin() {
+        return Lanes.PINS.contains(element.kind);
+    }
+
+    /** What holds all lanes of a diagram. */
+    boolean isSwimlane() {
+        return self instanceof SwimlaneView;
+    }
+
+    boolean isLifeline() {
+        return isShape() && element != null && element.kind.equals("Lifeline");
+    }
+
+    /** With a lane's cell. */
+    Rectangle place() {
+        return cell == null ? bounds : bounds.union(cell.bounds);
     }
 
     /** Everything drawn on or in this, at any depth. */
@@ -99,9 +121,12 @@ public final class View {
         for (View child : children) {
             if (child.isShape()) {
                 found.add(child);
-            } else {
+            } else if (child.lane == null) {                              // what is in a lane's cell is in the lane
                 found.addAll(child.shapes());
             }
+        }
+        if (cell != null) {
+            found.addAll(cell.shapes());
         }
         return found;
     }
@@ -110,9 +135,14 @@ public final class View {
     View outer() {
         View above = parent;
         while (above != null && !above.isShape()) {
-            above = above.parent;
+            above = above.lane != null ? above.lane : above.parent;
         }
         return above;
+    }
+
+    /** In it, or in the lane that it is the header of. */
+    boolean isOn(View other) {
+        return isIn(other) || other.cell != null && isIn(other.cell);
     }
 
     boolean isIn(View other) {
@@ -142,14 +172,21 @@ public final class View {
                 inner("PackageHeaderView", element);
                 inner("InnerElementsCompartmentView", element);
             }
+            case "OpaqueActionView", "CallBehaviorActionView" -> element.children.stream().filter(e -> Lanes.PINS.contains(e.kind)).forEach(pin -> Lanes.addPin(this, pin));
+            case "StateView" -> {
+                inner("RegionsCompartmentView", element);
+                if (element.children.stream().anyMatch(e -> e.kind.equals("Region"))) {
+                    Lanes.region(this);
+                }
+            }
             default -> {
             }
         }
     }
 
-    /** Where Cameo puts a shape for this element: a part in a part goes into a compartment, all else into the shape itself (P-DGM-027). */
+    /** Where Cameo puts a shape for this element: a part in a part and a state in a State go into a compartment, all else into the shape itself (P-DGM-027). */
     View holder(FakeElement shown) {
-        return !shown.kind.equals("Property") ? this
+        return isShape() && element != null && element.kind.equals("State") ? Lanes.region(this) : !shown.kind.equals("Property") ? this
                 : children.stream().filter(v -> v.self.getClass().getSimpleName().equals("StructureCompartmentView")).findFirst().orElse(this);
     }
 
@@ -176,6 +213,9 @@ public final class View {
     /** What Cameo does after a change: a port goes to the border, and a shape is large enough for what is in it (P-DGM-027, P-DGM-028). */
     void settle() {
         View outer = outer();
+        if (cell != null) {
+            return;                                                       // a lane does not grow (P-DGM-036)
+        }
         if (isPort()) {
             if (outer != null) {
                 moveTo(atBorder(outer.bounds));
@@ -198,6 +238,12 @@ public final class View {
 
     /** The place on the nearest border, half outside. */
     private Point atBorder(Rectangle of) {
+        if (isPin()) {                                                    // P-DGM-044: right outside; that the action can grow is not modeled
+            int across = Math.max(of.x, Math.min(of.x + of.width - 12, bounds.x));
+            int down = Math.max(of.y, Math.min(of.y + of.height - 12, bounds.y));
+            return bounds.x < of.x ? new Point(of.x - 12, down) : bounds.x >= of.x + of.width ? new Point(of.x + of.width, down)
+                    : new Point(across, bounds.y < of.y ? of.y - 12 : of.y + of.height);
+        }
         int x = Math.max(of.x, Math.min(of.x + of.width, bounds.x + 7));
         int y = Math.max(of.y, Math.min(of.y + of.height, bounds.y + 7));
         int left = x - of.x;
@@ -261,7 +307,7 @@ public final class View {
             if (parent == null) {
                 return null;
             }
-            return parent.parent != null || !isShape() ? parent.self : parent.container();
+            return parent.parent != null || !isShape() && !isSwimlane() ? parent.self : parent.container();
         }
     }
 
@@ -272,7 +318,12 @@ public final class View {
 
     private PresentationElement container() {
         if (container == null) {
-            container = new View(id + "_shapes", null, this, "inner", "DiagramObjectViewContainer");
+            container = new View(id + "_shapes", null, this, "inner", switch (type) {                 // P-DGM-035
+                case "SysML Activity Diagram" -> "ActivityObjectViewContainer";
+                case "SysML State Machine Diagram" -> "StateObjectViewContainer";
+                case "SysML Sequence Diagram" -> "SequenceObjectViewContainer";
+                default -> "DiagramObjectViewContainer";
+            });
             container.bounds = bounds;
         }
         return container.self;
@@ -341,7 +392,8 @@ public final class View {
         one.put("kind", self instanceof DiagramFrameView ? "frame" : self instanceof TreeView ? "tree" : isPath() ? "path" : "shape");
         one.put("element", element == null ? null : element.id);
         if (bounds != null) {
-            one.put("bounds", List.of(bounds.x, bounds.y, bounds.width, bounds.height));
+            Rectangle place = place();
+            one.put("bounds", List.of(place.x, place.y, place.width, place.height));
         }
         one.put("inside", children.stream().map(v -> (Object) v.id).toList());
         one.put("shapes", shapes().stream().map(v -> (Object) v.describe()).toList());

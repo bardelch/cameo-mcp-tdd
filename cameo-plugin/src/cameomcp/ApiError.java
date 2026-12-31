@@ -113,6 +113,11 @@ final class ApiError extends RuntimeException {
                 Json.object("limit", limit, "count", count));
     }
 
+    static ApiError diagramNotEmpty(int count) {
+        return new ApiError(409, "DIAGRAM_NOT_EMPTY", "Lanes come before everything else on a diagram",
+                Json.object("shape_count", count));
+    }
+
     static ApiError profileMissingForDiagram(String diagramType) {
         return new ApiError(422, "REQUIRED_PROFILE_MISSING", "The SysML profile is needed for this diagram",
                 Json.object("diagram_type", diagramType));

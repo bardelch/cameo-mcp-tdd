@@ -43,7 +43,8 @@ final class Structure {
         }
 
         boolean takes(String outerType, String type) {
-            return outerType == null ? has(shows, type) : has(outer, outerType) && has(inner, type);
+            return outerType == null ? has(shows, type) : has(outer, outerType) && has(inner, type)
+                    && (!shows.equals(Acting.NODES) || has(Acting.PINS, type) == has(Acting.ACTIONS, outerType));
         }
 
         boolean inside() {
@@ -66,23 +67,28 @@ final class Structure {
             new Kind("CompositeStructureDiagram", "Composite Structure Diagram", false, "Block Class Component", FEATURES, "Property", FEATURES),
             new Kind("DeploymentDiagram", "Deployment Diagram", false, PACKAGES, "Artifact Component Device ExecutionEnvironment Node", "", ""),
             new Kind("ObjectDiagram", "Object Diagram", false, PACKAGES, "InstanceSpecification", "", ""),
-            new Kind("ProfileDiagram", "Profile Diagram", false, "Profile", "DataType Enumeration Stereotype", "", ""));
+            new Kind("ProfileDiagram", "Profile Diagram", false, "Profile", "DataType Enumeration Stereotype", "", ""),
+            new Kind("ActivityDiagram", "SysML Activity Diagram", true, "Activity", Acting.NODES, "ActivityPartition " + Acting.ACTIONS, Acting.NODES + " " + Acting.PINS),
+            new Kind("StateMachineDiagram", "SysML State Machine Diagram", true, "StateMachine", Acting.STATES, "State", Acting.STATES),
+            new Kind("UseCaseDiagram", "SysML Use Case Diagram", true, PACKAGES, "Actor UseCase " + Acting.SUBJECTS, Acting.SUBJECTS, "UseCase"),
+            new Kind("SequenceDiagram", "SysML Sequence Diagram", true, "Interaction", "Lifeline", "", ""));
+    private static final List<Kind> KNOWN = KINDS.subList(0, Acting.ON ? KINDS.size() : ON ? KINDS.size() - 4 : 1);
 
     private Structure() {
     }
 
     static List<String> diagramTypes() {
-        return ON ? KINDS.stream().map(Kind::token).toList() : List.of("BDD");
+        return KNOWN.stream().map(Kind::token).toList();
     }
 
     /** By our token or by Cameo's name; null for a kind that this version does not know. */
     static Kind kind(String name) {
-        return (ON ? KINDS : KINDS.subList(0, 1)).stream().filter(k -> k.token().equals(name) || k.cameo().equals(name)).findFirst().orElse(null);
+        return KNOWN.stream().filter(k -> k.token().equals(name) || k.cameo().equals(name)).findFirst().orElse(null);
     }
 
     static Kind kind(DiagramPresentationElement drawing) {
         String cameo = drawing.getDiagramType().getType();
-        return KINDS.stream().filter(k -> k.cameo().equals(cameo) && (ON || k == KINDS.get(0))).findFirst().orElse(null);
+        return KNOWN.stream().filter(k -> k.cameo().equals(cameo)).findFirst().orElse(null);
     }
 
     /** The ID of a shape; null is the same as leaving it out. */
@@ -96,6 +102,13 @@ final class Structure {
     static Map<ShapeElement, ShapeElement> places(DiagramPresentationElement drawing, List<ShapeElement> top) {
         Map<ShapeElement, ShapeElement> all = new LinkedHashMap<>();
         for (ShapeElement one : top) {
+            if (Acting.ON && one instanceof com.nomagic.magicdraw.uml.symbols.shapes.SwimlaneView) {
+                Acting.lanes(one, (lane, view) -> {
+                    all.put(lane, null);
+                    within(kind(drawing), view, lane, all);
+                });
+                continue;
+            }
             all.put(one, null);
             if (ON) {
                 within(kind(drawing), one, one, all);
@@ -126,6 +139,9 @@ final class Structure {
     }
 
     static boolean belongs(Element outer, Element inner) {
+        if (Acting.ON && Acting.has(Acting.NODES + " " + Acting.PINS + " " + Acting.STATES + " UseCase", Elements.typeOf(inner)) && !(outer instanceof Package)) {
+            return Acting.belongs(outer, inner);
+        }
         Element of = outer instanceof Property ? ((Property) outer).getType() : outer;
         return FEATURES.contains(Elements.typeOf(inner)) ? has(of, inner) : inner.getOwner() == outer;
     }
@@ -150,7 +166,15 @@ final class Structure {
                 || !kind.takes(outer == null ? null : Elements.typeOf(holder), Elements.typeOf(element))) {
             throw badPlace(outer, "type");
         }
-        if (outer != null ? !belongs(holder, element) : kind.inside() && !has(drawing.getDiagram().getOwner(), element)) {
+        if (kind.has("ActivityDiagram StateMachineDiagram UseCaseDiagram SequenceDiagram", kind.token())) {
+            String wrong = Acting.astray(element, outer == null ? drawing.getDiagram().getOwner() : holder, outer == null);
+            if (wrong != null) {
+                throw badPlace(outer, wrong);
+            }
+            if (outer == null) {
+                Acting.requireBeside(drawing, element, at);
+            }
+        } else if (outer != null ? !belongs(holder, element) : kind.inside() && !has(drawing.getDiagram().getOwner(), element)) {
             throw badPlace(outer, "not_inside");
         }
         if (outer != null && !isPort(element) && !Diagrams.bounds(outer).contains(at)) {
@@ -159,7 +183,7 @@ final class Structure {
     }
 
     static boolean isPort(Element element) {
-        return element != null && element.eClass().getName().equals("Port");
+        return element != null && element.eClass().getName().equals("Port") || Acting.isPin(element);
     }
 
     static boolean oncePerPlace(Element element) {

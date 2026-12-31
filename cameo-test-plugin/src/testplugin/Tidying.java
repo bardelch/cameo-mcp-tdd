@@ -140,16 +140,23 @@ final class Tidying {
         return all;
     }
 
+    /** For a delete, after which a node may rightly be in fewer lanes. */
+    static Set<String> owners(Project project) {
+        Set<String> all = new TreeSet<>();
+        model(project).forEach(one -> all.add(one.replaceFirst("\\[.*", "")));
+        return all;
+    }
+
     private static void collect(Element owner, Set<String> into) {
         for (Element child : Faults.on("drw_counts_bookkeeping") ? new ArrayList<>(owner.getOwnedElement()) : Elements.children(owner)) {
             if (child.isEditable()) {
-                into.add(child.getID() + " in " + owner.getID());
+                into.add(child.getID() + " in " + owner.getID() + Acting.more(child));
                 collect(child, into);
             }
         }
     }
 
-    private static Object edit(Project project, DiagramPresentationElement drawing, Callable<Object> work, BooleanSupplier good,
+    static Object edit(Project project, DiagramPresentationElement drawing, Callable<Object> work, BooleanSupplier good,
             Callable<Object> reply) throws Exception {
         return Writes.turn(project, () -> {
             Set<String> before = model(project);
@@ -230,9 +237,13 @@ final class Tidying {
         for (int i = 0; i < items.size(); i++) {
             goals.put(shapes.get(i), items.get(i).numbers);
         }
+        shapes.forEach(one -> Acting.refuseLane(one, "bounds"));
         for (PresentationElement one : shapes) {
             ShapeElement outer = places.get(one);
             Integer[] at = goals.get(one);
+            if (outer == null) {
+                Acting.requireBeside(drawing, one.getElement(), new Point(at[0], at[1]));
+            }
             if (outer != null && !Structure.isPort(one.getElement()) && !goal(outer, goals, places).contains(at[0], at[1])) {
                 throw Structure.badPlace(outer, "outside");
             }
@@ -262,7 +273,8 @@ final class Tidying {
                 }
             }
             return null;
-        }, () -> Diagrams.places(drawing).equals(places), () -> diagrams.get(id));
+        }, () -> Diagrams.places(drawing).equals(places) && (!Faults.on("act_insists_on_places")
+                || shapes.stream().allMatch(one -> Diagrams.bounds(one).getLocation().equals(new Point(goals.get(one)[0], goals.get(one)[1])))), () -> diagrams.get(id));
     }
 
     private static int depth(PresentationElement shape, Map<ShapeElement, ShapeElement> places) {
@@ -298,12 +310,16 @@ final class Tidying {
             throw new ApiError(422, "NOT_APPLICABLE", "type", "path", "name", "parent_shape_id");
         }
         ShapeElement shape = (ShapeElement) found;
+        Acting.refuseLane(shape, "parent_shape_id");
         ShapeElement outer = Diagrams.outer(drawing, outerId);
         Map<ShapeElement, ShapeElement> places = Diagrams.places(drawing);
         for (ShapeElement one = outer; one != null; one = places.get(one)) {
             if (one == shape) {
                 throw Structure.badPlace(outer, "cycle");
             }
+        }
+        if (Acting.ON && shape.getElement() instanceof com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase && places.get(shape) != null && places.get(shape) != outer) {
+            throw new ApiError(422, "NOT_APPLICABLE", "type", "UseCase", "name", "parent_shape_id");
         }
         Structure.check(drawing, shape.getElement(), outer, at);
         Diagrams.requireAbsent(drawing, shape.getElement(), outer, shape);
@@ -317,14 +333,16 @@ final class Tidying {
             }
         });
         boolean moves = places.put(shape, outer) != outer;
+        List<com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition> partitions = Acting.partitions(shape.getElement());
         return edit(project, drawing, () -> {
             PresentationElementsManager manager = PresentationElementsManager.getInstance();
             if (moves) {
-                manager.movePresentationElement(shape, outer == null ? Faults.on("rep_onto_the_diagram") ? drawing : holder(drawing, shape) : outer, corner, Faults.on("rep_moves_the_element"));
+                manager.movePresentationElement(shape, outer == null ? Faults.on("rep_onto_the_diagram") ? drawing : holder(drawing, shape) : Acting.parent(shape.getElement(), outer), corner, Faults.on("rep_moves_the_element"));
             }
             if (!moves || !Diagrams.bounds(shape).equals(size) && !Structure.isPort(shape.getElement())) {
                 manager.reshapeShapeElement(shape, size);
             }
+            Acting.putBack(shape.getElement(), partitions);
             return null;
         }, () -> Diagrams.places(drawing).equals(places) || Faults.on("rep_trusts_cameo"), () -> diagrams.get(id));
     }
@@ -433,12 +451,22 @@ final class Tidying {
         Project project = request.project();
         DiagramPresentationElement drawing = find(project, id);
         List<PresentationElement> asked = on(drawing, items, PresentationElement.class, "");
+        Map<ShapeElement, ShapeElement> places = Diagrams.places(drawing);
+        for (PresentationElement one : asked) {
+            boolean alone = Acting.isPin(one.getElement());
+            for (ShapeElement around = places.get(one); around != null; around = places.get(around)) {
+                alone &= !asked.contains(around);
+            }
+            if (alone) {
+                throw new ApiError(422, "NOT_APPLICABLE", "type", Elements.typeOf(one.getElement()), "name", "ids");
+            }
+        }
         Diagrams.requireEditable(drawing);
         Set<String> gone = listed(drawing);
         return edit(project, drawing, () -> {
             for (PresentationElement one : asked) {
                 if (listed(drawing).contains(one.getID()) || Faults.on("rem_removes_twice")) {
-                    PresentationElementsManager.getInstance().deletePresentationElement(one);
+                    PresentationElementsManager.getInstance().deletePresentationElement(Acting.isLane(one) && !Faults.on("act_removes_one_lane") ? one.getParent() : one);
                 }
             }
             return null;
@@ -460,6 +488,7 @@ final class Tidying {
         }
         Project project = request.project();
         DiagramPresentationElement drawing = find(project, id);
+        Diagrams.shapes(drawing).forEach(one -> Acting.refuseLane(one, "layout"));
         int count = listed(drawing).size();
         if (count > MOST && !Faults.on("lay_without_a_limit")) {
             throw new ApiError(422, "DIAGRAM_TOO_LARGE", "limit", MOST, "count", count);

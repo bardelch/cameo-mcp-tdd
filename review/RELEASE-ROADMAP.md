@@ -157,7 +157,8 @@ and creates a Class by itself when either is put under a package (P-DGM-017, -01
 that Cameo makes for a behavior diagram under an owner that does not fit.
 
 **State (2026-12-30).** Contract 5.9 and its black-box and server tests are written, and pass against the fake plugin only (`api_version` 7).
-Its probes ran live on 2026-12-30 and corrected two rules on flows. Next: the fake Cameo, the layer-J tests and the plugin for version 7.
+Its probes ran live on 2026-12-30 and corrected two rules on flows. The plugin serves version 7 since; its first live run (2026-12-31)
+showed two faults (CD-070, CD-071), which are corrected but not yet confirmed live.
 A drawing may only say what the model says, so the bridge accepts only owners for which Cameo makes no Class by itself, and never lets a drawing
 change who owns an element. Decisions D-102 to D-107, D-109 and D-110 are Proposed. Left for later: connector ends deeper than one part and an item flow's
 item property, for which D-109 says what a later release must do itself, and creating Nodes, Artifacts and InstanceSpecifications.
@@ -177,8 +178,8 @@ shows its satisfy and derive lines.
 - Sequence diagrams: lifelines, as in the reference; Cameo draws them like other shapes (P-DGM-022). The reference only previews messages, so creating them goes beyond parity
   and is optional. `createPathElement` did not draw one (P-DGM-022); `createSequenceMessage` is the call to try.
 
-**State (2026-12-30).** Contract 5.10, its black-box and server tests and live probes P-DGM-035 to -042 have run, and the clauses follow what they showed. The tests pass against the
-fake plugin only (`api_version` 8). The fake Cameo, the layer-J tests and the plugin's part come next. A node goes into a lane,
+**State (2026-12-30).** Contract 5.10, its black-box and server tests and live probes P-DGM-035 to -042 have run, and the clauses follow what they showed. **Since 2026-12-31** the fake Cameo,
+the layer-J tests and the plugin reach `api_version` 8, after four more probes (-043 to -046). Next: a live run at version 8. A node goes into a lane,
 a state into a state and a use case into its subject only where the model already has it there; lanes are drawn on an empty diagram; nothing is drawn into
 a state with several regions. Decisions D-111 to D-114 are Proposed. Left for later: messages, and Communication, Interaction Overview, Timing and Content diagrams.
 
@@ -191,6 +192,11 @@ a state with several regions. Decisions D-111 to D-114 are Proposed. Left for la
 `prune_diagram_presentations`, `prune_path_decorations`, `proof_model_text`, `apply_proofing_patch_plan`.
 
 Every repair first reports what it would change. Proofing belongs in the Python server and needs no plugin route.
+
+**Known already (P-DGM-047, P-DGM-048, 2026-12-31).** What a label shows, and which compartments a shape has, are display settings, so 0.1's
+CL-DSP-001 and -002 can already read and set them; the presets can be built in the Python server. A label is a shape in its line, with a text and a place.
+Cameo's `resetLabelPositions` puts a line's labels back, and an undo restores them. So the plugin needs labels in what it reads of a diagram, and a route that
+resets them. Still open: how a Connector shows what the flow over it conveys, and which shapes and decorations a clean-up may remove.
 
 **Done when:** for each tool, a diagram with one seeded defect is reported, repaired, and then reported clean.
 

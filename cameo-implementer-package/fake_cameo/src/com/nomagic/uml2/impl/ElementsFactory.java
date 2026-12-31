@@ -68,6 +68,14 @@ public class ElementsFactory {
         return World.create(com.nomagic.uml2.ext.magicdraw.mdusecases.Actor.class);
     }
 
+    public com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Interaction createInteractionInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Interaction.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Lifeline createLifelineInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Lifeline.class);
+    }
+
     public com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine createStateMachineInstance() {
         return World.create(com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine.class);
     }

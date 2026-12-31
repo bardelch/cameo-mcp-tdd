@@ -1,0 +1,2065 @@
+{
+  "clauses": [
+    "CL-DGM-004",
+    "CL-DSP-001",
+    "CL-DSP-002",
+    "CL-REL-008",
+    "CL-REL-009"
+  ],
+  "differing_steps": [],
+  "digest": "cbcc76d05a15d128",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE",
+  "family": "followup",
+  "hypothesis": "A Transition's label shows its trigger and guard, a Connector's its name and what the flows over it convey. Records which display settings hide each, whether what is hidden comes back at the same place, and the settings that name allocations.",
+  "probe_id": "P-DGM-048",
+  "probe_status": "reviewed",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterOthers": [
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "",
+                  [
+                    0,
+                    0,
+                    24,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxView",
+                  "pipe",
+                  [
+                    262,
+                    185,
+                    24,
+                    12
+                  ]
+                ]
+              ],
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "",
+                  [
+                    0,
+                    0,
+                    24,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxView",
+                  "pipe",
+                  [
+                    262,
+                    185,
+                    24,
+                    12
+                  ]
+                ]
+              ]
+            ],
+            "allocations": [
+              [
+                "ALLOCATION_COMPARTMENT_NAMING",
+                "Apply SysML 1.7 Allocation Compartment Naming",
+                "true"
+              ]
+            ],
+            "block": "ok",
+            "blockAllocations": [
+              [
+                "ALLOCATION_COMPARTMENT_NAMING",
+                "Apply SysML 1.7 Allocation Compartment Naming",
+                "true"
+              ]
+            ],
+            "build": "ok",
+            "compartments": [
+              "SUPPRESS_CLASS_ATTRIBUTES=true",
+              "SUPPRESS_CLASS_OPERATIONS=true",
+              "SUPPRESS_CLASS_PORTS=true",
+              "SUPPRESS_BEHAVIORS=true",
+              "SUPPRESS_SIGNAL_RECEPTIONS=true",
+              "SUPPRESS_STRUCTURE=true",
+              "SUPPRESS_VALUES_COMPARTMENT=false",
+              "SUPPRESS_FULLPORTS_COMPARTMENT=true",
+              "SUPPRESS_CONSTRAINTS_COMPARTMENT=false",
+              "SUPPRESS_REFERENCES_COMPARTMENT=false",
+              "SUPPRESS_FLOWPROPERTIES_COMPARTMENT=false",
+              "SUPPRESS_PARTS_COMPARTMENT=false",
+              "SUPPRESS_PROXYPORTS_COMPARTMENT=true",
+              "SUPPRESS_PROPERTIES_COMPARTMENT=false"
+            ],
+            "connector": {
+              "SHOW_CONSTRAINTS undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONSTRAINTS=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_A undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_A=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_B undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_B=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_DERIVED_SIGN undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_DERIVED_SIGN=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_PROPERTIES undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_PROPERTIES=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_TYPE_IN_COMPARTMENTS undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_TYPE_IN_COMPARTMENTS=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ICONS_IN_COMPARTMENTS undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ICONS_IN_COMPARTMENTS=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME_OF_INFORMATION_FLOW undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      24,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "pipe",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME_OF_INFORMATION_FLOW=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "pipe",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "supply",
+                    [
+                      305,
+                      100,
+                      33,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_TAGGED_VALUES undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_TAGGED_VALUES=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "drawn": [
+                [
+                  "TextBoxView",
+                  "",
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  "TextBoxView",
+                  "pipe",
+                  [
+                    309,
+                    82,
+                    24,
+                    12
+                  ]
+                ]
+              ]
+            },
+            "draw": "ok",
+            "drawParts": "ok",
+            "line": "ok",
+            "lineParts": "ok",
+            "make": "ok",
+            "makeParts": "ok",
+            "ok": true,
+            "transition": {
+              "SHOW_NAME=false": [
+                "ok",
+                []
+              ],
+              "drawn": [
+                [
+                  "TextBoxView",
+                  " [key turned]",
+                  [
+                    280,
+                    92,
+                    61,
+                    12
+                  ]
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm048__",
+              "__probe_dgm048_car__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterOthers": [
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "",
+                  [
+                    0,
+                    0,
+                    24,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxView",
+                  "pipe",
+                  [
+                    262,
+                    185,
+                    24,
+                    12
+                  ]
+                ]
+              ],
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "",
+                  [
+                    0,
+                    0,
+                    24,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxView",
+                  "pipe",
+                  [
+                    262,
+                    185,
+                    24,
+                    12
+                  ]
+                ]
+              ]
+            ],
+            "allocations": [
+              [
+                "ALLOCATION_COMPARTMENT_NAMING",
+                "Apply SysML 1.7 Allocation Compartment Naming",
+                "true"
+              ]
+            ],
+            "block": "ok",
+            "blockAllocations": [
+              [
+                "ALLOCATION_COMPARTMENT_NAMING",
+                "Apply SysML 1.7 Allocation Compartment Naming",
+                "true"
+              ]
+            ],
+            "build": "ok",
+            "compartments": [
+              "SUPPRESS_CLASS_ATTRIBUTES=true",
+              "SUPPRESS_CLASS_OPERATIONS=true",
+              "SUPPRESS_CLASS_PORTS=true",
+              "SUPPRESS_BEHAVIORS=true",
+              "SUPPRESS_SIGNAL_RECEPTIONS=true",
+              "SUPPRESS_STRUCTURE=true",
+              "SUPPRESS_VALUES_COMPARTMENT=false",
+              "SUPPRESS_FULLPORTS_COMPARTMENT=true",
+              "SUPPRESS_CONSTRAINTS_COMPARTMENT=false",
+              "SUPPRESS_REFERENCES_COMPARTMENT=false",
+              "SUPPRESS_FLOWPROPERTIES_COMPARTMENT=false",
+              "SUPPRESS_PARTS_COMPARTMENT=false",
+              "SUPPRESS_PROXYPORTS_COMPARTMENT=true",
+              "SUPPRESS_PROPERTIES_COMPARTMENT=false"
+            ],
+            "connector": {
+              "SHOW_CONSTRAINTS undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONSTRAINTS=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_A undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_A=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_B undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_B=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_DERIVED_SIGN undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_DERIVED_SIGN=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_PROPERTIES undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_PROPERTIES=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_TYPE_IN_COMPARTMENTS undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_TYPE_IN_COMPARTMENTS=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ICONS_IN_COMPARTMENTS undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ICONS_IN_COMPARTMENTS=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME_OF_INFORMATION_FLOW undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      24,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "pipe",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME_OF_INFORMATION_FLOW=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "pipe",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "supply",
+                    [
+                      305,
+                      100,
+                      33,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_TAGGED_VALUES undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_TAGGED_VALUES=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "drawn": [
+                [
+                  "TextBoxView",
+                  "",
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  "TextBoxView",
+                  "pipe",
+                  [
+                    309,
+                    82,
+                    24,
+                    12
+                  ]
+                ]
+              ]
+            },
+            "draw": "ok",
+            "drawParts": "ok",
+            "line": "ok",
+            "lineParts": "ok",
+            "make": "ok",
+            "makeParts": "ok",
+            "ok": true,
+            "transition": {
+              "SHOW_NAME=false": [
+                "ok",
+                []
+              ],
+              "drawn": [
+                [
+                  "TextBoxView",
+                  " [key turned]",
+                  [
+                    280,
+                    92,
+                    61,
+                    12
+                  ]
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm048__",
+              "__probe_dgm048_car__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterOthers": [
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "",
+                  [
+                    0,
+                    0,
+                    24,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxView",
+                  "pipe",
+                  [
+                    262,
+                    185,
+                    24,
+                    12
+                  ]
+                ]
+              ],
+              "ok",
+              [
+                [
+                  "TextBoxView",
+                  "",
+                  [
+                    0,
+                    0,
+                    24,
+                    12
+                  ]
+                ],
+                [
+                  "TextBoxView",
+                  "pipe",
+                  [
+                    262,
+                    185,
+                    24,
+                    12
+                  ]
+                ]
+              ]
+            ],
+            "allocations": [
+              [
+                "ALLOCATION_COMPARTMENT_NAMING",
+                "Apply SysML 1.7 Allocation Compartment Naming",
+                "true"
+              ]
+            ],
+            "block": "ok",
+            "blockAllocations": [
+              [
+                "ALLOCATION_COMPARTMENT_NAMING",
+                "Apply SysML 1.7 Allocation Compartment Naming",
+                "true"
+              ]
+            ],
+            "build": "ok",
+            "compartments": [
+              "SUPPRESS_CLASS_ATTRIBUTES=true",
+              "SUPPRESS_CLASS_OPERATIONS=true",
+              "SUPPRESS_CLASS_PORTS=true",
+              "SUPPRESS_BEHAVIORS=true",
+              "SUPPRESS_SIGNAL_RECEPTIONS=true",
+              "SUPPRESS_STRUCTURE=true",
+              "SUPPRESS_VALUES_COMPARTMENT=false",
+              "SUPPRESS_FULLPORTS_COMPARTMENT=true",
+              "SUPPRESS_CONSTRAINTS_COMPARTMENT=false",
+              "SUPPRESS_REFERENCES_COMPARTMENT=false",
+              "SUPPRESS_FLOWPROPERTIES_COMPARTMENT=false",
+              "SUPPRESS_PARTS_COMPARTMENT=false",
+              "SUPPRESS_PROXYPORTS_COMPARTMENT=true",
+              "SUPPRESS_PROPERTIES_COMPARTMENT=false"
+            ],
+            "connector": {
+              "SHOW_CONSTRAINTS undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONSTRAINTS=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_A undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_A=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_B undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_CONVEYED_B=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_DERIVED_SIGN undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_DERIVED_SIGN=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_PROPERTIES undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_PROPERTIES=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_TYPE_IN_COMPARTMENTS undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ELEMENT_TYPE_IN_COMPARTMENTS=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ICONS_IN_COMPARTMENTS undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_ICONS_IN_COMPARTMENTS=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME_OF_INFORMATION_FLOW undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      24,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "pipe",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_NAME_OF_INFORMATION_FLOW=true": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "pipe",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "supply",
+                    [
+                      305,
+                      100,
+                      33,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_TAGGED_VALUES undone": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "SHOW_TAGGED_VALUES=false": [
+                "ok",
+                [
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  ],
+                  [
+                    "TextBoxView",
+                    "",
+                    [
+                      309,
+                      82,
+                      24,
+                      12
+                    ]
+                  ]
+                ]
+              ],
+              "drawn": [
+                [
+                  "TextBoxView",
+                  "",
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  "TextBoxView",
+                  "pipe",
+                  [
+                    309,
+                    82,
+                    24,
+                    12
+                  ]
+                ]
+              ]
+            },
+            "draw": "ok",
+            "drawParts": "ok",
+            "line": "ok",
+            "lineParts": "ok",
+            "make": "ok",
+            "makeParts": "ok",
+            "ok": true,
+            "transition": {
+              "SHOW_NAME=false": [
+                "ok",
+                []
+              ],
+              "drawn": [
+                [
+                  "TextBoxView",
+                  " [key turned]",
+                  [
+                    280,
+                    92,
+                    61,
+                    12
+                  ]
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm048__",
+              "__probe_dgm048_car__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      887.8,
+      895.1,
+      1011.1
+    ],
+    "precondition:sysml-present": [
+      62.6,
+      75.1,
+      83.0
+    ],
+    "teardown:cleanup-probe-elements": [
+      146.2,
+      148.1,
+      148.6
+    ]
+  }
+}

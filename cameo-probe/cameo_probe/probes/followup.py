@@ -110,7 +110,7 @@ REVIEWED = ("P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-
             "P-REL-010", "P-REL-011", "P-DGM-024", "P-SPC-002", "P-DGM-025", "P-VAL-006", "P-REL-012", "P-SPC-003", "P-STR-006",
             "P-DGM-026", "P-DGM-027", "P-DGM-028", "P-DGM-029", "P-DGM-030", "P-DGM-031", "P-DGM-032", "P-DGM-033",
             "P-REL-013", "P-REL-014", "P-REL-015",
-            "P-DGM-034", "P-DGM-035", "P-DGM-036", "P-DGM-037", "P-DGM-038", "P-DGM-039", "P-DGM-040", "P-DGM-041", "P-DGM-042")
+            "P-DGM-034", "P-DGM-035", "P-DGM-036", "P-DGM-037", "P-DGM-038", "P-DGM-039", "P-DGM-040", "P-DGM-041", "P-DGM-042", "P-DGM-043", "P-DGM-044", "P-DGM-045", "P-DGM-046", "P-DGM-047", "P-DGM-048")
 
 
 def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe=()):
@@ -1327,4 +1327,190 @@ def l = null; def node = null; out.drawLanes = inSession { l = open(mem.createDi
 def cell = { read { swim.getPresentationElements().findAll { it.getClass().getSimpleName() == "SwimlaneCellView" }.sort { it.getBounds().x }[1] } }
 out.intoACell = trial(l) { pem.movePresentationElement(node, cell(), P(400, 85), false) }
 out.wholeSwimlane = trial(l) { pem.movePresentationElement(swim, P(100, 200)) }"""),
+    _probe("P-DGM-043", ("CL-DGM-006", "CL-DGM-012", "CL-DGM-014", "CL-DGM-015"),
+           "A swimlane made and resized in one session has lanes of equal width and the height asked for. A node drawn deep in a lane, moved within it, or moved "
+           "with its pins lands where it was asked to. A state goes in and out of a state's shape without changing its region, and in only through the shape of that region. A lifeline moves sideways only.", FLAT + r"""
+def m = behavior("__probe_dgm043__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def trial = { Object dpe, Object watched, Closure work -> def f = facts(m); def model = tree(m.pkg); def was = flat(dpe); def r = [result: inSession(work), shapes: things(dpe)]
+  if (watched != null) { r.parent = over(watched) }; r.modelKept = facts(m) == f && tree(m.pkg) == model; if (r.result == "ok") { r.undo = undo() }; r.leftByUndo = diff(was, flat(dpe)); return r }
+def parts = { Object swim -> read { swim.getPresentationElements().collect { c -> [c.getClass().getSimpleName(), show(c), bounds(c)] }.sort { String.valueOf(it) } } }
+def make = { boolean upright, int w, int h -> def r = [:]; r.result = inSession { r.d = open(mem.createDiagram("SysML Activity Diagram", m.act)); def both = [m.Driver, m.Car]; r.swim = pem.createSwimlane(upright ? [] : both, upright ? both : [], r.d); pem.reshapeShapeElement(r.swim, R(5, 5, w, h)) }; return r }
+def up = make(true, 400, 600); out.upright = [up.result, bounds(up.swim), parts(up.swim)]
+def flatLanes = make(false, 600, 400); out.lying = [flatLanes.result, bounds(flatLanes.swim), parts(flatLanes.swim)]
+def header = { Object s, Object part -> read { s.getPresentationElements().find { it.getClass().getSimpleName() == "SwimlaneHeaderView" && it.getElement().is(part) } } }
+def cellOf = { Object s, Object part -> read { def h = header(s, part).getBounds(); s.getPresentationElements().find { it.getClass().getSimpleName() == "SwimlaneCellView" && (it.getBounds().x == h.x && it.getBounds().width == h.width || it.getBounds().y == h.y && it.getBounds().height == h.height) } } }
+out.cells = [read { cellOf(up.swim, m.Car).getBounds().toString() }, read { cellOf(flatLanes.swim, m.Car).getBounds().toString() }]
+def steer = null; def roll = null; def free = null
+out.drawNodes = inSession { steer = pem.createShapeElement(m.nodes.steer, header(up.swim, m.Driver), false, P(45, 300)); roll = pem.createShapeElement(m.nodes.roll, header(up.swim, m.Car), false, P(250, 500)) }; out.nodes = [things(up.d), over(steer), over(roll)]
+out.resizedNew = trial(up.d, null) { def s = pem.createShapeElement(m.nodes.start, header(up.swim, m.Driver), false, P(45, 100)); pem.reshapeShapeElement(s, R(45, 100, 60, 40)) }
+out.movedInLane = trial(up.d, steer) { pem.reshapeShapeElement(steer, R(60, 420, 120, 50)) }
+out.toOwnCell = trial(up.d, steer) { pem.movePresentationElement(steer, cellOf(up.swim, m.Driver), P(60, 420), false) }
+out.outOfLane = trial(up.d, steer) { pem.movePresentationElement(steer, up.swim.getParent(), P(700, 100), false) }
+out.flowInLane = trial(up.d, null) { def s = pem.createShapeElement(m.nodes.start, header(up.swim, m.Driver), false, P(45, 100)); pem.createPathElement(m.flow, s, steer) }
+out.lying2 = trial(flatLanes.d, null) { pem.createShapeElement(m.nodes.roll, header(flatLanes.swim, m.Car), false, P(300, 300)) }
+def d = null; def on = null; def dim = null; def off = null; out.drawStates = inSession { d = open(mem.createDiagram("SysML State Machine Diagram", m.machine)); on = pem.createShapeElement(m.states.On, d, false, P(60, 80)); pem.reshapeShapeElement(on, R(60, 80, 400, 300)); dim = pem.createShapeElement(m.dim, on, false, P(120, 180)); off = pem.createShapeElement(m.states.Off, d, false, P(600, 80)) }
+out.states = [things(d), over(dim)]
+out.stateMoved = trial(d, dim) { pem.reshapeShapeElement(dim, R(200, 250, 120, 60)) }
+out.outerMoved = trial(d, dim) { pem.reshapeShapeElement(on, R(100, 100, 420, 320)) }
+out.stateOut = trial(d, dim) { pem.movePresentationElement(dim, on.getParent(), P(600, 300), false) }
+out.outAndIn = [inSession { pem.movePresentationElement(dim, on.getParent(), P(600, 300), false) }, trial(d, dim) { pem.movePresentationElement(dim, on, P(150, 200), false) }]
+def region = read { def found = null; def w; w = { Object pe -> pe.getPresentationElements().each { c -> if (found == null && c.getClass().getSimpleName() == "RegionView") { found = c }; w(c) } }; w(on); found }
+out.intoTheRegion = trial(d, dim) { pem.movePresentationElement(dim, region, P(150, 200), false) }
+out.foreignIntoTheRegion = trial(d, off) { pem.movePresentationElement(off, region, P(250, 250), false) }
+def s = null; def client = null; def server = null; out.drawLifelines = inSession { s = open(mem.createDiagram("SysML Sequence Diagram", m.talk)); client = pem.createShapeElement(m.lines.client, s, false, P(100, 200)); server = pem.createShapeElement(m.lines.server, s, false, P(300, 90)) }; out.lifelines = things(s)
+out.lifelineMoved = trial(s, client) { pem.reshapeShapeElement(client, R(500, 300, 90, 60)) }
+def a = null; def one = null; out.drawAlone = inSession { a = open(mem.createDiagram("SysML Activity Diagram", m.act)); one = pem.createSwimlane([], [m.Car], a); pem.reshapeShapeElement(one, R(5, 5, 200, 600)) }
+out.deleteOnlyLane = trial(a, null) { mem.removeElement(m.Car) }"""),
+    _probe("P-DGM-044", ("CL-DGM-006", "CL-DGM-014", "CL-DGM-015", "CL-SPC-005"),
+           "A node in two partitions keeps both when its shape goes from one lane's cell to the other's and out again only if they are put back in the same session. A lifeline's x is rounded to the grid, "
+           "and other lifelines may shift too. An action with a pin on its left border goes exactly where it was asked to when the pin is allowed for.", FLAT + r"""
+def m = behavior("__probe_dgm044__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def lanesOf = { read { m.nodes.free.getInPartition().collect { label(it) }.sort() } }
+def d = null; def swim = null; def free = null
+out.both = inSession { m.nodes.free.getInPartition().add(m.Driver); m.nodes.free.getInPartition().add(m.Car) }
+out.draw = inSession { d = open(mem.createDiagram("SysML Activity Diagram", m.act)); swim = pem.createSwimlane([], [m.Driver, m.Car], d); pem.reshapeShapeElement(swim, R(5, 5, 400, 600)) }
+def cells = { read { swim.getPresentationElements().findAll { it.getClass().getSimpleName() == "SwimlaneCellView" }.sort { it.getBounds().x } } }
+def header = { Object part -> read { swim.getPresentationElements().find { it.getClass().getSimpleName() == "SwimlaneHeaderView" && it.getElement().is(part) } } }
+out.drawNode = inSession { free = pem.createShapeElement(m.nodes.free, header(m.Driver), false, P(40, 200)) }; out.start = [lanesOf(), over(free), bounds(free)]
+def step = { String n, Closure work -> out[n] = [inSession(work), lanesOf(), over(free), bounds(free)] }
+step("toCarsCell") { pem.movePresentationElement(free, cells()[1], P(250, 300), false) }
+step("toDriversCell") { pem.movePresentationElement(free, cells()[0], P(40, 300), false) }
+step("out") { pem.movePresentationElement(free, swim.getParent(), P(700, 300), false) }
+step("inAgain") { pem.movePresentationElement(free, cells()[1], P(250, 300), false) }
+out.undos = (1..4).collect { [undo(), lanesOf(), bounds(free)] }
+def keeping = { Closure work -> { -> def was = new ArrayList(m.nodes.free.getInPartition()); work(); def now = m.nodes.free.getInPartition(); (new ArrayList(now) - was).each { now.remove(it) }; was.each { if (!now.contains(it)) { now.add(it) } } } }
+step("keptToCarsCell", keeping { pem.movePresentationElement(free, cells()[1], P(250, 300), false) }); step("keptToDriversCell", keeping { pem.movePresentationElement(free, cells()[0], P(40, 300), false) })
+step("movedInTheCell") { pem.reshapeShapeElement(free, R(60, 400, 120, 40)) }
+step("keptOut", keeping { pem.movePresentationElement(free, swim.getParent(), P(700, 300), false) }); step("keptInAgain", keeping { pem.movePresentationElement(free, cells()[1], P(250, 300), false) })
+out.keptUndos = (1..5).collect { [undo(), lanesOf(), bounds(free)] }
+out.cancelled = [cancelled { keeping { pem.movePresentationElement(free, cells()[1], P(250, 300), false) }.call() }, lanesOf(), over(free), bounds(free)]
+out.drawAll = [inSession { pem.movePresentationElement(free, cells()[1], P(250, 300), false) }, lanesOf()]
+out.removeNode = [inSession { pem.deletePresentationElement(free) }, things(d), lanesOf()]
+def s = null; def client = null; def server = null; def third = null
+def lines = { things(s).findAll { it.contains("SequenceLifelineView") } }
+out.first = [inSession { s = open(mem.createDiagram("SysML Sequence Diagram", m.talk)); client = pem.createShapeElement(m.lines.client, s, false, P(100, 80)) }, lines()]
+out.second = [inSession { server = pem.createShapeElement(m.lines.server, s, false, P(300, 80)) }, lines()]
+[100, 101, 104, 105, 300, 500, 503].each { x -> out["clientTo" + x] = [inSession { def b = client.getBounds(); pem.reshapeShapeElement(client, R(x, 75, b.width as int, b.height as int)) }, lines()] }
+out.wider = [inSession { pem.reshapeShapeElement(client, R(500, 75, 120, 60)) }, lines()]
+def a = null; def steer = null; def shapeOfPin = { read { steer.getPresentationElements().find { it.getElement() != null && it.getElement().is(m.pin) } } }
+out.pins = [inSession { a = open(mem.createDiagram("SysML Activity Diagram", m.act)); steer = pem.createShapeElement(m.nodes.steer, a, false, P(60, 80)); pem.createSwimlane([], [m.Driver, m.Car], a) }, things(a)]
+out.pinLeft = [inSession { pem.reshapeShapeElement(shapeOfPin(), R(50, 90, 12, 12)) }, things(a)]
+out.pinAnywhere = [inSession { pem.reshapeShapeElement(shapeOfPin(), R(400, 400, 12, 12)) }, things(a)]
+out.pinTop = [inSession { pem.reshapeShapeElement(shapeOfPin(), R(90, 70, 12, 12)) }, things(a)]
+def u = null; def shop = null; def buy = null; out.drawCases = inSession { u = open(mem.createDiagram("SysML Use Case Diagram", m.pkg)); shop = pem.createShapeElement(m.cases.Shop, u, false, P(60, 80)); pem.reshapeShapeElement(shop, R(60, 80, 400, 300)); buy = pem.createShapeElement(m.cases.Buy, shop, false, P(150, 180)) }
+out.cases = [things(u), over(buy), facts(m).subjects]; out.caseMoved = [inSession { pem.reshapeShapeElement(buy, R(200, 250, 120, 40)) }, things(u), facts(m).subjects]
+out.caseRemoved = [inSession { pem.deletePresentationElement(buy) }, things(u), facts(m).subjects]"""),
+    _probe("P-DGM-045", ("CL-DGM-003", "CL-DGM-013", "CL-DGM-014"),
+           "For the lines of behavior diagrams, Cameo's client is the source of a flow, a Transition, an Include and an Extend, and createPathElement refuses "
+           "the other order. A pin is drawn within the session that draws its action. A drawing with inner shapes can be laid out without a change to the model.", FLAT + r"""
+def m = behavior("__probe_dgm045__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def helper2 = com.nomagic.uml2.ext.jmi.helpers.ModelHelper; def l = [:]
+def join = { Object e, Object owner, Object from, Object to -> mem.addElement(e, owner); e.setSource(from); e.setTarget(to); return e }
+out.make = inSession { l.control = m.flow; m.late = add("InputPin", "late", m.nodes.roll); l.object = join(ef.createObjectFlowInstance(), m.act, m.pin, m.late); l.object.setName("carry")
+  l.transition = ef.createTransitionInstance(); mem.addElement(l.transition, m.states.Off.getOwner()); l.transition.setSource(m.states.begin); l.transition.setTarget(m.states.Off)
+  l.include = ef.createIncludeInstance(); l.include.setIncludingCase(m.cases.Buy); l.include.setAddition(m.cases.Pay); mem.addElement(l.include, m.cases.Buy)
+  l.extend = ef.createExtendInstance(); l.extend.setExtension(m.cases.Pay); l.extend.setExtendedCase(m.cases.Buy); mem.addElement(l.extend, m.cases.Pay) }
+out.ends = l.collect { k, e -> [k, read { label(helper2.getClientElement(e)) }, read { label(helper2.getSupplierElement(e)) }] }
+def v = [:]; def a = null; def s = null; def u = null
+out.draw = inSession { a = open(mem.createDiagram("SysML Activity Diagram", m.act)); ["start", "steer", "roll"].eachWithIndex { n, i -> v[n] = pem.createShapeElement(m.nodes[n], a, false, P(60 + 200 * i, 80)) }
+  out.pinInSession = read { v.steer.getPresentationElements().find { it.getElement() != null && it.getElement().is(m.pin) } != null }
+  s = open(mem.createDiagram("SysML State Machine Diagram", m.machine)); ["begin", "Off"].eachWithIndex { n, i -> v[n] = pem.createShapeElement(m.states[n], s, false, P(60 + 200 * i, 80)) }
+  v.On = pem.createShapeElement(m.states.On, s, false, P(60, 200)); pem.reshapeShapeElement(v.On, R(60, 200, 400, 300)); v.Dim = pem.createShapeElement(m.dim, v.On, false, P(120, 280))
+  u = open(mem.createDiagram("SysML Use Case Diagram", m.pkg)); ["Buy", "Pay"].eachWithIndex { n, i -> v[n] = pem.createShapeElement(m.cases[n], u, false, P(500, 80 + 200 * i)) } }
+def pinOf = { Object action, Object pin -> read { action.getPresentationElements().find { it.getElement() != null && it.getElement().is(pin) } } }
+[control: [v.start, v.steer], object: [pinOf(v.steer, m.pin), pinOf(v.roll, m.late)], transition: [v.begin, v.Off], include: [v.Buy, v.Pay], extend: [v.Pay, v.Buy]].each { k, pair ->
+  def r = [:]; def made = null; r.other = inSession { made = pem.createPathElement(l[k], pair[1], pair[0]) }; if (r.other == "ok") { r.otherMade = made != null; r.undo = undo() }
+  r.sourceAsClient = inSession { made = pem.createPathElement(l[k], pair[0], pair[1]) }; r.is = made == null ? null : [made.getClass().getSimpleName(), read { made.getClient().is(pair[0]) }, read { made.getSupplier().is(pair[1]) }]; out[k] = r }
+def model = tree(m.pkg); def f = facts(m); out.beforeLayout = things(s)
+out.layout = [inSession { out.laid = com.nomagic.magicdraw.uml.symbols.layout.Layouting.layout(s) }, things(s), over(v.Dim), tree(m.pkg) == model && facts(m) == f]; out.undoLayout = [undo(), things(s) == out.beforeLayout]
+out.layoutActions = [inSession { com.nomagic.magicdraw.uml.symbols.layout.Layouting.layout(a) }, things(a), tree(m.pkg) == model && facts(m) == f]"""),
+    _probe("P-DGM-046", ("CL-DGM-003", "CL-DGM-004", "CL-DGM-014", "CL-DGM-015"),
+           "Records what holds a line on the diagram: the diagram itself, or, when both its ends lie in one swimlane, State, class or part, a view inside that. "
+           "Such a line can be bent and removed like any other, and moves to another holder when its ends do, or not.", FLAT + r"""
+def m = behavior("__probe_dgm046__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def linesOf = { Object d -> def l = []; def w; w = { Object pe, List at -> pe.getPresentationElements().each { c -> if (isLine(c)) { l.add([show(c), at.take(5)]) }; w(c, [c.getClass().getSimpleName()] + at) } }; read { w(d, []) }; l.sort { String.valueOf(it) } }
+def flow = { String n, Object from, Object to -> def f = ef.createControlFlowInstance(); f.setName(n); mem.addElement(f, m.act); f.setSource(from); f.setTarget(to); return f }
+def l = [:]; out.make = inSession { m.nodes.call.getInPartition().add(m.Driver); l.same = flow("same", m.nodes.steer, m.nodes.call); l.across = flow("across", m.nodes.steer, m.nodes.roll); l.beside = flow("beside", m.nodes.steer, m.nodes.free)
+  l.go = ef.createTransitionInstance(); l.go.setName("go"); mem.addElement(l.go, m.dim.getOwner()); l.go.setSource(m.dim); l.go.setTarget(m.bright)
+  l.away = ef.createTransitionInstance(); l.away.setName("away"); mem.addElement(l.away, m.states.Off.getOwner()); l.away.setSource(m.dim); l.away.setTarget(m.states.Off)
+  l.include = ef.createIncludeInstance(); l.include.setName("include"); l.include.setIncludingCase(m.cases.Buy); l.include.setAddition(m.cases.Pay); mem.addElement(l.include, m.cases.Buy); m.cases.Pay.getSubject().add(m.cases.Shop) }
+def v = [:]; def d = null; def swim = null
+def header = { Object part -> read { swim.getPresentationElements().find { it.getClass().getSimpleName() == "SwimlaneHeaderView" && it.getElement().is(part) } } }
+out.draw = inSession { d = open(mem.createDiagram("SysML Activity Diagram", m.act)); swim = pem.createSwimlane([], [m.Driver, m.Car], d); pem.reshapeShapeElement(swim, R(5, 5, 400, 600)) }
+out.nodes = inSession { v.steer = pem.createShapeElement(m.nodes.steer, header(m.Driver), false, P(40, 100)); v.call = pem.createShapeElement(m.nodes.call, header(m.Driver), false, P(40, 300)); v.roll = pem.createShapeElement(m.nodes.roll, header(m.Car), false, P(250, 200)); v.free = pem.createShapeElement(m.nodes.free, d, false, P(700, 200)) }
+def model = tree(m.pkg)
+out.flows = [inSession { v.same = pem.createPathElement(l.same, v.steer, v.call); v.across = pem.createPathElement(l.across, v.steer, v.roll); v.beside = pem.createPathElement(l.beside, v.steer, v.free) }, linesOf(d)]
+out.bend = [inSession { route(v.across, [P(300, 120)]) }, line(v.across), undo(), line(v.across)]
+out.nodeOut = [inSession { pem.movePresentationElement(v.roll, swim.getParent(), P(700, 400), false); if (!m.nodes.roll.getInPartition().contains(m.Car)) { m.nodes.roll.getInPartition().add(m.Car) } }, linesOf(d), undo(), linesOf(d)]
+out.removeLine = [inSession { pem.deletePresentationElement(v.across) }, linesOf(d), undo(), linesOf(d)]
+out.removeNode = [inSession { pem.deletePresentationElement(v.steer) }, linesOf(d), undo(), linesOf(d)]
+out.modelKept = tree(m.pkg) == model
+def s = null; out.states = [inSession { s = open(mem.createDiagram("SysML State Machine Diagram", m.machine)); v.On = pem.createShapeElement(m.states.On, s, false, P(60, 80)); pem.reshapeShapeElement(v.On, R(60, 80, 500, 300)); v.Dim = pem.createShapeElement(m.dim, v.On, false, P(120, 180)); v.Bright = pem.createShapeElement(m.bright, v.On, false, P(350, 180)); v.Off = pem.createShapeElement(m.states.Off, s, false, P(700, 80))
+  pem.createPathElement(l.go, v.Dim, v.Bright); pem.createPathElement(l.away, v.Dim, v.Off) }, linesOf(s)]
+def u = null; out.cases = [inSession { u = open(mem.createDiagram("SysML Use Case Diagram", m.pkg)); v.shop = pem.createShapeElement(m.cases.Shop, u, false, P(60, 80)); pem.reshapeShapeElement(v.shop, R(60, 80, 500, 300)); v.buy = pem.createShapeElement(m.cases.Buy, v.shop, false, P(100, 180)); v.pay = pem.createShapeElement(m.cases.Pay, v.shop, false, P(350, 180)); pem.createPathElement(l.include, v.buy, v.pay) }, linesOf(u)]
+def c = car("__probe_dgm046_car__"); def right = null; def pipe = null; def shaft = null; def i = null
+out.parts = [inSession { right = add("Property", "right", c.Axle); right.setType(c.Wheel); right.setAggregation(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum.COMPOSITE)
+  def connect = { Object a, Object b, Object owner, String n -> def k = ef.createConnectorInstance(); k.setName(n); k.getEnd().get(0).setRole(a); k.getEnd().get(1).setRole(b); mem.addElement(k, owner); return k }
+  pipe = connect(c.left, right, c.Axle, "pipe"); shaft = connect(c.front, c.rear, c.Car, "shaft"); i = open(mem.createDiagram("SysML Internal Block Diagram", c.Car))
+  v.front = pem.createShapeElement(c.front, i, false, P(60, 80)); pem.reshapeShapeElement(v.front, R(60, 80, 500, 300)); v.rear = pem.createShapeElement(c.rear, i, false, P(700, 80)); v.left = pem.createShapeElement(c.left, v.front, false, P(100, 180)); v.right = pem.createShapeElement(right, v.front, false, P(350, 180))
+  pem.createPathElement(pipe, v.left, v.right); pem.createPathElement(shaft, v.front, v.rear) }, linesOf(i)]
+// The same once more, each line in a session of its own, as a plugin makes them: which of them are held elsewhere then?
+def again = { Object dpe, Map ends -> def of = { Object e -> def f = null; def w; w = { Object pe -> pe.getPresentationElements().each { x -> if (f == null && isLine(x) && x.getElement() != null && x.getElement().is(e)) { f = x }; w(x) } }; read { w(dpe) }; f }
+  def r = [removed: inSession { ends.keySet().each { pem.deletePresentationElement(of(l[it])) } }]; ends.each { k, pair -> r[k] = inSession { pem.createPathElement(l[k], pair[0], pair[1]) } }; r.lines = linesOf(dpe); def t0 = linesOf(dpe)
+  r.emptySession = [inSession { }, linesOf(dpe) == t0]; return r }
+l.pipe = pipe; l.shaft = shaft
+out.statesLater = again(s, [go: [v.Dim, v.Bright], away: [v.Dim, v.Off]]); out.casesLater = again(u, [include: [v.buy, v.pay]]); out.partsLater = again(i, [pipe: [v.left, v.right], shaft: [v.front, v.rear]])
+def d2 = null; out.lanesAtOnce = [inSession { d2 = open(mem.createDiagram("SysML Activity Diagram", m.act)); swim = pem.createSwimlane([], [m.Driver, m.Car], d2); pem.reshapeShapeElement(swim, R(5, 5, 400, 600)); def a = pem.createShapeElement(m.nodes.steer, header(m.Driver), false, P(40, 100)); def b = pem.createShapeElement(m.nodes.call, header(m.Driver), false, P(40, 300)); def c2 = pem.createShapeElement(m.nodes.roll, header(m.Car), false, P(250, 200)); pem.createPathElement(l.same, a, b); pem.createPathElement(l.across, a, c2) }, linesOf(d2)]"""),
+    _probe("P-DGM-047", ("CL-DGM-004", "CL-DGM-007", "CL-DSP-001", "CL-DSP-002"),
+           "A line's labels are shapes in the line, with their text as getName(). One can be moved, resetLabelPositions puts it back, an undo restores both and a "
+           "cancel does not. Display settings hide and show them. Records how labels follow a line that is bent, and what hiding does to a label that was moved.", FLAT + r"""
+def m = behavior("__probe_dgm047__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def labels = { Object p -> read { p.getPresentationElements().findAll { it.getClass().getSimpleName().startsWith("TextBox") }.collect { [it.getClass().getSimpleName(), it.getName(), bounds(it)] }.sort { String.valueOf(it) } } }
+def l = [:]; out.make = inSession { l.go = ef.createTransitionInstance(); l.go.setName("go"); mem.addElement(l.go, m.states.Off.getOwner()); l.go.setSource(m.states.begin); l.go.setTarget(m.states.Off)
+  l.include = ef.createIncludeInstance(); l.include.setName("needs"); l.include.setIncludingCase(m.cases.Buy); l.include.setAddition(m.cases.Pay); mem.addElement(l.include, m.cases.Buy); m.flow.setName("begin") }
+def v = [:]; def s = null; def u = null; def a = null
+out.draw = inSession { s = open(mem.createDiagram("SysML State Machine Diagram", m.machine)); v.begin = pem.createShapeElement(m.states.begin, s, false, P(60, 80)); v.Off = pem.createShapeElement(m.states.Off, s, false, P(460, 80))
+  u = open(mem.createDiagram("SysML Use Case Diagram", m.pkg)); v.Buy = pem.createShapeElement(m.cases.Buy, u, false, P(60, 80)); v.Pay = pem.createShapeElement(m.cases.Pay, u, false, P(460, 80)) }
+out.lines = inSession { v.go = pem.createPathElement(l.go, v.begin, v.Off); v.include = pem.createPathElement(l.include, v.Buy, v.Pay) }
+def model = tree(m.pkg); out.changedModel = []; def check = { if (tree(m.pkg) != model) { out.changedModel.add(it) } }
+["go", "include"].each { n -> def p = v[n]; def r = [:]; r.drawn = [labels(p), line(p)]
+  def first = { read { p.getPresentationElements().find { it.getClass().getSimpleName() == "TextBoxView" } } }
+  def t = first(); if (t == null) { r.none = true; out[n] = r; return }
+  def b = t.getBounds(); def there = R((b.x as int) + 40, (b.y as int) + 90, b.width as int, b.height as int)
+  r.moved = [inSession { pem.reshapeShapeElement(t, there) }, labels(p)]; r.undone = [undo(), labels(p)]
+  r.cancelled = [cancelled { pem.reshapeShapeElement(t, there) }, labels(p)]
+  r.reset = [inSession { pem.resetLabelPositions(p) }, labels(p)]
+  r.movedAgain = inSession { pem.reshapeShapeElement(first(), there) }
+  r.bent = [inSession { route(p, [P(300, 250)]) }, labels(p), line(p)]
+  r.resetBent = [inSession { pem.resetLabelPositions(p) }, labels(p)]; r.undoReset = [undo(), labels(p)]
+  r.hidden = [inSession { set(p, "SHOW_NAME", false) }, labels(p)]; r.shown = [inSession { set(p, "SHOW_NAME", true) }, labels(p)]
+  r.resetTwice = [inSession { pem.resetLabelPositions(p) }, labels(p), inSession { pem.resetLabelPositions(p) }, labels(p)]
+  check(n); r.renamed = [inSession { l[n].setName("a much longer name than before") }, labels(p)]
+  r.removed = [inSession { pem.deletePresentationElement(first()) }, labels(p), undo(), labels(p)]
+  out[n] = r }
+out.choices = read { setting(v.include, "SUSPEND_LABEL_AUTO_DISPLAY").getChoice().collect { String.valueOf(it) } }
+out.suspended = [read { u.isLabelsAutoDisplaySuspended() }, inSession { set(v.include, "SUSPEND_LABEL_AUTO_DISPLAY", "SUSPEND_LABEL_AUTO_DISPLAY_TRUE") }, labels(v.include), inSession { set(v.include, "SHOW_NAME", false) }, labels(v.include), inSession { set(v.include, "SHOW_NAME", true) }, labels(v.include)]
+out.notAChoice = [inSession { set(v.include, "SUSPEND_LABEL_AUTO_DISPLAY", "NO_SUCH_CHOICE") }, read { setting(v.include, "SUSPEND_LABEL_AUTO_DISPLAY").getValue() }, undo()]"""),
+    _probe("P-DGM-048", ("CL-DGM-004", "CL-DSP-001", "CL-DSP-002", "CL-REL-008", "CL-REL-009"),
+           "A Transition's label shows its trigger and guard, a Connector's its name and what the flows over it convey. Records which display settings hide each, "
+           "whether what is hidden comes back at the same place, and the settings that name allocations.", FLAT + r"""
+def m = behavior("__probe_dgm048__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def labels = { Object p -> read { p.getPresentationElements().findAll { !(it.getClass().getSimpleName() in ["ConnectorEndView", "RoleView"]) }.collect { [it.getClass().getSimpleName(), it.getName(), bounds(it)] }.sort { String.valueOf(it) } } }
+def flags = { Object p -> pem.getPropertyManager(p).getProperties().findAll { it.getValue() instanceof Boolean && it.getID().startsWith("SHOW_") }.collect { [it.getID(), it.getValue()] } }
+def each1 = { Object p -> def was = labels(p); def r = [drawn: was]; flags(p).each { id, on -> def x = inSession { set(p, id, !on) }; def now = labels(p); if (x != "ok" || now != was) { r[id + "=" + !on] = [x, now] }; def u = undo(); if (labels(p) != was) { r[id + " undone"] = [u, labels(p)] } }; return r }
+def go = null; def s = null; def v = [:]
+out.make = inSession { go = ef.createTransitionInstance(); mem.addElement(go, m.states.Off.getOwner()); go.setSource(m.states.Off); go.setTarget(m.states.On)
+  def k = ef.createConstraintInstance(); k.setName("k1"); def lit = ef.createLiteralStringInstance(); lit.setValue("key turned"); k.setSpecification(lit); go.setGuard(k) }
+out.draw = inSession { s = open(mem.createDiagram("SysML State Machine Diagram", m.machine)); v.Off = pem.createShapeElement(m.states.Off, s, false, P(60, 80)); v.On = pem.createShapeElement(m.states.On, s, false, P(500, 80)) }
+out.line = inSession { v.go = pem.createPathElement(go, v.Off, v.On) }; out.transition = each1(v.go)
+def c = car("__probe_dgm048_car__"); def pipe = null; def flow = null; def i = null; def fuel = null
+out.makeParts = inSession { fuel = add("Signal", "Fuel", c.pkg); pipe = ef.createConnectorInstance(); pipe.setName("pipe"); pipe.getEnd().get(0).setRole(c.front); pipe.getEnd().get(1).setRole(c.rear); mem.addElement(pipe, c.Car)
+  flow = ef.createInformationFlowInstance(); flow.setName("supply"); flow.getInformationSource().add(c.front); flow.getInformationTarget().add(c.rear); flow.getConveyed().add(fuel); mem.addElement(flow, c.pkg); flow.getRealizingConnector().add(pipe); helper.addStereotype(flow, st("ItemFlow")) }
+out.drawParts = inSession { i = open(mem.createDiagram("SysML Internal Block Diagram", c.Car)); v.front = pem.createShapeElement(c.front, i, false, P(60, 80)); v.rear = pem.createShapeElement(c.rear, i, false, P(500, 80)) }
+out.lineParts = inSession { v.pipe = pem.createPathElement(pipe, v.front, v.rear) }; out.connector = each1(v.pipe)
+out.allocations = read { pem.getPropertyManager(v.front).getProperties().findAll { (it.getID() + it.getName()) =~ /(?i)alloc/ }.collect { [it.getID(), it.getName(), String.valueOf(it.getValue())] } }
+out.afterOthers = [inSession { pem.reshapeShapeElement(v.rear, R(500, 200, 100, 60)) }, labels(v.pipe), inSession { pem.resetLabelPositions(v.pipe) }, labels(v.pipe)]
+def block = null; def b = null; out.block = inSession { b = open(mem.createDiagram(BDD, c.pkg)); block = pem.createShapeElement(c.Car, b, false, P(60, 80)) }
+out.blockAllocations = read { pem.getPropertyManager(block).getProperties().findAll { (it.getID() + it.getName()) =~ /(?i)alloc/ }.collect { [it.getID(), it.getName(), String.valueOf(it.getValue())] } }
+out.compartments = read { pem.getPropertyManager(block).getProperties().findAll { it.getID().startsWith("SUPPRESS_") }.collect { it.getID() + "=" + it.getValue() } }"""),
 )

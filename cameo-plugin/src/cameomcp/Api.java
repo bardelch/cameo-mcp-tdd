@@ -14,9 +14,10 @@ final class Api {
     /**
      * 1 unless {@code -Dcameo.mcp.api} asks for more: 2 adds relationships and diagrams, 3 the editing of what exists,
      * 4 the editing of diagrams, and pictures of them, 5 traces, flows and Cameo's validation, 6 release 0.2: search, more
-     * relationships and more properties. No live Cameo has run any of these.
+     * relationships and more properties, 7 release 0.3: the other structure diagrams and what lies inside a shape, 8 release 0.4:
+     * behavior diagrams. See LIVE-TEST.md for the versions that have run in a live Cameo.
      */
-    static final int VERSION = List.of("2", "3", "4", "5", "6", "7").contains(System.getProperty("cameo.mcp.api", ""))
+    static final int VERSION = List.of("2", "3", "4", "5", "6", "7", "8").contains(System.getProperty("cameo.mcp.api", ""))
             ? Integer.parseInt(System.getProperty("cameo.mcp.api")) : 1;
     private final Switches switches = new Switches();
 
@@ -27,6 +28,14 @@ final class Api {
             "Component", "Comment", "Constraint", "CallBehaviorAction", "OpaqueAction", "ActivityPartition",
             "InitialNode", "ActivityFinalNode", "FlowFinalNode", "DecisionNode", "MergeNode", "ForkNode",
             "JoinNode", "InputPin", "OutputPin", "Operation");
+
+    static List<String> elementTypes() {
+        List<String> types = new ArrayList<>(ELEMENT_TYPES);
+        if (VERSION >= 8) {
+            types.addAll(List.of("Interaction", "Lifeline"));             // CL-ELM-005
+        }
+        return types;
+    }
 
     static final Set<String> SYSML_TYPES = Set.of(
             "Block", "Requirement", "ConstraintBlock", "InterfaceBlock", "ValueType", "FlowProperty");
@@ -106,6 +115,12 @@ final class Api {
             add("POST", "/api/v1/diagrams/{id}/shapes/reparent", (id, body) -> {
                 Tidy.Reparent request = Tidy.reparent(body);
                 return writer.run(() -> Tidying.reparent(id, request));
+            });
+        }
+        if (VERSION >= 8) {
+            add("POST", "/api/v1/diagrams/{id}/swimlanes", (id, body) -> {
+                Behaviors.Request request = Tidy.swimlanes(body);
+                return writer.run(() -> Behaviors.addLanes(id, request));
             });
         }
     }
@@ -188,7 +203,7 @@ final class Api {
             list.add(Json.object("method", route.method(), "path", route.path()));
         }
         Map<String, Object> capabilities = Json.object("plugin_version", PLUGIN_VERSION, "api_version", VERSION,
-                "min_client_api_version", 1, "routes", list, "element_types", ELEMENT_TYPES);
+                "min_client_api_version", 1, "routes", list, "element_types", elementTypes());
         if (VERSION >= 2) {
             capabilities.put("relationship_types", Relations.types(VERSION));
             capabilities.put("diagram_types", DiagramTypes.all(VERSION));

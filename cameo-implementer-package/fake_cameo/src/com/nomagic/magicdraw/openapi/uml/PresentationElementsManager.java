@@ -1,11 +1,15 @@
 package com.nomagic.magicdraw.openapi.uml;
 
 import com.nomagic.magicdraw.properties.PropertyManager;
+import com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement;
 import com.nomagic.magicdraw.uml.symbols.PresentationElement;
 import com.nomagic.magicdraw.uml.symbols.paths.PathElement;
 import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
+import com.nomagic.magicdraw.uml.symbols.shapes.SwimlaneView;
+import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import fakecameo.Canvas;
+import fakecameo.Lanes;
 import fakecameo.World;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -31,6 +35,12 @@ public class PresentationElementsManager {
     /** Null, and no exception, for an element that Cameo does not draw (P-DGM-019). True also draws lines (P-DGM-013). */
     public ShapeElement createShapeElement(Element element, PresentationElement parent, boolean createRelationships, Point location) throws ReadOnlyElementException {
         return World.createShape(element, parent, createRelationships, location);
+    }
+
+    /** All lanes at once: those of the first list one below the other, those of the second side by side (P-DGM-036). */
+    public SwimlaneView createSwimlane(List<? extends ActivityPartition> horizontalPartitions, List<? extends ActivityPartition> verticalPartitions,
+            DiagramPresentationElement diagram) throws ReadOnlyElementException {
+        return Lanes.create(horizontalPartitions, verticalPartitions, diagram);
     }
 
     /** Throws IllegalArgumentException when the two ends are given the other way round (P-DGM-003, P-DGM-023). */

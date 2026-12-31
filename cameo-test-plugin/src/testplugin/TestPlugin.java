@@ -40,6 +40,7 @@ public final class TestPlugin extends Plugin {
         {"POST", "/api/v1/diagrams/{id}/layout"}, {"POST", "/api/v1/diagrams/{id}/display"}, {"POST", "/api/v1/diagrams/{id}/display/query"}};
     private static final String[][] ROUTES_5 = {{"POST", "/api/v1/validation/suites/query"}, {"POST", "/api/v1/validation/run"}};
     private static final String[][] ROUTES_7 = {{"POST", "/api/v1/diagrams/{id}/shapes/reparent"}};
+    private static final String[][] ROUTES_8 = {{"POST", "/api/v1/diagrams/{id}/swimlanes"}};
     private static final String[][] ROUTES_6 = {{"POST", "/api/v1/elements/search/query"}, {"GET", "/api/v1/elements/{id}/details"},
         {"POST", "/api/v1/profiles/query"}, {"POST", "/api/v1/stereotypes/query"}};
     private final Elements elements = new Elements();
@@ -231,6 +232,8 @@ public final class TestPlugin extends Plugin {
                 return tidying.image(segments[4], body);
             case "/api/v1/diagrams/{id}/shapes/move":
                 return tidying.move(segments[4], body);
+            case "/api/v1/diagrams/{id}/swimlanes":
+                return Acting.addLanes(diagrams, segments[4], body);
             case "/api/v1/diagrams/{id}/shapes/reparent":
                 return tidying.reparent(segments[4], body);
             case "/api/v1/diagrams/{id}/paths/route":
@@ -319,6 +322,9 @@ public final class TestPlugin extends Plugin {
         }
         if (API >= 7) {
             routes.addAll(Arrays.asList(ROUTES_7));
+        }
+        if (API >= 8) {
+            routes.addAll(Arrays.asList(ROUTES_8));
         }
         return routes;
     }

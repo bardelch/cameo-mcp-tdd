@@ -8,6 +8,7 @@ import com.nomagic.magicdraw.uml.symbols.PresentationElement;
 import com.nomagic.magicdraw.uml.symbols.layout.Layouting;
 import com.nomagic.magicdraw.uml.symbols.paths.PathElement;
 import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
+import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 
 import java.awt.Dimension;
@@ -70,7 +71,10 @@ final class Tidying {
         }
     }
 
-    /** Every element of the project's own with its owner. Cameo keeps notes of its own on a diagram; those do not count. */
+    /**
+     * Every element of the project's own with its owner, and from api_version 8 on with its lanes or subjects (CL-DGM-014 B5).
+     * Cameo keeps notes of its own on a diagram; those do not count.
+     */
     static Map<String, String> owners(Model model) {
         Map<String, String> owners = new HashMap<>();
         List<Element> open = new ArrayList<>(List.of(model.root));
@@ -78,7 +82,7 @@ final class Tidying {
             Element element = open.remove(open.size() - 1);
             for (Element child : model.children(element)) {
                 if (child.isEditable()) {
-                    owners.put(child.getID(), element.getID());
+                    owners.put(child.getID(), element.getID() + (Api.VERSION >= 8 ? Behaviors.places(child) : ""));
                     open.add(child);
                 }
             }
@@ -91,6 +95,7 @@ final class Tidying {
         StringBuilder trace = new StringBuilder();
         List<PresentationElement> all = drawing.everything();
         drawing.placed().stream().filter(shape -> shape.outer() != null).forEach(shape -> all.add(shape.shape()));
+        all.addAll(drawing.paths());
         for (PresentationElement one : all) {
             trace.append(one.getID()).append(' ');
             if (one instanceof ShapeElement shape) {
@@ -114,6 +119,7 @@ final class Tidying {
         if (!found.stream().allMatch(ShapeElement.class::isInstance)) {
             throw ApiError.notApplicable("path", "bounds");
         }
+        found.forEach(shape -> Behaviors.refuseLane(shape, "bounds"));
         Map<String, Drawing.Placed> placed = new HashMap<>();
         drawing.placed().forEach(shape -> placed.put(shape.id(), shape));
         // The outer ones first: what is in them goes along, and then to its own place, if it is named itself.
@@ -122,9 +128,14 @@ final class Tidying {
         order.sort(Comparator.comparingInt(shape -> depth(shape, placed)));
         for (Tidy.Move move : request.items()) {
             Drawing.Placed shape = placed.get(move.id());
-            if (shape.outer() != null && !Drawing.isPort(shape.shape().getElement())
+            if (shape.outer() != null && !Drawing.isPlacedByCameo(shape.shape().getElement())
                     && !planned(placed.get(shape.outerId()), named, placed).contains(move.x(), move.y())) {
                 throw ApiError.invalidShapeParent(shape.outerId(), "outside");
+            }
+        }
+        for (Tidy.Move move : request.items()) {
+            if (placed.get(move.id()).outer() == null) {
+                Behaviors.requireBesideLanes(drawing, new Point(move.x(), move.y()));
             }
         }
         drawing.requireEditable();
@@ -143,7 +154,7 @@ final class Tidying {
                 }
             }
         }, () -> outers(drawing).equals(outers(placed.values())) && order.stream()
-                .filter(shape -> !Drawing.isPort(shape.shape().getElement())).allMatch(shape -> {
+                .filter(shape -> !Drawing.isPlacedByCameo(shape.shape().getElement())).allMatch(shape -> {
                     Tidy.Move move = named.get(shape.id());
                     return Drawing.bounds(shape.shape()).getLocation().equals(new Point(move.x(), move.y()));
                 }));
@@ -194,9 +205,11 @@ final class Tidying {
         if (!(drawing.listed(request.shapeId()) instanceof ShapeElement shape)) {
             throw ApiError.notApplicable("path", "parent_shape_id");
         }
+        Behaviors.refuseLane(shape, "parent_shape_id");
         String outerId = request.parentShapeId();
         ShapeElement outer = drawing.outer(outerId);
         Map<String, String> outers = outers(drawing);
+        Behaviors.requireSubjectKept(shape.getElement(), outers.get(request.shapeId()), outerId);
         for (String one = outerId; one != null; one = outers.get(one)) {
             if (one.equals(request.shapeId())) {
                 throw ApiError.invalidShapeParent(outerId, "cycle");       // Cameo would say nothing (P-DGM-028)
@@ -205,7 +218,7 @@ final class Tidying {
         Point at = new Point(request.x(), request.y());
         Rectangle own = Drawing.bounds(shape);
         Rectangle whole = new Rectangle(own);
-        drawing.placed().stream().filter(one -> request.shapeId().equals(one.outerId()) && Drawing.isPort(one.shape().getElement()))
+        drawing.placed().stream().filter(one -> request.shapeId().equals(one.outerId()) && Drawing.isOnBorder(one.shape().getElement()))
                 .forEach(port -> whole.add(Drawing.bounds(port.shape())));
         Point corner = new Point(at.x + whole.x - own.x, at.y + whole.y - own.y);     // Cameo places the shape with its ports
         drawing.requirePlace(shape.getElement(), outer, at);
@@ -213,16 +226,19 @@ final class Tidying {
         drawing.requireEditable();
         boolean moves = !Objects.equals(outers.put(request.shapeId(), outerId), outerId);
         Dimension size = Drawing.bounds(shape).getSize();
+        List<ActivityPartition> partitions = Behaviors.partitions(shape.getElement());
         PresentationElementsManager manager = PresentationElementsManager.getInstance();
         edit(drawing, "MCP reparent shape", () -> {
             if (moves) {                                                   // false: the element keeps its owner in the model
-                manager.movePresentationElement(shape, outer == null ? around(drawing, shape) : outer, corner, false);
+                manager.movePresentationElement(shape, outer == null ? around(drawing, shape)
+                        : Behaviors.parentFor(shape.getElement(), outer), corner, false);
+                Behaviors.restorePartitions(shape.getElement(), partitions);
             }
             Rectangle now = Drawing.bounds(shape);
-            if (!now.getSize().equals(size) || !now.getLocation().equals(at) && !Drawing.isPort(shape.getElement()) || !moves) {
+            if (!now.getSize().equals(size) || !now.getLocation().equals(at) && !Drawing.isPlacedByCameo(shape.getElement()) || !moves) {
                 manager.reshapeShapeElement(shape, new Rectangle(at, size));
             }
-        }, () -> outers(drawing).equals(outers) && (Drawing.isPort(shape.getElement())
+        }, () -> outers(drawing).equals(outers) && (Drawing.isPlacedByCameo(shape.getElement())
                 || Drawing.bounds(shape).getLocation().equals(at)));
         return drawing.contents();
     }
@@ -309,12 +325,22 @@ final class Tidying {
     static Map<String, Object> remove(String diagramId, Tidy.Items<String> request) {
         Drawing drawing = Drawing.open(Model.open(request.projectId()), diagramId);
         List<PresentationElement> asked = request.items().stream().map(drawing::listed).toList();
+        Map<String, String> outers = outers(drawing);
+        List<PresentationElement> alone = new ArrayList<>();
+        for (PresentationElement one : asked) {
+            if (Api.VERSION < 8 || !(one instanceof ShapeElement) || !Behaviors.isPin(one.getElement())) {
+                alone.add(one);
+            } else if (!goesWith(outers.get(one.getID()), request.items(), outers, drawing.lanes())) {
+                throw ApiError.notApplicable(drawing.model.type(one.getElement()), "ids");        // CL-DGM-014 B3
+            }
+        }
         drawing.requireEditable();
         List<String> before = drawing.ids();
         edit(drawing, "MCP remove from diagram", () -> {
-            for (PresentationElement one : asked) {
+            for (PresentationElement one : alone) {
                 if (drawing.ids().contains(one.getID())) {                 // a path may have gone with its shape
-                    PresentationElementsManager.getInstance().deletePresentationElement(one);
+                    PresentationElementsManager.getInstance()
+                            .deletePresentationElement(Behaviors.isLane(one) ? one.getParent() : one);     // all lanes, or none
                 }
             }
         }, () -> Collections.disjoint(drawing.ids(), request.items()));
@@ -325,6 +351,18 @@ final class Tidying {
         return reply;
     }
 
+    /** Is this shape among those that go, or in one of them? All lanes go when one does (CL-DGM-015 B4). */
+    private static boolean goesWith(String id, List<String> asked, Map<String, String> outers, List<ShapeElement> lanes) {
+        boolean lanesGo = lanes.stream().anyMatch(lane -> asked.contains(lane.getID()));
+        for (String one = id; one != null; one = outers.get(one)) {
+            String shape = one;
+            if (asked.contains(shape) || lanesGo && lanes.stream().anyMatch(lane -> lane.getID().equals(shape))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static Map<String, Object> previewLayout(String diagramId, Tidy.Layout request) {
         Drawing drawing = layoutable(diagramId, request);
         return Json.object("diagram_id", diagramId, "preview", true, "shape_count", drawing.placed().size(),
@@ -333,6 +371,7 @@ final class Tidying {
 
     private static Drawing layoutable(String diagramId, Tidy.Layout request) {
         Drawing drawing = Drawing.open(Model.open(request.projectId()), diagramId);
+        Behaviors.requireNoLanes(drawing);
         int count = drawing.ids().size();
         if (count > LAYOUT_MAX) {
             throw ApiError.diagramTooLarge(LAYOUT_MAX, count);

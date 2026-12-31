@@ -1,5 +1,10 @@
 package fakecameo;
 
+import com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OpaqueAction;
+import com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.OutputPin;
+import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ControlFlow;
+import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity;
+import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdinformationflows.InformationFlow;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
@@ -16,7 +21,12 @@ import com.nomagic.uml2.ext.magicdraw.deployments.mdnodes.ExecutionEnvironment;
 import com.nomagic.uml2.ext.magicdraw.deployments.mdnodes.Node;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Region;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.State;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.StateMachine;
+import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Transition;
 import java.awt.Rectangle;
+import java.util.List;
 
 /** What a person may have put into a model that a plugin of api_version 7 opens (contract 5.9). */
 final class Structures {
@@ -114,6 +124,56 @@ final class Structures {
             shape(box, hub, 93, 150, 15, 15);
             shape(ports, axle, 500, 100, 200, 140);
             ports.loaded = false;
+        }
+    }
+
+    private static FakeElement join(Class<? extends Element> type, String name, FakeElement owner, FakeElement source, FakeElement target) {
+        FakeElement made = add(type, name, owner);
+        made.link("source", source);
+        made.link("target", target);
+        return made;
+    }
+
+    private static void line(View holder, FakeElement line, View source, View target) {
+        View made = holder.child(World.newId(), line, "path", source.bounds.union(target.bounds));
+        made.client = source;
+        made.supplier = target;
+    }
+
+    /** A package "Acted": lanes with nodes that were drawn and moved there, a line that lies in the swimlane, and a state outside its State. */
+    static void plantBehavior(FakeElement root) {
+        synchronized (World.LOCK) {
+            FakeElement pkg = add(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package.class, "Acted", root);
+            FakeElement drive = add(Activity.class, "Drive", pkg);
+            FakeElement driver = add(ActivityPartition.class, "Driver", drive);
+            FakeElement car = add(ActivityPartition.class, "Car", drive);
+            FakeElement steer = add(OpaqueAction.class, "steer", drive);
+            steer.link("inPartition", driver);
+            add(OutputPin.class, "angle", steer);
+            FakeElement both = add(OpaqueAction.class, "both", drive);
+            both.link("inPartition", driver, car);
+            FakeElement flow = join(ControlFlow.class, "steer to both", drive, steer, both);
+            View drawing = World.plantDiagram("Drive by hand", drive, Lanes.ACTIVITY);
+            View lanes = Lanes.plant(drawing, List.of(driver, car), true);
+            lanes.moveTo(new java.awt.Point(40, 40));
+            Lanes.resize(lanes, new java.awt.Dimension(400, 600));
+            View first = shape(lanes.shapes().get(0), steer, 80, 120, 100, 26);
+            View second = shape(lanes.shapes().get(1).cell, both, 280, 300, 100, 21);
+            line(lanes, flow, first, second);
+            drawing.loaded = false;
+
+            FakeElement machine = add(StateMachine.class, "Light", pkg);
+            FakeElement on = add(State.class, "On", add(Region.class, "Light region", machine));
+            FakeElement inner = add(Region.class, "On region", on);
+            FakeElement dim = add(State.class, "Dim", inner);
+            FakeElement bright = add(State.class, "Bright", inner);
+            FakeElement go = join(Transition.class, "go", inner, dim, bright);
+            View states = World.plantDiagram("Light by hand", machine, "SysML State Machine Diagram");
+            View outer = shape(states, on, 60, 80, 500, 300);
+            View inside = shape(outer, dim, 100, 180, 100, 30);
+            View outside = shape(states, bright, 700, 180, 100, 30);
+            line(inside.parent, go, inside, outside);
+            states.loaded = false;
         }
     }
 

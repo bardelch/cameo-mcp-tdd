@@ -1,0 +1,575 @@
+{
+  "clauses": [
+    "CL-DGM-003",
+    "CL-DGM-013",
+    "CL-DGM-014"
+  ],
+  "differing_steps": [],
+  "digest": "11fc991dd00aa4de",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE",
+  "family": "followup",
+  "hypothesis": "For the lines of behavior diagrams, Cameo's client is the source of a flow, a Transition, an Include and an Extend, and createPathElement refuses the other order. A pin is drawn within the session that draws its action. A drawing with inner shapes can be laid out without a change to the model.",
+  "probe_id": "P-DGM-045",
+  "probe_status": "reviewed",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "beforeLayout": [
+              "...BaseNameHeaderView Region:inner BaseNameHeaderView [71, 226, 388, 273]",
+              "...StateView State:Dim StateView [125, 285, 100, 21]",
+              "..RegionView Region:inner RegionView [68, 223, 394, 279]",
+              "PseudoStateView Pseudostate:begin PseudoStateView [65, 85, 13, 13]",
+              "StateView State:Off StateView [265, 85, 100, 21]",
+              "StateView State:On StateView [65, 205, 400, 300]",
+              "TransitionView Transition: TransitionView"
+            ],
+            "build": "ok",
+            "control": {
+              "is": [
+                "ControlFlowView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "draw": "ok",
+            "ends": [
+              [
+                "control",
+                "InitialNode:start",
+                "OpaqueAction:steer"
+              ],
+              [
+                "object",
+                "OutputPin:angle",
+                "InputPin:late"
+              ],
+              [
+                "transition",
+                "Pseudostate:begin",
+                "State:Off"
+              ],
+              [
+                "include",
+                "UseCase:Buy",
+                "UseCase:Pay"
+              ],
+              [
+                "extend",
+                "UseCase:Pay",
+                "UseCase:Buy"
+              ]
+            ],
+            "extend": {
+              "is": [
+                "ExtendView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "include": {
+              "is": [
+                "IncludeView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "laid": true,
+            "layout": [
+              "ok",
+              [
+                "...BaseNameHeaderView Region:inner BaseNameHeaderView [27, 70, 116, 57]",
+                "...StateView State:Dim StateView [35, 91, 100, 22]",
+                "..RegionView Region:inner RegionView [24, 67, 122, 63]",
+                "PseudoStateView Pseudostate:begin PseudoStateView [70, 210, 13, 13]",
+                "StateView State:Off StateView [28, 252, 100, 22]",
+                "StateView State:On StateView [21, 49, 128, 84]",
+                "TransitionView Transition: TransitionView"
+              ],
+              [
+                "RegionView Region:inner RegionView",
+                "RegionsCompartmentView State:On RegionsCompartmentView",
+                "StateView State:On StateView",
+                "StateObjectViewContainer null StateObjectViewContainer",
+                "DiagramPresentationElement Diagram:Light DiagramPresentationElement"
+              ],
+              true
+            ],
+            "layoutActions": [
+              "ok",
+              [
+                ".PinView InputPin:late PinView [345, 67, 12, 12]",
+                ".PinView OutputPin:angle PinView [191, 67, 12, 12]",
+                "ControlFlowView ControlFlow: ControlFlowView",
+                "ObjectFlowView ObjectFlow:carry ObjectFlowView",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [357, 56, 100, 31]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [91, 56, 100, 31]",
+                "PseudoNodeView InitialNode:start PseudoNodeView [28, 63, 18, 18]"
+              ],
+              true
+            ],
+            "make": "ok",
+            "object": {
+              "is": [
+                "ObjectFlowView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "ok": true,
+            "pinInSession": true,
+            "transition": {
+              "is": [
+                "TransitionView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "undoLayout": [
+              "ok",
+              true
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm045__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "beforeLayout": [
+              "...BaseNameHeaderView Region:inner BaseNameHeaderView [71, 226, 388, 273]",
+              "...StateView State:Dim StateView [125, 285, 100, 21]",
+              "..RegionView Region:inner RegionView [68, 223, 394, 279]",
+              "PseudoStateView Pseudostate:begin PseudoStateView [65, 85, 13, 13]",
+              "StateView State:Off StateView [265, 85, 100, 21]",
+              "StateView State:On StateView [65, 205, 400, 300]",
+              "TransitionView Transition: TransitionView"
+            ],
+            "build": "ok",
+            "control": {
+              "is": [
+                "ControlFlowView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "draw": "ok",
+            "ends": [
+              [
+                "control",
+                "InitialNode:start",
+                "OpaqueAction:steer"
+              ],
+              [
+                "object",
+                "OutputPin:angle",
+                "InputPin:late"
+              ],
+              [
+                "transition",
+                "Pseudostate:begin",
+                "State:Off"
+              ],
+              [
+                "include",
+                "UseCase:Buy",
+                "UseCase:Pay"
+              ],
+              [
+                "extend",
+                "UseCase:Pay",
+                "UseCase:Buy"
+              ]
+            ],
+            "extend": {
+              "is": [
+                "ExtendView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "include": {
+              "is": [
+                "IncludeView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "laid": true,
+            "layout": [
+              "ok",
+              [
+                "...BaseNameHeaderView Region:inner BaseNameHeaderView [27, 70, 116, 57]",
+                "...StateView State:Dim StateView [35, 91, 100, 22]",
+                "..RegionView Region:inner RegionView [24, 67, 122, 63]",
+                "PseudoStateView Pseudostate:begin PseudoStateView [70, 210, 13, 13]",
+                "StateView State:Off StateView [28, 252, 100, 22]",
+                "StateView State:On StateView [21, 49, 128, 84]",
+                "TransitionView Transition: TransitionView"
+              ],
+              [
+                "RegionView Region:inner RegionView",
+                "RegionsCompartmentView State:On RegionsCompartmentView",
+                "StateView State:On StateView",
+                "StateObjectViewContainer null StateObjectViewContainer",
+                "DiagramPresentationElement Diagram:Light DiagramPresentationElement"
+              ],
+              true
+            ],
+            "layoutActions": [
+              "ok",
+              [
+                ".PinView InputPin:late PinView [345, 67, 12, 12]",
+                ".PinView OutputPin:angle PinView [191, 67, 12, 12]",
+                "ControlFlowView ControlFlow: ControlFlowView",
+                "ObjectFlowView ObjectFlow:carry ObjectFlowView",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [357, 56, 100, 31]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [91, 56, 100, 31]",
+                "PseudoNodeView InitialNode:start PseudoNodeView [28, 63, 18, 18]"
+              ],
+              true
+            ],
+            "make": "ok",
+            "object": {
+              "is": [
+                "ObjectFlowView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "ok": true,
+            "pinInSession": true,
+            "transition": {
+              "is": [
+                "TransitionView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "undoLayout": [
+              "ok",
+              true
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm045__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "beforeLayout": [
+              "...BaseNameHeaderView Region:inner BaseNameHeaderView [71, 226, 388, 273]",
+              "...StateView State:Dim StateView [125, 285, 100, 21]",
+              "..RegionView Region:inner RegionView [68, 223, 394, 279]",
+              "PseudoStateView Pseudostate:begin PseudoStateView [65, 85, 13, 13]",
+              "StateView State:Off StateView [265, 85, 100, 21]",
+              "StateView State:On StateView [65, 205, 400, 300]",
+              "TransitionView Transition: TransitionView"
+            ],
+            "build": "ok",
+            "control": {
+              "is": [
+                "ControlFlowView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "draw": "ok",
+            "ends": [
+              [
+                "control",
+                "InitialNode:start",
+                "OpaqueAction:steer"
+              ],
+              [
+                "object",
+                "OutputPin:angle",
+                "InputPin:late"
+              ],
+              [
+                "transition",
+                "Pseudostate:begin",
+                "State:Off"
+              ],
+              [
+                "include",
+                "UseCase:Buy",
+                "UseCase:Pay"
+              ],
+              [
+                "extend",
+                "UseCase:Pay",
+                "UseCase:Buy"
+              ]
+            ],
+            "extend": {
+              "is": [
+                "ExtendView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "include": {
+              "is": [
+                "IncludeView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "laid": true,
+            "layout": [
+              "ok",
+              [
+                "...BaseNameHeaderView Region:inner BaseNameHeaderView [27, 70, 116, 57]",
+                "...StateView State:Dim StateView [35, 91, 100, 22]",
+                "..RegionView Region:inner RegionView [24, 67, 122, 63]",
+                "PseudoStateView Pseudostate:begin PseudoStateView [70, 210, 13, 13]",
+                "StateView State:Off StateView [28, 252, 100, 22]",
+                "StateView State:On StateView [21, 49, 128, 84]",
+                "TransitionView Transition: TransitionView"
+              ],
+              [
+                "RegionView Region:inner RegionView",
+                "RegionsCompartmentView State:On RegionsCompartmentView",
+                "StateView State:On StateView",
+                "StateObjectViewContainer null StateObjectViewContainer",
+                "DiagramPresentationElement Diagram:Light DiagramPresentationElement"
+              ],
+              true
+            ],
+            "layoutActions": [
+              "ok",
+              [
+                ".PinView InputPin:late PinView [345, 67, 12, 12]",
+                ".PinView OutputPin:angle PinView [191, 67, 12, 12]",
+                "ControlFlowView ControlFlow: ControlFlowView",
+                "ObjectFlowView ObjectFlow:carry ObjectFlowView",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [357, 56, 100, 31]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [91, 56, 100, 31]",
+                "PseudoNodeView InitialNode:start PseudoNodeView [28, 63, 18, 18]"
+              ],
+              true
+            ],
+            "make": "ok",
+            "object": {
+              "is": [
+                "ObjectFlowView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "ok": true,
+            "pinInSession": true,
+            "transition": {
+              "is": [
+                "TransitionView",
+                true,
+                true
+              ],
+              "other": "threw java.lang.IllegalArgumentException",
+              "sourceAsClient": "ok"
+            },
+            "undoLayout": [
+              "ok",
+              true
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm045__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      833.3,
+      844.0,
+      1341.6
+    ],
+    "precondition:sysml-present": [
+      64.7,
+      71.4,
+      79.9
+    ],
+    "teardown:cleanup-probe-elements": [
+      135.8,
+      162.8,
+      305.4
+    ]
+  }
+}

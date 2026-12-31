@@ -6,6 +6,7 @@ import com.nomagic.uml2.ext.jmi.helpers.CoreHelper;
 import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
 import com.nomagic.uml2.ext.magicdraw.actions.mdbasicactions.CallBehaviorAction;
 import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
+import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
 import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKind;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.AggregationKindEnum;
@@ -24,7 +25,9 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKind;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKindEnum;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.Behavior;
+import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement;
 import com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port;
+import com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Lifeline;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import com.nomagic.uml2.ext.magicdraw.mdusecases.UseCase;
 
@@ -88,6 +91,10 @@ final class Specifications {
             visible.add("Operation");
             PROPERTIES.put("visibility", visible);
         }
+        if (Api.VERSION >= 8) {                                    // CL-SPC-005
+            PROPERTIES.put("partition_ids", Behaviors.NODES);
+            PROPERTIES.put("represents_id", Set.of("ActivityPartition", "Lifeline"));
+        }
     }
 
     private Specifications() {
@@ -140,7 +147,9 @@ final class Specifications {
             case "lower" -> ((Property) element).getLower();
             case "metaclasses" -> sorted(StereotypesHelper.getBaseClasses((Stereotype) element).stream()
                     .map(Model::name).toList());
-            case "represents_id" -> id(((ActivityPartition) element).getRepresents());
+            case "partition_ids" -> sorted(((ActivityNode) element).getInPartition().stream().map(Element::getID).toList());
+            case "represents_id" -> id(element instanceof Lifeline lifeline ? lifeline.getRepresents()
+                    : ((ActivityPartition) element).getRepresents());
             case "subject_ids" -> sorted(((UseCase) element).getSubject().stream().map(Element::getID).toList());
             case "type_id" -> id(((Property) element).getType());
             case "upper" -> ((Property) element).getUpper() < 0 ? "*" : (Object) ((Property) element).getUpper();
@@ -221,7 +230,7 @@ final class Specifications {
         return found;
     }
 
-    private static Element reference(Model model, String property, String id) {
+    private static Element reference(Model model, Element of, String property, String id) {
         Element element = model.find(id);
         if (element == null) {
             throw ApiError.invalidValue(property, "not_found");
@@ -229,26 +238,36 @@ final class Specifications {
         String type = model.type(element);
         boolean fits = switch (property) {
             case "behavior_id" -> type.equals("Activity") || type.equals("StateMachine");
-            case "represents_id" -> CLASSIFIERS.contains(type) || type.equals("Property");
+            case "partition_ids" -> element instanceof ActivityPartition;
+            case "represents_id" -> of instanceof Lifeline ? type.equals("Property") || type.equals("Port") : CLASSIFIERS.contains(type) || type.equals("Property");
             default -> CLASSIFIERS.contains(type);
         };
         if (!fits) {
             throw ApiError.invalidValue(property, "wrong_element_type");
         }
+        if (property.equals("partition_ids") && !activity(element).equals(of.getOwner())) {
+            throw ApiError.invalidValue(property, "other_activity");
+        }
         return element;
     }
 
+    /** What a partition is in, past the partitions around it. */
+    private static Element activity(Element partition) {
+        Element owner = partition.getOwner();
+        return owner instanceof ActivityPartition ? activity(owner) : owner;
+    }
+
     /** The value as Cameo takes it: elements for IDs, metaclasses for names. */
-    private static Object resolve(Model model, String property, Object value) {
+    private static Object resolve(Model model, Element of, String property, Object value) {
         switch (property) {
             case "behavior_id", "represents_id", "type_id":
-                return value == null ? null : reference(model, property, (String) value);
-            case "subject_ids":
-                List<Element> subjects = new ArrayList<>();
+                return value == null ? null : reference(model, of, property, (String) value);
+            case "partition_ids", "subject_ids":
+                List<Element> found = new ArrayList<>();
                 for (String id : new TreeSet<>(strings(value))) {
-                    subjects.add(reference(model, property, id));
+                    found.add(reference(model, of, property, id));
                 }
-                return subjects;
+                return found;
             case "metaclasses":
                 return metaclasses(model, strings(value));
             default:
@@ -276,7 +295,7 @@ final class Specifications {
             }
         }
         SortedMap<String, Object> ready = new TreeMap<>(request.properties());
-        ready.replaceAll((property, value) -> resolve(model, property, value));
+        ready.replaceAll((property, value) -> resolve(model, element, property, value));
         String multiplicity = null;
         if (ready.containsKey("lower") || ready.containsKey("upper")) {
             int lower = ready.containsKey("lower") ? (Integer) ready.get("lower") : ((Property) element).getLower();
@@ -362,7 +381,18 @@ final class Specifications {
             case "is_read_only" -> ((Property) element).setReadOnly((Boolean) value);
             case "metaclasses" -> StereotypesHelper.setBaseClasses((Stereotype) element,
                     ((List<?>) value).stream().map(one -> (Class) one).toList());
-            case "represents_id" -> ((ActivityPartition) element).setRepresents((Element) value);
+            case "partition_ids" -> {
+                Collection<ActivityPartition> partitions = ((ActivityNode) element).getInPartition();
+                partitions.clear();
+                ((List<?>) value).forEach(one -> partitions.add((ActivityPartition) one));
+            }
+            case "represents_id" -> {
+                if (element instanceof Lifeline lifeline) {
+                    lifeline.setRepresents((ConnectableElement) value);
+                } else {
+                    ((ActivityPartition) element).setRepresents((Element) value);
+                }
+            }
             case "subject_ids" -> {
                 Collection<Classifier> subjects = ((UseCase) element).getSubject();
                 subjects.clear();

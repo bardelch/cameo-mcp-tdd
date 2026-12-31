@@ -10,6 +10,7 @@ import com.nomagic.magicdraw.uml.symbols.PresentationElement;
 import com.nomagic.magicdraw.uml.symbols.paths.PathElement;
 import com.nomagic.magicdraw.uml.symbols.shapes.DiagramFrameView;
 import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
+import com.nomagic.magicdraw.uml.symbols.shapes.SwimlaneView;
 import com.nomagic.magicdraw.uml.symbols.shapes.TreeView;
 import com.nomagic.uml2.ext.jmi.helpers.ModelHelper;
 import com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdinformationflows.InformationFlow;
@@ -19,6 +20,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.Connector;
 import com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port;
+import com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.Lifeline;
 
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -29,14 +31,16 @@ import java.util.Objects;
 import java.util.Set;
 import javax.swing.SwingUtilities;
 
-/** One diagram and what is drawn on it (CL-DGM-001 to CL-DGM-004, CL-DGM-010, CL-DGM-011). The writes here run on the EDT. */
+/** One diagram and what is drawn on it (CL-DGM-001 to CL-DGM-004, CL-DGM-010, CL-DGM-011, 5.10). The writes here run on the EDT. */
 final class Drawing {
     /**
      * What Cameo draws for a shape inside another (P-DGM-027, P-DGM-033). Its header, compartments and rows are views of an element
      * too, and only their class says that they are no shapes (CL-DGM-011 B4). The classes are not in Cameo's API, so go by name.
      */
     private static final Set<String> VIEWS_OF_SHAPES = Set.of("ActorView", "ClassView", "ComponentView", "DataTypeView",
-            "EnumerationView", "InterfaceView", "PackageView", "PartView", "PortView", "SignalView", "UseCaseView");
+            "EnumerationView", "InterfaceView", "PackageView", "PartView", "PortView", "SignalView", "UseCaseView",
+            "BarView", "CallBehaviorActionView", "DecisionView", "OpaqueActionView", "PinView", "PseudoNodeView", "PseudoStateView",
+            "StateView");
 
     /** A shape, and the one it lies in, or null directly on the diagram. */
     record Placed(ShapeElement shape, ShapeElement outer) {
@@ -134,6 +138,18 @@ final class Drawing {
         List<Placed> found = new ArrayList<>();
         for (PresentationElement one : everything()) {
             if (one instanceof ShapeElement shape && !(one instanceof DiagramFrameView) && !(one instanceof TreeView)) {
+                if (Api.VERSION >= 8 && one instanceof SwimlaneView) {         // it stands for nothing; its lanes do (CL-DGM-015)
+                    for (PresentationElement part : new ArrayList<>(one.getPresentationElements())) {
+                        ShapeElement lane = part instanceof ShapeElement half && Behaviors.isLane(half) ? half : Behaviors.laneOf(part);
+                        if (part == lane) {
+                            found.add(new Placed(lane, null));
+                        }
+                        if (lane != null) {
+                            collect(part, lane, type(), found);
+                        }
+                    }
+                    continue;
+                }
                 found.add(new Placed(shape, null));
                 if (Api.VERSION >= 7) {
                     collect(shape, shape, type(), found);
@@ -164,13 +180,25 @@ final class Drawing {
 
     List<PathElement> paths() {
         List<PathElement> found = new ArrayList<>();
-        for (PresentationElement one : everything()) {
-            if (one instanceof PathElement path) {
-                found.add(path);
-            }
-        }
+        collectPaths(view, found);
         found.sort((a, b) -> Model.codePointOrder(a.getID(), b.getID()));
         return found;
+    }
+
+    /** From api_version 7 on also those that Cameo keeps in a compartment, a Region or a swimlane (P-DGM-046). */
+    private static void collectPaths(PresentationElement in, List<PathElement> found) {
+        for (PresentationElement one : new ArrayList<>(in.getPresentationElements())) {
+            if (one instanceof PathElement path) {
+                found.add(path);
+            } else if (Api.VERSION >= 7) {
+                collectPaths(one, found);
+            }
+        }
+    }
+
+    /** The lanes, each as the view of its partition; none before api_version 8. */
+    List<ShapeElement> lanes() {
+        return Api.VERSION < 8 ? List.of() : shapes().stream().filter(Behaviors::isLane).toList();
     }
 
     /** The IDs of the shapes and paths that CL-DGM-004 lists. */
@@ -199,7 +227,12 @@ final class Drawing {
         return drawn.stream().filter(one -> element.equals(one.getElement())).findFirst().orElse(null);
     }
 
+    /** Of a lane, all of it. */
     static Rectangle bounds(PresentationElement shape) {
+        return Behaviors.isLane(shape) ? Behaviors.laneBounds(shape) : ownBounds(shape);
+    }
+
+    static Rectangle ownBounds(PresentationElement shape) {
         try {
             return shape.getBounds();
         } catch (NoRectangleDefinedException e) {
@@ -365,6 +398,18 @@ final class Drawing {
         if (type == null || outer != null && holder == null || !DiagramTypes.canShow(type(), holderType, type)) {
             throw ApiError.invalidShapeParent(outerId, "type");
         }
+        if (Behaviors.TYPES.contains(type())) {
+            String reason = Behaviors.misfit(this, element, holder);
+            if (reason != null) {
+                throw ApiError.invalidShapeParent(outerId, reason);
+            }
+            if (outer == null) {
+                Behaviors.requireBesideLanes(this, at);
+            } else if (!isPlacedByCameo(element) && !bounds(outer).contains(at)) {
+                throw ApiError.invalidShapeParent(outerId, "outside");
+            }
+            return;
+        }
         boolean fits;
         if (DiagramTypes.FEATURES.contains(type)) {
             Element classifier = outer == null ? view.getDiagram().getOwner()
@@ -376,14 +421,19 @@ final class Drawing {
         if (!fits) {
             throw ApiError.invalidShapeParent(outerId, "not_inside");
         }
-        if (outer != null && !isPort(element) && !bounds(outer).contains(at)) {
+        if (outer != null && !isPlacedByCameo(element) && !bounds(outer).contains(at)) {
             throw ApiError.invalidShapeParent(outerId, "outside");
         }
     }
 
-    /** Cameo puts a port on the border of its owner, wherever it was asked for (B2). */
-    static boolean isPort(Element element) {
-        return element instanceof Port;
+    /** It lies on the border of its outer shape, wherever it was asked for: a port (B2), or an action's pin (CL-DGM-014 B3). */
+    static boolean isOnBorder(Element element) {
+        return element instanceof Port || Behaviors.isPin(element);
+    }
+
+    /** That, or a lifeline: all of them have the same height, and Cameo makes room between them (CL-SPC-005 B2). */
+    static boolean isPlacedByCameo(Element element) {
+        return isOnBorder(element) || element instanceof Lifeline;
     }
 
     /** B3: a part or a port once in each place, everything else once on the diagram. {@code moving} may be null. */
@@ -454,9 +504,9 @@ final class Drawing {
             if (shape == null || !Objects.equals(shape.outerId(), request.parentShapeId())) {
                 throw new IllegalStateException("the new shape is not where it was asked for");
             }
-            Point wanted = isPort(element) ? placed.getLocation() : at;
+            Point wanted = isPlacedByCameo(element) ? placed.getLocation() : at;
             Rectangle now = bounds(shape.shape());
-            if (!now.getLocation().equals(wanted)) {                // the frame pushed it aside (CL-DGM-002 B2)
+            if (!now.getLocation().equals(wanted) && !(element instanceof Lifeline)) {     // the frame pushed it aside (CL-DGM-002 B2)
                 drawing.move(shape.shape(), new Rectangle(wanted, now.getSize()));
             }
             Map<String, Object> reply = describe(shape);

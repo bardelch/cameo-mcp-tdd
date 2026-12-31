@@ -101,6 +101,7 @@ public final class World {
         final List<Runnable> undo = new ArrayList<>();
         final Set<FakeElement> removed = new HashSet<>();
         final Set<View> vanishing = new HashSet<>();
+        final Set<View> drawn = new HashSet<>();
         final Map<View, Point> placed = new LinkedHashMap<>();
         final Map<FakeElement, FakeElement> newRequirements = new LinkedHashMap<>();
         int edits;
@@ -559,7 +560,9 @@ public final class World {
                     eraseNow(lost);
                 }
             }
-            List<View> shapes = drawing.all().stream().filter(View::isShape).toList();
+            Lanes.tidy(drawing);
+            Lanes.drawPins(drawing);
+            List<View> shapes = drawing.all().stream().filter(v -> v.isShape() || v.isSwimlane() || v.lane != null).toList();
             if (!drawing.settled && !shapes.isEmpty()) {                  // P-DGM-015, P-DGM-023, P-DGM-028: the frame pushes them
                 drawing.settled = true;
                 shapes.forEach(s -> s.bounds.translate(5, 5));
@@ -567,6 +570,11 @@ public final class World {
                     drawing.settled = false;
                     shapes.forEach(s -> s.bounds.translate(-5, -5));
                 });
+            }
+            Map<View, Rectangle> before = drawing.places();
+            if (drawing.all().stream().anyMatch(View::isLifeline)) {
+                drawing.all().stream().filter(View::isLifeline).forEach(Lanes::line);
+                did(() -> View.putBack(before));
             }
         }
     }
@@ -931,11 +939,11 @@ public final class World {
 
     static final String BDD = "SysML Block Definition Diagram";
     /** Accepted by the live Cameo (P-DGM-017), but what else they create is not modeled here. */
-    private static final List<String> OTHER_TYPES = List.of("Package Diagram", "SysML Use Case Diagram", "Use Case Diagram", "SysML Activity Diagram",
-            "Activity Diagram", "SysML State Machine Diagram", "State Machine Diagram", "SysML Sequence Diagram", "Sequence Diagram",
+    private static final List<String> OTHER_TYPES = List.of("Package Diagram", "Use Case Diagram", "Activity Diagram", "State Machine Diagram", "Sequence Diagram",
             "Content Diagram", "Relation Map Diagram", "Generic Table", "Requirement Table", "Satisfy Requirement Matrix");
     private static final Set<String> SYSML_TYPES = Set.of(BDD, "SysML Internal Block Diagram", "SysML Parametric Diagram", "Requirement Diagram",
-            "SysML Package Diagram");
+            "SysML Package Diagram", "SysML Activity Diagram", "SysML State Machine Diagram", "SysML Use Case Diagram", "SysML Sequence Diagram");
+    static final Set<String> SUBJECTS = Set.of("Class", "Component");
     /** They show the inside of the element that owns them; under a package Cameo makes a Class for that (P-DGM-017). */
     private static final Set<String> INSIDES = Set.of("SysML Internal Block Diagram", "SysML Parametric Diagram", "Composite Structure Diagram");
     /**
@@ -946,7 +954,8 @@ public final class World {
     private static final Set<String> DRAWN = Set.of("Activity", "Actor", "Class", "Comment", "Component", "DataType", "Enumeration", "Interface",
             "Package", "Property", "Signal", "StateMachine", "UseCase");                          // P-DGM-019
     private static final Set<String> NOT_DRAWN = Set.of("Constraint", "Operation");
-    private static final Set<String> LINES = Set.of("Generalization", "Association", "Abstraction", "Connector", "InformationFlow");
+    private static final Set<String> LINES = Set.of("Generalization", "Association", "Abstraction", "Connector", "InformationFlow",
+            "ControlFlow", "ObjectFlow", "Transition", "Include", "Extend");                          // P-DGM-045
 
     /** The diagrams that are in the model. */
     private static List<View> drawings() {
@@ -1074,6 +1083,9 @@ public final class World {
             }
             Rectangle place = new Rectangle(at == null ? new Point(0, 0) : at);
             place.setSize(smallest(e));
+            if (Lanes.PINS.contains(e.kind) && outer.shapes().stream().anyMatch(v -> v.element == e)) {
+                throw notModeled("a shape for a pin that is shown, which draws the whole action again (P-DGM-041)");
+            }
             boolean feature = List.of("Property", "Port").contains(e.kind);
             if (outer != drawing || INSIDES.contains(drawing.type)) {
                 requireTried(drawing, outer, e);
@@ -1081,7 +1093,7 @@ public final class World {
                 if (outer == drawing && twice) {
                     throw notModeled("a second shape of one part on the same diagram (only tried inside a shape)");
                 }
-                if (feature && twice || outer != drawing && !e.kind.equals("Port") && !outer.bounds.contains(place.getLocation())) {
+                if (feature && twice || outer != drawing && !e.kind.equals("Port") && !outer.place().contains(place.getLocation())) {
                     return null;                                          // P-DGM-027
                 }
             } else if (drawing.type.equals(BDD) ? !DRAWN.contains(e.kind) : !TRIED.contains(drawing.type + "|-|" + typeOf(e))) {
@@ -1089,12 +1101,17 @@ public final class World {
             }
             Map<View, Rectangle> before = drawing.places();
             View made = outer.holder(e).child(newId(), e, "shape", place);
+            session.drawn.add(made);
             made.furnish();
             made.settle();
+            if (made.isLifeline()) {
+                Lanes.line(made);
+            }
             did(() -> {
                 made.parent.children.remove(made);
                 View.putBack(before);
             });
+            Lanes.drawnIn(made.parent, e);
             if ("vanishes".equals(mode)) {
                 session.vanishing.add(made);
             }
@@ -1154,8 +1171,10 @@ public final class World {
         synchronized (LOCK) {
             View shape = editable(child);
             View drawing = shape.root();
-            View outer = drawing.isContainer(newParent) ? drawing : editable(newParent);
-            if (!shape.isShape() || outer.root() != drawing || outer != drawing && !outer.isShape()) {
+            View target = drawing.isContainer(newParent) ? drawing : editable(newParent);
+            View outer = target == drawing || target.isShape() ? target : target.lane != null ? target.lane : target.outer();
+            boolean through = target.lane != null || target.self.getClass().getSimpleName().equals("RegionView");
+            if (!shape.isShape() || outer == null || outer.root() != drawing || target != drawing && !target.isShape() && !through || shape.cell != null) {
                 throw notModeled("giving anything but a shape another outer shape, or one on another diagram");
             }
             Map<View, Rectangle> before = drawing.places();
@@ -1163,12 +1182,14 @@ public final class World {
             boolean around = outer.isIn(shape);                           // into itself: Cameo says nothing, and only moves it
             // A part that the diagram's owner does not have stays where it is, and its outer shape grows around it.
             boolean stays = around || Canvas.take("stays") != null || outer == drawing && (List.of("Property", "Port").contains(shape.element.kind) && !hasFeature(drawing, shape.element)
-                    || shape.outer() != null && newParent == drawing.self);   // P-DGM-034, P-DGM-040: only the container lets it out
+                    || shape.outer() != null && newParent == drawing.self)   // P-DGM-034, P-DGM-040: only the container lets it out
+                    || target.isShape() && (target.cell != null || target.element != null && target.element.kind.equals("State"));   // P-DGM-036, P-DGM-043: only a lane's cell and a Region let it in
             if (!stays) {
                 requireTried(drawing, outer, shape.element);
                 from.children.remove(shape);
-                shape.parent = outer.holder(shape.element);
+                shape.parent = through ? target : outer.holder(shape.element);
                 shape.parent.children.add(shape);
+                Lanes.moved(shape.element, from, shape.parent);
             }
             // It is the shape with its ports that goes there, so a port on the left or upper border pushes the shape itself away.
             Rectangle whole = new Rectangle(shape.bounds);
@@ -1206,6 +1227,19 @@ public final class World {
         if (e != null && e.kind.equals("Port")) {
             return new java.awt.Dimension(15, 15);
         }
+        int[] seen = e == null ? null : switch (e.kind) {                 // P-DGM-035, with short names
+            case "OpaqueAction", "CallBehaviorAction", "State" -> new int[] {100, 21};
+            case "InitialNode", "FlowFinalNode", "ActivityFinalNode" -> new int[] {18, 18};
+            case "DecisionNode", "MergeNode" -> new int[] {24, 12};
+            case "ForkNode", "JoinNode" -> new int[] {36, 6};
+            case "InputPin", "OutputPin" -> new int[] {12, 12};
+            case "Pseudostate" -> new int[] {13, 13};
+            case "Lifeline" -> new int[] {36, 21};
+            default -> null;
+        };
+        if (seen != null) {
+            return new java.awt.Dimension(seen[0], seen[1]);
+        }
         return e == null ? new java.awt.Dimension(20, 20) : new java.awt.Dimension(Math.max(44, 6 * e.name.length()), 33);
     }
 
@@ -1214,10 +1248,14 @@ public final class World {
     }
 
     private static View draw(View drawing, FakeElement line, View client, View supplier) {
-        View made = drawing.child(newId(), line, "path", client.bounds.union(supplier.bounds));
+        View holder = client.parent.lane != null || client.parent.isShape() && client.parent.cell != null ? client.outer().parent : client.parent;
+        if (!session.drawn.contains(client)) {                            // P-DGM-046: drawn later than its end, it lies on the diagram
+            holder = drawing;
+        }
+        View made = holder.child(newId(), line, "path", client.bounds.union(supplier.bounds));
         made.client = client;
         made.supplier = supplier;
-        did(() -> drawing.children.remove(made));
+        did(() -> made.parent.children.remove(made));
         return made;
     }
 
@@ -1273,14 +1311,29 @@ public final class World {
         beforeEdit("reshapeShapeElement");
         synchronized (LOCK) {
             View view = editable(shape);
-            if (!view.isShape()) {
-                throw notModeled("reshaping anything but a shape");
+            if (!view.isShape() && !view.isSwimlane() || view.cell != null) {
+                throw notModeled("reshaping anything but a shape, or one lane");
             }
             Map<View, Rectangle> before = view.root().places();
+            if (view.isSwimlane()) {
+                view.moveTo(bounds.getLocation());
+                Lanes.resize(view, bounds.getSize());
+                did(() -> {
+                    if (!cancelling) {
+                        View.putBack(before);
+                    }
+                });
+                Canvas.startle(view);
+                return;
+            }
             java.awt.Dimension least = smallest(view.element);
             view.moveTo(bounds.getLocation());                            // P-DGM-028: with all that is in it
             view.bounds.setSize(Canvas.fitsItself(view) || view.isPort() ? least                       // P-DGM-020
                     : new java.awt.Dimension(Math.max(bounds.width, least.width), Math.max(bounds.height, least.height)));
+            if (view.isLifeline()) {
+                view.bounds.height = least.height;
+                Lanes.line(view);
+            }
             view.settle();
             did(() -> {
                 if (!cancelling) {                                        // P-DGM-009: a cancel does not move it back
@@ -1295,19 +1348,23 @@ public final class World {
         beforeEdit("deletePresentationElement");
         synchronized (LOCK) {
             View view = editable(of);
-            if (!view.isShape() && !view.isPath()) {
+            if (!view.isShape() && !view.isPath() && !view.isSwimlane()) {
                 throw notModeled("removing anything but a shape or a path from a diagram");
+            }
+            if (view.isShape() && view.element != null && Lanes.PINS.contains(view.element.kind)) {
+                return;                                                   // P-DGM-041: it says nothing, and keeps the pin
             }
             for (View path : attached(view)) {
                 eraseNow(path);                                           // P-DGM-007
             }
             eraseNow(view);
+            Lanes.tidy(view.root());
             Canvas.startle(view);
         }
     }
 
     private static List<View> attached(View shape) {
-        return shape.root().children.stream().filter(v -> v.isPath() && (v.client.isIn(shape) || v.supplier.isIn(shape))).toList();
+        return shape.root().all().stream().filter(v -> v.isPath() && (v.client.isOn(shape) || v.supplier.isOn(shape))).toList();
     }
 
     static boolean cancelling() {
@@ -1338,7 +1395,7 @@ public final class World {
         return made;
     }
 
-    private static void eraseNow(View view) {
+    static void eraseNow(View view) {
         List<View> siblings = view.parent.children;
         int at = siblings.indexOf(view);
         if (at >= 0) {
@@ -1352,9 +1409,20 @@ public final class World {
         Set<View> lost = new HashSet<>();
         drawing.all().stream().filter(v -> v.parent != drawing || v.isShape() || v.isPath()).filter(v -> gone.contains(v.element)).forEach(lost::add);
         lost.removeIf(v -> lost.stream().anyMatch(other -> other != v && v.isIn(other)));
-        drawing.children.stream().filter(View::isPath).filter(v -> lost.stream().anyMatch(l -> v.client.isIn(l) || v.supplier.isIn(l))).toList()
+        drawing.all().stream().filter(View::isPath).filter(v -> lost.stream().anyMatch(l -> v.client.isOn(l) || v.supplier.isOn(l))).toList()
                 .forEach(lost::add);
         return drawing.all().stream().filter(lost::contains).toList();
+    }
+
+    /** How the shape that is being drawn is to fail, once. */
+    static String failDraw() {
+        String mode = failDraw;
+        failDraw = null;
+        return mode;
+    }
+
+    static void vanishes(View made) {
+        session.vanishing.add(made);
     }
 
     static void failDraw(String how) {
@@ -1591,7 +1659,8 @@ public final class World {
                     Map<String, Object> one = new LinkedHashMap<>();
                     one.put("id", drawing.element.id);
                     one.put("type", drawing.type);
-                    one.put("shown", drawing.children.stream().map(v -> (Object) v.describe()).toList());
+                    one.put("shown", drawing.children.stream().flatMap(v -> v.isSwimlane() ? v.children.stream().filter(in -> in.lane == null) : java.util.stream.Stream.of(v))
+                            .map(v -> (Object) v.describe()).toList());
                     diagrams.add(one);
                 }
             }

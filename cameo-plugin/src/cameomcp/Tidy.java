@@ -15,6 +15,7 @@ import java.util.function.Function;
 final class Tidy {
     private static final int ITEMS_MAX = 500;
     private static final int POINTS_MAX = 100;
+    private static final int LANES_MAX = 20;
 
     private Tidy() {
     }
@@ -126,6 +127,29 @@ final class Tidy {
         }
         return new Reparent((String) map.get("project_id"), shapeId, Requests.nullable(map, "parent_shape_id"),
                 Requests.whole(map, "x", 0, 100_000), Requests.whole(map, "y", 0, 100_000));
+    }
+
+    /** CL-DGM-015 B5: what is wrong with one ID comes before an ID that repeats another. */
+    static Behaviors.Request swimlanes(byte[] body) {
+        Map<?, ?> map = Requests.changing(body, Set.of("project_id", "partition_ids", "orientation"));
+        List<?> given = list(map, "partition_ids", "partition_ids", LANES_MAX);
+        if (given.isEmpty()) {
+            throw ApiError.invalid("partition_ids", "out_of_range");
+        }
+        List<String> ids = new ArrayList<>();
+        for (Object one : given) {
+            ids.add(text(one, "partition_ids[" + ids.size() + "]"));
+        }
+        for (int i = 0; i < ids.size(); i++) {
+            if (ids.indexOf(ids.get(i)) < i) {
+                throw ApiError.invalid("partition_ids[" + i + "]", "duplicate");
+            }
+        }
+        String orientation = map.containsKey("orientation") ? text(map.get("orientation"), "orientation") : "vertical";
+        if (!Set.of("vertical", "horizontal").contains(orientation)) {
+            throw ApiError.invalid("orientation", "not_allowed");
+        }
+        return new Behaviors.Request((String) map.get("project_id"), ids, orientation.equals("vertical"));
     }
 
     static Items<Route> routes(byte[] body) {

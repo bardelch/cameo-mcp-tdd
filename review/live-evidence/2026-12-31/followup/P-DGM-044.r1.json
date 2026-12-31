@@ -1,0 +1,1722 @@
+{
+  "clauses": [
+    "CL-DGM-006",
+    "CL-DGM-014",
+    "CL-DGM-015",
+    "CL-SPC-005"
+  ],
+  "differing_steps": [],
+  "digest": "2f371edb24bec9fa",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE",
+  "family": "followup",
+  "hypothesis": "A node in two partitions keeps both when its shape goes from one lane's cell to the other's and out again only if they are put back in the same session. A lifeline's x is rounded to the grid, and other lifelines may shift too. An action with a pin on its left border goes exactly where it was asked to when the pin is allowed for.",
+  "probe_id": "P-DGM-044",
+  "probe_status": "reviewed",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "both": "ok",
+            "build": "ok",
+            "cancelled": [
+              "ok",
+              [
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                200,
+                100,
+                21
+              ]
+            ],
+            "caseMoved": [
+              "ok",
+              [
+                "..UseCaseHeaderView UseCase:Buy UseCaseHeaderView [205, 263, 110, 15]",
+                ".UseCaseView UseCase:Buy UseCaseView [200, 250, 120, 40]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              [
+                [
+                  "Buy",
+                  [
+                    "Class:Shop"
+                  ]
+                ],
+                [
+                  "Pay",
+                  []
+                ]
+              ]
+            ],
+            "caseRemoved": [
+              "ok",
+              [
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              [
+                [
+                  "Buy",
+                  [
+                    "Class:Shop"
+                  ]
+                ],
+                [
+                  "Pay",
+                  []
+                ]
+              ]
+            ],
+            "cases": [
+              [
+                "..UseCaseHeaderView UseCase:Buy UseCaseHeaderView [166, 191, 78, 15]",
+                ".UseCaseView UseCase:Buy UseCaseView [155, 185, 100, 26]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              [
+                "ClassView Class:Shop ClassView",
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm044__ DiagramPresentationElement"
+              ],
+              [
+                [
+                  "Buy",
+                  [
+                    "Class:Shop"
+                  ]
+                ],
+                [
+                  "Pay",
+                  []
+                ]
+              ]
+            ],
+            "clientTo100": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [98, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo101": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [98, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo104": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [105, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo105": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [105, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo300": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [301, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ],
+            "clientTo500": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [497, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ],
+            "clientTo503": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [504, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ],
+            "draw": "ok",
+            "drawAll": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ]
+            ],
+            "drawCases": "ok",
+            "drawNode": "ok",
+            "first": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [103, 75, 36, 21]"
+              ]
+            ],
+            "inAgain": [
+              "ok",
+              [
+                "ActivityPartition:Car"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                100,
+                21
+              ]
+            ],
+            "keptInAgain": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                120,
+                40
+              ]
+            ],
+            "keptOut": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                700,
+                300,
+                120,
+                40
+              ]
+            ],
+            "keptToCarsCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                100,
+                21
+              ]
+            ],
+            "keptToDriversCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                300,
+                100,
+                21
+              ]
+            ],
+            "keptUndos": [
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  700,
+                  300,
+                  120,
+                  40
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  60,
+                  400,
+                  120,
+                  40
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  250,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  200,
+                  100,
+                  21
+                ]
+              ]
+            ],
+            "movedInTheCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                60,
+                400,
+                120,
+                40
+              ]
+            ],
+            "ok": true,
+            "out": [
+              "ok",
+              [],
+              [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                700,
+                300,
+                100,
+                21
+              ]
+            ],
+            "pinAnywhere": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [165, 400, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 334]"
+              ]
+            ],
+            "pinLeft": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [53, 92, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ]
+            ],
+            "pinTop": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [90, 73, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 334]"
+              ]
+            ],
+            "pins": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ]
+            ],
+            "removeNode": [
+              "ok",
+              [
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [210, 10, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [10, 10, 200, 21]"
+              ],
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ]
+            ],
+            "second": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [105, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "start": [
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                200,
+                100,
+                21
+              ]
+            ],
+            "toCarsCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                100,
+                21
+              ]
+            ],
+            "toDriversCell": [
+              "ok",
+              [
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                300,
+                100,
+                21
+              ]
+            ],
+            "undos": [
+              [
+                "ok",
+                [],
+                [
+                  700,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  250,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  200,
+                  100,
+                  21
+                ]
+              ]
+            ],
+            "wider": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [497, 75, 120, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm044__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "both": "ok",
+            "build": "ok",
+            "cancelled": [
+              "ok",
+              [
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                200,
+                100,
+                21
+              ]
+            ],
+            "caseMoved": [
+              "ok",
+              [
+                "..UseCaseHeaderView UseCase:Buy UseCaseHeaderView [205, 263, 110, 15]",
+                ".UseCaseView UseCase:Buy UseCaseView [200, 250, 120, 40]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              [
+                [
+                  "Buy",
+                  [
+                    "Class:Shop"
+                  ]
+                ],
+                [
+                  "Pay",
+                  []
+                ]
+              ]
+            ],
+            "caseRemoved": [
+              "ok",
+              [
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              [
+                [
+                  "Buy",
+                  [
+                    "Class:Shop"
+                  ]
+                ],
+                [
+                  "Pay",
+                  []
+                ]
+              ]
+            ],
+            "cases": [
+              [
+                "..UseCaseHeaderView UseCase:Buy UseCaseHeaderView [166, 191, 78, 15]",
+                ".UseCaseView UseCase:Buy UseCaseView [155, 185, 100, 26]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              [
+                "ClassView Class:Shop ClassView",
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm044__ DiagramPresentationElement"
+              ],
+              [
+                [
+                  "Buy",
+                  [
+                    "Class:Shop"
+                  ]
+                ],
+                [
+                  "Pay",
+                  []
+                ]
+              ]
+            ],
+            "clientTo100": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [98, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo101": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [98, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo104": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [105, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo105": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [105, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo300": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [301, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ],
+            "clientTo500": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [497, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ],
+            "clientTo503": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [504, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ],
+            "draw": "ok",
+            "drawAll": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ]
+            ],
+            "drawCases": "ok",
+            "drawNode": "ok",
+            "first": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [103, 75, 36, 21]"
+              ]
+            ],
+            "inAgain": [
+              "ok",
+              [
+                "ActivityPartition:Car"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                100,
+                21
+              ]
+            ],
+            "keptInAgain": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                120,
+                40
+              ]
+            ],
+            "keptOut": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                700,
+                300,
+                120,
+                40
+              ]
+            ],
+            "keptToCarsCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                100,
+                21
+              ]
+            ],
+            "keptToDriversCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                300,
+                100,
+                21
+              ]
+            ],
+            "keptUndos": [
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  700,
+                  300,
+                  120,
+                  40
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  60,
+                  400,
+                  120,
+                  40
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  250,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  200,
+                  100,
+                  21
+                ]
+              ]
+            ],
+            "movedInTheCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                60,
+                400,
+                120,
+                40
+              ]
+            ],
+            "ok": true,
+            "out": [
+              "ok",
+              [],
+              [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                700,
+                300,
+                100,
+                21
+              ]
+            ],
+            "pinAnywhere": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [165, 400, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 334]"
+              ]
+            ],
+            "pinLeft": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [53, 92, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ]
+            ],
+            "pinTop": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [90, 73, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 334]"
+              ]
+            ],
+            "pins": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ]
+            ],
+            "removeNode": [
+              "ok",
+              [
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [210, 10, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [10, 10, 200, 21]"
+              ],
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ]
+            ],
+            "second": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [105, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "start": [
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                200,
+                100,
+                21
+              ]
+            ],
+            "toCarsCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                100,
+                21
+              ]
+            ],
+            "toDriversCell": [
+              "ok",
+              [
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                300,
+                100,
+                21
+              ]
+            ],
+            "undos": [
+              [
+                "ok",
+                [],
+                [
+                  700,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  250,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  200,
+                  100,
+                  21
+                ]
+              ]
+            ],
+            "wider": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [497, 75, 120, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm044__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "both": "ok",
+            "build": "ok",
+            "cancelled": [
+              "ok",
+              [
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                200,
+                100,
+                21
+              ]
+            ],
+            "caseMoved": [
+              "ok",
+              [
+                "..UseCaseHeaderView UseCase:Buy UseCaseHeaderView [205, 263, 110, 15]",
+                ".UseCaseView UseCase:Buy UseCaseView [200, 250, 120, 40]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              [
+                [
+                  "Buy",
+                  [
+                    "Class:Shop"
+                  ]
+                ],
+                [
+                  "Pay",
+                  []
+                ]
+              ]
+            ],
+            "caseRemoved": [
+              "ok",
+              [
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              [
+                [
+                  "Buy",
+                  [
+                    "Class:Shop"
+                  ]
+                ],
+                [
+                  "Pay",
+                  []
+                ]
+              ]
+            ],
+            "cases": [
+              [
+                "..UseCaseHeaderView UseCase:Buy UseCaseHeaderView [166, 191, 78, 15]",
+                ".UseCaseView UseCase:Buy UseCaseView [155, 185, 100, 26]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              [
+                "ClassView Class:Shop ClassView",
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm044__ DiagramPresentationElement"
+              ],
+              [
+                [
+                  "Buy",
+                  [
+                    "Class:Shop"
+                  ]
+                ],
+                [
+                  "Pay",
+                  []
+                ]
+              ]
+            ],
+            "clientTo100": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [98, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo101": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [98, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo104": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [105, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo105": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [105, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "clientTo300": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [301, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ],
+            "clientTo500": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [497, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ],
+            "clientTo503": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [504, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ],
+            "draw": "ok",
+            "drawAll": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ]
+            ],
+            "drawCases": "ok",
+            "drawNode": "ok",
+            "first": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [103, 75, 36, 21]"
+              ]
+            ],
+            "inAgain": [
+              "ok",
+              [
+                "ActivityPartition:Car"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                100,
+                21
+              ]
+            ],
+            "keptInAgain": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                120,
+                40
+              ]
+            ],
+            "keptOut": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                700,
+                300,
+                120,
+                40
+              ]
+            ],
+            "keptToCarsCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                100,
+                21
+              ]
+            ],
+            "keptToDriversCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                300,
+                100,
+                21
+              ]
+            ],
+            "keptUndos": [
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  700,
+                  300,
+                  120,
+                  40
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  60,
+                  400,
+                  120,
+                  40
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  250,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  200,
+                  100,
+                  21
+                ]
+              ]
+            ],
+            "movedInTheCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                60,
+                400,
+                120,
+                40
+              ]
+            ],
+            "ok": true,
+            "out": [
+              "ok",
+              [],
+              [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                700,
+                300,
+                100,
+                21
+              ]
+            ],
+            "pinAnywhere": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [165, 400, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 334]"
+              ]
+            ],
+            "pinLeft": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [53, 92, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ]
+            ],
+            "pinTop": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [90, 73, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 334]"
+              ]
+            ],
+            "pins": [
+              "ok",
+              [
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ]
+            ],
+            "removeNode": [
+              "ok",
+              [
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [210, 10, 200, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [10, 10, 200, 21]"
+              ],
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ]
+            ],
+            "second": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [105, 75, 36, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [301, 75, 50, 21]"
+              ]
+            ],
+            "start": [
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                200,
+                100,
+                21
+              ]
+            ],
+            "toCarsCell": [
+              "ok",
+              [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                250,
+                300,
+                100,
+                21
+              ]
+            ],
+            "toDriversCell": [
+              "ok",
+              [
+                "ActivityPartition:Driver"
+              ],
+              [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                40,
+                300,
+                100,
+                21
+              ]
+            ],
+            "undos": [
+              [
+                "ok",
+                [],
+                [
+                  700,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  250,
+                  300,
+                  100,
+                  21
+                ]
+              ],
+              [
+                "ok",
+                [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Driver"
+                ],
+                [
+                  40,
+                  200,
+                  100,
+                  21
+                ]
+              ]
+            ],
+            "wider": [
+              "ok",
+              [
+                "SequenceLifelineView Lifeline:client SequenceLifelineView [497, 75, 120, 21]",
+                "SequenceLifelineView Lifeline:server SequenceLifelineView [357, 75, 50, 21]"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm044__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1000.2,
+      1019.4,
+      1316.9
+    ],
+    "precondition:sysml-present": [
+      47.4,
+      54.1,
+      73.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      147.4,
+      151.7,
+      196.1
+    ]
+  }
+}

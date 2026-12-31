@@ -129,7 +129,7 @@ final class Edits {
                 return nullableText(value, where);
             case "type_id", "behavior_id", "represents_id":
                 return require(value == null || value instanceof String, value, where);
-            case "subject_ids", "metaclasses":
+            case "partition_ids", "subject_ids", "metaclasses":
                 return require(value instanceof List<?> list && list.stream().allMatch(one -> one instanceof String),
                         value, where);
             case "aggregation":

@@ -128,6 +128,9 @@ public final class Main {
             case "structure":                            // a package "Opened" with parts in parts, Connectors and flows that a person made
                 SwingUtilities.invokeAndWait(() -> Structures.plant(World.rootElement()));
                 break;
+            case "behavior":                             // a package "Acted" with an activity and a state machine that a person drew
+                SwingUtilities.invokeAndWait(() -> Structures.plantBehavior(World.rootElement()));
+                break;
             case "nodes":                                // a package "Deployed" with a Node, an Artifact and the like
                 SwingUtilities.invokeAndWait(() -> Structures.plantNodes(World.rootElement()));
                 break;

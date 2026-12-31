@@ -163,17 +163,24 @@ final class Diagrams {
 
     static List<PathElement> paths(DiagramPresentationElement drawing) {
         List<PathElement> paths = new ArrayList<>();
-        for (PresentationElement shown : drawing.getPresentationElements()) {
-            if (shown instanceof PathElement) {
-                paths.add((PathElement) shown);
-            }
-        }
+        paths(drawing, paths);
         paths.sort(Comparator.comparing(PresentationElement::getID));
         return paths;
     }
 
+    /** From version 7 on at any depth: a line can lie in what holds its source (CL-DGM-011 B4). */
+    private static void paths(PresentationElement in, List<PathElement> into) {
+        for (PresentationElement shown : in.getPresentationElements()) {
+            if (shown instanceof PathElement) {
+                into.add((PathElement) shown);
+            } else if (Structure.ON && !Faults.on("nst_lists_top_lines")) {
+                paths(shown, into);
+            }
+        }
+    }
+
     private static Map<String, Object> describe(DiagramPresentationElement drawing, ShapeElement shape) throws Exception {
-        Rectangle at = shape.getBounds();
+        Rectangle at = bounds(shape);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("id", shape.getID());
         data.put("element_id", shape.getElement() == null ? null : shape.getElement().getID());
@@ -323,7 +330,7 @@ final class Diagrams {
         requireKnown(drawing);
         Structure.Kind kind = Structure.kind(drawing);
         String type = Elements.typeOf(element);
-        if (!kind.takes(null, type) && !(Structure.ON && java.util.Arrays.asList(kind.inner().split(" ")).contains(type))
+        if (!kind.takes(null, type) && !(Structure.ON && Acting.has(kind.inner(), type))
                 || Faults.on("dgm_only_what_it_creates") && !java.util.Arrays.asList(Elements.TYPES).contains(type)) {
             throw notAllowed(drawing, element);
         }
@@ -350,7 +357,7 @@ final class Diagrams {
                 project.getCommandHistory().undo();
                 throw new IllegalStateException("it lies in another shape");
             }
-            Point goal = Structure.isPort(element) && !Faults.on("nst_moves_ports_back") ? first[0].getLocation() : new Point(x, y);
+            Point goal = Acting.isPlacedByCameo(element) && !Faults.on("nst_moves_ports_back") ? first[0].getLocation() : new Point(x, y);
             Rectangle at = made.getBounds();
             if (!at.getLocation().equals(goal) && !Faults.on("dgm_leaves_it_shifted")) {
                 try {
@@ -387,11 +394,7 @@ final class Diagrams {
     }
 
     static Rectangle bounds(PresentationElement shape) {
-        try {
-            return shape.getBounds();
-        } catch (com.nomagic.magicdraw.uml.symbols.NoRectangleDefinedException e) {
-            throw new IllegalStateException(e);
-        }
+        return Acting.isLane(shape) ? Acting.bounds(shape) : Acting.own(shape);
     }
 
     // ---- CL-DGM-003

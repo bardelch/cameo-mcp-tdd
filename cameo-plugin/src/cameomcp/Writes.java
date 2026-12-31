@@ -61,7 +61,7 @@ final class Writes {
     static Map<String, Object> create(Requests.Create request) {
         Model model = Model.open(request.projectId());
         String type = request.type();
-        if (!Api.ELEMENT_TYPES.contains(type)) {
+        if (!Api.elementTypes().contains(type)) {
             throw ApiError.unsupportedType(type);
         }
         Element parent = model.find(request.parentId());
@@ -85,6 +85,9 @@ final class Writes {
         boolean initial = type.equals("Pseudostate") || type.equals("InitialState");
         String parentMetaclass = Model.metaclass(parent);
         if (initial && (parentMetaclass.equals("StateMachine") || parentMetaclass.equals("State"))) {
+            throw ApiError.invalidParent(type, parentType);
+        }
+        if (type.equals("Lifeline") && !parentMetaclass.equals("Interaction")) {      // CL-ELM-005 B1
             throw ApiError.invalidParent(type, parentType);
         }
 
@@ -349,6 +352,8 @@ final class Writes {
             case "JoinNode" -> factory.createJoinNodeInstance();
             case "InputPin" -> factory.createInputPinInstance();
             case "OutputPin" -> factory.createOutputPinInstance();
+            case "Interaction" -> factory.createInteractionInstance();
+            case "Lifeline" -> factory.createLifelineInstance();
             case "Operation" -> factory.createOperationInstance();
             default -> throw new IllegalStateException("no factory for " + type);
         };

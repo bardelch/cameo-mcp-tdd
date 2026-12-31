@@ -258,12 +258,34 @@ FAULTS_7 = {
     "preview_takes_the_flow": FLW + "rel_009_08_a_preview_does_not_list_what_stays",
 }
 
+ACT, INS, SWM, WHO = ("test_release_04." + c + "Tests.test_t_" for c in ("BehaviorDiagram", "Inside", "Swimlane", "Property"))
+FAULTS_8 = {
+    "nst_trusts_the_model": ACT + "dgm_013_05_only_the_diagram_is_added",
+    "dgm_opens_it": ACT + "dgm_013_05_only_the_diagram_is_added",
+    "dgm_lets_cameo_choose": ACT + "dgm_013_05_only_the_diagram_is_added",
+    "dgm_checks_the_owner_first": ACT + "dgm_013_06_sysml_is_not_loaded",
+    "failure_leaves_session_open": INS + "dgm_014_06_each_lands_where_asked",
+    "act_looks_only_at_owners": INS + "dgm_014_07_a_changed_lane_or_subject_is_noticed",
+    "drw_trusts_the_model": INS + "dgm_014_07_a_changed_lane_or_subject_is_noticed",
+    "act_forgets_the_cells": INS + "dgm_014_08_what_a_person_drew",
+    "act_lane_is_its_header": INS + "dgm_014_08_what_a_person_drew",
+    "nst_lists_top_lines": INS + "dgm_014_08_what_a_person_drew",
+    "act_moves_into_the_state": INS + "dgm_014_09_a_state_goes_into_its_state",
+    "act_insists_on_places": INS + "dgm_014_10_pins_and_lifelines_are_placed_by_cameo",
+    "act_sizes_in_a_second_session": SWM + "dgm_015_07_lanes_are_drawn_at_once",
+    "act_trusts_cameo_with_lanes": SWM + "dgm_015_07_lanes_are_drawn_at_once",
+    "act_lets_cameo_change_lanes": SWM + "dgm_015_08_from_lane_to_lane_and_out",
+    "act_moves_into_the_header": SWM + "dgm_015_08_from_lane_to_lane_and_out",
+    "act_removes_one_lane": SWM + "dgm_015_09_all_lanes_or_none",
+    "spc_in_two_sessions": WHO + "spc_005_04_in_the_model",
+}
+
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_p_suite"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_release_04", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
@@ -302,8 +324,14 @@ class LayerJTests(unittest.TestCase):
         self.assertEqual(result.skipped, [])
         self.assertEqual(len(result.passed), 20 + 4)
 
+    def test_the_test_plugin_passes_the_tests_of_version_8(self):
+        result = run_layer_j("test_release_04", "test_p_suite", api=8)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 11 + 4)
+
     def test_every_mistake_is_caught(self):
-        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()] + [(7, *f) for f in FAULTS_7.items()]:
+        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()] + [(7, *f) for f in FAULTS_7.items()] + [(8, *f) for f in FAULTS_8.items()]:
             with self.subTest(fault=fault, api=api):
                 result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")
