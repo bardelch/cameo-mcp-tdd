@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import zipfile
 
-from contract_constants import MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL
+from contract_constants import DIAGRAM_PARENTS, DIAGRAM_TYPES_V7, SHOWN_DIRECTLY, SHOWN_INSIDE, MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL
 
 SOURCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
 JAR_NAME = "core-2024.3.0-36-a3eb0400.jar"  # the name seen on the target Cameo (CL-HSK-001 B5)
@@ -50,6 +50,15 @@ def parent_rules() -> str:
     return "\n".join(lines) + "\n"
 
 
+def diagram_pairs() -> str:
+    """What the probes drew where (CL-DGM-010, CL-DGM-011). Anything else is "not modeled" in the fake."""
+    lines = [f"{DIAGRAM_TYPES_V7[t]}|{owner}" for t, owners in DIAGRAM_PARENTS.items() for owner in sorted(owners)]
+    lines += [f"{DIAGRAM_TYPES_V7[t]}|-|{element}" for t, shown in SHOWN_DIRECTLY.items() for element in sorted(shown)]
+    lines += [f"{DIAGRAM_TYPES_V7[t]}|{outer}|{element}" for t, inside in SHOWN_INSIDE.items() for outer, shown in inside.items()
+              for element in sorted(shown)]
+    return "\n".join(lines) + "\n"
+
+
 def build(out: str) -> str:
     """Compile into `out` and return the jar's path. Compile your plugin against that jar."""
     os.makedirs(out, exist_ok=True)
@@ -58,6 +67,7 @@ def build(out: str) -> str:
         compile_java(SOURCES, classes)
         with zipfile.ZipFile(jar, "w", zipfile.ZIP_DEFLATED) as archive:
             archive.writestr("fakecameo/parent_rules.txt", parent_rules())
+            archive.writestr("fakecameo/diagram_pairs.txt", diagram_pairs())
             for folder, _, names in os.walk(classes):
                 for name in names:
                     path = os.path.join(folder, name)

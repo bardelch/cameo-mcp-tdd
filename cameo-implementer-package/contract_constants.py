@@ -385,7 +385,7 @@ ROUTES_BY_API[7] = ROUTES_V7
 SWITCHES_BY_API[7] = SWITCHES
 CAPABILITIES_FIELDS_BY_API[7] = CAPABILITIES_FIELDS_BY_API[3]
 PROPERTIES_BY_API[7] = PROPERTIES_V6
-# CL-DGM-010: token -> Cameo's type name. The last five names are ASSUMED (P-DGM-026).
+# CL-DGM-010: token -> Cameo's type name.
 DIAGRAM_TYPES_V7 = {
     **DIAGRAM_TYPES,
     "IBD": "SysML Internal Block Diagram", "RequirementDiagram": "Requirement Diagram",

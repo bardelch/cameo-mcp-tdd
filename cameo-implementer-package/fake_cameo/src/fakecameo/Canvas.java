@@ -84,13 +84,13 @@ public final class Canvas {
                 throw World.notModeled("setting properties that are not clones");
             }
             view.settings = wanted;
-            Rectangle old = view.bounds;
+            Rectangle old = new Rectangle(view.bounds == null ? new Rectangle() : view.bounds);
             if (view.isShape() && fitsItself(view)) {                     // P-DGM-020
                 view.bounds = new Rectangle(old.getLocation(), World.smallest(view.element));
             }
             World.did(() -> {                                             // P-DGM-009: a cancel takes a setting back
                 view.settings = before;
-                view.bounds = old;
+                view.bounds = view.parent == null ? null : old;
             });
             startle(view);
         }
@@ -193,16 +193,16 @@ public final class Canvas {
             }
             List<View> shapes = drawing.children.stream().filter(View::isShape)
                     .filter(v -> drawing.selection.isEmpty() || drawing.selection.contains(v)).toList();
-            Map<View, Rectangle> places = new LinkedHashMap<>();
+            Map<View, Rectangle> places = drawing.places();
             Map<View, List<Point>> bends = new LinkedHashMap<>();
             int y = 49;                                                   // P-DGM-008: one below the other, and wider
             for (View shape : shapes) {
-                places.put(shape, shape.bounds);
-                shape.bounds = new Rectangle(28, y, Math.max(80, shape.bounds.width), shape.bounds.height);
+                shape.moveTo(new Point(28, y));                            // with what is in it: assumed
+                shape.bounds.width = Math.max(80, shape.bounds.width);
                 y += shape.bounds.height + 30;
             }
             for (View path : drawing.children.stream().filter(View::isPath).toList()) {
-                if (shapes.contains(path.client) || shapes.contains(path.supplier)) {
+                if (shapes.stream().anyMatch(s -> path.client.isIn(s) || path.supplier.isIn(s))) {
                     bends.put(path, path.bends);
                     path.bends = List.of();
                 }
@@ -211,7 +211,7 @@ public final class Canvas {
                     : drawing.child(World.newId(), null, "tree", new Rectangle(45, 100, 40, 0));       // P-DGM-016
             World.did(() -> {
                 if (!World.cancelling()) {                                // P-DGM-009
-                    places.forEach((shape, place) -> shape.bounds = place);
+                    View.putBack(places);
                     bends.forEach((path, points) -> path.bends = points);
                     drawing.children.remove(tree);
                 }
@@ -227,7 +227,7 @@ public final class Canvas {
     static Rectangle frame(View drawing) {
         int right = 258;
         int bottom = 53;
-        for (View shown : drawing.children) {
+        for (View shown : drawing.all()) {
             if (shown.isShape()) {
                 right = Math.max(right, shown.bounds.x + shown.bounds.width);
                 bottom = Math.max(bottom, shown.bounds.y + shown.bounds.height);
@@ -253,7 +253,7 @@ public final class Canvas {
                 return null;
             }
             frame = frame(drawing);
-            drawing.children.stream().filter(View::isShape).forEach(v -> boxes.add(v.bounds));
+            drawing.all().stream().filter(View::isShape).forEach(v -> boxes.add(new Rectangle(v.bounds)));
         }
         long width = (frame.width + 10L) * scale / 100;                   // P-DGM-005, P-DGM-021
         long height = (frame.height + 10L) * scale / 100;
@@ -345,7 +345,7 @@ public final class Canvas {
         }
     }
 
-    private static String take(String how) {
+    static String take(String how) {
         if (!how.equals(failNext)) {
             return null;
         }

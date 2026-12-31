@@ -1,6 +1,8 @@
 """CL-DGM-005 to -009, CL-DSP and CL-GUI-001 in the fake Cameo (Phase 4a, api_version 4): what the black-box suite cannot see."""
 import time
 
+from conformance.base import declared_api
+
 from .base import PluginCase
 
 DIAGRAMS, LIST, UI = "/api/v1/diagrams", "/api/v1/diagrams/query", "/api/v1/ui"
@@ -145,7 +147,8 @@ class LineTests(DrawingCase):
         machine, bolt = (self.named(cameo.state(), n)["id"] for n in ("Machine", "Bolt"))
         self.assert_ok(self.ask(self.dgm, "shapes", element_id=bolt, x=100, y=600))
         ours = self.assert_ok(self.post("/api/v1/relationships", {"type": "Composition", "source_id": machine, "target_id": bolt, "part_name": "bolt"}))
-        ours = self.assert_ok(self.ask(self.dgm, "paths", relationship_id=ours["id"]))["id"]
+        which = {"source_shape_id": self.at[100, 50]} if declared_api() >= 7 else {}      # Machine is shown twice
+        ours = self.assert_ok(self.ask(self.dgm, "paths", relationship_id=ours["id"], **which))["id"]
         for path, bends, reverse in ((ours, [(300, 250), (320, 560)], False), (self.lines[""], [(380, 280), (330, 90)], True),
                                      (self.lines["motor association"], [(200, 400), (650, 450)], True)):
             with self.subTest(reverse=reverse):

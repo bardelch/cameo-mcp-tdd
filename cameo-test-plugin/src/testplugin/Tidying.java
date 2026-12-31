@@ -134,7 +134,7 @@ final class Tidying {
 
     // ---- one edit
     /** The project's own elements with their owners (D-089). */
-    private static Set<String> model(Project project) {
+    static Set<String> model(Project project) {
         Set<String> all = new TreeSet<>();
         collect(project.getPrimaryModel(), all);
         return all;
@@ -165,7 +165,9 @@ final class Tidying {
     /** All of a drawing that an edit can change. */
     private static String look(DiagramPresentationElement drawing) {
         StringBuilder all = new StringBuilder(settings(drawing).toString());
-        for (PresentationElement one : drawing.getPresentationElements()) {
+        Set<PresentationElement> parts = new java.util.LinkedHashSet<>(drawing.getPresentationElements());
+        parts.addAll(Diagrams.shapes(drawing));
+        for (PresentationElement one : parts) {
             all.append(one.getID()).append(settings(one));
             all.append(one instanceof PathElement ? ((PathElement) one).getAllBreakPoints() : Diagrams.bounds(one));
         }
@@ -175,7 +177,7 @@ final class Tidying {
     private DiagramPresentationElement find(Project project, String id) {
         DiagramPresentationElement drawing = Diagrams.find(project, id);
         if (Faults.on("drw_only_bdd")) {
-            Diagrams.requireBdd(drawing);
+            Diagrams.requireKnown(drawing);
         }
         return drawing;
     }
@@ -223,7 +225,24 @@ final class Tidying {
         Project project = request.project();
         DiagramPresentationElement drawing = find(project, id);
         List<PresentationElement> shapes = on(drawing, items, ShapeElement.class, "bounds");
+        Map<ShapeElement, ShapeElement> places = Diagrams.places(drawing);
+        Map<PresentationElement, Integer[]> goals = new java.util.HashMap<>();
+        for (int i = 0; i < items.size(); i++) {
+            goals.put(shapes.get(i), items.get(i).numbers);
+        }
+        for (PresentationElement one : shapes) {
+            ShapeElement outer = places.get(one);
+            Integer[] at = goals.get(one);
+            if (outer != null && !Structure.isPort(one.getElement()) && !goal(outer, goals, places).contains(at[0], at[1])) {
+                throw Structure.badPlace(outer, "outside");
+            }
+        }
         Diagrams.requireEditable(drawing);
+        if (Structure.ON && !Faults.on("nst_moves_in_the_given_order")) {              // the outer ones first, for what is in them goes along
+            List<PresentationElement> given = new ArrayList<>(shapes);
+            shapes.sort(java.util.Comparator.comparingInt(one -> depth(one, places)));
+            items.sort(java.util.Comparator.comparingInt(item -> depth(given.stream().filter(s -> s.getID().equals(item.id)).findFirst().get(), places)));
+        }
         return edit(project, drawing, () -> {
             for (int i = 0; i < items.size(); i++) {
                 if (i > 0 && Faults.on("drw_two_sessions")) {
@@ -235,8 +254,72 @@ final class Tidying {
                 PresentationElementsManager.getInstance().reshapeShapeElement((ShapeElement) shapes.get(i),
                         new Rectangle(at[0], at[1], at.length > 2 ? at[2] : now.width, at.length > 2 ? at[3] : now.height));
             }
+            for (int i = items.size() - 1; i >= 0 && Structure.ON && !Faults.on("nst_shrinks_once"); i--) {     // now that nothing is in the way
+                Integer[] at = items.get(i).numbers;
+                Rectangle now = Diagrams.bounds(shapes.get(i));
+                if (at.length > 2 && (now.width != at[2] || now.height != at[3])) {
+                    PresentationElementsManager.getInstance().reshapeShapeElement((ShapeElement) shapes.get(i), new Rectangle(at[0], at[1], at[2], at[3]));
+                }
+            }
             return null;
-        }, () -> true, () -> diagrams.get(id));
+        }, () -> Diagrams.places(drawing).equals(places), () -> diagrams.get(id));
+    }
+
+    private static int depth(PresentationElement shape, Map<ShapeElement, ShapeElement> places) {
+        return places.get(shape) == null ? 0 : 1 + depth(places.get(shape), places);
+    }
+
+    private static Rectangle goal(ShapeElement shape, Map<PresentationElement, Integer[]> goals, Map<ShapeElement, ShapeElement> places) {
+        Rectangle at = new Rectangle(Diagrams.bounds(shape));
+        Integer[] asked = goals.get(shape);
+        if (asked != null) {
+            return new Rectangle(asked[0], asked[1], asked.length > 2 ? asked[2] : at.width, asked.length > 2 ? asked[3] : at.height);
+        }
+        ShapeElement outer = places.get(shape);
+        if (outer != null) {
+            Rectangle before = Diagrams.bounds(outer);
+            Rectangle after = goal(outer, goals, places);
+            at.translate(after.x - before.x, after.y - before.y);
+        }
+        return at;
+    }
+
+    // ---- CL-DGM-012
+    Object reparent(String id, byte[] raw) throws Exception {
+        Elements.Request request = Elements.Request.changing(raw, "shape_id", "parent_shape_id", "x", "y");
+        String shapeId = request.text("shape_id", true);
+        need(request.body, "parent_shape_id", "");
+        String outerId = Structure.shapeId(request, "parent_shape_id");
+        Point at = new Point(number(request.body, "x", "", 0, 100000), number(request.body, "y", "", 0, 100000));
+        Project project = request.project();
+        DiagramPresentationElement drawing = find(project, id);
+        PresentationElement found = on(drawing, shapeId);
+        if (found instanceof PathElement) {
+            throw new ApiError(422, "NOT_APPLICABLE", "type", "path", "name", "parent_shape_id");
+        }
+        ShapeElement shape = (ShapeElement) found;
+        ShapeElement outer = Diagrams.outer(drawing, outerId);
+        Map<ShapeElement, ShapeElement> places = Diagrams.places(drawing);
+        for (ShapeElement one = outer; one != null; one = places.get(one)) {
+            if (one == shape) {
+                throw Structure.badPlace(outer, "cycle");
+            }
+        }
+        Structure.check(drawing, shape.getElement(), outer, at);
+        Diagrams.requireAbsent(drawing, shape.getElement(), outer, shape);
+        Diagrams.requireEditable(drawing);
+        Rectangle size = new Rectangle(at, Diagrams.bounds(shape).getSize());
+        boolean moves = places.put(shape, outer) != outer;
+        return edit(project, drawing, () -> {
+            PresentationElementsManager manager = PresentationElementsManager.getInstance();
+            if (moves) {
+                manager.movePresentationElement(shape, outer == null ? drawing : outer, at, Faults.on("rep_moves_the_element"));
+            }
+            if (!moves || !Diagrams.bounds(shape).equals(size) && !Structure.isPort(shape.getElement())) {
+                manager.reshapeShapeElement(shape, size);
+            }
+            return null;
+        }, () -> Diagrams.places(drawing).equals(places) || Faults.on("rep_trusts_cameo"), () -> diagrams.get(id));
     }
 
     // ---- CL-DGM-007
@@ -281,7 +364,7 @@ final class Tidying {
                     manager.setPresentationElementProperties(path, properties);
                 }
                 List<Point> line = new ArrayList<>(wanted.get(i));
-                if (Diagrams.clientIsSource(path) && !Faults.on("rte_never_reverses")) {
+                if (Diagrams.clientIsSource(drawing, path) && !Faults.on("rte_never_reverses")) {
                     Collections.reverse(line);
                 }
                 if (!Faults.on("rte_bends_only")) {
@@ -315,7 +398,11 @@ final class Tidying {
     // ---- CL-DGM-008
     private static Set<String> listed(DiagramPresentationElement drawing) {
         Set<String> ids = new TreeSet<>();
-        Diagrams.shapes(drawing).forEach(s -> ids.add(s.getID()));
+        Diagrams.places(drawing).forEach((shape, outer) -> {
+            if (outer == null || !Faults.on("rem_forgets_nested")) {
+                ids.add(shape.getID());
+            }
+        });
         Diagrams.paths(drawing).forEach(p -> ids.add(p.getID()));
         return ids;
     }
@@ -366,7 +453,8 @@ final class Tidying {
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("diagram_id", id);
             data.put("preview", true);
-            data.put("shape_count", Faults.on("lay_counts_the_tree") ? count - Diagrams.paths(drawing).size() + 1 : Diagrams.shapes(drawing).size());
+            data.put("shape_count", Faults.on("lay_counts_the_tree") ? count - Diagrams.paths(drawing).size() + 1 : Diagrams.places(drawing).values().stream()
+                    .filter(outer -> outer == null || !Faults.on("lay_counts_only_the_outer")).count());
             data.put("path_count", Diagrams.paths(drawing).size());
             return Faults.on("lay_previews_in_a_turn") ? Writes.turn(project, () -> data) : data;
         }

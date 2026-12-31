@@ -104,9 +104,9 @@ public final class Main {
             case "traces":                               // a package "Traced" with Abstractions as a person can draw them
                 SwingUtilities.invokeAndWait(Validation::plantTraces);
                 break;
-            case "fail-canvas":                          // the next layout is "false", route "elsewhere", picture "null" or "noisy"
-                if (!java.util.List.of("false", "elsewhere", "null", "noisy").contains(command[1])) {
-                    throw new IllegalArgumentException("fail-canvas false, elsewhere, null or noisy");
+            case "fail-canvas":                          // the next layout is "false", route "elsewhere", picture "null" or "noisy"; a shape "stays"
+                if (!java.util.List.of("false", "elsewhere", "null", "noisy", "stays").contains(command[1])) {
+                    throw new IllegalArgumentException("fail-canvas false, elsewhere, null, noisy or stays");
                 }
                 Canvas.failNext(command[1]);
                 break;
@@ -124,6 +124,12 @@ public final class Main {
                 break;
             case "drawings":                             // a package "Drawn" with diagrams that a person made
                 SwingUtilities.invokeAndWait(World::plantDrawings);
+                break;
+            case "structure":                            // a package "Opened" with parts in parts, Connectors and flows that a person made
+                SwingUtilities.invokeAndWait(() -> Structures.plant(World.rootElement()));
+                break;
+            case "nodes":                                // a package "Deployed" with a Node, an Artifact and the like
+                SwingUtilities.invokeAndWait(() -> Structures.plantNodes(World.rootElement()));
                 break;
             case "unload":                               // every diagram, as after opening the project again
                 World.unload();

@@ -126,7 +126,7 @@ final class FakeElement implements InvocationHandler {
             case "setAddition", "setExtendedCase":
                 World.setLink(this, "target", (Element) args[0]);
                 return null;
-            case "setSource", "setTarget", "setEvent", "setSignal", "setBehavior", "setRepresents":
+            case "setRole", "setPartWithPort", "setSource", "setTarget", "setEvent", "setSignal", "setBehavior", "setRepresents":
                 if (kind.equals("Port")) {                              // there it is an attribute, and nothing to point at
                     Details.set(this, "behavior", args[0]);
                     return null;
@@ -213,6 +213,12 @@ final class FakeElement implements InvocationHandler {
                     return Details.references(this, "source");
                 case "getSupplier":
                     return Details.references(this, "target");
+                case "getInformationSource":                            // P-REL-014
+                    return Details.references(this, "source");
+                case "getInformationTarget":
+                    return Details.references(this, "target");
+                case "getConveyed", "getRealizingConnector":
+                    return Details.references(this, Character.toLowerCase(method.charAt(3)) + method.substring(4));
                 case "getSubject":
                     return Details.references(this, "subject");
                 case "getProfileApplication":
@@ -268,8 +274,10 @@ final class FakeElement implements InvocationHandler {
                 }
                 case "getEnd":
                     return kind.equals("Connector") ? selves(children) : pointing("role");
-                case "getRole":
-                    return one("role");
+                case "getRole", "getPartWithPort":
+                    return one(Character.toLowerCase(method.charAt(3)) + method.substring(4));
+                case "get_connectorEndOfPartWithPort":                  // P-REL-013
+                    return pointing("partWithPort");
                 case "getType":
                     return one("type");
                 case "getAssociation": {

@@ -12,24 +12,42 @@ import com.nomagic.magicdraw.uml.symbols.shapes.DiagramFrameView;
 import com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement;
 import com.nomagic.magicdraw.uml.symbols.shapes.TreeView;
 import com.nomagic.uml2.ext.jmi.helpers.ModelHelper;
+import com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdinformationflows.InformationFlow;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Namespace;
+import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
+import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.Connector;
+import com.nomagic.uml2.ext.magicdraw.compositestructures.mdports.Port;
 
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import javax.swing.SwingUtilities;
 
-/** One diagram and what is drawn on it (CL-DGM-001 to CL-DGM-004). The writes here run on the EDT. */
+/** One diagram and what is drawn on it (CL-DGM-001 to CL-DGM-004, CL-DGM-010, CL-DGM-011). The writes here run on the EDT. */
 final class Drawing {
-    static final String BDD = "BDD";
-    static final List<String> TYPES = List.of(BDD);
-    private static final String BDD_IN_CAMEO = "SysML Block Definition Diagram";
-    private static final Set<String> SHOWN_AS_SHAPES = Set.of("Block", "InterfaceBlock", "ConstraintBlock", "ValueType");
+    /**
+     * What Cameo draws for a shape inside another (P-DGM-027, P-DGM-033). Its header, compartments and rows are views of an element
+     * too, and only their class says that they are no shapes (CL-DGM-011 B4). The classes are not in Cameo's API, so go by name.
+     */
+    private static final Set<String> VIEWS_OF_SHAPES = Set.of("ActorView", "ClassView", "ComponentView", "DataTypeView",
+            "EnumerationView", "InterfaceView", "PackageView", "PartView", "PortView", "SignalView", "UseCaseView");
+
+    /** A shape, and the one it lies in, or null directly on the diagram. */
+    record Placed(ShapeElement shape, ShapeElement outer) {
+        String id() {
+            return shape.getID();
+        }
+
+        String outerId() {
+            return outer == null ? null : outer.getID();
+        }
+    }
 
     final Model model;
     final DiagramPresentationElement view;
@@ -86,10 +104,13 @@ final class Drawing {
         return found;
     }
 
-    /** Our token, or Cameo's own name for a type that has none (CL-DGM-001 B5). */
     private static String type(DiagramPresentationElement view) {
-        String type = view.getDiagramType().getType();
-        return BDD_IN_CAMEO.equals(type) ? BDD : type;
+        return DiagramTypes.token(view.getDiagramType().getType());
+    }
+
+    /** Our token, or Cameo's own name (CL-DGM-001 B5). */
+    String type() {
+        return type(view);
     }
 
     Map<String, Object> describe() {
@@ -100,48 +121,72 @@ final class Drawing {
 
     Map<String, Object> contents() {
         Map<String, Object> contents = describe();
-        contents.put("shapes", new ArrayList<Object>(shapes().stream().map(Drawing::describe).toList()));
-        contents.put("paths", new ArrayList<Object>(paths().stream().map(this::describe).toList()));
+        List<Placed> placed = placed();
+        contents.put("shapes", new ArrayList<Object>(placed.stream().map(Drawing::describe).toList()));
+        contents.put("paths", new ArrayList<Object>(paths().stream().map(path -> describe(path, placed)).toList()));
         return contents;
     }
 
-    // What is drawn directly on the diagram, by ID.
+    // What is drawn, by ID.
 
-    private <T extends PresentationElement> List<T> drawn(Class<T> kind) {
-        List<T> found = new ArrayList<>();
-        for (PresentationElement one : new ArrayList<>(view.getPresentationElements())) {
-            if (kind.isInstance(one) && !(one instanceof DiagramFrameView) && !(one instanceof TreeView)) {
-                found.add(kind.cast(one));
+    /** Every shape, also those inside others from api_version 7 on. */
+    List<Placed> placed() {
+        List<Placed> found = new ArrayList<>();
+        for (PresentationElement one : everything()) {
+            if (one instanceof ShapeElement shape && !(one instanceof DiagramFrameView) && !(one instanceof TreeView)) {
+                found.add(new Placed(shape, null));
+                if (Api.VERSION >= 7) {
+                    collect(shape, shape, type(), found);
+                }
+            }
+        }
+        found.sort((a, b) -> Model.codePointOrder(a.id(), b.id()));
+        return found;
+    }
+
+    /** Between a shape and the one inside it there can be a compartment (P-DGM-027). */
+    private void collect(PresentationElement in, ShapeElement outer, String diagramType, List<Placed> found) {
+        for (PresentationElement one : new ArrayList<>(in.getPresentationElements())) {
+            ShapeElement next = outer;
+            if (one instanceof ShapeElement shape && VIEWS_OF_SHAPES.contains(shape.getClass().getSimpleName())
+                    && shape.getElement() != null && outer.getElement() != null && DiagramTypes.canShow(diagramType,
+                            model.type(outer.getElement()), model.type(shape.getElement()))) {
+                found.add(new Placed(shape, outer));
+                next = shape;
+            }
+            collect(one, next, diagramType, found);
+        }
+    }
+
+    List<ShapeElement> shapes() {
+        return placed().stream().map(Placed::shape).toList();
+    }
+
+    List<PathElement> paths() {
+        List<PathElement> found = new ArrayList<>();
+        for (PresentationElement one : everything()) {
+            if (one instanceof PathElement path) {
+                found.add(path);
             }
         }
         found.sort((a, b) -> Model.codePointOrder(a.getID(), b.getID()));
         return found;
     }
 
-    List<ShapeElement> shapes() {
-        return drawn(ShapeElement.class);
-    }
-
-    List<PathElement> paths() {
-        return drawn(PathElement.class);
-    }
-
     /** The IDs of the shapes and paths that CL-DGM-004 lists. */
     List<String> ids() {
         List<String> ids = new ArrayList<>();
-        shapes().forEach(shape -> ids.add(shape.getID()));
+        placed().forEach(shape -> ids.add(shape.id()));
         paths().forEach(path -> ids.add(path.getID()));
         return ids;
     }
 
     /** One of those shapes and paths. */
     PresentationElement listed(String id) {
-        for (PresentationElement one : new ArrayList<>(view.getPresentationElements())) {
-            if (id.equals(one.getID()) && ids().contains(id)) {
-                return one;
-            }
-        }
-        throw ApiError.presentationNotFound(id);
+        List<PresentationElement> all = new ArrayList<>(shapes());
+        all.addAll(paths());
+        return all.stream().filter(one -> id.equals(one.getID())).findFirst()
+                .orElseThrow(() -> ApiError.presentationNotFound(id));
     }
 
     /** Also the frame, and what else Cameo adds. */
@@ -166,19 +211,23 @@ final class Drawing {
         return shown.getElement() == null ? null : shown.getElement().getID();
     }
 
-    private static Map<String, Object> describe(ShapeElement shape) {
-        Rectangle at = bounds(shape);
-        return Json.object("id", shape.getID(), "element_id", elementId(shape), "x", at.x, "y", at.y,
-                "width", at.width, "height", at.height);
+    private static Map<String, Object> describe(Placed shape) {
+        Rectangle at = bounds(shape.shape());
+        Map<String, Object> described = Json.object("id", shape.id(), "element_id", elementId(shape.shape()), "x", at.x,
+                "y", at.y, "width", at.width, "height", at.height);
+        if (Api.VERSION >= 7) {
+            described.put("parent_shape_id", shape.outerId());
+        }
+        return described;
     }
 
     /** From the source to the target of the relationship, which is not always the way Cameo draws it (CL-DGM-003 B1). */
-    private Map<String, Object> describe(PathElement path) {
-        boolean fromClient = startsAtClient(path);
+    private Map<String, Object> describe(PathElement path, List<Placed> placed) {
+        boolean fromClient = startsAtClient(path, placed);
         PresentationElement source = fromClient ? path.getClient() : path.getSupplier();
         PresentationElement target = fromClient ? path.getSupplier() : path.getClient();
         Map<String, Object> described = Json.object("id", path.getID(), "relationship_id", elementId(path),
-                "source_shape_id", listedId(source), "target_shape_id", listedId(target));
+                "source_shape_id", listedId(source, placed), "target_shape_id", listedId(target, placed));
         if (Api.VERSION >= 4) {
             List<Object> points = new ArrayList<>();
             for (Point bend : path.getBreakPoints()) {                     // from the supplier to the client
@@ -189,55 +238,76 @@ final class Drawing {
         return described;
     }
 
-    /** Is Cameo's client the source of the relationship? For a Composition it is not, unless someone drew it that way. */
     boolean startsAtClient(PathElement path) {
-        Map<String, Object> relationship =
-                path.getElement() == null ? null : Relations.describe(model, path.getElement());
-        return relationship == null || path.getClient() == null
-                || relationship.get("source_id").equals(elementId(path.getClient()));
+        return startsAtClient(path, placed());
     }
 
-    private String listedId(PresentationElement end) {
-        return end != null && shapes().stream().anyMatch(shape -> shape.getID().equals(end.getID())) ? end.getID() : null;
+    /** Is Cameo's client the source of the relationship? For a Composition it is not, unless someone drew it that way. */
+    private boolean startsAtClient(PathElement path, List<Placed> placed) {
+        Map<String, Object> relationship =
+                path.getElement() == null ? null : Relations.describe(model, path.getElement());
+        if (relationship == null || path.getClient() == null) {
+            return true;
+        }
+        if (!relationship.get("source_id").equals(elementId(path.getClient()))) {
+            return false;
+        }
+        // One port on two parts: the two shapes show the same element, and what they lie on tells them apart.
+        String part = (String) relationship.get("source_part_id");
+        if (part == null) {
+            return true;
+        }
+        String client = path.getClient().getID();
+        return placed.stream().noneMatch(shape -> shape.id().equals(client)) || placed.stream()
+                .anyMatch(shape -> shape.id().equals(client) && isOn(shape, part));
+    }
+
+    private static boolean isOn(Placed shape, String partId) {
+        return shape.outer() != null && partId.equals(elementId(shape.outer()));
+    }
+
+    private static String listedId(PresentationElement end, List<Placed> placed) {
+        return end != null && placed.stream().anyMatch(shape -> shape.id().equals(end.getID())) ? end.getID() : null;
     }
 
     // The writes.
 
     static Map<String, Object> create(Requests.Draw request) {
         Model model = Model.open(request.projectId());
-        if (!TYPES.contains(request.type())) {
-            throw ApiError.unsupportedType(request.type());
+        String type = request.type();
+        if (!DiagramTypes.isKnown(type)) {
+            throw ApiError.unsupportedType(type);
         }
         Element parent = model.find(request.parentId());
         if (parent == null) {
             throw ApiError.parentNotFound(request.parentId());
         }
         model.requireUnprotected(parent);
-        if (model.sysmlStereotype("Block") == null) {              // Cameo would load SysML into the project (B2)
-            throw ApiError.profileMissingForDiagram(request.type());
+        if (DiagramTypes.needsSysml(type) && model.sysmlStereotype("Block") == null) {
+            throw ApiError.profileMissingForDiagram(type);         // Cameo would load SysML into the project, for good
         }
         String parentType = model.type(parent);
-        if (!(parent instanceof Namespace namespace)) {
-            throw ApiError.invalidParent(request.type(), parentType);
+        if (!(parent instanceof Namespace namespace) || !DiagramTypes.canOwn(type, parentType)) {
+            throw ApiError.invalidParent(type, parentType);        // Cameo would make up an owner (CL-DGM-010 B2)
         }
         if (!parent.isEditable()) {
             throw ApiError.readOnly(request.parentId());
         }
+        Map<String, String> owners = Api.VERSION >= 7 ? Tidying.owners(model) : null;
         Writes.openSession(model, "MCP create diagram");
         boolean closed = false;
         String id = null;
+        Diagram made;
         try {
-            Diagram made;
             try {
-                made = ModelElementsManager.getInstance().createDiagram(BDD_IN_CAMEO, namespace);
+                made = ModelElementsManager.getInstance().createDiagram(DiagramTypes.inCameo(type), namespace);
             } catch (IllegalArgumentException e) {
-                throw ApiError.invalidParent(request.type(), parentType);
+                throw ApiError.invalidParent(type, parentType);
             }
             id = made.getID();
             made.setName(request.name());
             SessionManager.getInstance().closeSession(model.project);
             closed = true;
-            return new Drawing(model, model.project.getDiagram(made)).describe();
         } catch (ReadOnlyElementException e) {
             throw ApiError.readOnly(request.parentId());
         } finally {
@@ -246,18 +316,24 @@ final class Drawing {
                 Writes.takeBack(model, () -> added != null && model.project.getElementByID(added) != null);
             }
         }
+        if (owners != null) {                                      // the diagram, where it was asked for, and nothing else (B3)
+            owners.put(id, request.parentId());
+            requireOwners(model, owners);
+        }
+        return new Drawing(model, model.project.getDiagram(made)).describe();
     }
 
-    private void requireBdd() {
-        if (!type(view).equals(BDD)) {
-            throw ApiError.unsupportedType(type(view));
+    /** After a session that must not have changed the model in any other way. If it did, it is undone (CL-DGM-011 B7). */
+    private static void requireOwners(Model model, Map<String, String> owners) {
+        if (!Tidying.owners(model).equals(owners)) {
+            model.project.getCommandHistory().undo();
+            throw new IllegalStateException("Cameo changed the model while drawing");
         }
     }
 
-    private static void requireAbsent(Element element, List<? extends PresentationElement> drawn) {
-        PresentationElement there = of(element, drawn);
-        if (there != null) {
-            throw ApiError.alreadyOnDiagram(element.getID(), there.getID());
+    private void requireKnownType() {
+        if (!DiagramTypes.isKnown(type())) {
+            throw ApiError.unsupportedType(type());
         }
     }
 
@@ -267,49 +343,121 @@ final class Drawing {
         }
     }
 
+    // Shapes inside shapes (CL-DGM-011).
+
+    /** The outer shape that a request names; null for the diagram itself. */
+    ShapeElement outer(String parentShapeId) {
+        if (parentShapeId == null) {
+            return null;
+        }
+        if (listed(parentShapeId) instanceof ShapeElement shape) {
+            return shape;
+        }
+        throw ApiError.invalidShapeParent(parentShapeId, "type");          // a path (B8)
+    }
+
+    /** B2: a drawing may only say what the model says. */
+    void requirePlace(Element element, ShapeElement outer, Point at) {
+        String outerId = outer == null ? null : outer.getID();
+        Element holder = outer == null ? null : outer.getElement();
+        String type = element == null ? null : model.type(element);
+        String holderType = holder == null ? null : model.type(holder);
+        if (type == null || outer != null && holder == null || !DiagramTypes.canShow(type(), holderType, type)) {
+            throw ApiError.invalidShapeParent(outerId, "type");
+        }
+        boolean fits;
+        if (DiagramTypes.FEATURES.contains(type)) {
+            Element classifier = outer == null ? view.getDiagram().getOwner()
+                    : holder instanceof Property part ? part.getType() : holder;
+            fits = outer == null && !DiagramTypes.showsInside(type()) || Relations.hasFeature(classifier, element);
+        } else {
+            fits = outer == null || holder.equals(element.getOwner());
+        }
+        if (!fits) {
+            throw ApiError.invalidShapeParent(outerId, "not_inside");
+        }
+        if (outer != null && !isPort(element) && !bounds(outer).contains(at)) {
+            throw ApiError.invalidShapeParent(outerId, "outside");
+        }
+    }
+
+    /** Cameo puts a port on the border of its owner, wherever it was asked for (B2). */
+    static boolean isPort(Element element) {
+        return element instanceof Port;
+    }
+
+    /** B3: a part or a port once in each place, everything else once on the diagram. {@code moving} may be null. */
+    void requireAbsent(Element element, ShapeElement outer, ShapeElement moving) {
+        String outerId = outer == null ? null : outer.getID();
+        boolean perPlace = Api.VERSION >= 7 && DiagramTypes.FEATURES.contains(model.type(element));
+        for (Placed one : placed()) {
+            if (element.equals(one.shape().getElement()) && (!perPlace || Objects.equals(one.outerId(), outerId))
+                    && (moving == null || !one.id().equals(moving.getID()))) {
+                throw ApiError.alreadyOnDiagram(element.getID(), one.id());
+            }
+        }
+    }
+
+    private Placed find(String id) {
+        return placed().stream().filter(one -> one.id().equals(id)).findFirst().orElse(null);
+    }
+
     static Map<String, Object> addShape(String diagramId, Requests.Shape request) {
         Model model = Model.open(request.projectId());
         Drawing drawing = open(model, diagramId);
         Element element = Writes.found(model, request.elementId());
-        drawing.requireBdd();
-        if (!SHOWN_AS_SHAPES.contains(model.type(element))) {
-            throw ApiError.notAllowedOnDiagram(model.type(element), BDD);
+        drawing.requireKnownType();
+        if (!DiagramTypes.canShow(drawing.type(), model.type(element))) {
+            throw ApiError.notAllowedOnDiagram(model.type(element), drawing.type());
         }
-        requireAbsent(element, drawing.shapes());
+        Point at = new Point(request.x(), request.y());
+        ShapeElement outer = drawing.outer(request.parentShapeId());
+        drawing.requirePlace(element, outer, at);
+        drawing.requireAbsent(element, outer, null);
         drawing.requireEditable();
 
+        Map<String, String> owners = Api.VERSION >= 7 ? Tidying.owners(model) : null;
         PresentationElementsManager manager = PresentationElementsManager.getInstance();
         Writes.openSession(model, "MCP add shape");
         boolean closed = false;
+        String id = null;
+        Rectangle placed;
         try {
             // False: no lines come along (CL-DGM-003 B4).
             ShapeElement made =
-                    manager.createShapeElement(element, drawing.view, false, new Point(request.x(), request.y()));
+                    manager.createShapeElement(element, outer == null ? drawing.view : outer, false, at);
             if (made == null) {
                 throw new IllegalStateException("Cameo made no shape");
             }
+            id = made.getID();
             if (request.width() != null) {
                 manager.reshapeShapeElement(made,
                         new Rectangle(request.x(), request.y(), request.width(), request.height()));
             }
+            placed = bounds(made);
             SessionManager.getInstance().closeSession(model.project);
             closed = true;
         } catch (ReadOnlyElementException e) {
             throw ApiError.readOnly(diagramId);
         } finally {
             if (!closed) {                                          // only additions, so a cancel is exact
-                Writes.takeBack(model, () -> of(element, drawing.shapes()) != null);
+                String added = id;
+                Writes.takeBack(model, () -> added != null && drawing.find(added) != null);
             }
+        }
+        if (owners != null) {
+            requireOwners(model, owners);
         }
         boolean finished = false;
         try {
-            ShapeElement shape = of(element, drawing.shapes());
-            if (shape == null) {
-                throw new IllegalStateException("the new shape is not on the diagram");
+            Placed shape = drawing.find(id);
+            if (shape == null || !Objects.equals(shape.outerId(), request.parentShapeId())) {
+                throw new IllegalStateException("the new shape is not where it was asked for");
             }
-            Rectangle at = bounds(shape);
-            if (at.x != request.x() || at.y != request.y()) {       // the frame pushed it aside (CL-DGM-002 B2)
-                drawing.move(shape, new Rectangle(request.x(), request.y(), at.width, at.height));
+            Point wanted = isPort(element) ? placed.getLocation() : at;
+            Rectangle now = bounds(shape.shape());
+            if (!now.getLocation().equals(wanted)) {                // the frame pushed it aside (CL-DGM-002 B2)
+                drawing.move(shape.shape(), new Rectangle(wanted, now.getSize()));
             }
             Map<String, Object> reply = describe(shape);
             finished = true;
@@ -340,18 +488,28 @@ final class Drawing {
         Model model = Model.open(request.projectId());
         Drawing drawing = open(model, diagramId);
         Element element = Writes.found(model, request.relationshipId());
-        drawing.requireBdd();
+        drawing.requireKnownType();
         Map<String, Object> relationship = Relations.describe(model, element);
         if (relationship == null) {
-            throw ApiError.notAllowedOnDiagram(model.type(element), BDD);
+            throw ApiError.notAllowedOnDiagram(model.type(element), drawing.type());
         }
-        requireAbsent(element, drawing.paths());
-        ShapeElement source = drawing.end((String) relationship.get("source_id"));
-        ShapeElement target = drawing.end((String) relationship.get("target_id"));
+        PathElement there = of(element, drawing.paths());
+        if (there != null) {
+            throw ApiError.alreadyOnDiagram(element.getID(), there.getID());
+        }
+        List<Placed> placed = drawing.placed();
+        ShapeElement source = end(relationship, "source", request.sourceShapeId(), placed);
+        ShapeElement target = end(relationship, "target", request.targetShapeId(), placed);
         drawing.requireEditable();
 
-        Element client = ModelHelper.getClientElement(element);
-        boolean fromSource = client != null && client.equals(source.getElement());
+        boolean fromSource;
+        if (element instanceof Connector || element instanceof InformationFlow) {      // P-REL-013, P-REL-014
+            fromSource = true;
+        } else {
+            Element client = ModelHelper.getClientElement(element);
+            fromSource = client != null && client.equals(source.getElement());
+        }
+        Map<String, String> owners = Api.VERSION >= 7 ? Tidying.owners(model) : null;
         Writes.openSession(model, "MCP add path");
         boolean closed = false;
         try {
@@ -369,16 +527,39 @@ final class Drawing {
                 Writes.takeBack(model, () -> of(element, drawing.paths()) != null);
             }
         }
-        PathElement path = of(element, drawing.paths());
-        if (path == null) {
-            model.project.getCommandHistory().undo();
-            throw new IllegalStateException("the new path is not on the diagram");
+        if (owners != null) {
+            requireOwners(model, owners);
         }
-        return drawing.describe(path);
+        PathElement path = of(element, drawing.paths());
+        Map<String, Object> reply = path == null ? null : drawing.describe(path, drawing.placed());
+        if (reply == null || !source.getID().equals(reply.get("source_shape_id"))
+                || !target.getID().equals(reply.get("target_shape_id"))) {
+            model.project.getCommandHistory().undo();
+            throw new IllegalStateException("the new path is not on the diagram, or does not join these two shapes");
+        }
+        return reply;
     }
 
-    private ShapeElement end(String elementId) {
-        return shapes().stream().filter(shape -> elementId.equals(elementId(shape))).findFirst()
-                .orElseThrow(() -> ApiError.endpointNotOnDiagram(elementId));
+    /** B6: the shape that a path joins at one end. A guess is never made, except before api_version 7: the first by ID. */
+    private static ShapeElement end(Map<String, Object> relationship, String end, String given, List<Placed> placed) {
+        String elementId = (String) relationship.get(end + "_id");
+        String partId = (String) relationship.get(end + "_part_id");
+        String field = end + "_shape_id";
+        if (given != null && placed.stream().noneMatch(shape -> shape.id().equals(given))) {
+            throw ApiError.presentationNotFound(given);
+        }
+        List<Placed> fitting = placed.stream().filter(shape -> elementId.equals(elementId(shape.shape()))
+                && (partId == null || isOn(shape, partId))).toList();
+        if (fitting.isEmpty()) {
+            throw ApiError.endpointNotOnDiagram(elementId);
+        }
+        if (given != null) {
+            return fitting.stream().filter(shape -> shape.id().equals(given)).findFirst()
+                    .orElseThrow(() -> ApiError.invalidValue(field, "wrong_element")).shape();
+        }
+        if (fitting.size() > 1 && Api.VERSION >= 7) {
+            throw ApiError.ambiguousShape(field, fitting.stream().map(Placed::id).toList());
+        }
+        return fitting.get(0).shape();
     }
 }

@@ -43,6 +43,17 @@ public class PresentationElementsManager {
         World.reshape(element, newBounds);
     }
 
+    /** Also changes the owner of the element in the model (P-DGM-028). */
+    public void movePresentationElement(PresentationElement child, PresentationElement newParent, Point location) throws ReadOnlyElementException {
+        World.moveShape(child, newParent, location, true);
+    }
+
+    /** Gives a shape another outer shape. Only with false the element keeps its owner in the model (P-DGM-028). */
+    public void movePresentationElement(PresentationElement child, PresentationElement newParent, Point location, boolean canChangeElementOwner)
+            throws ReadOnlyElementException {
+        World.moveShape(child, newParent, location, canChangeElementOwner);
+    }
+
     /**
      * Takes the whole line, from the supplier to the client, and drops its first and last point (P-DGM-007, P-DGM-012).
      * Bends that make no difference are merged (P-DGM-023).

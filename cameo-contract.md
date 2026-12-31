@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. No Phase 1 statement rests on REF or OBSERVED any more; what keeps Phase 1 from READY is what is still ASSUMED (in A-006) and the runs on a live Cameo, which need a plugin. A plugin for Phase 1 was built blind on 2026-12-28 (section 11). It passed 18 of 20 tests at once, and has not run in a live Cameo yet. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 78 later probes, 77 have run live, on 2026-12-27, 2026-12-28 and 2026-12-30; only P-PRJ-002, which saves a project, has not. P-ENV-002 must run once more, because the fake Cameo has three new methods; the other 76 are reviewed. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Release 0.2 (search and relationships, 5.8) and release 0.3 (structure diagrams, 5.9) have their clauses and tests, a fake plugin that passes them, and probes that have run; for 0.3 the plugin's own tests are still to be written. A Java plugin for 0.1 and 0.2 can be tested without Cameo, in the fake Cameo (section 13), whose class and method signatures were compared with the real ones.
+**Where things stand (v0.5).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. No Phase 1 statement rests on REF or OBSERVED any more; what keeps Phase 1 from READY is what is still ASSUMED (in A-006) and the runs on a live Cameo, which need a plugin. A plugin for Phase 1 was built blind on 2026-12-28 (section 11). It passed 18 of 20 tests at once, and has not run in a live Cameo yet. The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 79 later probes, 77 have run live, on 2026-12-27, 2026-12-28 and 2026-12-30; P-PRJ-002, which saves a project, and P-DGM-034 have not. P-ENV-002 must run once more, because the fake Cameo has new types and methods; the other 76 are reviewed. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Release 0.2 (search and relationships, 5.8) and release 0.3 (structure diagrams, 5.9) have their clauses and tests, a fake plugin that passes them, and probes, of which one for 0.3 has yet to run. A Java plugin for 0.1, 0.2 and 0.3 can be tested without Cameo, in the fake Cameo (section 13), whose class and method signatures were compared with the real ones.
 
 ## 2. How to read this contract
 
@@ -196,17 +196,17 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 | CL-SPC-004 | Details as text | 0.2 | Generic read | DRAFT (tests written, 5.8) |
 | CL-STR-003 | Which profiles and stereotypes there are | 0.2 | Self-describing read | DRAFT (tests written, 5.8) |
 | CL-STR-004 | Checking without writing | 0.2 | Dry run | DRAFT (tests written, 5.8) |
-| CL-DGM-010 | Structure diagram types | 0.3 | As CL-DGM-001, with fixed owners | DRAFT (tests written but for layer J, 5.9) |
-| CL-DGM-011 | Shapes inside shapes | 0.3 | Drawing held to the model | DRAFT (tests written but for layer J, 5.9) |
-| CL-DGM-012 | Move a shape into another one | 0.3 | Write that spares the model | DRAFT (tests written but for layer J, 5.9) |
-| CL-REL-008 | Connector | 0.3 | As CL-REL-005, with a context | DRAFT (tests written but for layer J, 5.9) |
-| CL-REL-009 | InformationFlow and ItemFlow | 0.3 | As CL-REL-005, with a list | DRAFT (tests written but for layer J, 5.9) |
+| CL-DGM-010 | Structure diagram types | 0.3 | As CL-DGM-001, with fixed owners | DRAFT (tests written, 5.9) |
+| CL-DGM-011 | Shapes inside shapes | 0.3 | Drawing held to the model | DRAFT (tests written, 5.9) |
+| CL-DGM-012 | Move a shape into another one | 0.3 | Write that spares the model | DRAFT (tests written, 5.9) |
+| CL-REL-008 | Connector | 0.3 | As CL-REL-005, with a context | DRAFT (tests written, 5.9) |
+| CL-REL-009 | InformationFlow and ItemFlow | 0.3 | As CL-REL-005, with a list | DRAFT (tests written, 5.9) |
 
 Calibration note for CL-VER-001: the reference describes this check only as testing requirement IDs, non-blank text and basic measurability. A contract for a heuristic tool must contain the rule table itself (each rule, its input, its threshold and its finding code). Otherwise the implementer invents the heuristic. Section 5.7.5 has these tables.
 
 ### 5.1 Delivery phases
 
-The bridge is built in releases, 0.1 to 1.0 (D-062). Release 0.1 is built in phases 1, 2, 3, 4a and 5 (D-009, D-031); this contract specifies it, release 0.2 (5.8) and, but for the plugin's own tests, release 0.3 (5.9). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
+The bridge is built in releases, 0.1 to 1.0 (D-062). Release 0.1 is built in phases 1, 2, 3, 4a and 5 (D-009, D-031); this contract specifies it, release 0.2 (5.8) and release 0.3 (5.9). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
 
 **Phase 1, Basics.** A client can check health and compatibility, find the root, create an element, read it back, and delete it safely. Exit criteria:
 
@@ -1729,7 +1729,7 @@ These clauses let a client draw what is inside a block, and draw the kinds of re
 | POST | /api/v1/diagrams/{id}/shapes/reparent | CL-DGM-012 |
 | POST | /api/v1/relationships (three more types, five more fields) | CL-REL-008, CL-REL-009 |
 
-**The plugin's tests come next.** The probes in 5.9.7 have run (2026-12-30), so nothing here is ASSUMED any more. The layer-J tests of these clauses, and what the fake Cameo needs for them, are still to be written. A plugin for version 7 is not ready to be built before that.
+**What it rests on.** The probes in 5.9.7 have run (2026-12-30), except P-DGM-034. Until that one has, one thing is ASSUMED: that a shape can be moved out of a package's shape onto the diagram (CL-DGM-012 B2). The layer-J tests run in the fake Cameo, so a plugin for version 7 can be built.
 
 #### 5.9.1 CL-DGM-010 Structure diagram types
 
@@ -1764,6 +1764,10 @@ These clauses let a client draw what is inside a block, and draw the kinds of re
 | T-DGM-010-03 | P | Without SysML the four SysML diagrams are refused, and SysML is still not there | B1 |
 | T-DGM-010-04 | P | What six diagrams show, and what they refuse | B4 |
 | T-DGM-010-05 | P | Satisfy and DeriveReqt drawn on a requirement diagram | B5, CL-DGM-003 |
+| T-DGM-010-06 | J | One session, one undo step, not in front; a failure at any step, and a model that changed otherwise, leave nothing | B3, G-006 |
+| T-DGM-010-07 | J | A wrong, protected or read-only owner is refused before any session | B2, B5 |
+| T-DGM-010-08 | J | A Node, an Artifact and the like that a person made are shown, each on its diagram only | B4 |
+| T-DGM-010-09 | J | Without SysML the profile is what is missing, whatever the owner, and no session is opened | B1 |
 
 #### 5.9.2 CL-DGM-011 Shapes inside shapes
 
@@ -1810,6 +1814,12 @@ These clauses let a client draw what is inside a block, and draw the kinds of re
 | T-DGM-011-07 | P | What is inside is removed along, also when the element is deleted | B5 |
 | T-DGM-011-08 | P | A path between shapes that are there twice | B6 |
 | T-DGM-011-09 | P | Four invalid bodies | T2 |
+| T-DGM-011-10 | J | Shapes that a person drew, also in places the model does not have; no headers and no rows. A line between two shapes of one port, drawn backwards | B4, B6 |
+| T-DGM-011-11 | J | A new shape lies where it was asked for, in one session. A port on the border is where it belongs | B1, B2 |
+| T-DGM-011-12 | J | A failure at any step, nothing drawn, or a model that changed: nothing is left | B7, G-006 |
+| T-DGM-011-13 | J | A move of an outer shape, and of it and an inner one in either order: one undo step, exactly undone, nothing left of a failure | B5, G-006 |
+| T-DGM-011-14 | J | What a removal and a delete take off the diagram, and that an undo and a failed close bring it back | B5 |
+| T-DGM-011-15 | J | A layout counts inner shapes and leaves each in its outer one | B5, CL-DGM-009 |
 
 #### 5.9.3 CL-DGM-012 Move a shape into another one
 
@@ -1819,8 +1829,11 @@ These clauses let a client draw what is inside a block, and draw the kinds of re
 - **B2 The same rules.** (DECISION) CL-DGM-011 B2, B3 and B5 apply as to a new shape. A shape inside itself, at any depth, returns INVALID\_SHAPE\_PARENT with `reason` `cycle`, checked before the other reasons; Cameo itself accepts that without a word (LIVE, P-DGM-028, 2026-12-30, Cameo 2024x Refresh 3 HF3). The shape keeps its size.
 - **B3 Errors.** (DECISION) After DIAGRAM\_NOT\_FOUND: PRESENTATION\_NOT\_FOUND for `shape_id`; NOT\_APPLICABLE with `details` `{"type": "path", "name": "parent_shape_id"}` for a path; PRESENTATION\_NOT\_FOUND for `parent_shape_id`; then B2.
 - **B4 Not guarded.** (DECISION) As for a move (CL-DGM-006): nothing is lost, and it is one undo step.
+- **B5 Checked.** (DECISION) After closing the session the plugin checks that each shape lies in the outer shape it should. If not, it undoes the write and returns INTERNAL\_ERROR. (LIVE, P-DGM-028, 2026-12-30, Cameo 2024x Refresh 3 HF3) Asked to move a part out onto the diagram, where it is no feature of the owner, Cameo leaves it inside without a word. Whether it moves a block out of a package's shape is still to be seen (ASSUMED, P-DGM-034).
 
 Tests (P): T-DGM-012-01 (into a package and out again; the block's owner stays), -02 (from one part to another, with a port on it), -03 (what is refused, and that nothing changes), -04 (eight invalid bodies), -05 (no project).
+
+Tests (J): T-DGM-012-06 (the element's owner, one undo step, and the same again), -07 (what is on the shape goes along; a failure, a shape that Cameo leaves where it was, or a changed model leaves nothing).
 
 #### 5.9.4 CL-REL-008 Connector
 
@@ -1842,6 +1855,8 @@ In a reply the two part fields are null for every other type, and for an end tha
 
 Tests (P): T-REL-008-01 (two parts), -02 (one port on two parts, found from a part, and drawn to the right shapes), -03 (what is refused), -04 (fourteen invalid bodies, those of CL-REL-009 included), -05 (goes with a port and with a part).
 
+Tests (J): T-REL-008-06 (owner, ends and parts in the model, one undo step, nothing left of a failure), -07 (only the context must be editable), -08 (connectors that a person drew: three ends, an end without a role, a deeper end), -09 (a preview lists exactly what goes, for a port and for a part).
+
 #### 5.9.5 CL-REL-009 InformationFlow and ItemFlow
 
 **T2 Interface.** CL-REL-001 with `type` "InformationFlow" or "ItemFlow", and:
@@ -1859,8 +1874,11 @@ Tests (P): T-REL-008-01 (two parts), -02 (one port on two parts, found from a pa
 - **B6 Validation.** (DECISION) `conveyed_ids`: `missing`; `wrong_type` when it is no list; `out_of_range` for its length; then per item, as `conveyed_ids[i]`, `wrong_type` and `blank`, and after all of these `duplicate`. IDs that do not fit return INVALID\_VALUE as in CL-REL-008 B3, with `conveyed_ids[i]` as `name`.
 - **B7 Deleting.** (DECISION, D-110; LIVE, P-REL-014, 2026-12-30, Cameo 2024x Refresh 3 HF3) A flow goes with its source or target. It stays when only its connector goes, and when something it conveys goes, so a preview does not list it then. Afterwards `connector_id` is null, and `conveyed_ids` lacks what went and can be empty, although a request may not leave it so (B2).
 - **B8 No item property.** (DECISION, D-109) An ItemFlow's `itemProperty` can be neither set nor read. (LIVE, P-REL-015, 2026-12-30, Cameo 2024x Refresh 3 HF3) Cameo stores one Property there, and also accepts an element of another kind, such as a Class. A later release that offers it must check itself that the ID names a Property of the context whose type is one of the conveyed ones.
+- **B9 What a person made.** (DECISION) A flow with more than one source or target is not listed. Of several realizing connectors, `connector_id` is the first by ID. Only SysML's own ItemFlow stereotype makes a flow an ItemFlow.
 
 Tests (P): T-REL-009-01 (both types over a connector, against its direction), -02 (what is refused), -03 (without SysML), -04 (each drawn as a line of its own), -05 (stays when its connector or what it conveys goes).
+
+Tests (J): T-REL-009-06 (owner, ends, conveyed, connector and stereotype in the model, one undo step), -07 (flows that a person made), -08 (a preview and a delete of the connector, of what is conveyed, and of the source).
 
 #### 5.9.6 The MCP server at version 7
 
@@ -1879,7 +1897,8 @@ Tests (C): T-MCP-002-21 (the new arguments, with a plugin of version 7 and of ve
 
 #### 5.9.7 Still open in release 0.3
 
-- The probes have run (2026-12-30): P-DGM-026 (the new diagram types), -027 (shapes inside shapes), -028 and -029 (moving, removing and reparenting them), -031 (nodes, artifacts and instances), -033 (every pair of diagram and element), P-REL-013 (connectors), P-REL-014 (flows) and P-REL-015 (deeper connector ends, item properties). The fake Cameo, the layer-J tests and the plugin for version 7 come next.
+- The probes have run (2026-12-30): P-DGM-026 (the new diagram types), -027 (shapes inside shapes), -028 and -029 (moving, removing and reparenting them), -031 (nodes, artifacts and instances), -033 (every pair of diagram and element), P-REL-013 (connectors), P-REL-014 (flows) and P-REL-015 (deeper connector ends, item properties).
+- P-DGM-034 has yet to run: moving a shape out of a package's shape, and what a layout does with inner shapes. Until then the fake Cameo's answer to both is a guess. A plugin for version 7 has run only in the fake Cameo.
 - Left out on purpose, with what a later release must do: connector ends deeper than one part (CL-REL-008 B6) and an ItemFlow's `itemProperty` (CL-REL-009 B8). Creating Nodes, Artifacts and InstanceSpecifications is left out too; (LIVE, P-DGM-031, 2026-12-30, Cameo 2024x Refresh 3 HF3) Cameo creates and draws them without surprises, except on an object diagram (CL-DGM-010 B4).
 
 ## 6. Worked clause: CL-HSK-001 Status
@@ -2141,6 +2160,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-DGM-031 | Creating and drawing Nodes, Artifacts, Components and InstanceSpecifications | CL-DGM-010 | 0.3 | Reviewed (2026-12-30) |
 | P-DGM-032 | Whether `Layouting.layout` and the manager's `getPropertyManager` do the same as the methods Cameo is going to remove | CL-DGM-009, CL-DSP-001 | Follow-up | Reviewed (2026-12-30): they do |
 | P-DGM-033 | Every pair of diagram and element that 5.9.1 and 5.9.2 allow, drawn once | CL-DGM-010, CL-DGM-011 | 0.3 | Reviewed (2026-12-30) |
+| P-DGM-034 | Moving a block out of a package's shape onto the diagram; a port on a part that changes its outer shape; what a layout does with inner shapes | CL-DGM-009, CL-DGM-011, CL-DGM-012 | 0.3 | Awaits a live run |
 | P-REL-015 | A connector to a part of a part, with and without `NestedConnectorEnd`; an ItemFlow's `itemProperty` | CL-REL-008, CL-REL-009 | 0.3 | Reviewed (2026-12-30) |
 | P-ELM-022 | How to tell the documentation's Comment from an ordinary one; recognizing the other elements B13 hides | CL-ELM-002, CL-SPC-001 | Follow-up | Reviewed (2026-12-28) |
 | P-VAL-005 | Whether Cameo runs script text in a validation rule, in a plain Constraint, or on creation; which stereotypes have tags for code | G-019, CL-VAL-002, CL-STR-001 | Follow-up | Reviewed (2026-12-28): it does, in a rule when its suite runs; not on creation, nor in a plain Constraint |
@@ -2186,9 +2206,9 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | See everything about an element | CL-SPC-004 | T-SPC-004-01 to -03 | P-SPC-003; F-SPC-004-a |
 | Know which stereotypes can be applied, and try it first | CL-STR-003, CL-STR-004 | T-STR-003-01 to T-STR-004-03 | P-STR-006; F-STR-003-a to F-STR-004-b |
 | Release 0.2 works end to end | 5.8 exit scenario | T-PH6-001, T-SPC-003-02 | All probes of 0.2 |
-| Draw more kinds of structure diagram | CL-DGM-010 | T-DGM-010-01 to -05 | P-DGM-017 to -019, -026; F-DGM-010-a, -b |
-| Draw what is inside a block | CL-DGM-011, CL-DGM-012 | T-DGM-011-01 to T-DGM-012-05, T-VER-005-03 | P-DGM-027 to -029, -033; F-DGM-011-a to F-DGM-012-a |
-| Join parts, and say what flows between them | CL-REL-008, CL-REL-009 | T-REL-008-01 to T-REL-009-05 | P-REL-013 to -015; F-REL-008-a to F-REL-009-a |
+| Draw more kinds of structure diagram | CL-DGM-010 | T-DGM-010-01 to -09 | P-DGM-017 to -019, -026; F-DGM-010-a, -b |
+| Draw what is inside a block | CL-DGM-011, CL-DGM-012 | T-DGM-011-01 to T-DGM-012-07, T-VER-005-03 | P-DGM-027 to -029, -033, -034; F-DGM-011-a to F-DGM-012-a |
+| Join parts, and say what flows between them | CL-REL-008, CL-REL-009 | T-REL-008-01 to T-REL-009-08 | P-REL-013 to -015; F-REL-008-a to F-REL-009-a |
 | Release 0.3 works end to end | 5.9 exit scenario | T-PH7-001, T-MCP-002-22 | All probes of 0.3 |
 
 ## 10. Decisions log
@@ -2408,12 +2428,11 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 | Fault injection | Implementer | 180 deliberate defects in the fake, each breaking one rule | All 180 caught by the intended test |
 | Server conformance suite | Implementer | 76 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on and three from version 7 on: CL-MCP-001 (12), CL-MCP-002 (22), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 7; at versions 1 to 6 only the later tests are skipped |
 | Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for all phases of 0.1 and for 0.2 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines, saving, pictures, lines, layout, display settings, what the user has selected, traces, flows and validation. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 147 types and 305 methods. The 302 methods it had on 2026-12-30 all exist in the real Cameo (P-ENV-002, Cameo 2024x Refresh 3 HF3); of the three added after that only the signatures were read off |
-| Plugin conformance suite | Implementer | 117 layer-J test methods, none yet for release 0.3 (5.9). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (3), CL-STR-002 (1), CL-STM-001 (5), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (32): CL-GLB-001 (1), G-019 (1), G-023 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (6), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
-| Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 180 deliberate mistakes, each caught by the intended test |
+| Plugin conformance suite | Implementer | 136 layer-J test methods. For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 19): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (2), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (3), CL-STR-002 (1), CL-STM-001 (5), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (32): CL-GLB-001 (1), G-019 (1), G-023 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (6), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
+| Test plugin | Authors | A plugin for all phases of 0.1, for 0.2 and for 0.3, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 214 deliberate mistakes, each caught by the intended test |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 57 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 96 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 56 follow-up probes at the end of section 8 | 94 probes reviewed against live evidence, ten of them in part, most of those completed by a later probe; P-PRJ-002 awaits a live run, and P-ENV-002 another one; 97 harness tests pass |
+| Probe harness | Authors | 97 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 57 follow-up probes at the end of section 8 | 94 probes reviewed against live evidence, ten of them in part, most of those completed by a later probe; P-PRJ-002 and P-DGM-034 await a live run, and P-ENV-002 another one; 97 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the clauses still marked Outline.
-
 

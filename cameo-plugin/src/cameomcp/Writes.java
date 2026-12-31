@@ -7,6 +7,7 @@ import com.nomagic.magicdraw.openapi.uml.SessionManager;
 import com.nomagic.uml2.ext.jmi.helpers.StereotypesHelper;
 import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
 import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
+import com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdinformationflows.InformationFlow;
 import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Abstraction;
 import com.nomagic.uml2.ext.magicdraw.classes.mddependencies.Dependency;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
@@ -16,6 +17,8 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Generalization;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
+import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement;
+import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.Connector;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import com.nomagic.uml2.ext.magicdraw.mdusecases.Extend;
 import com.nomagic.uml2.ext.magicdraw.mdusecases.Include;
@@ -138,19 +141,30 @@ final class Writes {
         Element source = found(model, request.sourceId());
         Element target = found(model, request.targetId());
         model.requireUnprotected(source);
-        Stereotype kind = Relations.TRACES.contains(type) ? model.sysmlStereotype(type) : null;
-        if (kind == null && Relations.TRACES.contains(type)) {
+        boolean stereotyped = Relations.TRACES.contains(type) || type.equals(Relations.ITEM_FLOW);
+        Stereotype kind = stereotyped ? model.sysmlStereotype(type) : null;
+        if (kind == null && stereotyped) {
             throw ApiError.profileMissing(type);
         }
-        Relations.requireEnds(model, type, source, target);
-        if (!source.isEditable()) {                       // the target need not be (CL-REL-001 B9)
-            throw ApiError.readOnly(request.sourceId());
+        boolean connector = type.equals(Relations.CONNECTOR);
+        boolean information = Relations.INFORMATION.contains(type);
+        Relations.Refers refers = Relations.refers(model, request.joined());
+        if (connector) {
+            Relations.requireJoinable(model, source, target, refers);
+        } else if (information) {
+            Relations.requireFlow(model, type, source, target, refers.over());
+        } else {
+            Relations.requireEnds(model, type, source, target);
+        }
+        Element changed = connector ? refers.context() : source;
+        if (!changed.isEditable()) {                      // the target need not be (CL-REL-001 B9)
+            throw ApiError.readOnly(changed.getID());
         }
         if (type.equals(Relations.TRANSITION) && !source.getOwner().isEditable()) {
             throw ApiError.readOnly(source.getOwner().getID());
         }
         boolean lyingElsewhere = kind != null || Relations.FLOWS.contains(type) || Relations.ASSOCIATIONS.contains(type)
-                || type.equals(Relations.DEPENDENCY);
+                || type.equals(Relations.DEPENDENCY) || information;
         if (lyingElsewhere && !Relations.home(type, source).isEditable()) {
             throw ApiError.readOnly(Relations.home(type, source).getID());
         }
@@ -169,6 +183,16 @@ final class Writes {
                 made = transition;
                 id = made.getID();
                 Relations.addTransition(transition, (Vertex) source, (Vertex) target);
+            } else if (connector) {
+                Connector joint = model.project.getElementsFactory().createConnectorInstance();
+                made = joint;
+                id = made.getID();
+                Relations.addConnector(joint, refers, (ConnectableElement) source, (ConnectableElement) target);
+            } else if (information) {
+                InformationFlow flow = model.project.getElementsFactory().createInformationFlowInstance();
+                made = flow;
+                id = made.getID();
+                Relations.addInformation(flow, kind, refers, (NamedElement) source, (NamedElement) target);
             } else if (kind != null) {
                 Abstraction trace = model.project.getElementsFactory().createAbstractionInstance();
                 made = trace;
@@ -217,7 +241,7 @@ final class Writes {
             closed = true;
             return Relations.describe(model, made);
         } catch (ReadOnlyElementException e) {
-            throw ApiError.readOnly(request.sourceId());
+            throw ApiError.readOnly(changed.getID());
         } finally {
             // Only additions, so cancelling restores the model exactly (G-006).
             if (!closed) {

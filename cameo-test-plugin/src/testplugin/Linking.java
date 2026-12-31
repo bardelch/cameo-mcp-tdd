@@ -224,6 +224,9 @@ final class Linking {
         if (TestPlugin.API >= 6) {
             all.addAll(TYPES);
         }
+        if (Structure.ON) {
+            all.addAll(Structure.LINES);
+        }
         return all;
     }
 }

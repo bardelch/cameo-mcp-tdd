@@ -23,6 +23,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PrimitiveType;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.VisibilityKind;
+import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectorEnd;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Extension;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.ExtensionEnd;
 import com.nomagic.uml2.ext.magicdraw.mdprofiles.Profile;
@@ -61,7 +62,7 @@ public final class World {
     private static Project project;
     private static Project otherProject;
     private static FakeElement root;
-    static final String[] DIRECTED = {"Generalization", "Abstraction", "Dependency", "PackageImport", "ProfileApplication", "Include", "Extend"};
+    static final String[] DIRECTED = {"Generalization", "Abstraction", "Dependency", "PackageImport", "ProfileApplication", "Include", "Extend", "InformationFlow"};
     static final String[] EDGES = {"ControlFlow", "ObjectFlow", "Transition"};
     private static final List<String> PACKAGES = List.of("Package", "Profile", "Model");
     private static final Map<String, FakeElement> BY_ID = new LinkedHashMap<>();
@@ -136,7 +137,7 @@ public final class World {
             for (String name : new String[] {"Boolean", "Integer", "Real", "String"}) {
                 attach(PrimitiveType.class, name, primitives);
             }
-            Set<String> metaclasses = new TreeSet<>(List.of("InstanceSpecification", "NamedElement"));
+            Set<String> metaclasses = new TreeSet<>(List.of("InformationFlow", "InstanceSpecification", "NamedElement"));
             PARENT_RULES.keySet().forEach(pair -> metaclasses.addAll(List.of(pair.split(" "))));
             for (String name : metaclasses) {                                                     // P-STR-002
                 attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, name, metamodel);
@@ -149,7 +150,7 @@ public final class World {
                 attach(Stereotype.class, "PartProperty", childOf(root, "MD Customization for SysML"));
                 FakeElement profile = attach(Profile.class, "SysML", root);
                 String[][] owned = {{"Blocks", "Block", "ValueType"}, {"ConstraintBlocks", "ConstraintBlock"},
-                                    {"Ports&Flows", "InterfaceBlock", "FlowProperty"}, {"Requirements", "Requirement", "AbstractRequirement", "Satisfy", "Verify", "DeriveReqt", "Refine", "Trace"},
+                                    {"Ports&Flows", "InterfaceBlock", "FlowProperty", "ItemFlow"}, {"Requirements", "Requirement", "AbstractRequirement", "Satisfy", "Verify", "DeriveReqt", "Refine", "Trace"},
                                     {"Allocations", "Allocate"}};         // P-REL-009
                 for (String[] names : owned) {
                     FakeElement pkg = attach(Package.class, names[0], profile);
@@ -513,7 +514,7 @@ public final class World {
                 cancelling = false;
             }
             for (View drawing : drawings()) {                             // P-ELM-018: the elements are back, their shapes are not
-                drawing.children.removeAll(orphans(drawing, ended.removed));
+                orphans(drawing, ended.removed).forEach(lost -> lost.parent.children.remove(lost));
             }
         }
     }
@@ -526,7 +527,9 @@ public final class World {
             }
             List<FakeElement> ends = e.linked("memberEnd");
             if (e.kind.equals("Generalization") && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
-                    || List.of("Transition", "ProfileApplication", "Abstraction", "Dependency", "Include", "Extend", "ControlFlow", "ObjectFlow").contains(e.kind) && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
+                    || List.of("Transition", "ProfileApplication", "Abstraction", "Dependency", "Include", "Extend", "InformationFlow",
+                            "ControlFlow", "ObjectFlow").contains(e.kind) && (e.linked("source").isEmpty() || e.linked("target").isEmpty())
+                    || e.kind.equals("Connector") && e.children.stream().anyMatch(end -> end.linked("role").isEmpty())
                     || e.kind.equals("Association") && (ends.size() != 2 || ends.stream().anyMatch(end -> end.linked("type").isEmpty()))) {
                 throw notModeled("closing a session that leaves a " + e.kind + " with an open end");
             }
@@ -546,13 +549,13 @@ public final class World {
             for (View lost : orphans(drawing, session.removed)) {         // P-DGM-004, P-REL-009: not before the session closes
                 eraseNow(lost);
             }
-            for (View lost : List.copyOf(drawing.children)) {
+            for (View lost : drawing.all()) {
                 if (session.vanishing.contains(lost)) {                   // P-DGM-022: no exception, and yet not there
                     eraseNow(lost);
                 }
             }
-            List<View> shapes = drawing.children.stream().filter(View::isShape).toList();
-            if (!drawing.settled && !shapes.isEmpty()) {                  // P-DGM-015, P-DGM-023: the frame pushes them
+            List<View> shapes = drawing.all().stream().filter(View::isShape).toList();
+            if (!drawing.settled && !shapes.isEmpty()) {                  // P-DGM-015, P-DGM-023, P-DGM-028: the frame pushes them
                 drawing.settled = true;
                 shapes.forEach(s -> s.bounds.translate(5, 5));
                 did(() -> {
@@ -673,6 +676,10 @@ public final class World {
                 case "Association":                                       // P-REL-001: two ends, both its own
                     e.link("memberEnd", plant(Property.class, "", e), plant(Property.class, "", e));
                     break;
+                case "Connector":                                         // P-REL-007, P-REL-013
+                    plant(ConnectorEnd.class, "", e);
+                    plant(ConnectorEnd.class, "", e);
+                    break;
                 default:
             }
             return (T) e.self;
@@ -779,6 +786,8 @@ public final class World {
                 || e.kind.equals("ProfileApplication") && PACKAGES.contains(p.kind) && e.linked("source").contains(p)
                 || List.of("Include", "Extend").contains(e.kind) && e.linked("source").contains(p)            // assumed; P-REL-012
                 || List.of("Abstraction", "Dependency").contains(e.kind) && PACKAGES.contains(p.kind)                                  // P-REL-003
+                || e.kind.equals("InformationFlow") && PACKAGES.contains(p.kind)                              // P-REL-014
+                || e.kind.equals("Connector") && List.of("Class", "Component").contains(p.kind)               // P-REL-013
                 || e.kind.endsWith("Flow") && p.kind.equals("Activity")                                       // P-REL-004
                 || e.kind.equals("Transition") && p.kind.equals("Region") || e.kind.equals("Trigger") && p.kind.equals("Transition");
     }
@@ -904,14 +913,22 @@ public final class World {
 
     static final String BDD = "SysML Block Definition Diagram";
     /** Accepted by the live Cameo (P-DGM-017), but what else they create is not modeled here. */
-    private static final List<String> OTHER_TYPES = List.of("SysML Package Diagram", "Package Diagram", "SysML Internal Block Diagram",
-            "Requirement Diagram", "SysML Parametric Diagram", "SysML Use Case Diagram", "Use Case Diagram", "SysML Activity Diagram",
+    private static final List<String> OTHER_TYPES = List.of("Package Diagram", "SysML Use Case Diagram", "Use Case Diagram", "SysML Activity Diagram",
             "Activity Diagram", "SysML State Machine Diagram", "State Machine Diagram", "SysML Sequence Diagram", "Sequence Diagram",
-            "Class Diagram", "Content Diagram", "Relation Map Diagram", "Generic Table", "Requirement Table", "Satisfy Requirement Matrix");
+            "Content Diagram", "Relation Map Diagram", "Generic Table", "Requirement Table", "Satisfy Requirement Matrix");
+    private static final Set<String> SYSML_TYPES = Set.of(BDD, "SysML Internal Block Diagram", "SysML Parametric Diagram", "Requirement Diagram",
+            "SysML Package Diagram");
+    /** They show the inside of the element that owns them; under a package Cameo makes a Class for that (P-DGM-017). */
+    private static final Set<String> INSIDES = Set.of("SysML Internal Block Diagram", "SysML Parametric Diagram", "Composite Structure Diagram");
+    /**
+     * What the probes tried (P-DGM-026, P-DGM-033), written by build.py from contract_constants.py: "TYPE NAME|OWNER" for a new diagram,
+     * and "TYPE NAME|OUTER|ELEMENT" for a shape, where OUTER is "-" directly on the diagram.
+     */
+    private static final Set<String> TRIED = new HashSet<>(lines("diagram_pairs.txt"));
     private static final Set<String> DRAWN = Set.of("Activity", "Actor", "Class", "Comment", "Component", "DataType", "Enumeration", "Interface",
             "Package", "Property", "Signal", "StateMachine", "UseCase");                          // P-DGM-019
     private static final Set<String> NOT_DRAWN = Set.of("Constraint", "Operation");
-    private static final Set<String> LINES = Set.of("Generalization", "Association", "Abstraction");
+    private static final Set<String> LINES = Set.of("Generalization", "Association", "Abstraction", "Connector", "InformationFlow");
 
     /** The diagrams that are in the model. */
     private static List<View> drawings() {
@@ -947,24 +964,31 @@ public final class World {
             if (OTHER_TYPES.contains(type)) {
                 throw notModeled("a " + type);
             }
-            if (!type.equals(BDD)) {
+            if (!type.equals(BDD) && TRIED.stream().noneMatch(pair -> pair.startsWith(type + "|"))) {
                 throw new IllegalArgumentException();                     // P-DGM-001
             }
             if (p.attached) {
                 throw new ReadOnlyElementException();
             }
-            if (find("Block", "SysML") == null) {
-                throw notModeled("a SysML diagram in a project without SysML, which loads SysML into it for good (P-DGM-001)");
+            if (SYSML_TYPES.contains(type) && find("Block", "SysML") == null) {
+                throw notModeled("a SysML diagram in a project without SysML, which loads SysML into it for good (P-DGM-001, P-DGM-026)");
             }
-            if (!List.of("Model", "Package", "Class", "Interface", "Activity", "StateMachine").contains(p.kind)) {
-                throw notModeled("a BDD under a " + p.kind + " (not probed)");
+            if (INSIDES.contains(type) && PACKAGES.contains(p.kind)) {
+                FakeElement holder = newElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class);
+                holder.name = p.name;
+                attachTo(holder, p, p.children.size());
+                p = holder;
+            } else if (type.equals(BDD) ? !List.of("Model", "Package", "Class", "Interface", "Activity", "StateMachine").contains(p.kind)
+                    : !TRIED.contains(type + "|" + typeOf(p))) {
+                throw notModeled("a " + type + " under a " + typeOf(p) + " (not probed)");
             }
+            FakeElement home = p;
             FakeElement e = plant(Diagram.class, p.name, p);              // P-DGM-017: it takes the parent's name
             for (int i = 0; i < 4; i++) {
                 plant(StringTaggedValue.class, "", e);                    // P-DGM-001
             }
             did(() -> {
-                p.children.remove(e);
+                home.children.remove(e);
                 e.owner = null;
             });
             View made = View.diagram(newId(), e, type);
@@ -972,6 +996,7 @@ public final class World {
             if (open) {
                 active = made;
             }
+            Canvas.startle(made);
             return (Diagram) e.self;
         }
     }
@@ -981,13 +1006,24 @@ public final class World {
             if (drawing.self == of) {
                 return drawing;
             }
-            for (View shown : drawing.children) {
+            for (View shown : drawing.all()) {
                 if (shown.self == of) {
                     return shown;
                 }
             }
         }
-        throw notModeled("a presentation element that is null, nested, or not on a diagram any more");
+        throw notModeled("a presentation element that is null, or not on a diagram any more");
+    }
+
+    /** SysML's name for it, or the metaclass. */
+    static String typeOf(FakeElement e) {
+        for (String type : new String[] {"ConstraintBlock", "InterfaceBlock", "Requirement", "Block", "ValueType"}) {
+            FakeElement stereotype = find(type, "SysML");
+            if (stereotype != null && e.stereotypes.contains(stereotype)) {
+                return type;
+            }
+        }
+        return e.kind;
     }
 
     static View editable(PresentationElement of) throws ReadOnlyElementException {
@@ -1007,23 +1043,40 @@ public final class World {
     public static ShapeElement createShape(Element element, PresentationElement parent, boolean lines, Point at) throws ReadOnlyElementException {
         beforeEdit("createShapeElement");
         synchronized (LOCK) {
-            View drawing = editable(parent);
+            View outer = editable(parent);
+            View drawing = outer.root();
             FakeElement e = FakeElement.of(element);
-            if (drawing.parent != null || e == null || !inModel(e)) {
-                throw notModeled("a shape inside a shape, or for an element outside the model");
+            if (outer != drawing && !outer.isShape() || e == null || !inModel(e)) {
+                throw notModeled("a shape inside something that is no shape, or for an element outside the model");
             }
             String mode = failDraw;
             failDraw = null;
             if (NOT_DRAWN.contains(e.kind) || "null".equals(mode)) {
                 return null;                                              // P-DGM-019
             }
-            if (!DRAWN.contains(e.kind)) {
-                throw notModeled("a shape for a " + e.kind + " (not probed)");
-            }
             Rectangle place = new Rectangle(at == null ? new Point(0, 0) : at);
             place.setSize(smallest(e));
-            View made = drawing.child(newId(), e, "shape", place);
-            did(() -> drawing.children.remove(made));
+            boolean feature = List.of("Property", "Port").contains(e.kind);
+            if (outer != drawing || INSIDES.contains(drawing.type)) {
+                requireTried(drawing, outer, e);
+                boolean twice = outer.shapes().stream().anyMatch(v -> v.element == e);
+                if (outer == drawing && twice) {
+                    throw notModeled("a second shape of one part on the same diagram (only tried inside a shape)");
+                }
+                if (feature && twice || outer != drawing && !e.kind.equals("Port") && !outer.bounds.contains(place.getLocation())) {
+                    return null;                                          // P-DGM-027
+                }
+            } else if (drawing.type.equals(BDD) ? !DRAWN.contains(e.kind) : !TRIED.contains(drawing.type + "|-|" + typeOf(e))) {
+                throw notModeled("a shape for a " + typeOf(e) + " on a " + drawing.type + " (not probed)");
+            }
+            Map<View, Rectangle> before = drawing.places();
+            View made = outer.holder(e).child(newId(), e, "shape", place);
+            made.furnish();
+            made.settle();
+            did(() -> {
+                made.parent.children.remove(made);
+                View.putBack(before);
+            });
             if ("vanishes".equals(mode)) {
                 session.vanishing.add(made);
             }
@@ -1038,17 +1091,100 @@ public final class World {
                     }
                 }
             }
+            Canvas.startle(made);
             return (ShapeElement) made.self;
         }
     }
 
-    /** Invented, but for a short name: 44 by 33 (P-DGM-002). */
+    /** Cameo also draws what the model does not have there (P-DGM-027). Nobody looked closer at what comes of that. */
+    private static void requireTried(View drawing, View outer, FakeElement e) {
+        String where = outer == drawing ? "-" : typeOf(outer.element);
+        if (!TRIED.contains(drawing.type + "|" + where + "|" + typeOf(e))) {
+            throw notModeled("a shape for a " + typeOf(e) + " in " + (outer == drawing ? "" : "a " + where + " on ") + "a " + drawing.type + " (not probed)");
+        }
+        if (List.of("Property", "Port").contains(e.kind) && !hasFeature(outer, e)) {
+            throw notModeled("a shape for a feature that the outer element does not have");
+        }
+    }
+
+    /** Does the diagram's owner, the part's type or the classifier itself own the feature, or inherit it? */
+    private static boolean hasFeature(View outer, FakeElement feature) {
+        FakeElement start = outer.parent == null ? outer.element.owner : outer.element;
+        if (outer.parent != null && List.of("Property", "Port").contains(start.kind)) {
+            start = start.linked("type").isEmpty() ? null : start.linked("type").get(0);
+        }
+        Set<FakeElement> seen = new HashSet<>();
+        Deque<FakeElement> open = new ArrayDeque<>(start == null ? List.of() : List.of(start));
+        while (!open.isEmpty()) {
+            FakeElement one = open.pop();
+            if (feature.owner == one) {
+                return true;
+            }
+            if (seen.add(one)) {
+                pointingAt(one, "source", "Generalization").forEach(g -> open.addAll(g.linked("target")));
+            }
+        }
+        return false;
+    }
+
+    /**
+     * P-DGM-028: gives a shape another outer shape, with all that is in it. The element goes along to another owner, unless that is
+     * forbidden. A cancel puts the shape back, but not what lies in it.
+     */
+    public static void moveShape(PresentationElement child, PresentationElement newParent, Point at, boolean ownerToo) throws ReadOnlyElementException {
+        beforeEdit("movePresentationElement");
+        synchronized (LOCK) {
+            View shape = editable(child);
+            View outer = editable(newParent);
+            View drawing = shape.root();
+            if (!shape.isShape() || outer.root() != drawing || outer != drawing && !outer.isShape()) {
+                throw notModeled("giving anything but a shape another outer shape, or one on another diagram");
+            }
+            Map<View, Rectangle> before = drawing.places();
+            View from = shape.parent;
+            boolean around = outer.isIn(shape);                           // into itself: Cameo says nothing, and only moves it
+            // A part that the diagram's owner does not have stays where it is, and its outer shape grows around it.
+            boolean stays = around || Canvas.take("stays") != null || outer == drawing && List.of("Property", "Port").contains(shape.element.kind) && !hasFeature(drawing, shape.element);
+            if (!stays) {
+                requireTried(drawing, outer, shape.element);
+                from.children.remove(shape);
+                shape.parent = outer.holder(shape.element);
+                shape.parent.children.add(shape);
+            }
+            shape.moveTo(at);
+            shape.settle();
+            Rectangle own = before.get(shape);
+            did(() -> {
+                if (shape.parent != from) {
+                    shape.parent.children.remove(shape);
+                    shape.parent = from;
+                    from.children.add(shape);
+                }
+                if (cancelling) {
+                    shape.bounds = own;
+                } else {
+                    View.putBack(before);
+                }
+            });
+            if (ownerToo && !stays && PACKAGES.contains((outer == drawing ? drawing.element.owner : outer.element).kind)) {
+                FakeElement e = shape.element;
+                detach(e);
+                attachTo(e, outer == drawing ? drawing.element.owner : outer.element, 0);
+            }
+            Canvas.startle(shape);
+        }
+    }
+
+    /** Invented, but for a short name: 44 by 33 (P-DGM-002); a port is always 15 by 15 (P-DGM-027). */
     static java.awt.Dimension smallest(FakeElement e) {
+        if (e != null && e.kind.equals("Port")) {
+            return new java.awt.Dimension(15, 15);
+        }
         return e == null ? new java.awt.Dimension(20, 20) : new java.awt.Dimension(Math.max(44, 6 * e.name.length()), 33);
     }
 
     private static View shapeOf(View drawing, FakeElement e) {
-        return drawing.children.stream().filter(v -> v.isShape() && v.element == e).findFirst().orElse(null);
+        return drawing.all().stream().filter(v -> v.isShape() && v.element == e).findFirst().orElse(null);
     }
 
     private static View draw(View drawing, FakeElement line, View client, View supplier) {
@@ -1065,7 +1201,7 @@ public final class World {
             View from = editable(client);
             View to = editable(supplier);
             FakeElement e = FakeElement.of(relationship);
-            if (e == null || !inModel(e) || !LINES.contains(e.kind) || from.parent == null || from.parent != to.parent) {
+            if (e == null || !inModel(e) || !LINES.contains(e.kind) || !from.isShape() || !to.isShape() || from.root() != to.root()) {
                 throw notModeled("a path for this element, or between these two (not probed)");
             }
             if (from.element != endOf(e, true) || to.element != endOf(e, false)) {
@@ -1076,10 +1212,11 @@ public final class World {
             if ("null".equals(mode)) {
                 return null;
             }
-            View made = draw(from.parent, e, from, to);
+            View made = draw(from.root(), e, from, to);
             if ("vanishes".equals(mode)) {
                 session.vanishing.add(made);
             }
+            Canvas.startle(made);
             return (PathElement) made.self;
         }
     }
@@ -1091,11 +1228,13 @@ public final class World {
         }
     }
 
-    /** P-DGM-023: an Association starts at the type of its second end, everything else at its source. */
+    /** P-DGM-023: an Association starts at the type of its second end, everything else at its source; a Connector at its first end (P-REL-013). */
     private static FakeElement endOf(FakeElement line, boolean client) {
         List<FakeElement> found;
         if (line.kind.equals("Association")) {
             found = line.linked("memberEnd").get(client ? 1 : 0).linked("type");
+        } else if (line.kind.equals("Connector")) {
+            found = line.children.get(client ? 0 : 1).linked("role");
         } else if (LINES.contains(line.kind)) {
             found = line.linked(client ? "source" : "target");
         } else {
@@ -1111,13 +1250,15 @@ public final class World {
             if (!view.isShape()) {
                 throw notModeled("reshaping anything but a shape");
             }
-            Rectangle before = view.bounds;
+            Map<View, Rectangle> before = view.root().places();
             java.awt.Dimension least = smallest(view.element);
-            view.bounds = Canvas.fitsItself(view) ? new Rectangle(bounds.getLocation(), least)         // P-DGM-020
-                    : new Rectangle(bounds.x, bounds.y, Math.max(bounds.width, least.width), Math.max(bounds.height, least.height));
+            view.moveTo(bounds.getLocation());                            // P-DGM-028: with all that is in it
+            view.bounds.setSize(Canvas.fitsItself(view) || view.isPort() ? least                       // P-DGM-020
+                    : new java.awt.Dimension(Math.max(bounds.width, least.width), Math.max(bounds.height, least.height)));
+            view.settle();
             did(() -> {
                 if (!cancelling) {                                        // P-DGM-009: a cancel does not move it back
-                    view.bounds = before;
+                    View.putBack(before);
                 }
             });
             Canvas.startle(view);
@@ -1140,11 +1281,7 @@ public final class World {
     }
 
     private static List<View> attached(View shape) {
-        return shape.parent.children.stream().filter(v -> isIn(v.client, shape) || isIn(v.supplier, shape)).toList();
-    }
-
-    private static boolean isIn(View end, View shape) {
-        return end != null && (end == shape || isIn(end.parent, shape));
+        return shape.root().children.stream().filter(v -> v.isPath() && (v.client.isIn(shape) || v.supplier.isIn(shape))).toList();
     }
 
     static boolean cancelling() {
@@ -1164,8 +1301,12 @@ public final class World {
     }
 
     static View plantDiagram(String name) {
-        FakeElement diagram = plant(Diagram.class, name, root);
-        View made = View.diagram(newId(), diagram, BDD);
+        return plantDiagram(name, root, BDD);
+    }
+
+    static View plantDiagram(String name, FakeElement owner, String type) {
+        FakeElement diagram = plant(Diagram.class, name, owner);
+        View made = View.diagram(newId(), diagram, type);
         made.settled = true;
         DRAWINGS.put(diagram, made);
         return made;
@@ -1180,12 +1321,14 @@ public final class World {
         }
     }
 
-    /** What shows one of these elements, and the paths attached to that. */
+    /** What shows one of these elements, with the paths attached to that. What lies in a lost shape goes with it. */
     private static List<View> orphans(View drawing, Set<FakeElement> gone) {
         Set<View> lost = new HashSet<>();
-        drawing.children.stream().filter(v -> (v.isShape() || v.isPath()) && gone.contains(v.element)).forEach(lost::add);
-        drawing.children.stream().filter(v -> lost.contains(v.client) || lost.contains(v.supplier)).toList().forEach(lost::add);
-        return drawing.children.stream().filter(lost::contains).toList();
+        drawing.all().stream().filter(v -> v.parent != drawing || v.isShape() || v.isPath()).filter(v -> gone.contains(v.element)).forEach(lost::add);
+        lost.removeIf(v -> lost.stream().anyMatch(other -> other != v && v.isIn(other)));
+        drawing.children.stream().filter(View::isPath).filter(v -> lost.stream().anyMatch(l -> v.client.isIn(l) || v.supplier.isIn(l))).toList()
+                .forEach(lost::add);
+        return drawing.all().stream().filter(lost::contains).toList();
     }
 
     static void failDraw(String how) {
@@ -1247,7 +1390,7 @@ public final class World {
         }
     }
 
-    private static void join(View drawing, FakeElement line, View client, View supplier) {
+    static void join(View drawing, FakeElement line, View client, View supplier) {
         View made = drawing.child(newId(), line, "path", client.bounds.union(supplier.bounds));
         made.client = client;
         made.supplier = supplier;
@@ -1481,15 +1624,19 @@ public final class World {
     /** "child parent yes|no" for every probed pair, written by build.py from contract_constants.py. */
     private static Map<String, Boolean> loadRules() {
         Map<String, Boolean> rules = new HashMap<>();
+        for (String line : lines("parent_rules.txt")) {
+            int cut = line.lastIndexOf(' ');
+            rules.put(line.substring(0, cut), line.endsWith("yes"));
+        }
+        return rules;
+    }
+
+    private static List<String> lines(String file) {
         try (BufferedReader in = new BufferedReader(new InputStreamReader(
-                World.class.getResourceAsStream("/fakecameo/parent_rules.txt"), StandardCharsets.UTF_8))) {
-            for (String line = in.readLine(); line != null; line = in.readLine()) {
-                int cut = line.lastIndexOf(' ');
-                rules.put(line.substring(0, cut), line.endsWith("yes"));
-            }
+                World.class.getResourceAsStream("/fakecameo/" + file), StandardCharsets.UTF_8))) {
+            return in.lines().toList();
         } catch (java.io.IOException e) {
             throw new IllegalStateException(e);
         }
-        return rules;
     }
 }

@@ -214,12 +214,50 @@ FAULTS_6 = {
     "chk_always_says_yes": CAT + "str_004_03_a_check_opens_no_session",
 }
 
+DGT, NST, RPT, CON, FLW = ("test_release_03." + c + "Tests.test_t_" for c in ("DiagramType", "NestedShape", "Reparent", "Connector", "Flow"))
+FAULTS_7 = {
+    "nst_trusts_the_model": DGT + "dgm_010_06_only_the_diagram_is_added",
+    "dgm_opens_it": DGT + "dgm_010_06_only_the_diagram_is_added",
+    "dgm_lets_cameo_choose": DGT + "dgm_010_07_refused_before_any_session",
+    "dgm_ignores_protection": DGT + "dgm_010_07_refused_before_any_session",
+    "dgm_only_what_it_creates": DGT + "dgm_010_08_what_only_a_person_can_make",
+    "dgm_checks_the_owner_first": DGT + "dgm_010_09_sysml_is_not_loaded",
+    "nst_lists_headers": NST + "dgm_011_10_a_shape_and_not_a_row",
+    "nst_hides_what_does_not_fit": NST + "dgm_011_10_a_shape_and_not_a_row",
+    "nst_goes_by_the_port": NST + "dgm_011_10_a_shape_and_not_a_row",
+    "nst_moves_ports_back": NST + "dgm_011_11_each_lands_where_asked",
+    "dgm_trusts_cameo": NST + "dgm_011_12_a_failure_at_any_step_leaves_nothing",
+    "failure_leaves_session_open": NST + "dgm_011_12_a_failure_at_any_step_leaves_nothing",
+    "nst_moves_in_the_given_order": NST + "dgm_011_13_moving_a_shape_with_what_is_in_it",
+    "nst_shrinks_once": NST + "dgm_011_13_moving_a_shape_with_what_is_in_it",
+    "drw_cancels": NST + "dgm_011_13_moving_a_shape_with_what_is_in_it",
+    "rem_forgets_nested": NST + "dgm_011_14_what_goes_comes_back",
+    "dgm_cancels_a_delete": NST + "dgm_011_14_what_goes_comes_back",
+    "lay_counts_only_the_outer": NST + "dgm_011_15_laying_out_keeps_what_is_in_what",
+    "rep_moves_the_element": RPT + "dgm_012_06_the_element_keeps_its_owner",
+    "rep_trusts_cameo": RPT + "dgm_012_07_with_what_is_in_it_or_not_at_all",
+    "con_owned_by_the_package": CON + "rel_008_06_in_the_model",
+    "con_backwards": CON + "rel_008_06_in_the_model",
+    "con_two_sessions": CON + "rel_008_06_in_the_model",
+    "con_needs_editable_ends": CON + "rel_008_07_whose_owner_can_be_changed",
+    "con_ignores_read_only": CON + "rel_008_07_whose_owner_can_be_changed",
+    "con_takes_the_first_ends": CON + "rel_008_08_what_a_person_drew",
+    "con_names_any_part": CON + "rel_008_08_what_a_person_drew",
+    "preview_forgets_the_part_of_an_end": CON + "rel_008_09_a_preview_knows_the_connector_of_a_part",
+    "inf_owned_beside_the_source": FLW + "rel_009_06_in_the_model",
+    "inf_two_sessions": FLW + "rel_009_06_in_the_model",
+    "inf_forgets_the_connector": FLW + "rel_009_06_in_the_model",
+    "inf_takes_the_first_source": FLW + "rel_009_07_what_a_person_drew",
+    "inf_names_the_last_connector": FLW + "rel_009_07_what_a_person_drew",
+    "preview_takes_the_flow": FLW + "rel_009_08_a_preview_does_not_list_what_stays",
+}
+
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_p_suite"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
@@ -252,8 +290,14 @@ class LayerJTests(unittest.TestCase):
         self.assertEqual(result.skipped, [])
         self.assertEqual(len(result.passed), 13 + 4)
 
+    def test_the_test_plugin_passes_the_tests_of_version_7(self):
+        result = run_layer_j("test_release_03", "test_p_suite", api=7)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 19 + 4)
+
     def test_every_mistake_is_caught(self):
-        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()]:
+        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()] + [(7, *f) for f in FAULTS_7.items()]:
             with self.subTest(fault=fault, api=api):
                 result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")

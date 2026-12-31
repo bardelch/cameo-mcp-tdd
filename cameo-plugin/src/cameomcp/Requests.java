@@ -1,6 +1,7 @@
 package cameomcp;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,7 +25,11 @@ final class Requests {
 
     /** What is null was not given. {@code partName} is null for anything but a Composition. */
     record Relate(String projectId, String type, String sourceId, String targetId, String partName, String endName,
-                  String name, String guard) {
+                  String name, String guard, Joined joined) {
+    }
+
+    /** What a Connector or a flow needs besides its ends. What is null was not given; {@code conveyedIds} is never null. */
+    record Joined(String contextId, String sourcePartId, String targetPartId, List<String> conveyedIds, String connectorId) {
     }
 
     record Related(String elementId, String direction, String type, int limit, String cursor) {
@@ -37,11 +42,12 @@ final class Requests {
     record Drawn(String type, int limit, String cursor) {
     }
 
-    /** {@code width} and {@code height} are both null, or neither. */
-    record Shape(String projectId, String elementId, int x, int y, Integer width, Integer height) {
+    /** {@code width} and {@code height} are both null, or neither. {@code parentShapeId} is null for directly on the diagram. */
+    record Shape(String projectId, String elementId, int x, int y, Integer width, Integer height, String parentShapeId) {
     }
 
-    record Path(String projectId, String relationshipId) {
+    /** Which shape to join at an end is null when it was not given. */
+    record Path(String projectId, String relationshipId, String sourceShapeId, String targetShapeId) {
     }
 
     /** The body of a request that may change something: it must name its project, before anything else (G-023). */
@@ -130,6 +136,11 @@ final class Requests {
         return map.containsKey(field) ? text(map, field) : null;
     }
 
+    /** Null is the same as leaving it out. */
+    static String nullable(Map<?, ?> map, String field) {
+        return map.get(field) == null ? null : text(map, field);
+    }
+
     static Create create(byte[] body, int version) {
         Map<?, ?> map = changing(body, Set.of("project_id", "type", "name", "parent_id", "metaclasses"));
         String type = required(map, "type");
@@ -184,9 +195,14 @@ final class Requests {
     }
 
     static Relate relate(byte[] body, int version) {
-        Map<?, ?> map = changing(body, version >= 6
-                ? Set.of("project_id", "type", "source_id", "target_id", "part_name", "end_name", "name", "guard")
-                : Set.of("project_id", "type", "source_id", "target_id", "part_name"));
+        Set<String> fields = new TreeSet<>(Set.of("project_id", "type", "source_id", "target_id", "part_name"));
+        if (version >= 6) {
+            fields.addAll(Set.of("end_name", "name", "guard"));
+        }
+        if (version >= 7) {
+            fields.addAll(Set.of("context_id", "source_part_id", "target_part_id", "conveyed_ids", "connector_id"));
+        }
+        Map<?, ?> map = changing(body, fields);
         String type = required(map, "type");
         String sourceId = required(map, "source_id");
         String targetId = required(map, "target_id");
@@ -198,7 +214,53 @@ final class Requests {
         String endName = allowed(map, "end_name", Relations.ASSOCIATIONS.contains(type));
         String name = allowed(map, "name", !type.equals(Relations.GENERALIZATION));
         String guard = allowed(map, "guard", Relations.FLOWS.contains(type));
-        return new Relate((String) map.get("project_id"), type, sourceId, targetId, partName, endName, name, guard);
+        return new Relate((String) map.get("project_id"), type, sourceId, targetId, partName, endName, name, guard,
+                joined(map, type));
+    }
+
+    /** CL-REL-008 B5 and CL-REL-009 B6. */
+    private static Joined joined(Map<?, ?> map, String type) {
+        boolean connector = type.equals(Relations.CONNECTOR);
+        boolean flow = Relations.INFORMATION.contains(type);
+        String contextId = connector ? required(map, "context_id") : allowed(map, "context_id", false);
+        String sourcePartId = allowed(map, "source_part_id", connector);
+        String targetPartId = allowed(map, "target_part_id", connector);
+        List<String> conveyed = List.of();
+        if (flow) {
+            conveyed = conveyed(map);
+        } else if (map.containsKey("conveyed_ids")) {
+            throw ApiError.invalid("conveyed_ids", "not_allowed");
+        }
+        return new Joined(contextId, sourcePartId, targetPartId, conveyed, allowed(map, "connector_id", flow));
+    }
+
+    private static List<String> conveyed(Map<?, ?> map) {
+        if (!map.containsKey("conveyed_ids")) {
+            throw ApiError.invalid("conveyed_ids", "missing");
+        }
+        if (!(map.get("conveyed_ids") instanceof List<?> given)) {
+            throw ApiError.invalid("conveyed_ids", "wrong_type");
+        }
+        if (given.isEmpty() || given.size() > 100) {
+            throw ApiError.invalid("conveyed_ids", "out_of_range");
+        }
+        List<String> ids = new ArrayList<>();
+        for (Object one : given) {
+            String where = "conveyed_ids[" + ids.size() + "]";
+            if (!(one instanceof String id)) {
+                throw ApiError.invalid(where, "wrong_type");
+            }
+            if (isBlank(id)) {
+                throw ApiError.invalid(where, "blank");
+            }
+            ids.add(id);
+        }
+        for (int i = 0; i < ids.size(); i++) {
+            if (ids.indexOf(ids.get(i)) < i) {
+                throw ApiError.invalid("conveyed_ids[" + i + "]", "duplicate");
+            }
+        }
+        return ids;
     }
 
     private static String allowed(Map<?, ?> map, String field, boolean fits) {
@@ -241,20 +303,25 @@ final class Requests {
         return new Drawn(optional(map, "type"), limit(map), cursor(map));
     }
 
-    static Shape shape(byte[] body) {
-        Map<?, ?> map = changing(body, Set.of("project_id", "element_id", "x", "y", "width", "height"));
+    static Shape shape(byte[] body, int version) {
+        Map<?, ?> map = changing(body, version >= 7
+                ? Set.of("project_id", "element_id", "x", "y", "width", "height", "parent_shape_id")
+                : Set.of("project_id", "element_id", "x", "y", "width", "height"));
         String elementId = required(map, "element_id");
         int x = whole(map, "x", 0, 100_000);
         int y = whole(map, "y", 0, 100_000);
         boolean sized = map.containsKey("width") || map.containsKey("height");
         return new Shape((String) map.get("project_id"), elementId, x, y,
                 sized ? (Integer) whole(map, "width", 1, 10_000) : null,
-                sized ? (Integer) whole(map, "height", 1, 10_000) : null);
+                sized ? (Integer) whole(map, "height", 1, 10_000) : null, nullable(map, "parent_shape_id"));
     }
 
-    static Path path(byte[] body) {
-        Map<?, ?> map = changing(body, Set.of("project_id", "relationship_id"));
-        return new Path((String) map.get("project_id"), required(map, "relationship_id"));
+    static Path path(byte[] body, int version) {
+        Map<?, ?> map = changing(body, version >= 7
+                ? Set.of("project_id", "relationship_id", "source_shape_id", "target_shape_id")
+                : Set.of("project_id", "relationship_id"));
+        return new Path((String) map.get("project_id"), required(map, "relationship_id"),
+                nullable(map, "source_shape_id"), nullable(map, "target_shape_id"));
     }
 
     static int whole(Map<?, ?> map, String field, int least, int most) {

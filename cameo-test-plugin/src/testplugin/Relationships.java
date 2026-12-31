@@ -45,7 +45,10 @@ final class Relationships {
     }
 
     Object create(byte[] raw) throws Exception {
-        Elements.Request request = Elements.Request.changing(raw, TestPlugin.API >= 6
+        Elements.Request request = Elements.Request.changing(raw, Structure.ON
+                ? new String[] {"type", "source_id", "target_id", "part_name", "end_name", "name", "guard", "context_id", "source_part_id",
+                    "target_part_id", "conveyed_ids", "connector_id"}
+                : TestPlugin.API >= 6
                 ? new String[] {"type", "source_id", "target_id", "part_name", "end_name", "name", "guard"}
                 : new String[] {"type", "source_id", "target_id", "part_name"});
         String type = request.text("type", true);
@@ -62,6 +65,9 @@ final class Relationships {
             }
             request.text(field, false);
         }
+        if (Structure.ON) {
+            Structure.fields(request, type);
+        }
         String endName = request.text("end_name", false);
         String name = request.text("name", false);
         String guard = request.text("guard", false);
@@ -70,7 +76,7 @@ final class Relationships {
         boolean transition = type.equals("Transition") && TestPlugin.API >= 3;
         boolean traced = TestPlugin.API >= 5 && (Tracing.TRACES.contains(type) || Tracing.FLOWS.contains(type));
         boolean linked = TestPlugin.API >= 6 && Linking.TYPES.contains(type);
-        if (!ENDS.containsKey(type) && !transition && !traced && !linked) {
+        if (!ENDS.containsKey(type) && !transition && !traced && !linked && !(Structure.ON && Structure.LINES.contains(type))) {
             throw new ApiError(400, "UNSUPPORTED_TYPE", "type", type);
         }
         Element source = Elements.mustFind(project, sourceId);
@@ -78,6 +84,9 @@ final class Relationships {
         Elements.refuseProtected(source);
         if (traced) {
             return relationship(Tracing.create(project, type, source, target, name, guard));
+        }
+        if (Structure.LINES.contains(type)) {
+            return relationship(Structure.create(project, request, type, source, target, name));
         }
         if (linked) {
             return relationship(Linking.create(project, type, source, target, endName, name));
@@ -168,8 +177,13 @@ final class Relationships {
         Property part = null;
         String type = null;
         Property end = null;
+        Structure.Read read = Structure.ON ? Structure.read(e) : null;
         Linking.Line line = TestPlugin.API >= 6 ? Linking.read(e) : null;
-        if (line != null) {
+        if (read != null) {
+            type = read.type();
+            source = read.source();
+            target = read.target();
+        } else if (line != null) {
             type = line.type();
             source = line.source();
             target = line.target();
@@ -212,7 +226,14 @@ final class Relationships {
             data.put("target_end_id", far == null ? null : far.getID());
             data.put("guard", Editing.guardOf(e));
         }
+        if (Structure.ON) {
+            data.putAll(read != null ? read.more() : Structure.none());
+        }
         return data;
+    }
+
+    private static boolean isAt(String id, Map<String, Object> relationship, String end) {
+        return id.equals(relationship.get(end + "_id")) || id.equals(relationship.get(end + "_part_id"));
     }
 
     Object query(byte[] raw) {
@@ -243,9 +264,12 @@ final class Relationships {
             joined.addAll(((ActivityNode) element).getOutgoing());
             joined.forEach(flow -> hits.add(relationship(flow)));
         }
+        if (Structure.ON) {
+            Structure.joined(element).forEach(e -> hits.add(relationship(e)));
+        }
         hits.removeIf(Objects::isNull);
         hits.removeIf(r -> type != null && !type.equals(r.get("type"))
-                || !(!direction.equals("in") && id.equals(r.get("source_id")) || !direction.equals("out") && id.equals(r.get("target_id"))));
+                || !(!direction.equals("in") && isAt(id, r, "source") || !direction.equals("out") && isAt(id, r, "target")));
         hits.sort(Comparator.comparing(r -> (String) r.get("id")));
         return Elements.page(hits, limit, cursor, Json.write(Arrays.asList("relationships", id, direction, type)));
     }

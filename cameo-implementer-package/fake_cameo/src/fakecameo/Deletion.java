@@ -41,6 +41,7 @@ final class Deletion {
         World.pointingAt(e, "source").forEach(this::take);                // P-ELM-020, P-REL-009: whichever end goes
         World.pointingAt(e, "target").forEach(this::take);
         World.pointingAt(e, "role").forEach(end -> take(end.owner));      // P-REL-009: the Connector of a part
+        World.pointingAt(e, "partWithPort").forEach(end -> take(end.owner));      // P-REL-013: and of a port on a part
         World.pointingAt(e, "memberEnd").forEach(this::take);             // P-REL-008
         World.pointingAt(e, "type").forEach(typed -> World.pointingAt(typed, "memberEnd").forEach(this::take));
         List<FakeElement> ends = e.linked("memberEnd");

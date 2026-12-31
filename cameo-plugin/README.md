@@ -77,7 +77,7 @@ Cameo has run them. To serve them, start Cameo with the Java argument `-Dcameo.m
 Placing the first shape on a diagram can take two undo steps in Cameo, because Cameo moves it when the first one ends (CL-DGM-002 B2).
 
 To test them, set `CAMEO_CONFORMANCE_API=2` and `CAMEO_PLUGIN_JVM_ARGS=-Dcameo.mcp.api=2` and run
-`plugin_conformance`: the whole suite works at version 2 too, and at versions 3 to 6 with that number in both.
+`plugin_conformance`: the whole suite works at version 2 too, and at versions 3 to 7 with that number in both.
 
 ## Phase 3, switched off
 
@@ -128,6 +128,17 @@ checking a stereotype or profile without applying it (contract 5.8) are built to
 - Guards on flows and the conditions of a use case need `-Dcameo.mcp.allow.runnable_text=true`, as guards on transitions do.
 - Clearing a condition empties its Constraint and leaves it in the model; only a delete removes it.
 - One search request looks at 20,000 elements at most. An empty page with a `next_cursor` is not the end.
+
+## Release 0.3, switched off
+
+Ten more kinds of structure diagram, shapes inside shapes, moving a shape into another one, connectors, information flows and item flows
+(contract 5.9) are built too, and again only the fake Cameo has run them. `-Dcameo.mcp.api=7` serves them, together with everything before.
+
+- A drawing may only say what the model says: a part goes only inside a shape of what has it. Nothing on a diagram changes an element's owner.
+- After each new diagram, shape and path the plugin compares the elements of the model with those before, as for edits.
+- A connector reaches a part, or a port on a part, and no deeper.
+- Moving a shape out of a package's shape has not been tried in a real Cameo. If Cameo does not do it, the plugin undoes the write and says
+  INTERNAL_ERROR.
 
 ## Where it comes from
 

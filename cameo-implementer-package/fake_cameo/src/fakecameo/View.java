@@ -21,7 +21,8 @@ import java.util.Map;
 public final class View {
     final String id;
     final FakeElement element;                    // null for a text box
-    final View parent;                            // null for a diagram
+    final String kind;                            // diagram, frame, tree, path, shape, or inner for what a shape consists of itself
+    View parent;                                  // null for a diagram
     final PresentationElement self;
     final List<View> children = new ArrayList<>();
     final String type;                            // a diagram's type
@@ -39,12 +40,14 @@ public final class View {
         this.element = element;
         this.parent = parent;
         this.type = type;
+        this.kind = kind;
         this.self = switch (kind) {
             case "diagram" -> new DiagramPresentationElement(this, new DiagramType(type));
             case "frame" -> new DiagramFrameView(this);
             case "tree" -> new TreeView(this);
             case "path" -> new PathElement(this) { };
-            default -> new ShapeElement(this) { };
+            case "inner" -> Look.inner(this, type);
+            default -> Look.of(this);
         };
         this.settings = Canvas.settings(kind);
     }
@@ -63,8 +66,148 @@ public final class View {
         return made;
     }
 
+    /** One of the parts that Cameo makes a shape of: its header, a compartment, a row. */
+    private View inner(String look, FakeElement shown) {
+        View made = new View(World.newId(), shown, this, "inner", look);
+        made.bounds = new Rectangle(bounds == null ? new Rectangle() : bounds);
+        children.add(made);
+        return made;
+    }
+
     boolean isShape() {
-        return self instanceof ShapeElement && !(self instanceof DiagramFrameView) && !(self instanceof TreeView);
+        return kind.equals("shape");
+    }
+
+    boolean isPort() {
+        return isShape() && element != null && element.kind.equals("Port");
+    }
+
+    /** Everything drawn on or in this, at any depth. */
+    List<View> all() {
+        List<View> all = new ArrayList<>();
+        for (View child : children) {
+            all.add(child);
+            all.addAll(child.all());
+        }
+        return all;
+    }
+
+    /** The shapes that lie directly in this one, or directly on this diagram, whatever compartment is between. */
+    List<View> shapes() {
+        List<View> found = new ArrayList<>();
+        for (View child : children) {
+            if (child.isShape()) {
+                found.add(child);
+            } else {
+                found.addAll(child.shapes());
+            }
+        }
+        return found;
+    }
+
+    /** The shape it lies in, or null. */
+    View outer() {
+        View above = parent;
+        while (above != null && !above.isShape()) {
+            above = above.parent;
+        }
+        return above;
+    }
+
+    boolean isIn(View other) {
+        return this == other || parent != null && parent.isIn(other);
+    }
+
+    /** What a new shape has in it from the start (P-DGM-027). A row for an attribute or a port is a view of that element too. */
+    void furnish() {
+        switch (self.getClass().getSimpleName()) {
+            case "ClassView" -> {
+                View header = inner("ClassHeaderView", element);
+                for (FakeElement owned : element.children) {
+                    if (owned.kind.equals("Property")) {
+                        header.inner("CustomCompartmentView", element).inner("AttributeView", owned);
+                    } else if (owned.kind.equals("Port")) {
+                        header.inner("PortsCompartmentView", element).inner("AttributeView", owned);
+                    }
+                }
+                inner("StructureCompartmentView", element);
+            }
+            case "PartView" -> {
+                inner("PartHeaderView", element);
+                inner("StructureCompartmentView", element.linked("type").isEmpty() ? null : element.linked("type").get(0));
+            }
+            case "PortView" -> inner("AbstractShapeWithLabelsInsideHeader", element);
+            case "PackageView" -> {
+                inner("PackageHeaderView", element);
+                inner("InnerElementsCompartmentView", element);
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** Where Cameo puts a shape for this element: a part in a part goes into a compartment, all else into the shape itself (P-DGM-027). */
+    View holder(FakeElement shown) {
+        return !shown.kind.equals("Property") ? this
+                : children.stream().filter(v -> v.self.getClass().getSimpleName().equals("StructureCompartmentView")).findFirst().orElse(this);
+    }
+
+    // ---- places
+
+    Map<View, Rectangle> places() {
+        Map<View, Rectangle> places = new LinkedHashMap<>();
+        all().stream().filter(v -> v.bounds != null).forEach(v -> places.put(v, new Rectangle(v.bounds)));
+        return places;
+    }
+
+    static void putBack(Map<View, Rectangle> places) {
+        places.forEach((view, place) -> view.bounds = place);
+    }
+
+    /** With all that is in it, by the same distance (P-DGM-028). */
+    void moveTo(Point at) {
+        int dx = at.x - bounds.x;
+        int dy = at.y - bounds.y;
+        all().forEach(v -> v.bounds.translate(dx, dy));
+        bounds.translate(dx, dy);
+    }
+
+    /** What Cameo does after a change: a port goes to the border, and a shape is large enough for what is in it (P-DGM-027, P-DGM-028). */
+    void settle() {
+        View outer = outer();
+        if (isPort()) {
+            if (outer != null) {
+                moveTo(atBorder(outer.bounds));
+            }
+            return;
+        }
+        for (View inside : shapes()) {
+            if (inside.isPort()) {
+                inside.moveTo(inside.atBorder(bounds));
+            } else {
+                Rectangle room = new Rectangle(inside.bounds);
+                room.setSize(room.width + 4, room.height + 4);
+                bounds.add(room);
+            }
+        }
+        if (outer != null) {
+            outer.settle();
+        }
+    }
+
+    /** The place on the nearest border, half outside. */
+    private Point atBorder(Rectangle of) {
+        int x = Math.max(of.x, Math.min(of.x + of.width, bounds.x + 7));
+        int y = Math.max(of.y, Math.min(of.y + of.height, bounds.y + 7));
+        int left = x - of.x;
+        int right = of.x + of.width - x;
+        int top = y - of.y;
+        int bottom = of.y + of.height - y;
+        int least = Math.min(Math.min(left, right), Math.min(top, bottom));
+        if (least == left || least == right) {
+            return new Point(least == left ? of.x - 7 : of.x + of.width - 8, y - 7);
+        }
+        return new Point(x - 7, least == top ? of.y - 7 : of.y + of.height - 8);
     }
 
     boolean isPath() {
@@ -109,6 +252,22 @@ public final class View {
 
     public DiagramPresentationElement diagram() {
         return (DiagramPresentationElement) root().self;
+    }
+
+    /** Null for a diagram. Between a shape on the diagram and the diagram itself Cameo has a container without an element (P-DGM-027). */
+    public PresentationElement parent() {
+        synchronized (World.LOCK) {
+            if (parent == null) {
+                return null;
+            }
+            return parent.parent != null || !isShape() ? parent.self : parent.container();
+        }
+    }
+
+    private PresentationElement container() {
+        View made = new View(id + "_shapes", null, this, "inner", "DiagramObjectViewContainer");
+        made.bounds = bounds;
+        return made.self;
     }
 
     public PresentationElement client() {
@@ -177,6 +336,7 @@ public final class View {
             one.put("bounds", List.of(bounds.x, bounds.y, bounds.width, bounds.height));
         }
         one.put("inside", children.stream().map(v -> (Object) v.id).toList());
+        one.put("shapes", shapes().stream().map(v -> (Object) v.describe()).toList());
         one.put("settings", Canvas.changed(this));
         if (isPath()) {
             one.put("bends", bends.stream().map(p -> (Object) List.of(p.x, p.y)).toList());

@@ -16,7 +16,7 @@ final class Api {
      * 4 the editing of diagrams, and pictures of them, 5 traces, flows and Cameo's validation, 6 release 0.2: search, more
      * relationships and more properties. No live Cameo has run any of these.
      */
-    static final int VERSION = List.of("2", "3", "4", "5", "6").contains(System.getProperty("cameo.mcp.api", ""))
+    static final int VERSION = List.of("2", "3", "4", "5", "6", "7").contains(System.getProperty("cameo.mcp.api", ""))
             ? Integer.parseInt(System.getProperty("cameo.mcp.api")) : 1;
     private final Switches switches = new Switches();
 
@@ -75,11 +75,11 @@ final class Api {
             add("POST", "/api/v1/diagrams/query", (id, body) -> reads.diagrams(Requests.drawn(body)));
             add("GET", "/api/v1/diagrams/{id}", (id, body) -> reads.diagram(id));
             add("POST", "/api/v1/diagrams/{id}/shapes", (id, body) -> {
-                Requests.Shape request = Requests.shape(body);
+                Requests.Shape request = Requests.shape(body, VERSION);
                 return writer.run(() -> Drawing.addShape(id, request));
             });
             add("POST", "/api/v1/diagrams/{id}/paths", (id, body) -> {
-                Requests.Path request = Requests.path(body);
+                Requests.Path request = Requests.path(body, VERSION);
                 return writer.run(() -> Drawing.addPath(id, request));
             });
         }
@@ -101,6 +101,12 @@ final class Api {
             add("GET", "/api/v1/elements/{id}/details", (id, body) -> reads.about(id, Details::describe));
             add("POST", "/api/v1/profiles/query", (id, body) -> reads.profiles(Catalogue.profiles(body)));
             add("POST", "/api/v1/stereotypes/query", (id, body) -> reads.kinds(Catalogue.stereotypes(body)));
+        }
+        if (VERSION >= 7) {
+            add("POST", "/api/v1/diagrams/{id}/shapes/reparent", (id, body) -> {
+                Tidy.Reparent request = Tidy.reparent(body);
+                return writer.run(() -> Tidying.reparent(id, request));
+            });
         }
     }
 
@@ -185,7 +191,7 @@ final class Api {
                 "min_client_api_version", 1, "routes", list, "element_types", ELEMENT_TYPES);
         if (VERSION >= 2) {
             capabilities.put("relationship_types", Relations.types(VERSION));
-            capabilities.put("diagram_types", Drawing.TYPES);
+            capabilities.put("diagram_types", DiagramTypes.all(VERSION));
         }
         if (VERSION >= 3) {
             capabilities.put("switches", switches.asMap());

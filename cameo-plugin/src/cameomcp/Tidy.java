@@ -23,6 +23,10 @@ final class Tidy {
     record Move(String id, int x, int y, Integer width, Integer height) {
     }
 
+    /** {@code parentShapeId} is null for directly on the diagram. */
+    record Reparent(String projectId, String shapeId, String parentShapeId, int x, int y) {
+    }
+
     record At(int x, int y) {
     }
 
@@ -112,6 +116,16 @@ final class Tidy {
             return new Move(id, x, y, sized ? (Integer) Requests.whole(map, where + ".", "width", 1, 10_000) : null,
                     sized ? (Integer) Requests.whole(map, where + ".", "height", 1, 10_000) : null);
         }, Move::id, ".id");
+    }
+
+    static Reparent reparent(byte[] body) {
+        Map<?, ?> map = Requests.changing(body, Set.of("project_id", "shape_id", "parent_shape_id", "x", "y"));
+        String shapeId = Requests.required(map, "shape_id");
+        if (!map.containsKey("parent_shape_id")) {
+            throw ApiError.invalid("parent_shape_id", "missing");
+        }
+        return new Reparent((String) map.get("project_id"), shapeId, Requests.nullable(map, "parent_shape_id"),
+                Requests.whole(map, "x", 0, 100_000), Requests.whole(map, "y", 0, 100_000));
     }
 
     static Items<Route> routes(byte[] body) {

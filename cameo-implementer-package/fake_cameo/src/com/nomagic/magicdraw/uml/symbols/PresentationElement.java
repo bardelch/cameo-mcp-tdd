@@ -25,6 +25,11 @@ public abstract class PresentationElement implements BaseElement {
         return view.element();
     }
 
+    /** What it is drawn on or in. For a shape directly on the diagram that is a container without an element (P-DGM-027). */
+    public PresentationElement getParent() {
+        return view.parent();
+    }
+
     /** What is drawn directly on or in it. */
     public List<PresentationElement> getPresentationElements() {
         return view.shown();

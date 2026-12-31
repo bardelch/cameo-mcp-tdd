@@ -21,8 +21,8 @@ class DiagramTests(PluginCase):
     def shape(self, diagram_id, element_id, x=100, y=50, **size):
         return self.post(f"{DIAGRAMS}/{diagram_id}/shapes", {"element_id": element_id, "x": x, "y": y, **size})
 
-    def path(self, diagram_id, relationship_id):
-        return self.post(f"{DIAGRAMS}/{diagram_id}/paths", {"relationship_id": relationship_id})
+    def path(self, diagram_id, relationship_id, **ends):
+        return self.post(f"{DIAGRAMS}/{diagram_id}/paths", {"relationship_id": relationship_id, **ends})
 
     def generalize(self, source, target):
         return self.assert_ok(self.post(RELATIONSHIPS, {"type": "Generalization", "source_id": source, "target_id": target}))["id"]
@@ -187,7 +187,8 @@ class DiagramTests(PluginCase):
         data = self.contents(dgm)
         shown = next(d for d in state["diagrams"] if d["id"] == dgm)["shown"]
         shapes = [s for s in shown if s["kind"] == "shape"]
-        self.assertEqual(data["shapes"], sorted(({"id": s["id"], "element_id": s["element"], **dict(zip(("x", "y", "width", "height"), s["bounds"]))}
+        outer = {"parent_shape_id": None} if declared_api() >= 7 else {}
+        self.assertEqual(data["shapes"], sorted(({"id": s["id"], "element_id": s["element"], **dict(zip(("x", "y", "width", "height"), s["bounds"])), **outer}
                                                  for s in shapes), key=lambda s: s["id"]))
         self.assertEqual(len(shapes), 5)
         at = {tuple(s["bounds"][:2]): s["id"] for s in shapes}
@@ -195,15 +196,21 @@ class DiagramTests(PluginCase):
         self.assertEqual({p["relationship_id"]: (p["source_shape_id"], p["target_shape_id"]) for p in data["paths"]}, {
             special: (at[400, 300], at[400, 50]), element("motor association"): (at[100, 50], at[700, 50]),
             None: (at[700, 300], at[400, 300]), element("loose"): (None, at[700, 50])})
-        # Of several shapes of one element, the first by ID is the one reported and joined.
+        # Of several shapes of one element, the first by ID is the one reported and joined; from version 7 on the client says which to join.
         first = min(at[100, 50], at[400, 50])
         self.assert_error(self.shape(dgm, machine), "ALREADY_ON_DIAGRAM", details={"element_id": machine, "presentation_id": first})
-        path = self.assert_ok(self.path(dgm, self.generalize(motor, machine)))
+        joining = self.generalize(motor, machine)
+        if declared_api() >= 7:
+            self.assert_error(self.path(dgm, joining), "AMBIGUOUS_SHAPE",
+                              details={"field": "target_shape_id", "shape_ids": sorted((at[100, 50], at[400, 50]))})
+            path = self.assert_ok(self.path(dgm, joining, target_shape_id=first))
+        else:
+            path = self.assert_ok(self.path(dgm, joining))
         self.assertEqual((path["source_shape_id"], path["target_shape_id"]), (at[700, 50], first))
         self.assert_ok(self.shape(dgm, element("Bolt"), 0, 600))
 
     def test_t_dgm_004_06_other_kinds_and_unloaded_diagrams(self):
-        """CL-DGM-001 B5 and CL-DGM-002 B5: any diagram is listed and read; only a BDD can be drawn on. Cameo loads diagrams late."""
+        """CL-DGM-001 B5 and CL-DGM-002 B5: any diagram is listed and read; before version 7 only a BDD can be drawn on. Cameo loads diagrams late."""
         cameo = self.launch()
         dgm, car, vehicle, gen = self.scene(cameo)
         for element, y in ((car, 300), (vehicle, 50)):
@@ -213,13 +220,16 @@ class DiagramTests(PluginCase):
         cameo.command("unload")                            # as when the project is opened again
         self.assertEqual(self.contents(dgm), ours)
         state = cameo.command("drawings")
-        overview, kind = self.named(state, "Overview")["id"], "SysML Package Diagram"
+        overview, kind = self.named(state, "Overview")["id"], "PackageDiagram" if declared_api() >= 7 else "SysML Package Diagram"
         self.assertEqual([d["id"] for d in self.assert_ok(self.post(LIST, {"type": kind}))["items"]], [overview])
         self.assertEqual({d["name"]: d["type"] for d in self.assert_ok(self.post(LIST, {}))["items"]},
                          {"Structure": "BDD", "By hand": "BDD", "Overview": kind})
         self.assertEqual([s["element_id"] for s in self.contents(overview)["shapes"]], [self.named(state, "Machine")["id"]])
-        self.assert_error(self.shape(overview, car), "UNSUPPORTED_TYPE", details={"type": kind})
-        self.assert_error(self.path(overview, gen), "UNSUPPORTED_TYPE", details={"type": kind})
+        if declared_api() >= 7:
+            self.assert_ok(self.shape(overview, car, 500, 500))
+        else:
+            self.assert_error(self.shape(overview, car), "UNSUPPORTED_TYPE", details={"type": kind})
+            self.assert_error(self.path(overview, gen), "UNSUPPORTED_TYPE", details={"type": kind})
         cameo.command("unload")
         extra = self.make("Block", "Extra")
         self.assert_ok(self.shape(dgm, extra, 500, 50))

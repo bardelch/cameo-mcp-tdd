@@ -203,4 +203,13 @@ public class ElementsFactory {
     public com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior createOpaqueBehaviorInstance() {
         return World.create(com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior.class);
     }
+
+    /** With its two ends (P-REL-007). */
+    public com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.Connector createConnectorInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.Connector.class);
+    }
+
+    public com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdinformationflows.InformationFlow createInformationFlowInstance() {
+        return World.create(com.nomagic.uml2.ext.magicdraw.auxiliaryconstructs.mdinformationflows.InformationFlow.class);
+    }
 }

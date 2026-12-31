@@ -581,6 +581,14 @@ final class Elements {
         if (e instanceof ConnectableElement && !Faults.on("preview_forgets_connectors")) {
             ((ConnectableElement) e).getEnd().forEach(end -> out.add(end.getOwner()));
         }
+        if (e instanceof Property && !Faults.on("preview_forgets_the_part_of_an_end")) {
+            ((Property) e).get_connectorEndOfPartWithPort().forEach(end -> out.add(end.getOwner()));
+        }
+        if (e instanceof com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.Connector && Faults.on("preview_takes_the_flow")) {
+            out.addAll(e.get_relationshipOfRelatedElement());
+            ((com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.Connector) e).getEnd()
+                    .forEach(end -> out.addAll(end.getRole().get_directedRelationshipOfSource()));
+        }
         if (e instanceof Property) {
             out.add(((Property) e).getAssociation());
         }

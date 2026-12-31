@@ -79,6 +79,17 @@ final class ApiError extends RuntimeException {
                 Json.object("element_type", elementType, "diagram_type", diagramType));
     }
 
+    /** {@code parentId} is null for a shape that was to lie directly on the diagram. */
+    static ApiError invalidShapeParent(String parentId, String reason) {
+        return new ApiError(422, "INVALID_SHAPE_PARENT", "The shape does not belong there: " + reason,
+                Json.object("parent_shape_id", parentId, "reason", reason));
+    }
+
+    static ApiError ambiguousShape(String field, List<String> shapeIds) {
+        return new ApiError(409, "AMBIGUOUS_SHAPE", "Several shapes show this end; say which",
+                Json.object("field", field, "shape_ids", shapeIds));
+    }
+
     static ApiError endpointNotOnDiagram(String elementId) {
         return new ApiError(422, "ENDPOINT_NOT_ON_DIAGRAM", "Add a shape for this end first",
                 Json.object("element_id", elementId));
@@ -118,8 +129,7 @@ final class ApiError extends RuntimeException {
     }
 
     static ApiError invalidEndpoints(String type, String sourceType, String targetType, String reason) {
-        return new ApiError(422, "INVALID_ENDPOINTS", reason.equals("cycle")
-                ? "An element would become its own ancestor" : "A " + type + " cannot join these two types",
+        return new ApiError(422, "INVALID_ENDPOINTS", "A " + type + " cannot join these two: " + reason,
                 Json.object("type", type, "source_type", sourceType, "target_type", targetType, "reason", reason));
     }
 

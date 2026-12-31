@@ -97,6 +97,7 @@ final class DeletePlan {
         }
         // Associations of an end property, and of the class at one of its ends.
         if (element instanceof Property property) {
+            property.get_connectorEndOfPartWithPort().forEach(end -> add(end.getOwner()));     // P-REL-013
             add(property.getAssociation());
         }
         if (element instanceof Type type) {

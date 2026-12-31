@@ -1118,4 +1118,21 @@ directly.each { type, kinds -> def d = null; out.diagrams[type] = inSession { d 
   if (d != null) { kinds.each { k -> check(type + " | " + k, e[k], d) }
     (inside[type] ?: [:]).each { outer, list -> def o = null; def r = inSession { o = pem.createShapeElement(e[outer], d, false, P(60, 80)); pem.reshapeShapeElement(o, R(60, 80, 500, 400)) }
       if (r != "ok" || o == null) { out.odd[type + " | outer " + outer] = r } else { list.each { k -> def x = outer == "Property" ? (k == "Port" ? m.mount : m.left) : outer == "Package" ? inner[k] : inner["Port of " + outer]; check(type + " | " + outer + " > " + k, x, o) }; undo() } } } }"""),
+    _probe("P-DGM-034", ("CL-DGM-011", "CL-DGM-012", "CL-DGM-009"),
+           "A block drawn inside a package's shape can be moved out onto the diagram, unlike a part, and its owner in the model stays. A port keeps "
+           "its place on a part that moves to another outer shape. A layout moves what lies inside a shape along and leaves it inside.", INSIDE + r"""
+def m = car("__probe_dgm034__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def d = null; def pd = null; def v = [:]
+out.drawPackage = inSession { pd = open(mem.createDiagram("SysML Package Diagram", m.pkg)); v.inner = pem.createShapeElement(m.inner, pd, false, P(60, 60)); pem.reshapeShapeElement(v.inner, R(60, 60, 400, 300)); v.deep = pem.createShapeElement(m.deep, v.inner, false, P(120, 160)) }
+out.draw = inSession { d = open(mem.createDiagram("SysML Internal Block Diagram", m.Car)); v.front = pem.createShapeElement(m.front, d, false, P(60, 80)); pem.reshapeShapeElement(v.front, R(60, 80, 420, 320))
+  v.rear = pem.createShapeElement(m.rear, d, false, P(600, 80)); pem.reshapeShapeElement(v.rear, R(600, 80, 420, 320)); v.left = pem.createShapeElement(m.left, v.front, false, P(120, 180)); pem.reshapeShapeElement(v.left, R(120, 180, 160, 120)); v.hub = pem.createShapeElement(m.hub, v.left, false, P(200, 240)) }
+def owners = { [deep: read { label(m.deep.getOwner()) }, left: read { label(m.left.getOwner()) }, hub: read { label(m.hub.getOwner()) }] }
+out.start = [nest(pd), nest(d)]
+def trial = { Object dpe, Closure work -> def was = nest(dpe); def own = owners(); def model = tree(m.pkg); def r = [result: inSession(work), after: nest(dpe), ownersKept: owners() == own, modelChanged: diff(model, tree(m.pkg))]
+  if (r.result == "ok") { r.undo = undo() }; r.restored = nest(dpe) == was && owners() == own; return r }
+out.outOfPackage = trial(pd) { pem.movePresentationElement(v.deep, pd, P(700, 400), false) }
+out.outAndPlaced = trial(pd) { pem.movePresentationElement(v.deep, pd, P(700, 400), false); pem.reshapeShapeElement(v.deep, R(700, 400, 120, 80)) }
+out.portAlong = trial(d) { pem.movePresentationElement(v.left, v.rear, P(660, 180), false) }
+out.shrinkTogether = trial(d) { pem.reshapeShapeElement(v.front, R(20, 30, 200, 150)); pem.reshapeShapeElement(v.left, R(40, 60, 100, 80)); pem.reshapeShapeElement(v.front, R(20, 30, 200, 150)) }
+[package: pd, inside: d].each { n, dpe -> out["layout " + n] = trial(dpe) { out["laidOut " + n] = com.nomagic.magicdraw.uml.symbols.layout.Layouting.layout(dpe) } }"""),
 )
