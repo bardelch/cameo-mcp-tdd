@@ -37,7 +37,7 @@ final class Mending {
     }
 
     /** 1 to 500 things. */
-    private static List<?> several(Elements.Request request, String field) {
+    static List<?> several(Elements.Request request, String field) {
         List<?> given = Tidying.list(request.body, field, "", 500);
         if (given.isEmpty()) {
             throw ApiError.invalid("nothing_to_set");
@@ -45,7 +45,7 @@ final class Mending {
         return given;
     }
 
-    private static void once(List<?> keys, String field, String suffix) {
+    static void once(List<?> keys, String field, String suffix) {
         for (int i = 0; i < keys.size(); i++) {
             if (keys.indexOf(keys.get(i)) < i) {
                 throw ApiError.invalid("duplicate", field + "[" + i + "]" + suffix);
@@ -252,7 +252,7 @@ final class Mending {
         return "Requirement".equals(stereotype.getName()) || !Faults.on("txt_only_sysml_requirements") && stereotype.getGeneral().stream().anyMatch(Mending::isRequirement);
     }
 
-    private static Stereotype requirement(Element e) {
+    static Stereotype requirement(Element e) {
         return StereotypesHelper.getStereotypes(e).stream().filter(Mending::isRequirement).findFirst().orElse(null);
     }
 

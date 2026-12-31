@@ -25,14 +25,14 @@ ASSUMED or OBSERVED left), READY (only LIVE or DECISION, and every statement tes
 
 ## Decisions of 0.1 that are still Proposed
 
-Fourteen: D-071, D-073, D-080, **D-083**, D-084, D-085, D-086, D-088 (only the number 500), D-089, D-090, D-091, D-092, **D-093**, D-115.
-D-083 and D-093 are about security. Each is written and tested as proposed, so accepting one changes nothing; changing one costs a clause, its
-tests and a new live run.
+Two, both about security: **D-083** and **D-093**. The other twelve were accepted on 2026-12-31. These two keep text that Cameo might run
+switched off. The owner first tries how much that limits the work. Accepting one changes nothing; changing one costs a clause, its tests and a new live run.
 
 ## Live runs that are missing
 
 Done on 2026-12-31, with the build of `88b5142`: version 8, with the corrections of CD-070 and CD-071; version 5, in both projects, with the
 deletes and with no project open; slow connections (T-GLB-001-09), through a tunnel. The commit that gets the tag `v0.1.0` must pass these again.
+Since then every request needs a token (G-029), and the bridge can be loaded read only (G-030). Neither has run live.
 
 1. The 6 tests that need Cameo started with `-Dcameo.mcp.allow.runnable_text=true`. Where Cameo's folder cannot be changed, they must wait.
 2. The 4 tests that need a validation suite made by hand. They need no switch.
@@ -48,7 +48,7 @@ deletes and with no project open; slow connections (T-GLB-001-09), through a tun
 
 ## Order
 
-1. Settle the decisions, so that a blind build does not have to be repeated.
+1. Settle the last two decisions, so that a blind build does not have to be repeated.
 2. One live session: runs 1, 2 and 4, and 3 if saving is allowed.
 3. Blind builds of both sides. New defects are corrected, and only the clauses they touch are built again.
 4. Freeze, and tag `v0.1.0` on exactly the commit that passed live.

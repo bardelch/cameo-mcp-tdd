@@ -187,6 +187,14 @@ serves them.
 - A repair changes exactly what the request names. For texts, and for settings if the client says so, only while the old value is still there.
 - Each repair is one undo step. If Cameo changes more than was asked, the plugin undoes it and reports an error.
 
+## Release 0.6, switched off
+
+Importing requirements (contract 5.12), also run only in the fake Cameo. `-Dcameo.mcp.api=10` serves it. The MCP server makes the export and the
+plan of an import; the plugin only carries out what the plan names.
+
+- It creates and changes, all or nothing. It never deletes, moves or clears anything.
+- An import is one undo step, or two if new requirements bring their own Ids, because Cameo numbers new ones itself.
+
 ## Where it comes from
 
 Blind build 3 (`review/blind-builds/2026-12-28-phase1-plugin/`), corrected for the contract changes that build led to: the `Host` check

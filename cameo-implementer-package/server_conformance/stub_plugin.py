@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 from urllib.parse import unquote
 
-from contract_constants import (DIAGRAM_TYPES_BY_API, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V9,
+from contract_constants import (DIAGRAM_TYPES_BY_API, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V10,
                                 SUPPORTED_TYPES_BY_API, SWITCHES_BY_API, TOKEN_HEADER)
 
 
@@ -25,7 +25,7 @@ class Seen(NamedTuple):
 
 
 def template_of(raw_path: str) -> Optional[str]:
-    templates = [path for _, path in ROUTES_V9]
+    templates = [path for _, path in ROUTES_V10]
     if raw_path in templates:                       # a literal segment beats {id} (G-011)
         return raw_path
     segs = raw_path.split("?")[0].split("/")
@@ -89,6 +89,8 @@ PHASE9_REPLIES = {
     "/api/v1/texts/replace": {"preview": True, "count": 1},
 }
 
+PHASE10_REPLIES = {"/api/v1/requirements/import": {"preview": True, "created_count": 1, "changed_count": 0, "created_ids": [], "undo_steps": 0}}
+
 
 class StubPlugin:
     def __init__(self, port: int = 0, api: int = 1) -> None:
@@ -143,8 +145,12 @@ class StubPlugin:
         self.server.daemon_threads = True
         self.port = self.server.server_address[1]
 
+    def seen_of(self, template: str) -> int:
+        """How many requests came for this route."""
+        return sum(template_of(seen.raw_path) == template for seen in self.seen)
+
     def default(self, seen: Seen, template: Optional[str]) -> Tuple[int, Any, str]:
-        if template and (seen.method, template) not in ROUTES_V9:            # G-011: GET /elements/query is no element
+        if template and (seen.method, template) not in ROUTES_V10:            # G-011: GET /elements/query is no element
             return error("METHOD_NOT_ALLOWED", 405)(seen)
         ok = lambda data: (200, {"ok": True, "data": data}, "application/json")
         if template == "/api/v1/status":
@@ -178,6 +184,8 @@ class StubPlugin:
             return ok(PHASE6_REPLIES[template])
         if template in PHASE9_REPLIES and self.api >= 9:
             return ok(PHASE9_REPLIES[template])
+        if template in PHASE10_REPLIES and self.api >= 10:
+            return ok(PHASE10_REPLIES[template])
         if template == "/api/v1/diagrams/{id}/swimlanes" and self.api >= 8:
             return ok(CONTENTS)
         if template == "/api/v1/diagrams/{id}/shapes/reparent" and self.api >= 7:

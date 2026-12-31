@@ -114,6 +114,8 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
         "P-VAL-004": "CL-VAL-002", "P-GUI-002": "CL-GUI-001",
         # What the fake Cameo assumes, written 2026-12-28.
         "P-ENV-002": "CL-ELM-001",
+        # Release 0.6, written 2026-12-31.
+        "P-REQ-001": "CL-REQ-003", "P-TAB-001": "CL-TAB-001", "P-TAB-002": "CL-TAB-001", "P-MTX-001": "CL-MTX-001", "P-RPT-001": "CL-RPT-001",
     }
 
     def test_phase_one_probes_exist_and_name_their_clause(self):

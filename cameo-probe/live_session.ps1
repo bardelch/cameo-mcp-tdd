@@ -41,7 +41,7 @@ $ErrorActionPreference = 'Continue'
 
 # Probes that wait for a live run, besides P-PRJ-002. Put new ones here. If one needs SysML, list one
 # that skips without it first: that shows a wrong project at once.
-$QueuedProbes = @('P-ENV-002', 'P-SPC-004')
+$QueuedProbes = @('P-ENV-002', 'P-SPC-004', 'P-REQ-001', 'P-TAB-001', 'P-TAB-002', 'P-MTX-001', 'P-RPT-001')
 
 $script:Rows = @()
 $script:Confirmed = $false

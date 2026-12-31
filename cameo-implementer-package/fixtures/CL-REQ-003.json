@@ -1,0 +1,174 @@
+{
+  "clause": "CL-REQ-003",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <REQ> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-REQ-003-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Pump",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<REQ>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Requirement",
+              "name": "Start",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/requirements/import",
+        "body": {
+          "project_id": "<PROJECT>",
+          "allow_write": true,
+          "items": [
+            {
+              "name": "Safety",
+              "text": "It shall stop.",
+              "id": "S-1",
+              "parent_id": "<PKG>"
+            },
+            {
+              "name": "Brakes",
+              "parent_item": 0
+            },
+            {
+              "element_id": "<REQ>",
+              "values": {
+                "text": "It shall start within 5 s."
+              },
+              "expected": {
+                "text": null
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "preview": false,
+            "created_count": 2,
+            "changed_count": 1,
+            "created_ids": [
+              "<NEW:1>",
+              "<NEW:2>"
+            ],
+            "undo_steps": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "F-REQ-003-b",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Pump",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<REQ>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Requirement",
+              "name": "Start",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/requirements/import",
+        "body": {
+          "project_id": "<PROJECT>",
+          "items": [
+            {
+              "element_id": "<REQ>",
+              "values": {
+                "name": "Start-up"
+              },
+              "expected": {
+                "name": "Stop"
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "VALUE_CHANGED",
+            "details": {
+              "index": 0,
+              "name": "name"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

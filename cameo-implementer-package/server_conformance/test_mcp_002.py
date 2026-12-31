@@ -43,6 +43,7 @@ PHASE9_CALLS = [
     ("cameo_set_display_batch", {"diagram_id": "d", "items": [{"presentation_id": None, "values": {"SHOW": True}}]}),
     ("cameo_replace_texts", {"items": [{"element_id": "e", "field": "name", "expected": "a", "value": "b"}]}),
 ]
+PHASE10_CALLS = [("cameo_import_requirements", {"items": [{"name": "Safety", "parent_id": "p"}]})]
 # The checks run in the server and send many requests (5.7.6), so the one-request tests leave them out.
 CHECK_CALLS = [
     ("cameo_check_requirements", {"root_id": "r"}), ("cameo_check_traceability", {"root_id": "r"}),
@@ -51,13 +52,16 @@ CHECK_CALLS = [
 ] if server_api() >= 5 else []
 CHECK_CALLS += [("cameo_check_labels", {"diagram_id": "d"}), ("cameo_check_text", {"root_id": "r"}),
                 ("cameo_plan_display", {"diagram_id": "d", "preset": "line_names_shown"})] if server_api() >= 9 else []
+CHECK_CALLS += [("cameo_export_requirements", {"root_id": "r"}),
+                ("cameo_plan_requirements_import", {"root_id": "r", "data": "name,text\r\n"})] if server_api() >= 10 else []
 LATER_CALLS = ((PHASE2_CALLS if server_api() >= 2 else []) + (PHASE3_CALLS if server_api() >= 3 else [])
                + (PHASE4_CALLS if server_api() >= 4 else [])
                + (PHASE5_CALLS if server_api() >= 5 else [])
                + (PHASE6_CALLS if server_api() >= 6 else [])
                + (PHASE7_CALLS if server_api() >= 7 else [])
                + (PHASE8_CALLS if server_api() >= 8 else [])
-               + (PHASE9_CALLS if server_api() >= 9 else []))   # after Phase 1
+               + (PHASE9_CALLS if server_api() >= 9 else [])
+               + (PHASE10_CALLS if server_api() >= 10 else []))   # after Phase 1
 
 
 class ToolSurfaceTests(ServerCase):
@@ -569,3 +573,29 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual(call("cameo_check_text", root_id=pkg)["findings"], [])
         self.assert_tool_error(client.call_tool("cameo_replace_texts", {"items": [item], "allow_write": True, **call.meant}),
                                "VALUE_CHANGED", {"index": 0, "name": "documentation"})
+
+    @needs_api(10)
+    def test_t_mcp_002_25_release_0_6_scenario_through_the_tools(self):
+        _, client = self._fake_client("sysml-project")
+        call = self.caller(client)
+        pkg = call("cameo_create_element", type="Package", name="mcp-r6", parent_id=call("cameo_get_project")["root_model_id"])["id"]
+        outer = call("cameo_create_element", type="Requirement", name="Speed", parent_id=pkg)["id"]
+        inner = call("cameo_create_element", type="Requirement", name="Top speed", parent_id=outer)["id"]
+        rows = call("cameo_export_requirements", root_id=pkg, format="json")["data"]
+        self.assertEqual([(r["element_id"], r["parent_id"]) for r in rows], [(outer, None), (inner, outer)])
+        rows[1]["text"] = "=It shall reach 50 km/h."
+        rows.append({"id": "B-1", "name": "Brakes", "text": "It shall stop.", "parent_id": outer})
+        plan = call("cameo_plan_requirements_import", root_id=pkg, format="json", data=rows)
+        self.assertEqual((plan["new_count"], plan["changed_count"], plan["same_count"], plan["problems"]), (1, 1, 1, []))
+        self.assertIs(call("cameo_import_requirements", items=plan["items"])["preview"], True)
+        self.assertEqual(call("cameo_plan_requirements_import", root_id=pkg, format="json", data=rows)["items"], plan["items"])
+        done = call("cameo_import_requirements", items=plan["items"], allow_write=True)
+        self.assertEqual((done["created_count"], done["changed_count"], done["undo_steps"]), (1, 1, 2))
+        self.assertEqual(call("cameo_plan_requirements_import", root_id=pkg, format="json", data=rows)["same_count"], 3)
+        data = call("cameo_export_requirements", root_id=pkg)["data"]
+        self.assertIn(f"{inner},", data)
+        self.assertIn(",'=It shall reach 50 km/h.,", data)
+        again = call("cameo_plan_requirements_import", root_id=pkg, data=data)
+        self.assertEqual((again["items"], again["problems"], again["same_count"]), ([], [], 3))
+        self.assert_tool_error(client.call_tool("cameo_import_requirements", {"items": plan["items"], "allow_write": True, **call.meant}),
+                               "VALUE_CHANGED", {"index": 0, "name": "text"})

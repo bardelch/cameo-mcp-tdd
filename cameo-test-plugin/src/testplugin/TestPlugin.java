@@ -261,6 +261,8 @@ public final class TestPlugin extends Plugin {
                 return Mending.reset(segments[4], body);
             case "/api/v1/diagrams/{id}/display/batch":
                 return Mending.batch(segments[4], body);
+            case "/api/v1/requirements/import":
+                return Importing.run(body);
             case "/api/v1/texts/replace":
                 return Mending.replace(body);
             case "/api/v1/ui":
@@ -365,6 +367,9 @@ public final class TestPlugin extends Plugin {
         }
         if (API >= 9) {
             routes.addAll(Arrays.asList(Mending.ROUTES));
+        }
+        if (API >= 10) {
+            routes.addAll(Arrays.asList(Importing.ROUTES));
         }
         return routes;
     }

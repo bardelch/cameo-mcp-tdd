@@ -1,11 +1,11 @@
 # Draft of release 0.6: data in and out
 
-Written on 2026-12-31 without Cameo. Authors only. Part 1 can move into the contract as section 5.12 once its decisions are accepted. Parts 2 to 4
-wait for probes. Nothing here has a test yet.
+Written on 2026-12-31 without Cameo. Authors only. Part 1 is in the contract since the same day. Parts 2 to 4
+wait for probes.
 
 | Part | State | Needs Cameo before the clause is written |
 | --- | --- | --- |
-| 1 Requirements as CSV or JSON | Clauses drafted | No. Every call it uses is LIVE already (names, tags, `Id` in a second session) |
+| 1 Requirements as CSV or JSON | Contract 5.12 | No. Every call it uses is LIVE already (names, tags, `Id` in a second session) |
 | 2 Tables | Questions | Yes |
 | 3 Matrices | Questions | Yes |
 | 4 Reports | Closed by the security gate until a probe has run | Yes |
@@ -25,58 +25,13 @@ wait for probes. Nothing here has a test yet.
 
 ## 1 Requirements
 
-### CL-REQ-001 Export
-
-A tool of the server over reads (5.7.6): `cameo_export_requirements` with `root_id` and `format` (`csv`, the default, or `json`).
-
-- Every Requirement in the scope (5.7.4 B2), in depth-first order. Columns, in this order: `element_id`, `id` (the tag Id), `name`, `text` (the tag Text),
-  `parent_id` (the element ID of the nearest Requirement above it, or empty).
-- Result: `format`, `complete`, `count`, `data`. With `complete` false the export is not a basis for an import, and an import says so.
-- CSV as in RFC 4180: comma, `"` doubled inside quotes, CRLF, a header line, UTF-8 without a byte order mark. A cell is quoted when it holds a comma, a
-  quote, a line break, or white space at an end. A tag without a value and an empty one both give an empty cell.
-- JSON: an array of objects with the same five keys, null where there is no value. R5 is for CSV only.
-
-### CL-REQ-002 Plan an import
-
-`cameo_plan_requirements_import` with `root_id`, `format` and `data` (at most 1 MiB, at most 500 rows). It writes nothing.
-
-- **Columns** are found by the header, in any order. `name` and `text` are required, the other three optional; an unknown column is an error, so a
-  misspelled one is not lost silently. A byte order mark, LF line ends and a missing last line end are accepted.
-- **Which requirement a row means:** the one with its `element_id`, if it has one; otherwise the one in the scope whose Id equals `id`, trimmed;
-  otherwise it is new. Names are never compared (D-047).
-- **Result:** `complete`, `new_count`, `changed_count`, `same_count`, `not_in_file` (the element IDs of requirements the file lacks, at most 500), `problems`,
-  and `items`, ready for CL-REQ-003. With any problem, `items` is empty: a file is taken whole or not at all.
-
-| Problem | When |
-| --- | --- |
-| bad\_row | A row has too many or too few cells, or a quote is not closed |
-| unknown\_element | `element_id` is not a Requirement in the scope |
-| duplicate | Two rows mean the same requirement, or have the same `id` |
-| ambiguous | Two requirements in the scope have that `id` |
-| name\_missing | `name` is blank |
-| unknown\_parent | `parent_id` is neither a Requirement in the scope nor the `element_id` of a row |
-| parent\_differs | A requirement that exists lies somewhere else; the import does not move it (R2) |
-
-Each problem gives `row` (the header is row 1) and `column`.
-
-### CL-REQ-003 Apply an import, guarded
-
-A new route, `POST /api/v1/requirements/import`: `root_id`, `items` (1 to 500), `allow_write`.
-
-- A new one: `create` with `name`, `text`, `id` (or null: Cameo numbers it) and `parent`, an element ID or `{"item": n}` for an earlier item.
-- A changed one: `element_id`, `values` and `expected`, both with the same fields out of `name`, `text` and `id`. If an expected value is not there: VALUE\_CHANGED.
-- **All or nothing, in at most two sessions.** Cameo gives a new Requirement an Id when the session closes, over any set in it (LIVE, P-STR-003). So Ids of
-  new ones are set in a second session of the same EDT task; if that fails, the first is undone (as CL-STR-001 B6). The user sees one or two undo steps,
-  and the reply says how many, as `undo_steps`.
-- Without `allow_write` true everything is checked and nothing changes. Shared checks: REQUIRED\_PROFILE\_MISSING, PROTECTED\_STEREOTYPE, ELEMENT\_READ\_ONLY.
-- The reply lists `created` (element IDs, in the order of the items) and `changed_count`.
-
-### Tests to write
-
-Export of a tree with a group; every CSV rule in both directions; texts that begin with `=`, `'=`, `''=` and `'a`, there and back; each problem alone; a plan
-after an export is empty; a plan sent as it is, and then an empty plan; a change between plan and import; a failure in either session leaves nothing.
+Now contract 5.12, with its tests (`api_version` 10). What changed from the draft, each time toward the safer side: a blank cell never clears a value; a new row
+can name its parent by number; a table may have 5,000 rows, but one import makes at most 500 changes; duplicate Ids that the model already has do not
+stop a table that leaves them alone; full-width formula characters are made harmless too.
 
 ## 2 Tables: what a probe must answer
+
+P-TAB-001 and P-TAB-002 ask the first three questions, and the first half of the fourth. They are written, not run. Speed waits for their answers.
 
 1. Which calls create a generic table, add rows and columns, and read a cell; whether that works with the table closed (as for diagrams, D-108).
 2. What reading a cell runs. A column can be an expression or a query somebody stored. **If reading a table evaluates such text, the bridge reads only
@@ -87,6 +42,8 @@ after an export is empty; a plan sent as it is, and then an empty plan; a change
 A client may only name plain properties as columns, never an expression (D-058).
 
 ## 3 Matrices: what a probe must answer
+
+P-MTX-001 is written, not run. The vendor documents how to build and read a matrix, but no call that sets one up, so making one may turn out impossible.
 
 1. Which kinds exist, and how a dependency matrix is created, filled and read without its window.
 2. Whether its criteria may hold script or an expression. If so, a client chooses only from relationship types of this contract.
@@ -101,11 +58,14 @@ Report templates are written in a template language that can call methods of the
 - A client never supplies a template, a template path or template text (D-058). No probe can change that.
 - What a probe must show: whether running a template that Cameo itself installed also runs text from the open model. If it does, reports need a switch of
   their own, off by default, as model suites do (D-093), because the model may come from somebody else.
+- P-RPT-001 (written, not run) looks which tools Cameo's own templates name. It generates nothing, so it cannot open the gate by itself.
 - A report is a file, which R1 forbids. The proposal is one folder, set when Cameo is started and never by a request; without it the function is off. File names are
   made by the plugin, and nothing is overwritten.
 - It runs long. The proposal is one job at a time, with a time limit, and a route that reports its state.
 
 ## Decisions to take
+
+The first four are D-125 to D-127 in the contract, Proposed. The last is for part 4.
 
 | Proposal | Safer because | Costs |
 | --- | --- | --- |

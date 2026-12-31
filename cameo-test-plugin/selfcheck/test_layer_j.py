@@ -318,12 +318,29 @@ FAULTS_9 = {
     "txt_compares_too_early": TXT + "001_07_what_the_user_changed_while_it_waited",
 }
 
+IMP = "test_release_06.ImportTests.test_t_req_003_"
+FAULTS_10 = {
+    "imp_a_session_for_each": IMP + "05_one_or_two_sessions",
+    "imp_always_a_session": IMP + "05_one_or_two_sessions",
+    "imp_previews_in_a_session": IMP + "05_one_or_two_sessions",
+    "imp_ids_in_the_first_session": IMP + "05_one_or_two_sessions",
+    "imp_always_two_sessions": IMP + "05_one_or_two_sessions",
+    "imp_keeps_the_first_half": IMP + "05_one_or_two_sessions",
+    "imp_failed_close_is_kept": IMP + "05_one_or_two_sessions",
+    "imp_ids_twice": IMP + "08_an_id_that_cameo_gave_by_itself",
+    "imp_only_sysml_requirements": IMP + "06_whose_requirements",
+    "imp_ignores_protection": IMP + "06_whose_requirements",
+    "imp_ignores_protected_parents": IMP + "06_whose_requirements",
+    "imp_previews_what_is_read_only": IMP + "06_whose_requirements",
+    "imp_compares_too_early": IMP + "07_what_the_user_changed_while_it_waited",
+}
+
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_release_04", "test_release_05", "test_p_suite"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_release_04", "test_release_05", "test_release_06", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
@@ -374,8 +391,14 @@ class LayerJTests(unittest.TestCase):
         self.assertEqual(result.skipped, [])
         self.assertEqual(len(result.passed), 9 + 4)
 
+    def test_the_test_plugin_passes_the_tests_of_version_10(self):
+        result = run_layer_j("test_release_06", "test_p_suite", api=10)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 4 + 4)
+
     def test_every_mistake_is_caught(self):
-        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()] + [(7, *f) for f in FAULTS_7.items()] + [(8, *f) for f in FAULTS_8.items()] + [(9, *f) for f in FAULTS_9.items()]:
+        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()] + [(7, *f) for f in FAULTS_7.items()] + [(8, *f) for f in FAULTS_8.items()] + [(9, *f) for f in FAULTS_9.items()] + [(10, *f) for f in FAULTS_10.items()]:
             with self.subTest(fault=fault, api=api):
                 result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")

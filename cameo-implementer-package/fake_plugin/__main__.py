@@ -11,7 +11,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m fake_plugin")
     parser.add_argument("--scenario", choices=SCENARIOS, default="sysml-project")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT)
-    parser.add_argument("--api", type=int, choices=(1, 2, 3, 4, 5, 6, 7, 8, 9), default=1, help="api_version: 1 is Phase 1, 2 adds Phase 2, 3 adds Phase 3, 4 adds Phase 4a, 5 adds Phase 5, 6 adds release 0.2, 7 adds release 0.3, 8 adds release 0.4, 9 adds release 0.5")
+    parser.add_argument("--api", type=int, choices=(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), default=1, help="api_version: 1 is Phase 1, 2 adds Phase 2, 3 adds Phase 3, 4 adds Phase 4a, 5 adds Phase 5, 6 adds release 0.2, 7 adds release 0.3, 8 adds release 0.4, 9 adds release 0.5, 10 adds release 0.6")
     parser.add_argument("--with-suite", action="store_true", help="put a hand-made validation suite in the model and print its ID (contract G-019)")
     parser.add_argument("--switch-on", action="append", choices=SWITCHES, default=[], metavar="NAME",
                         help="switch on what is off otherwise (contract G-025): " + " or ".join(SWITCHES) + "; may be repeated")

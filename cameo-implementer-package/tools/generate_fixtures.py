@@ -53,6 +53,7 @@ CLAUSES_BY_API = {
     8: (("CL-DGM-013", "CL-DGM-014", "CL-DGM-015", "CL-ELM-005", "CL-SPC-005"),
         ", <ACT>, <DRIVER>, <CAR>, <STEER>, <TALK>, <DGM>, <NODE>"),
     9: (("CL-LBL-", "CL-DSP-003", "CL-TXT-"), ", <FEEDS>, <DGM>, <SHAPE-A>, <SHAPE-B>, <LINE>"),
+    10: (("CL-REQ-",), ", <REQ>"),
 }
 
 
@@ -239,6 +240,11 @@ FIXTURES = [
         {"element_id": "<A>", "field": "name", "expected": "Pump", "value": "Water pump"}]})),
     ("F-TXT-001-b", "CL-TXT-001", "sysml-project", LABELLED, ("POST", "/api/v1/texts/replace", {"items": [
         {"element_id": "<A>", "field": "documentation", "expected": "It pumps.", "value": "It pumps water."}]})),
+    ("F-REQ-003-a", "CL-REQ-003", "sysml-project", TRACED, ("POST", "/api/v1/requirements/import", {"allow_write": True, "items": [
+        {"name": "Safety", "text": "It shall stop.", "id": "S-1", "parent_id": "<PKG>"}, {"name": "Brakes", "parent_item": 0},
+        {"element_id": "<REQ>", "values": {"text": "It shall start within 5 s."}, "expected": {"text": None}}]})),
+    ("F-REQ-003-b", "CL-REQ-003", "sysml-project", TRACED, ("POST", "/api/v1/requirements/import", {"items": [
+        {"element_id": "<REQ>", "values": {"name": "Start-up"}, "expected": {"name": "Stop"}}]})),
     ("F-PRJ-002-a", "CL-PRJ-002", "sysml-project", [], ("POST", "/api/v1/project/save", {})),
 ]
 
@@ -317,7 +323,7 @@ def _build_one(scenario: str, setup: List[tuple], request: tuple, api_version: i
                 if isinstance(v.get("id"), str) and v["id"] not in reverse and v["id"].startswith("el-"):
                     fresh += 1
                     reverse[v["id"]] = f"<NEW:{fresh}>"
-                for part in (v.get("part_property_id"), v.get("target_end_id")):
+                for part in (v.get("part_property_id"), v.get("target_end_id"), *(v.get("created_ids") or ())):
                     if part and part not in reverse:
                         fresh += 1
                         reverse[part] = f"<NEW:{fresh}>"

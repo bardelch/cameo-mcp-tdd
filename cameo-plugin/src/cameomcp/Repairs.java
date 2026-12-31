@@ -133,10 +133,7 @@ final class Repairs {
             String text = switch (field) {
                 case "name" -> Model.name(element);
                 case "documentation" -> CoreHelper.getComment(element);
-                default -> {
-                    List<?> values = StereotypesHelper.getStereotypePropertyValue(element, requirement, "Text");
-                    yield values.isEmpty() || values.get(0) == null ? null : values.get(0).toString();
-                }
+                default -> Tags.text(element, requirement, "Text");
             };
             return text == null || text.isEmpty() ? null : text;
         }

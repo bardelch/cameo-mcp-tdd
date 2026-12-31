@@ -511,6 +511,27 @@ DISPLAY_PRESETS = {
 }
 PLAN_FIELDS = ("diagram_id", "preset", "complete", "checked_count", "change_count", "changes")
 
+# ---------------------------------------------------------------- Release 0.6 = api_version 10 (Section 5.12)
+API_VERSION_10 = 10
+ROUTES_V10 = ROUTES_V9 + (("POST", "/api/v1/requirements/import"),)
+ROUTES_BY_API[10] = ROUTES_V10
+for _table in (SWITCHES_BY_API, CAPABILITIES_FIELDS_BY_API, RELATIONSHIP_TYPES_BY_API, RELATIONSHIP_REQUEST_FIELDS_BY_API,
+               RELATIONSHIP_FIELDS_BY_API, SHAPE_REQUEST_FIELDS_BY_API, SHAPE_FIELDS_BY_API, PATH_REQUEST_FIELDS_BY_API,
+               PATH_FIELDS_BY_API, DIAGRAM_TYPES_BY_API, SUPPORTED_TYPES_BY_API, PROPERTIES_BY_API):
+    _table[10] = _table[9]
+IMPORT_FIELDS = ("items", "allow_write")                                                     # CL-REQ-003
+IMPORT_VALUES = ("name", "text", "id")
+IMPORT_CHANGE_FIELDS = ("element_id", "values", "expected")
+IMPORT_NEW_FIELDS = ("name", "text", "id", "parent_id", "parent_item")
+IMPORT_PARENTS = frozenset({"Model", "Package", "Profile", "Requirement"})                   # B5
+REQUIREMENT_COLUMNS = ("element_id", "id", "name", "text", "parent_id")                      # CL-REQ-001
+IMPORT_COLUMNS = REQUIREMENT_COLUMNS + ("parent_number",)                                    # CL-REQ-002 B1
+FORMULA_STARTS = "=+-@\uff1d\uff0b\uff0d\uff20\t\r\n"                                         # CL-REQ-001 B3
+TABLE_BYTES_MAX, TABLE_ROWS_MAX, IMPORT_CHANGES_MAX = 1024 * 1024, 5000, 500
+EXPORT_FIELDS = ("root_id", "format", "complete", "count", "data")
+IMPORT_PLAN_FIELDS = ("root_id", "complete", "new_count", "changed_count", "same_count", "not_in_table", "not_in_table_count",
+                      "problem_count", "problems", "items")
+
 # CL-VER-001 to -005: check -> rule -> severity. These run in the Python server.
 CHECK_FIELDS = ("check", "passed", "complete", "checked_count", "finding_count", "findings")
 FINDING_FIELDS = ("rule", "severity", "element_id", "element_name", "message", "details")
@@ -730,7 +751,14 @@ TOOLS_V9 = {   # 5.11.5
     "cameo_plan_display": (("diagram_id", "preset"), ("diagram_id", "preset"),
                            (("GET", "/api/v1/diagrams/{id}"), ("POST", _D + "display/query")), "check"),
 }
-TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5, 6: TOOLS_V6, 7: TOOLS_V7, 8: TOOLS_V8, 9: TOOLS_V9}
+TOOLS_V10 = {   # 5.12.4
+    **TOOLS_V9,
+    "cameo_export_requirements": (("root_id", "format"), ("root_id",), (_TREE, _SPEC), "check"),
+    "cameo_plan_requirements_import": (("root_id", "data", "format"), ("root_id", "data"), (_TREE, _SPEC), "check"),
+    "cameo_import_requirements": (IMPORT_FIELDS, ("items",), (("POST", "/api/v1/requirements/import"),), "write"),
+}
+TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5, 6: TOOLS_V6, 7: TOOLS_V7, 8: TOOLS_V8, 9: TOOLS_V9,
+                10: TOOLS_V10}
 
 
 # G-023: every POST that is not one of these names the project it is meant for, in the required body field project_id.
@@ -756,4 +784,5 @@ STATUS_COMPATIBILITY_FIELDS_V2 = STATUS_COMPATIBILITY_FIELDS + ("unavailable_too
 STATUS_COMPATIBILITY_FIELDS_BY_API = {1: STATUS_COMPATIBILITY_FIELDS, 2: STATUS_COMPATIBILITY_FIELDS_V2, 3: STATUS_COMPATIBILITY_FIELDS_V2,
                                       4: STATUS_COMPATIBILITY_FIELDS_V2, 5: STATUS_COMPATIBILITY_FIELDS_V2,
                                       6: STATUS_COMPATIBILITY_FIELDS_V2, 7: STATUS_COMPATIBILITY_FIELDS_V2,
-                                      8: STATUS_COMPATIBILITY_FIELDS_V2, 9: STATUS_COMPATIBILITY_FIELDS_V2}
+                                      8: STATUS_COMPATIBILITY_FIELDS_V2, 9: STATUS_COMPATIBILITY_FIELDS_V2,
+                                      10: STATUS_COMPATIBILITY_FIELDS_V2}

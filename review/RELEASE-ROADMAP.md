@@ -63,7 +63,9 @@ reading, not by running it. The last column names the decision in the contract.
 | Running code | `execute_macro` runs any script inside Cameo | Never, not even as an option | D-058 Decided |
 | Closing a stuck session | Cancels any open session, whoever opened it | Only one the bridge opened | D-059 Decided |
 | State machine tools | Send Groovy macros | Plugin routes of their own | D-036 Decided |
-| Label and shape repairs (0.5) | Write unless `dry_run` is true | Report first, write only when told to | This roadmap, proposed |
+| Label and shape repairs (0.5) | Write unless `dry_run` is true | Report first, write only when told to | D-116 Proposed |
+| Who may use the bridge | Any program on the computer | Only one that has the token shown in Cameo's window | D-122 Decided |
+| A model that must not change | No such setting | The bridge can be loaded read only | D-123 Decided |
 
 **What ends up in the model**
 
@@ -87,7 +89,7 @@ reading, not by running it. The last column names the decision in the contract.
 **Not settled:** making PPT and PDF files (0.8) may need an exception to "standard library only".
 
 **Not intended, only not built yet:** the other diagram types and relationships, searching the whole model by part of a name, guards on
-flows, and the properties we do not read or write. Releases 0.2 to 0.4 close these; what 0.2 closes is built, but not yet proven in Cameo. Naming traces and flows ourselves becomes the
+flows, and the properties we do not read or write. Releases 0.2 to 0.4 close these; what 0.2 closes is built and has passed in Cameo. Naming traces and flows ourselves becomes the
 default rather than the rule once 0.2 lets the client choose a name.
 
 ## 0.1 Core
@@ -110,12 +112,12 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 **Left before release**
 
 - What is left, clause by clause: `FREEZE-0.1.md`.
-- Without Cameo: the decisions and the blind builds. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5 and release 0.2; the plugin serves the later
+- Without Cameo: the blind builds. Of the decisions, only D-083 and D-093 are open; the owner tries the bridge with both switches off first. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5 and release 0.2; the plugin serves the later
   ones only when asked.
 - The blind build of the Java plugin, phase by phase. Phase 1 was built on 2026-12-28; its corrected copy, `cameo-plugin/`, passed
   its first live tests on 2026-12-30 and, with the correction for partitions (D-115), on 2026-12-31, loaded by a macro: tag `v0.1.0-alpha.1`. At
-  version 5 the same build passed both projects on 2026-12-31 too (173 different tests, 37 deletes). Not run live yet: no project open, the
-  switches (saving, runnable text, a suite of the model), slow connections.
+  version 5 the same build passed both projects on 2026-12-31 too (173 different tests, 37 deletes). Runs with no project open and over slow connections
+  passed the same day. Not run live yet: the switches (saving, runnable text, a suite of the model), and the token and read only (G-029, G-030).
   At version 7 two faults showed (CD-070, CD-071); the rest passed, 221 tests on the SysML project. Until 1.0 the plugin is tested live only as loaded by the
   macro; an installation in Cameo's `plugins` folder comes with 1.0 (user's decision, 2026-12-30). `review/make_handoff.py` makes the folder for a build,
   with `review/handoff/BRIEF.md`. The person who installs the result needs Cameo's libraries.
@@ -137,7 +139,8 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 **State (2026-12-30).** Contract 5.8, its tests and the plugin are written, and pass against the fake Cameo only (`api_version` 6, off unless
 asked for). Direction needs no property of its own: it is a tag of FlowProperty, which 0.1 can set. The "check only" option is `check_only`.
 Its probes ran live on 2026-12-30 and bear the clauses out.
-Left: the plugin's live run, and decisions D-094 to D-101, which are Proposed.
+It passed live as part of the runs at versions 7 and 8.
+Left: decisions D-094 to D-101, which are Proposed.
 
 **Done when:** a use case model with includes, extends and conditions is built, found again by search, and read back.
 
@@ -159,7 +162,7 @@ that Cameo makes for a behavior diagram under an owner that does not fit.
 
 **State (2026-12-30).** Contract 5.9 and its black-box and server tests are written, and pass against the fake plugin only (`api_version` 7).
 Its probes ran live on 2026-12-30 and corrected two rules on flows. The plugin serves version 7 since; its first live run (2026-12-31)
-showed two faults (CD-070, CD-071), which are corrected but not yet confirmed live.
+showed two faults (CD-070, CD-071), corrected and confirmed by the run at version 8.
 A drawing may only say what the model says, so the bridge accepts only owners for which Cameo makes no Class by itself, and never lets a drawing
 change who owns an element. Decisions D-102 to D-107, D-109 and D-110 are Proposed. Left for later: connector ends deeper than one part and an item flow's
 item property, for which D-109 says what a later release must do itself, and creating Nodes, Artifacts and InstanceSpecifications.
@@ -217,8 +220,9 @@ P-DGM-050 has run and confirmed what 0.5 assumed; it also drew a Dependency for 
 Order: requirements exchange, tables, matrices, reports. Imports and reports are guarded (G-007). ReqIF import is not part of
 parity: the reference only previews or refuses it.
 
-**State (2026-12-31).** `DRAFT-0.6.md` has clauses for the requirements exchange, the security rules for all of 0.6, and the questions that probes must
-answer about tables, matrices and reports. No tests yet, and its five decisions are open.
+**State (2026-12-31).** The requirements exchange is written as contract 5.12 (`api_version` 10) with its tests, the fake plugin, the server's export and
+plan, and the plugin's import; all pass in the fake Cameo. It needs a live run. D-125 to D-128 are Proposed. `DRAFT-0.6.md` has the security rules for the rest
+of 0.6, and the questions that probes must answer about tables, matrices and reports.
 
 **Done when:** requirements imported from CSV appear in a table and a matrix, export unchanged, and one report is generated.
 

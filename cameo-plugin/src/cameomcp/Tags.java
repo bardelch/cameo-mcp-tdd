@@ -202,6 +202,12 @@ final class Tags {
                 .min((a, b) -> Model.codePointOrder(Model.name(a), Model.name(b))).orElse(null);
     }
 
+    /** The first value of a tag as text, or null. */
+    static String text(Element element, Stereotype stereotype, String tag) {
+        List<?> values = StereotypesHelper.getStereotypePropertyValue(element, stereotype, tag);
+        return values.isEmpty() || values.get(0) == null ? null : values.get(0).toString();
+    }
+
     static Map<String, Object> apply(String id, Edits.Stereotype request) {
         Model model = Model.open(request.projectId());
         Element element = Specifications.target(model, id);

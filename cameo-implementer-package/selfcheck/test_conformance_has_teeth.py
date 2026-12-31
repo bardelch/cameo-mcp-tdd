@@ -11,6 +11,7 @@ from fake_plugin.phase6 import PHASE6_FAULTS
 from fake_plugin.phase7 import PHASE7_FAULTS
 from fake_plugin.phase8 import PHASE8_FAULTS
 from fake_plugin.phase9 import PHASE9_FAULTS
+from fake_plugin.phase10 import PHASE10_FAULTS
 
 from .helpers import SWITCHES, run_suite
 
@@ -397,6 +398,32 @@ class ConformanceHasTeeth(unittest.TestCase):
         for fault, test in self.PHASE9.items():
             with self.subTest(fault=fault):
                 self.assert_detected(fault, "sysml-project", test, api=9)
+
+    # ---- release 0.6 (api_version 10)
+    PHASE10 = {
+        "import_without_guard": "t_req_003_01",
+        "import_loses_ids": "t_req_003_01",
+        "import_flattens": "t_req_003_01",
+        "import_trims_texts": "t_req_003_01",
+        "import_renumbers": "t_req_003_01",
+        "import_counts_one_step": "t_req_003_01",
+        "import_ignores_expected": "t_req_003_02",
+        "import_expects_loosely": "t_req_003_02",
+        "import_none_is_empty": "t_req_003_02",
+        "import_in_part": "t_req_003_02",
+        "import_names_the_first": "t_req_003_02",
+        "import_any_element": "t_req_003_03",
+        "import_any_parent": "t_req_003_03",
+        "import_checks_as_it_goes": "t_req_003_03",
+        "import_parent_beyond": "t_req_003_04",
+    }
+
+    def test_each_release_0_6_fault_is_caught(self):
+        self.assertEqual(set(self.PHASE10) | {"import_without_sysml"}, set(PHASE10_FAULTS))
+        for fault, test in self.PHASE10.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "sysml-project", test, api=10)
+        self.assert_detected("import_without_sysml", "uml-project", "t_req_003_03", api=10)
 
     @unittest.skipIf(non_loopback_ip() is None, "no non-loopback interface in this environment")
     def test_binding_all_interfaces_is_caught(self):

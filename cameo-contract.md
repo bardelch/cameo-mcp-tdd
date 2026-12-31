@@ -77,7 +77,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 - **G-001 (DECISION) Envelope.** Success: `{"ok": true, "data": {...}}`. Failure: `{"ok": false, "error": {"code": "...", "message": "...", "details": {...}}}`. Tests assert `code` and `details`, never `message` text.
 - **G-002 (DECISION) Status mapping.** 200 success; 400 INVALID\_REQUEST and UNSUPPORTED\_TYPE; 401 UNAUTHORIZED (G-029); 403 READ\_ONLY\_MODE (G-030); 404 ROUTE\_NOT\_FOUND and PARENT\_NOT\_FOUND; 405 METHOD\_NOT\_ALLOWED; 409 NO\_ACTIVE\_PROJECT, PROJECT\_CHANGED (G-023), PREVIEW\_OUTDATED (CL-ELM-003 B14) and SESSION\_CONFLICT; 422 REQUIRED\_PROFILE\_MISSING and INVALID\_PARENT\_FOR\_TYPE; 500 INTERNAL\_ERROR; 503 BUSY (G-024); 504 TIMEOUT.
 - **G-003 (DECISION) Identity.** Element IDs are opaque strings. Clients must not parse or construct them. Their observed format is recorded by probe P-ENV-001 for fixture normalization only. Observed formats (LIVE, 2026-12-23, Cameo 2024x Refresh 3 HF3; P-ENV-001, P-ELM-001): the root model is `eee_1045467100313_135436_1`, and new elements have the shape `_####x_#_xxxxxxx_#############_######_####` (for example `_2024x_` then digits and hex). The fixtures' normalizer recognises both.
-- **G-004 (DECISION) Write sessions.** Every mutating request runs in exactly one Cameo session on the Swing EDT, and write sessions are serialized. (LIVE, P-SES-003, 2026-12-23, Cameo 2024x Refresh 3 HF3) Cameo allows one session at a time: `createSession` while one is open throws `IllegalStateException` ("Session is already created..."), and `closeSession` or `cancelSession` with none open throws `IllegalStateException` ("Session is not created!"); `cancelSession` does recover a stuck session. (DECISION, D-028) Before opening its session a write checks `SessionManager.isSessionCreated(project)`. If a session is already open, whoever opened it, the write changes nothing and returns 409 SESSION\_CONFLICT with empty `details`; the plugin never closes or cancels a session it did not open. An `IllegalStateException` from `createSession` gives the same reply. (DECISION, D-054) Two exceptions to one session per request, each two sessions in the same EDT task: a new Requirement's Id (CL-STR-001 B6), and a shape that Cameo put in the wrong place (CL-DGM-002 B2).
+- **G-004 (DECISION) Write sessions.** Every mutating request runs in exactly one Cameo session on the Swing EDT, and write sessions are serialized. (LIVE, P-SES-003, 2026-12-23, Cameo 2024x Refresh 3 HF3) Cameo allows one session at a time: `createSession` while one is open throws `IllegalStateException` ("Session is already created..."), and `closeSession` or `cancelSession` with none open throws `IllegalStateException` ("Session is not created!"); `cancelSession` does recover a stuck session. (DECISION, D-028) Before opening its session a write checks `SessionManager.isSessionCreated(project)`. If a session is already open, whoever opened it, the write changes nothing and returns 409 SESSION\_CONFLICT with empty `details`; the plugin never closes or cancels a session it did not open. An `IllegalStateException` from `createSession` gives the same reply. (DECISION, D-054) Three exceptions to one session per request, each two sessions in the same EDT task: a new Requirement's Id (CL-STR-001 B6), the Ids of imported ones (CL-REQ-003 B4), and a shape that Cameo put in the wrong place (CL-DGM-002 B2).
 - **G-005 (DECISION) Reads.** Read requests run on the HTTP server's own threads, more than one, not on the EDT. (LIVE, P-THR-001, 2026-12-23, Cameo 2024x Refresh 3 HF3) Reads from another thread while the EDT holds a write session open raised no exception, and `getElementByID` stayed consistent, but they saw the write's uncommitted elements: all 40 children of an open session were visible before `closeSession`. (DECISION, D-026) Reads are not isolated from writes in progress. A read that overlaps a write may include elements that write adds, even ones a later cancel removes; a client that needs certainty reads again after the write has replied. (DECISION, D-108) One exception: a diagram that Cameo has not loaded yet is loaded on the EDT (CL-DGM-004 B5).
 - **G-006 (DECISION, D-053) Atomicity.** A failed write leaves the model and every drawing unchanged and no session open. A request is checked completely before anything changes, so this concerns only a failure nobody foresaw. Which way back is safe depends on what the session has already done:
   - **Only additions** (elements, relationships, diagrams, shapes, paths): cancel it. (LIVE, P-SES-001, 2026-12-23, Cameo 2024x Refresh 3 HF3) `SessionManager.cancelSession` removes an element added in the session, leaves it with no owner, and no session stays open. (LIVE, P-DGM-009, 2026-12-27, Cameo 2024x Refresh 3 HF3) It also undoes an added shape, a shape or path removed from a drawing, and a changed display setting or line style.
@@ -228,12 +228,15 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 | CL-VER-007 | Check labels | 0.5 | Geometry over readback | DRAFT (tests written, 5.11) |
 | CL-VER-008 | Check text | 0.5 | Pure logic over readback, in the server | DRAFT (tests written, 5.11) |
 | CL-VER-009 | Plan display presets | 0.5 | As CL-VER-008 | DRAFT (tests written, 5.11) |
+| CL-REQ-001 | Export requirements | 0.6 | As CL-VER-008 | DRAFT (tests written, 5.12) |
+| CL-REQ-002 | Plan an import of requirements | 0.6 | As CL-VER-008 | DRAFT (tests written, 5.12) |
+| CL-REQ-003 | Import requirements, guarded | 0.6 | Guarded write that names what it replaces | DRAFT (tests written, 5.12) |
 
 Calibration note for CL-VER-001: the reference describes this check only as testing requirement IDs, non-blank text and basic measurability. A contract for a heuristic tool must contain the rule table itself (each rule, its input, its threshold and its finding code). Otherwise the implementer invents the heuristic. Section 5.7.5 has these tables.
 
 ### 5.1 Delivery phases
 
-The bridge is built in releases, 0.1 to 1.0 (D-062). Release 0.1 is built in phases 1, 2, 3, 4a and 5 (D-009, D-031); this contract specifies it, release 0.2 (5.8), release 0.3 (5.9), release 0.4 (5.10) and release 0.5 (5.11). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
+The bridge is built in releases, 0.1 to 1.0 (D-062). Release 0.1 is built in phases 1, 2, 3, 4a and 5 (D-009, D-031); this contract specifies it, release 0.2 (5.8), release 0.3 (5.9), release 0.4 (5.10), release 0.5 (5.11) and the first part of release 0.6 (5.12). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
 
 **Phase 1, Basics.** A client can check health and compatibility, find the root, create an element, read it back, and delete it safely. Exit criteria:
 
@@ -2238,6 +2241,139 @@ Tests (C): T-MCP-002-24 (the exit scenario through the tools), and the tests of 
 - (LIVE, P-DGM-050, 2026-12-31, Cameo 2024x Refresh 3 HF3) A Dependency is drawn like other lines (CL-DGM-003): from its client to its supplier, with its name as a label. The fake Cameo still refuses it as not modeled.
 - No plugin for version 9 has run in a live Cameo yet.
 
+### 5.12 Release 0.6 clauses: requirements in and out
+
+These clauses take requirements out of the model as a table, and bring an edited table back. They add to earlier clauses and change none of them at an older version. Release 0.6 will also have tables, matrices and reports; they are not written yet, because probes must first show what Cameo runs when it fills them (5.1, Security gate).
+
+**Four rules stand above the others.**
+
+- **No files.** (DECISION, D-125) No tool takes a file name or writes a file. Data goes in as an argument and comes out as a result, and the client decides where it is kept. So a client that was talked into something cannot use the bridge to read or overwrite files on the user's computer.
+- **An import never deletes, moves or clears.** (DECISION, D-125) What the table lacks is reported and stays. A cell that is blank where the model has a value is a mistake in the table and not a wish to lose the value. Deleting is CL-ELM-003, with its preview; clearing is CL-STR-001.
+- **Plan first.** (DECISION, D-127) The server reads, compares and returns a plan. The plugin then changes exactly what the plan names, and only where the old values are still there (G-028).
+- **A table is data.** Nothing imported is run, or read as an expression, a query or a template (G-019). G-022 holds for every value.
+
+**Exit scenario (T-PH10-001).** A package holds a requirement with another inside it. Export it, change a text in the table and add a row, plan, and import. The next plan has nothing left to do. Undo restores the model. Delete the package.
+
+**Versioning.** (DECISION) Release 0.6 is `api_version` 10: the forty-four routes of versions 1 to 9, plus `POST /api/v1/requirements/import` (CL-REQ-003). `min_client_api_version` stays 1. Types and switches stay those of version 8.
+
+#### 5.12.1 CL-REQ-001 Export requirements
+
+**T1 Purpose.** The requirements under an element, as a table that a person can edit and CL-REQ-002 can read back. It runs in the Python server, over reads (5.7.6 B11 and B12 apply).
+
+**T2 Interface.** `cameo_export_requirements` with `root_id`, and `format`: `csv` (the default) or `json`. Result: `root_id`, `format`, `complete`, `count` and `data`: a string for CSV, an array of objects for JSON.
+
+| Column | Meaning |
+| --- | --- |
+| element\_id | The element ID |
+| id | The tag Id (5.7.4 B7) |
+| name | The name |
+| text | The tag Text |
+| parent\_id | The element ID of the nearest Requirement above it in the scope, or nothing |
+
+**T3 Behavior.** (DECISION)
+
+- **B1 Rows.** Every Requirement in the scope (5.7.4 B2), the root included, in depth-first order. `complete` is false when the scope had more elements than are read, or the time ran out; `count` and `data` then hold what was read.
+- **B2 CSV.** As in RFC 4180: a header line with the five columns in the order above, commas, CRLF after every line, no byte order mark. A cell stands in quotes, with each `"` in it doubled, if and only if it holds a comma, a quote, CR or LF, or begins or ends with white space. No value and an empty one both give an empty cell.
+- **B3 Cells that a spreadsheet would run.** (DECISION, D-126) A spreadsheet takes a cell for a formula by its first character. A model from somebody else could hold one, and an export would carry it to the user's spreadsheet. The characters are `=` `+` `-` `@`, their full-width forms (U+FF1D, U+FF0B, U+FF0D, U+FF20), tab, CR and LF. Before every cell that consists of any number of `'` (none included) followed by one of these, the export puts one `'`. The quotes of B2 come after this. An import takes one `'` away from every cell that consists of one or more `'` followed by one of these. So no text is lost. This works for a file that is opened with the comma as separator, as it was written; a program set to another separator splits lines elsewhere, and no quoting prevents that.
+- **B4 JSON.** The five keys in every object; null where there is no value or an empty one. B3 is for CSV only.
+
+#### 5.12.2 CL-REQ-002 Plan an import
+
+**T1 Purpose.** Say what an import would change, without changing it. It runs in the server like CL-REQ-001.
+
+**T2 Interface.** `cameo_plan_requirements_import` with `root_id`, `data` and `format` as above. `data` has at most 1 MiB as UTF-8 for CSV, and at most 5,000 rows. Result: `root_id`, `complete`, `new_count`, `changed_count`, `same_count`, `not_in_table` (the element IDs of requirements in the scope that no row means, in depth-first order, at most 500), `not_in_table_count`, `problem_count`, `problems` (at most 500) and `items`, ready for CL-REQ-003.
+
+**T3 Behavior.** (DECISION)
+
+- **B1 Columns.** The header names them, in any order. `name` and `text` must be there. `element_id`, `id` and `parent_id` may be, and so may a sixth, `parent_number`: the Id of the parent instead of its element ID, for tables from elsewhere. In JSON the keys of each object are its columns, and every value is a string or null. A byte order mark, line ends of LF alone and a missing last line end are accepted.
+- **B2 Which requirement a row means.** (DECISION, D-127) The one with its `element_id`, if the cell is not blank. Otherwise the one in the scope whose Id equals `id`, both without white space at their ends. Otherwise it is new. Names are never compared (D-047). So a new row without an `id` is new each time it is imported.
+- **B3 What counts as a change.** `name`, `text` and, if the column is there, `id` are compared with the model. A blank cell and no value are the same. Line ends count as LF, and `id` is compared without white space at its ends. An imported value has LF for every line end, and an `id` no white space at its ends.
+- **B4 The parent.** A filled `parent_id` is the element ID of a Requirement in the scope, or of the root. A filled `parent_number` means the row with that `id`, or else the requirement in the scope with that Id. A new one goes into that parent, or into the root if neither is filled. For one that exists the parent is only compared, and only if a column for it is there: the root's own ID and a blank cell mean the same.
+- **B5 All or nothing.** (DECISION, D-127) If there is any problem, or `complete` is false, `items` and `not_in_table` are empty, and every count but `problem_count` is 0. `complete` is false when the scope was not read to its end (5.7.4 B2, 5.7.6 B12), and then no problem is reported but those of the table itself.
+- **B6 Items.** One for each row that is new or changed, in the order of the table, except that a new parent comes just before its first new child if it stands below it. A new one has `name`, `text`, `id` (null where the cell is blank) and `parent_id`, or `parent_item` if its parent is new too. A changed one has in `values` and `expected` only the fields that differ, and in `expected` the model's own text, or null if it is empty. Rows that change nothing give no item.
+
+| Problem | When |
+| --- | --- |
+| unknown\_column | A column that B1 does not name, or one that is there twice |
+| missing\_column | `name` or `text` is not there |
+| bad\_row | A CSV row has more or fewer cells than the header, a quote is not closed or stands where none belongs, or a JSON row or value is of the wrong type |
+| unknown\_element | `element_id` is not a Requirement in the scope |
+| duplicate | An earlier row means the same requirement; or `id` is new or changed, and after the import another requirement in the scope would have it too |
+| ambiguous | Two or more requirements in the scope have that `id`, or that `parent_number` |
+| value\_missing | A new requirement has no name; or a cell is blank and the model has a value there |
+| unknown\_parent | No such parent (B4), both columns for it are filled, or new ones are each other's parents |
+| parent\_differs | A requirement that exists has another parent than the table says |
+| too\_many\_changes | More than 500 rows are new or changed |
+
+Each problem has `row`, `column` (null for the whole row) and `problem`. In CSV the header is row 1; in JSON the first object is. They are sorted by these three, null first. The first three kinds are about the table itself: if there is one, nothing is read from the model, `complete` is false, and no other kind is reported. Reading CSV stops at a wrong quote. A row that is `unknown_element` or `ambiguous` by its `id`, or that means the same requirement as an earlier one, gets no other problem, and neither does a `parent_number` that means such a row. `too_many_changes` is reported only if there is no other problem, with `row` 1. The columns: null for `bad_row` in CSV, for a row that means the same requirement as an earlier one, and for `too_many_changes`; `parent_number` where both columns for the parent are filled; the filled one of the two for `parent_differs`, or `parent_id` if it is there and neither is filled.
+
+#### 5.12.3 CL-REQ-003 Import requirements, guarded
+
+**T1 Purpose.** Create and change many requirements in one request, all of them or none.
+
+**T2 Interface.** `POST /api/v1/requirements/import` with `items` (1 to 500), `allow_write` and `project_id`. An item is one of two kinds:
+
+| Kind | Fields (required in bold) |
+| --- | --- |
+| A new one | **name**, text, id, and exactly one of parent\_id (an element ID) and parent\_item (the index of an earlier new item, from 0). `text` and `id` may be null |
+| One that exists | **element\_id**, **values** and **expected**: objects with the same fields, one or more of `name`, `text` and `id`. A value is a string that is not blank. What is expected is a string, or null for no value |
+
+Response: `preview`, `created_count`, `changed_count` (items of the second kind), `created_ids` in the order of the items, `[]` in a preview, and `undo_steps`.
+
+**T3 Behavior.**
+
+- **B1 New ones.** (DECISION) A new one is what CL-ELM-001 makes for the token Requirement, with its text. Without an `id` it keeps the one Cameo gives it.
+- **B2 What is there now.** (DECISION, D-118) The values in `expected` are compared exactly. An empty value in the model equals null and nothing else. If one differs: VALUE\_CHANGED (G-028), with the field as `name`.
+- **B3 Guard.** (DECISION) Without `allow_write` true nothing changes and no session opens, but everything else is checked as for a commit.
+- **B4 All or nothing, in at most two sessions.** (DECISION, D-128) Everything is written in one session. Only the `id` of new ones takes a second one, in the same EDT task, because Cameo numbers a new Requirement when the session closes, over any Id set in it (CL-STR-001 B6). It writes only the Ids that Cameo gave differently, and is left out if there are none: a step that changes nothing would lead the user to undo one of their own. If the second fails, the first is undone. `undo_steps` says how many steps the user has to undo: 0 if every value equals its `expected` and nothing is new, or in a preview; else 1 or 2.
+- **B5 Where a new one may lie.** (DECISION, D-128) In a Model, a Package, a Profile or a requirement, so that a preview can say it: INVALID\_PARENT\_FOR\_TYPE otherwise, as in CL-ELM-001.
+- **B6 Whose requirements.** (DECISION) An element that exists must have SysML's Requirement or a stereotype that specializes it, and the tags are read and written there, as in CL-TXT-001.
+- **B7 Order.** (DECISION) After PROJECT\_CHANGED: for each item in turn ELEMENT\_NOT\_FOUND or PARENT\_NOT\_FOUND; then REQUIRED\_PROFILE\_MISSING if anything is new; then for each item in turn, about the element or the parent: PROTECTED\_STEREOTYPE, ELEMENT\_READ\_ONLY, and NOT\_APPLICABLE with `details` `{"type", "name": "Requirement"}` or INVALID\_PARENT\_FOR\_TYPE; then VALUE\_CHANGED.
+- **B8 Validation.** (DECISION) Unknown field; `allow_write` (`wrong_type`); `items` by the rules for lists in 5.6; then each item, whose kind is told by whether it has `element_id`:
+  - one that exists: unknown field; `element_id` (`wrong_type`, `blank`); `values` (`missing`, `wrong_type`, `nothing_to_set`), then an unknown field in it, then each value in the order name, text, id (`wrong_type`, `blank`); `expected` (`missing`, `wrong_type`), then in it a field that `values` lacks (`not_allowed`), then each field of `values` in the same order (`missing`, `wrong_type`).
+  - a new one: unknown field; `name` (`missing`, `wrong_type`, `blank`); `text` and `id` (`wrong_type`, `blank`); `parent_id` (`missing` if there is no `parent_item` either, `wrong_type`, `blank`); `parent_item` (`not_allowed` if there is a `parent_id` too, `wrong_type`, `out_of_range` if it is no earlier index, `not_allowed` if that item is not a new one).
+  - Fields are named as `items[0].values.name`. Then the same `element_id` twice (`duplicate`).
+
+**T4 Tests.**
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-REQ-001-01 | C | Rows, their order, the parent beyond a group, both formats, and an incomplete export | CL-REQ-001 B1, B2, B4 |
+| T-REQ-001-02 | C | Cells that a spreadsheet would run, in every form, there and back | CL-REQ-001 B3 |
+| T-REQ-002-01 | C | A plan after an export, in both formats, has nothing to do, also with duplicate Ids, missing values and mixed line ends | CL-REQ-002 B2 to B4 |
+| T-REQ-002-02 | C | New and changed rows, parents by element ID and by number, a parent below its child | CL-REQ-002 B2, B4, B6 |
+| T-REQ-002-03 | C | Every problem, and that one of them empties the plan | CL-REQ-002 B5 |
+| T-REQ-002-04 | C | What CSV may look like, and what it may not | CL-REQ-002 B1 |
+| T-REQ-002-05 | C | Invalid arguments, limits, broken replies, and the time limit | CL-REQ-002 T2, 5.7.6 |
+| T-REQ-003-01 | P | A preview changes nothing; a commit creates and changes what it names and nothing else | B1, B3 |
+| T-REQ-003-02 | P | Values that have changed: nothing changes | B2 |
+| T-REQ-003-03 | P | Elements and parents that are unknown or do not fit; which error comes first | B5, B7 |
+| T-REQ-003-04 | P | Invalid bodies | B8 |
+| T-REQ-003-05 | J | One or two sessions; a preview opens none; a failure at any step of either leaves nothing | B3, B4 |
+| T-REQ-003-06 | J | A stereotype that specializes Requirement; read-only and protected elements and parents, in a preview too | B6, B7 |
+| T-REQ-003-07 | J | What the user changed while the write waited | B2, G-028 |
+| T-REQ-003-08 | J | No second session where Cameo gave the same Id by itself; one that writes only the others | B4 |
+
+#### 5.12.4 The MCP server at version 10
+
+(DECISION) 5.4.6, CL-MCP-002 B10 and 5.7.6 apply with version 10: `client_api_version` is 10, a `min_client_api_version` above 10 is incompatible, and `missing_routes` in status covers all forty-five routes. A version 10 server has the fifty-three tools of version 9 and these three.
+
+| Tool | Properties (required in bold) | Needs | Kind |
+| --- | --- | --- | --- |
+| cameo\_export\_requirements | **root\_id**, format | POST /api/v1/elements/tree, GET /api/v1/elements/{id}/specification | check |
+| cameo\_plan\_requirements\_import | **root\_id**, **data**, format | The same | check |
+| cameo\_import\_requirements | **items**, allow\_write | POST /api/v1/requirements/import | write |
+
+After `root_id`: `format` is `wrong_type` or `not_allowed`; then `data` is `missing`, `wrong_type` (a string for `csv`, an array for `json`) or `out_of_range` (above 1 MiB or 5,000 rows).
+
+Tests (C): T-MCP-002-25 (the exit scenario through the tools), and the tests of 5.3 to 5.11 at version 10 (`CAMEO_SERVER_API=10`).
+
+#### 5.12.5 Still open in release 0.6
+
+- Tables, matrices and reports. Each needs a probe first.
+- Whether Cameo gives new numbers to many requirements made in one session in the order they were made. P-STR-003 made one. Until a live run shows it, nobody should rely on that order.
+- No plugin for version 10 has run in a live Cameo yet.
+
 ## 6. Worked clause: CL-HSK-001 Status
 
 **T1 Intent.** Let a client learn, cheaply and without touching the model, whether the plugin is alive and whether it matches the client.
@@ -2516,6 +2652,11 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-DGM-049 | Whether a layout moves only what is selected; whether display property IDs are Cameo's constants | CL-DGM-009, CL-DSP-001 | 0.1 | Reviewed (2026-12-31) |
 | P-DGM-050 | How a Dependency is drawn; whether a reset touches only the labels of its line; whether replacing a documentation keeps its Comment | CL-DGM-003, CL-LBL-001, CL-LBL-002, CL-TXT-001 | 0.5 | Reviewed (2026-12-31) |
 | P-SPC-004 | Whether any new classifier is abstract; whether Cameo always gives the same Project object | CL-SPC-001, CL-GLB-001 | 0.1 | Run (r1, 2026-12-31); its Association had no ends, so r2 must run |
+| P-REQ-001 | Whether Cameo numbers many new requirements in the order made; whether Ids set in a second session stay, and an older one's Id set in the first | CL-REQ-003, CL-STR-001 | 0.6 | Draft |
+| P-TAB-001 | How a generic table is made, filled and read while closed, and what else changes in the model | Tables of 0.6, no clause yet | 0.6 | Draft |
+| P-TAB-002 | Whether a column that Cameo evaluates can be told from a plain one by its ID; which settings of a table could hold an expression | Tables of 0.6, no clause yet | 0.6 | Draft |
+| P-MTX-001 | How a dependency matrix is made, set up and read while closed; which settings could hold a script | Matrices of 0.6, no clause yet | 0.6 | Draft |
+| P-RPT-001 | Which tools Cameo's own report templates call that sound as if they ran scripts or queries | Reports of 0.6, no clause yet | 0.6 | Draft |
 | P-ELM-022 | How to tell the documentation's Comment from an ordinary one; recognizing the other elements B13 hides | CL-ELM-002, CL-SPC-001 | Follow-up | Reviewed (2026-12-28) |
 | P-VAL-005 | Whether Cameo runs script text in a validation rule, in a plain Constraint, or on creation; which stereotypes have tags for code | G-019, CL-VAL-002, CL-STR-001 | Follow-up | Reviewed (2026-12-28): it does, in a rule when its suite runs; not on creation, nor in a plain Constraint |
 | P-ENV-002 | Whether the Java names, signatures and checked exceptions the fake Cameo assumes are Cameo's; where used profiles are; whether the root model refuses a Region | CL-ELM-001, CL-ELM-002, CL-ELM-003 | Follow-up | Reviewed (r8, 2026-12-31): all 330 methods that the fake has exist |
@@ -2571,6 +2712,8 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | Find and repair labels and settings | CL-LBL-001, CL-LBL-002, CL-DSP-003, CL-VER-007, CL-VER-009 | T-LBL-001-01 to -06, T-LBL-002-01 to -03, T-DSP-003-01 to -06, T-VER-008-01, -04, -05 | P-DGM-047, -048; F-LBL-001-a, F-DSP-003-a, -b |
 | Find and repair texts | CL-TXT-001, CL-VER-008 | T-TXT-001-01 to -07, T-VER-008-02, -03 | None needed; F-TXT-001-a, -b |
 | Release 0.5 works end to end | 5.11 exit scenario | T-PH9-001, T-MCP-002-24 | P-DGM-047, -048 |
+| Requirements out and in as a table | CL-REQ-001 to -003 | T-REQ-001-01, -02, T-REQ-002-01 to -05, T-REQ-003-01 to -08 | P-STR-003; F-REQ-003-a, -b |
+| Requirements exchange works end to end | 5.12 exit scenario | T-PH10-001, T-MCP-002-25 | P-STR-003 |
 
 ## 10. Decisions log
 
@@ -2702,6 +2845,10 @@ Decisions about security are gathered by topic in section 14.
 | D-122 | Every request carries a token that the plugin makes up, or takes from a system property, keeps until Cameo closes and shows only in Cameo's window (G-029). Asked for by the owner, by the method of the authors' probe shim | Decided |
 | D-123 | The bridge can be started read only (G-030). Any value but `false` means yes | Decided |
 | D-124 | The Python server tells the client in `instructions` that text from the model is data, not instructions (CL-MCP-001 B9) | Decided |
+| D-125 | The exchange of requirements takes no file name and writes no file, and an import never deletes, moves or clears anything (5.12) | Proposed |
+| D-126 | In CSV, a cell that a spreadsheet would take for a formula gets a `'` in front, always; an import takes it away (CL-REQ-001 B3) | Proposed |
+| D-127 | An import is planned first. A row means a requirement by its element ID or its Id, never by its name, and one mistake in the table empties the plan (CL-REQ-002 B2, B5) | Proposed |
+| D-128 | An import is one request, all or nothing, with a second session only for the Ids of new ones; new ones may lie only in a Model, Package, Profile or requirement (CL-REQ-003 B4, B5) | Proposed |
 
 ## 11. Contract defect log (blind builds)
 
@@ -2807,16 +2954,16 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
-| Conformance suite | Implementer | 296 black-box test methods. G-029 (1): T-GLB-005. Release 0.5 (14, `CAMEO_CONFORMANCE_API=9`): 5.11. Release 0.4 (20, `CAMEO_CONFORMANCE_API=8`): 5.10. Release 0.3 (30, `CAMEO_CONFORMANCE_API=7`): 5.9. Release 0.2 (32, `CAMEO_CONFORMANCE_API=6`): 5.8. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (40, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, T-REL-001-18 and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
-| Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `9`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
+| Conformance suite | Implementer | 302 black-box test methods. G-029 (1): T-GLB-005. Release 0.6 (6, `CAMEO_CONFORMANCE_API=10`): 5.12. Release 0.5 (14, `CAMEO_CONFORMANCE_API=9`): 5.11. Release 0.4 (20, `CAMEO_CONFORMANCE_API=8`): 5.10. Release 0.3 (30, `CAMEO_CONFORMANCE_API=7`): 5.9. Release 0.2 (32, `CAMEO_CONFORMANCE_API=6`): 5.8. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (40, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, T-REL-001-18 and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
+| Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `10`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
 | Fixtures | Implementer | 90 request and response pairs for 52 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
-| Fault injection | Implementer | 229 deliberate defects in the fake, each breaking one rule | All 229 caught by the intended test |
-| Server conformance suite | Implementer | 86 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on, one from version 8 on and six from version 9 on (five of them CL-VER): CL-MCP-001 (15), CL-MCP-002 (24), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 9; at versions 1 to 8 only the later tests are skipped |
-| Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for all phases of 0.1 and for 0.2 to 0.5 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines, saving, pictures, lines, layout, display settings, what the user has selected, traces, flows and validation. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 156 types and 330 methods. The 328 methods it had for version 8 all exist in the real Cameo (P-ENV-002, 2026-12-31, Cameo 2024x Refresh 3 HF3); P-DGM-047 called the two added for version 9 |
-| Plugin conformance suite | Implementer | 165 layer-J test methods. For api_version 9 (`CAMEO_CONFORMANCE_API=9`, 9): CL-LBL-001 (2), CL-LBL-002 (2), CL-DSP-003 (2) and CL-TXT-001 (3). For api_version 8 (`CAMEO_CONFORMANCE_API=8`, 11): CL-DGM-013 (2), CL-DGM-014 (5), CL-DGM-015 (3) and CL-SPC-005 (1). For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 20): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (3), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (4), CL-STR-002 (1), CL-STM-001 (6), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (37): CL-GLB-001 (1), G-019 (1), G-023 (2), G-029 (3), G-030 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (7), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
-| Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2 to 0.5, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 270 deliberate mistakes, each caught by the intended test |
-| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 72 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 114 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 74 follow-up probes at the end of section 8 | 111 probes reviewed against live evidence, some in part, most of those completed by a later probe; P-PRJ-002 awaits a live run, and P-SPC-004 a second one; 106 harness tests pass |
+| Fault injection | Implementer | 245 deliberate defects in the fake, each breaking one rule | All 245 caught by the intended test |
+| Server conformance suite | Implementer | 94 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on, one from version 8 on, six from version 9 on (five of them CL-VER) and eight from version 10 on (seven of them CL-REQ): CL-MCP-001 (15), CL-MCP-002 (25), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 10; at versions 1 to 9 only the later tests are skipped |
+| Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for all phases of 0.1 and for 0.2 to 0.6 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines, saving, pictures, lines, layout, display settings, what the user has selected, traces, flows and validation. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 156 types and 330 methods. The 328 methods it had for version 8 all exist in the real Cameo (P-ENV-002, 2026-12-31, Cameo 2024x Refresh 3 HF3); P-DGM-047 called the two added for version 9. Version 10 needed none |
+| Plugin conformance suite | Implementer | 169 layer-J test methods. For api_version 10 (`CAMEO_CONFORMANCE_API=10`, 4): CL-REQ-003. For api_version 9 (`CAMEO_CONFORMANCE_API=9`, 9): CL-LBL-001 (2), CL-LBL-002 (2), CL-DSP-003 (2) and CL-TXT-001 (3). For api_version 8 (`CAMEO_CONFORMANCE_API=8`, 11): CL-DGM-013 (2), CL-DGM-014 (5), CL-DGM-015 (3) and CL-SPC-005 (1). For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 20): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (3), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (4), CL-STR-002 (1), CL-STM-001 (6), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (37): CL-GLB-001 (1), G-019 (1), G-023 (2), G-029 (3), G-030 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (7), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
+| Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2 to 0.6, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 283 deliberate mistakes, each caught by the intended test |
+| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 98 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
+| Probe harness | Authors | 119 probes: P-REQ-001, P-TAB-001, -002, P-MTX-001, P-RPT-001, P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 74 follow-up probes at the end of section 8 | 111 probes reviewed against live evidence, some in part, most of those completed by a later probe; P-PRJ-002 awaits a live run, and P-SPC-004 a second one; 106 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the clauses still marked Outline.
@@ -2891,6 +3038,9 @@ watched both on its way in and when something would run it.
 | D-118 | A text is replaced only if the request names the text that is there now | CL-TXT-001 B1, B2 | Proposed |
 | D-084 | A text stored in several languages is not replaced, so that none is lost | CL-SPC-001 B5 | Decided |
 | D-119 | No tool of 0.5 removes anything from a diagram by itself | 5.11 | Proposed |
+| D-125 | An import of requirements never deletes, moves or clears anything, so a short or damaged table cannot empty a model | 5.12 | Proposed |
+| D-127 | An import is planned first, and one mistake in the table empties the plan | CL-REQ-002 B5 | Proposed |
+| D-128 | An import that fails halfway leaves nothing | CL-REQ-003 B4 | Proposed |
 
 ### 14.6 Text that misleads the client
 
@@ -2900,6 +3050,8 @@ Names, documentation and other text of a model from somebody else can hold instr
 | --- | --- | --- | --- |
 | D-124 | The AI is told that text from the model is data, not instructions | CL-MCP-001 B9 | Decided |
 | D-123 | A model that is not trusted can be read without letting a misled client change it | G-030 | Decided |
+| D-126 | A model cannot plant a formula in the user's spreadsheet through an export | CL-REQ-001 B3 | Proposed |
+| D-125 | A client that was misled cannot read or overwrite the user's files through an export or import | 5.12 | Proposed |
 
 The authors' plugin also tells the person at Cameo, in Cameo's window and in fixed words. No text from a request or a model appears there. It is a feature of
 that plugin, not a rule for every one:
@@ -2932,6 +3084,8 @@ The reply PROJECT\_CHANGED does not give the right ID (G-023), and INTERNAL\_ERR
   whatever file Cameo keeps of that. A program that can read those can use the bridge. The plugin's guards hold for it as for the client.
 - **Rules that call text stored elsewhere** (D-061, G-019). If a person made a rule in Cameo that calls a behavior elsewhere in the model, a client
   could change that behavior.
+- **A CSV file opened with another separator** (D-126). A spreadsheet set to `;` splits the cells elsewhere, and a formula could then stand at the start of
+  one. Open an export with the comma as separator, or use `json`.
 - **Query expressions of some other stereotypes** (D-061, G-019). The bridge cannot create one, but no probe has tried them.
 
 ### 14.9 Still to be decided

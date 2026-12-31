@@ -203,6 +203,10 @@ final class Reads {
         return retrying(() -> Repairs.preview(request));
     }
 
+    Map<String, Object> imports(Imports.Request request) {
+        return retrying(() -> Imports.preview(request));
+    }
+
     Map<String, Object> layout(String id, Tidy.Layout request) {
         return retrying(() -> {
             loaded(Model.open(request.projectId()), id);

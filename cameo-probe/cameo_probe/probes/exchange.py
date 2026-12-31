@@ -1,0 +1,106 @@
+"""Release 0.6, written 2026-12-31 without Cameo: requirements made in one go, tables, matrices and reports.
+
+The method names come from the vendor's public 2024x API documentation, not from a run; a wrong one shows as "threw ...".
+Nothing here fills a table from a script, and no report is generated. See review/DRAFT-0.6.md for the questions.
+"""
+from .followup import _probe
+
+REQUIREMENTS = r"""
+def req = { String n, Object owner -> def e = add("Class", n, owner); helper.addStereotype(e, st("Requirement")); return e }
+def tag = { Object e, String t -> def l = helper.getStereotypePropertyValue(e, st("Requirement"), t); l.isEmpty() || l.get(0) == null ? null : String.valueOf(l.get(0)) }
+def setTag = { Object e, String t, String v -> helper.setStereotypePropertyValue(e, st("Requirement"), t, v) }
+"""
+
+PROBES = (
+    _probe("P-REQ-001", ("CL-REQ-003", "CL-STR-001"),
+           "Cameo numbers many new requirements of one session when it closes, over any Id set in it. Ids set in a second session stay, and an Id of an "
+           "older requirement can be changed in the first one. Records whether the numbers follow the order of creation, also for one inside another.", REQUIREMENTS + r"""
+def pkg = package_("__probe_req001__"); def old = null; def made = [:]
+out.old = inSession { old = req("old", pkg) }
+out.make = inSession { ["a", "b", "c"].each { made[it] = req(it, pkg) }; made.inB = req("inB", made.b); made.d = req("d", pkg); setTag(made.a, "Id", "MINE-1"); setTag(made.a, "Text", "It shall."); setTag(old, "Id", "OLD-1") }
+def ids = { read { made.collectEntries { k, e -> [k, tag(e, "Id")] } } }
+def first = ids()
+out.all = [everyOneHasAnId: first.values().every { it }, allDifferent: (first.values() as Set).size() == made.size(), mineKept: first.a == "MINE-1", textKept: read { tag(made.a, "Text") }, oldChanged: read { tag(old, "Id") }]
+out.inOrder = read { def n = ["a", "b", "c", "d"].collect { (first[it] =~ /\d+$/)[0] as int }; n == n.sort(false) }
+out.second = [inSession { made.each { k, e -> setTag(e, "Id", "SET-" + k) } }, ids()]
+out.later = [inSession { made.a.setName("renamed") }, ids().a, read { tag(old, "Id") }]
+out.undo = [undo(), undo(), ids() == first, undo(), read { pkg.getOwnedElement().collect { it.getName() } }]"""),
+    _probe("P-TAB-001", ("CL-TAB-001",),
+           "GenericTableManager makes a generic table in the root model inside a session, takes element types, rows and columns, and gives cells as Property "
+           "objects, all without opening the table. Records what else in the model changes, and where the table lies.", REQUIREMENTS + r"""
+def gtm = com.nomagic.generictable.GenericTableManager
+def pkg = package_("__probe_tab001__"); def r = [:]
+out.make = inSession { r.one = req("one", pkg); r.two = req("two", pkg); setTag(r.one, "Text", "It shall."); r.inside = req("inside", r.one) }
+def everything = { read { def l = []; def w; w = { e -> e.getOwnedElement().each { l.add(it.eClass().getName() + ":" + (named.isInstance(it) ? it.getName() : "")); w(it) } }; w(primaryModel); l } }
+def before = everything(); def t = null
+out.withoutSession = [attempt { t = gtm.createGenericTable(project, "__probe_tab001_none__") }, t == null ? null : label(t.getOwner())]
+if (t != null) { out.removedNone = inSession { mem.removeElement(t) } }
+t = null; out.create = inSession { t = gtm.createGenericTable(project, "__probe_tab001_table__") }
+if (t == null) { return __json(out) }
+out.where = read { [label(t), label(t.getOwner()), t.getAppliedStereotype().collect { it.getName() }.sort()] }
+out.added = diff(before, everything())
+out.types = [inSession { gtm.setTableElementTypes(t, [st("Requirement")]) }, read { gtm.getTableElementTypes(t).collect { label(it) } }]
+out.possible = read { def l = gtm.getPossibleColumnIDs(st("Requirement")); [l.size(), l.collect { String.valueOf(it) }.sort().take(40)] }
+out.columnsAtFirst = read { gtm.getColumnIds(t).collect { [it, gtm.getColumnNameById(t, it)] } }
+def c = [:]; out.ids = read { c.name = gtm.getColumnIDByPropertyName("name"); c.text = gtm.getColumnIDByTag("Text", st("Requirement")); c.id = gtm.getColumnIDByTag("Id", st("Requirement")); c }
+out.addColumns = [inSession { gtm.addColumnsById(t, [c.text, c.id]) }, read { gtm.getColumnIds(t) }, read { gtm.getVisibleColumnIds(t) }]
+out.rows = [inSession { gtm.addRowElement(t, r.one); gtm.addRowElement(t, r.two) }, read { gtm.getRowElements(t).collect { label(it) } }, read { gtm.getVisibleRowElements(t).collect { label(it) } }]
+def cell = { Object e, String id -> read { def p = gtm.getCellValue(t, e, id); p == null ? null : [p.getClass().getSimpleName(), p.getValue() == null ? null : p.getValue().getClass().getSimpleName(), String.valueOf(p.getValue())] } }
+out.cells = [name: cell(r.one, c.name), text: cell(r.one, c.text), noText: cell(r.two, c.text), notARow: cell(r.inside, c.name), noColumn: cell(r.one, "NO_SUCH_COLUMN")]
+out.noSuchColumn = [inSession { gtm.addColumnsById(t, ["NO_SUCH_COLUMN"]) }, read { gtm.getColumnIds(t).size() }]
+out.scope = [inSession { gtm.setScope(t, [pkg]) }, read { gtm.getScope(t).collect { label(it) } }, read { gtm.getRowElements(t).collect { label(it) } }]
+out.changed = [inSession { setTag(r.one, "Text", "It shall now.") }, cell(r.one, c.text)]
+out.removeRow = [inSession { gtm.removeRowElement(t, r.two) }, read { gtm.getRowElements(t).collect { label(it) } }, read { r.two.getOwner() != null }]
+out.open = read { def d = project.getDiagram(t); d == null ? null : d.isLoaded() }
+out.moved = [inSession { mem.moveElement(t, pkg) }, label(t.getOwner())]"""),
+    _probe("P-TAB-002", ("CL-TAB-001",),
+           "Every way a table's column can hold something Cameo evaluates has a column ID that can be told from a plain property's or tag's. Records the beginnings of "
+           "the column IDs that Cameo offers, and the tags of a table's own stereotypes, where a stored expression or query would be. It evaluates none.", REQUIREMENTS + r"""
+def gtm = com.nomagic.generictable.GenericTableManager
+def start = { Object id -> def m = (String.valueOf(id) =~ /^[A-Za-z_]+/); m.find() ? m.group() : "other" }
+def offered = { Object type -> read { gtm.getPossibleColumnIDs(type).collect { start(it) }.countBy { it }.sort() } }
+out.offered = [Requirement: offered(st("Requirement")), Block: offered(st("Block"))]
+def pkg = package_("__probe_tab002__"); def t = null
+out.create = inSession { t = gtm.createGenericTable(project, "__probe_tab002_table__") }
+if (t == null) { return __json(out) }
+out.tags = read { t.getAppliedStereotype().collectEntries { s -> [s.getName(), helper.getPropertiesWithDerived(s).collect { p -> [p.getName(), p.getType() == null ? null : p.getType().getName(), p.getUpper()] }.sort { String.valueOf(it) }] } }
+out.methods = read { gtm.getMethods().findAll { java.lang.reflect.Modifier.isStatic(it.getModifiers()) }.collect { it.getName() + "(" + it.getParameterTypes().collect { p -> p.getSimpleName() }.join(",") + ")" }.unique().sort() }"""),
+    _probe("P-MTX-001", ("CL-MTX-001",),
+           "createDiagram makes a Dependency Matrix. MatrixDataHelper builds and reads one that is closed. Records which settings it has, through which calls they can be "
+           "written, and which of them can hold a script or an expression.", REQUIREMENTS + r"""
+def types = read { com.nomagic.magicdraw.core.Application.getInstance().getDiagramTypes().collect { it.getType() }.findAll { it =~ /(?i)matrix|table|map/ }.sort() }
+out.types = types instanceof List ? types : read { com.nomagic.magicdraw.uml.DiagramType.getClass().getSimpleName() }
+def pkg = package_("__probe_mtx001__"); def r = [:]; def x = null
+out.make = inSession { r.need = req("need", pkg); r.pump = makeBlock("Pump", pkg); def a = ef.createAbstractionInstance(); a.getClient().add(r.pump); a.getSupplier().add(r.need); mem.addElement(a, pkg); helper.addStereotype(a, st("Satisfy")) }
+def model = tree(pkg)
+["Dependency Matrix", "Satisfy Requirement Matrix"].each { n -> def d = null; out[n] = [inSession { d = mem.createDiagram(n, pkg) }, label(d), tree(pkg) == model]; if (d != null && x == null) { x = d } }
+if (x == null) { return __json(out) }
+def names = { Object o -> read { o.getClass().getMethods().findAll { it.getDeclaringClass() != Object }.collect { it.getReturnType().getSimpleName() + " " + it.getName() + "(" + it.getParameterTypes().collect { p -> p.getSimpleName() }.join(",") + ")" }.unique().sort() } }
+def pm = null; out.settings = attempt { pm = com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager.getConstructor(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram).newInstance(x) }
+if (pm != null) { out.defined = read { pm.isMainCriteriaDefined() }; out.matrixCalls = names(read { pm.getMatrixSettings() }); out.rowCalls = names(read { pm.getRowSettings() }) }
+out.tags = read { x.getAppliedStereotype().collectEntries { s -> [s.getName(), helper.getPropertiesWithDerived(s).collect { p -> [p.getName(), p.getType() == null ? null : p.getType().getName(), p.getUpper()] }.sort { String.valueOf(it) }] } }
+def h = com.nomagic.magicdraw.dependencymatrix.configuration.MatrixDataHelper
+def size = { Object data -> data == null ? null : [data.getRowElements().size(), data.getColumnElements().size(), data.isEmpty()] }
+out.closed = [read { h.isRebuildNeeded(x) }, read { size(h.getMatrixData(x)) }, read { size(h.buildMatrix(x)) }]
+out.modelKept = tree(pkg).size() - model.size()"""),
+    _probe("P-RPT-001", ("CL-RPT-001",),
+           "Cameo's report templates call tools by name, and some of those tools run scripts or queries. Records the tools in the report plugin's own "
+           "jar, and how many of Cameo's templates name one that sounds like it. It reads files that came with Cameo, generates nothing and names no folder.", r"""
+def h = com.nomagic.magicdraw.magicreport.helper.TemplateHelper
+def suspect = /(?i)script|groovy|query|macro|import|evaluate|ocl/
+out.classes = read { def f = new java.util.jar.JarFile(new File(h.getProtectionDomain().getCodeSource().getLocation().toURI())); try { f.entries().collect { it.getName() }.findAll { it =~ /Tool\d*\.class$/ }.collect { it.replaceAll(".*/", "").replace(".class", "") }.unique().sort() } finally { f.close() } }
+def beans = read { h.listTemplates(false) }
+if (!(beans instanceof List)) { out.templates = beans; return __json(out) }
+out.templates = beans.size(); out.beanCalls = read { beans.get(0).getClass().getMethods().findAll { it.getName() =~ /^(get|is)/ && it.getParameterCount() == 0 && it.getDeclaringClass() != Object }.collect { it.getName() }.unique().sort() }
+def counts = new TreeMap(); def looked = 0; def skipped = 0; long end = System.currentTimeMillis() + 5000
+beans.take(200).each { b ->
+  def f = read { h.getTemplateFile(b) }
+  if (!(f instanceof File) || !f.isFile() || f.length() > 3000000 || System.currentTimeMillis() > end) { skipped++; return }
+  def texts = []
+  if (f.getName() =~ /(?i)\.(docx|pptx|xlsx|odt|ods|odp)$/) { read { def z = new java.util.zip.ZipFile(f); try { z.entries().findAll { it.getName().endsWith(".xml") && it.getSize() < 5000000 }.each { texts.add(z.getInputStream(it).getText("UTF-8").replaceAll("<[^>]+>", "")) } } finally { z.close() } } }
+  else { texts.add(read { f.getText("UTF-8") }) }
+  looked++; def used = [] as Set
+  texts.each { t -> def m = (String.valueOf(t) =~ /[$#]!?\{?([A-Za-z]+)/); while (m.find()) { if (m.group(1) =~ suspect) { used.add(m.group(1)) } } }
+  used.each { counts[it] = (counts[it] ?: 0) + 1 } }
+out.looked = looked; out.skipped = skipped; out.words = counts"""),
+)

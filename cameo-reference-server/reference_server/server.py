@@ -20,12 +20,12 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote
 
-from . import checks
+from . import checks, tables
 
 PROTOCOL_VERSION = "2025-06-18"   # CL-MCP-001 T2
 # The server's own version (CL-MCP-003 T2). A real server is one or the other; the reference can be either, so
 # that the suite is proven for both: CAMEO_REFSERVER_API=1|2|3|4|5|6|7|8.
-CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 9)
+CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 10)
 ROUTES = (("GET", "/api/v1/status"), ("GET", "/api/v1/capabilities"), ("GET", "/api/v1/project"),
           ("POST", "/api/v1/elements"), ("GET", "/api/v1/elements/{id}"), ("POST", "/api/v1/elements/query"),
           ("POST", "/api/v1/elements/{id}/delete"))
@@ -133,6 +133,9 @@ PHASE9_TOOLS: Dict[str, Any] = {                                              # 
     "cameo_set_display_batch": ({"diagram_id": STR, "items": OBJS}, ("diagram_id", "items"), ("POST", DGM + "display/batch"), "write"),
     "cameo_replace_texts": ({"items": OBJS, "allow_write": BOOL}, ("items",), ("POST", "/api/v1/texts/replace"), "write"),
 }
+PHASE10_TOOLS: Dict[str, Any] = {                                             # CL-MCP-002 5.12.4
+    "cameo_import_requirements": ({"items": OBJS, "allow_write": BOOL}, ("items",), ("POST", "/api/v1/requirements/import"), "write"),
+}
 _TREE, _SPEC, _RELATED = ("POST", checks.TREE), ("GET", checks.SPEC), ("POST", checks.RELATED)
 # These run here, over many reads. The third entry is every later route they need.
 CHECK_TOOLS: Dict[str, Any] = {
@@ -151,6 +154,11 @@ CHECK_TOOLS.update({
     "cameo_plan_display": ({"diagram_id": STR, "preset": STR}, ("diagram_id", "preset"),
                            (("GET", checks.DIAGRAM), ("POST", checks.SETTINGS)), "check"),
 } if CLIENT_API_VERSION >= 9 else {})
+CHECK_TOOLS.update({                                                          # CL-MCP-002 5.12.4
+    "cameo_export_requirements": ({"root_id": STR, "format": STR}, ("root_id",), (_TREE, _SPEC), "check"),
+    "cameo_plan_requirements_import": ({"root_id": STR, "data": {"type": ["string", "array"]}, "format": STR}, ("root_id", "data"),
+                                       (_TREE, _SPEC), "check"),
+} if CLIENT_API_VERSION >= 10 else {})
 NEEDED_TYPES = {"cameo_check_traceability": ("Satisfy", "Verify"), "cameo_check_activity": ("ControlFlow", "ObjectFlow")}
 LATER_TOOLS = {**(PHASE2_TOOLS if CLIENT_API_VERSION >= 2 else {}), **(PHASE3_TOOLS if CLIENT_API_VERSION >= 3 else {}),
                **(PHASE4_TOOLS if CLIENT_API_VERSION >= 4 else {}),
@@ -158,7 +166,8 @@ LATER_TOOLS = {**(PHASE2_TOOLS if CLIENT_API_VERSION >= 2 else {}), **(PHASE3_TO
                **(PHASE6_TOOLS if CLIENT_API_VERSION >= 6 else {}),
                **(PHASE7_TOOLS if CLIENT_API_VERSION >= 7 else {}),
                **(PHASE8_TOOLS if CLIENT_API_VERSION >= 8 else {}),
-               **(PHASE9_TOOLS if CLIENT_API_VERSION >= 9 else {})}
+               **(PHASE9_TOOLS if CLIENT_API_VERSION >= 9 else {}),
+               **(PHASE10_TOOLS if CLIENT_API_VERSION >= 10 else {})}
 TOOLS.update(LATER_TOOLS)
 for _name, (_props, _required, _route, _kind) in list(TOOLS.items()):   # G-023: what may change something names its project
     if _route[0] == "POST" and not _route[1].endswith(("/query", "/tree")):
@@ -189,7 +198,7 @@ FAULTS = (
     "unchecked_types",
     # G-029
     "no_instructions", "no_token_sent", "token_in_the_log", "token_required_at_start",
-) + checks.FAULTS
+) + checks.FAULTS + tables.FAULTS
 
 
 class ToolError(Exception):
@@ -414,6 +423,8 @@ class Bridge:
         ends = time.monotonic() + self.check_s
         try:
             checks.validate(name, args, CHECK_TOOLS[name][0])
+            if name in tables.TOOLS:
+                tables.validate(name, args, self.faults)
         except checks.BadArgument as exc:
             raise _invalid(exc.field, exc.reason)
         self.guard(name)
@@ -434,7 +445,7 @@ class Bridge:
                 checks.verify(template, body, data)
             return data
         try:
-            return checks.CHECKS[name](read, args, self.faults)
+            return (checks.CHECKS.get(name) or tables.TOOLS[name])(read, args, self.faults)
         except checks.NotApplicable as exc:
             raise ToolError("NOT_APPLICABLE", f"a {exc.type} is not an {exc.name}", {"type": exc.type, "name": exc.name})
         except checks.BadReply:

@@ -45,25 +45,28 @@ class FakePassesConformance(unittest.TestCase):
     def test_every_scenario_passes_at_version_9(self):
         self.every_scenario_passes(9)
 
+    def test_every_scenario_passes_at_version_10(self):
+        self.every_scenario_passes(10)
+
     def test_a_project_with_a_file_passes(self):
-        result = run_suite("sysml-project", api=9, file_path="C:/work/demo.mdzip")
+        result = run_suite("sysml-project", api=10, file_path="C:/work/demo.mdzip")
         self.assertTrue(result.wasSuccessful(), describe(result))
 
     def test_everything_switched_off_passes(self):
         for scenario in SCENARIOS:
             with self.subTest(scenario=scenario):
-                for api in (3, 5, 6, 7, 8, 9):
+                for api in (3, 5, 6, 7, 8, 9, 10):
                     result = run_suite(scenario, api=api, file_path="C:/work/demo.mdzip", switches=())
                     self.assertTrue(result.wasSuccessful(), describe(result))
 
     def test_every_conformance_test_runs_in_at_least_one_scenario(self):
         everything = {t.id() for t in flatten(discover())}
-        ran = set(run_suite("uml-project", api=9, file_path="C:/work/demo.mdzip").passed)
+        ran = set(run_suite("uml-project", api=10, file_path="C:/work/demo.mdzip").passed)
         ran |= set(run_suite("uml-project", api=3, only="t_glb_004", switches=()).passed)
         ran |= set(run_suite("uml-project", api=5, only="t_val_002_05", switches=()).passed)
-        ran |= set(run_suite("uml-project", api=9, only="t_glb_004_05", switches=()).passed)
+        ran |= set(run_suite("uml-project", api=10, only="t_glb_004_05", switches=()).passed)
         for scenario in SCENARIOS:
-            ran |= set(run_suite(scenario, api=9).passed)
+            ran |= set(run_suite(scenario, api=10).passed)
         missing = everything - ran
         if non_loopback_ip() is None:  # that test needs a second network interface
             missing = {m for m in missing if "t_hsk_001_05" not in m}
