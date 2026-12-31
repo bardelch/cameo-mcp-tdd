@@ -28,7 +28,7 @@ class FakeHonesty(unittest.TestCase):
         resp = self.create(type="UseCase", name="c", parent_id=enum.body["data"]["id"])
         self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "B6"}))
 
-    def test_a_composition_of_a_block_and_a_class_is_unmodeled(self):
+    def test_a_composition_of_an_interface_block_is_unmodeled(self):
         self.fake.stop()
         self.fake = FakePlugin("sysml-project", api_version=3).start()
         self.addCleanup(self.fake.stop)
@@ -36,8 +36,8 @@ class FakeHonesty(unittest.TestCase):
         whole, part = (self.create(type="Class", name=n, parent_id=root).body["data"]["id"] for n in "WP")
         made = self.post("/api/v1/relationships", type="Composition", source_id=whole, target_id=part, part_name="p")
         self.assertEqual(made.status, 200)
-        # Both ends had the same type when it was made (CL-REL-001 B4); one becomes a Block later.
-        applied = self.post(f"/api/v1/elements/{whole}/stereotypes", stereotype="Block")
+        # Both ends had the same type when it was made (CL-REL-001 B4); one becomes an InterfaceBlock later, which no probe tried.
+        applied = self.post(f"/api/v1/elements/{whole}/stereotypes", stereotype="InterfaceBlock")
         self.assertEqual(applied.status, 200)
         resp = self.post(f"/api/v1/elements/{part}/delete")
         self.assertEqual((resp.status, resp.body["error"]["details"]), (501, {"open_item": "CL-ELM-003 B3"}))
