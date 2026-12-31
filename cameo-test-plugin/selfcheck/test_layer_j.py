@@ -264,7 +264,7 @@ class LayerJTests(unittest.TestCase):
         result = run_layer_j("test_rel_001", "test_dgm_001", "test_p_suite", api=2)
         self.assertEqual(problems(result), "", "\n" + problems(result))
         self.assertEqual(len(result.skipped), 1, "only the test of the switches")
-        self.assertEqual(len(result.passed), 8 + 13 + 3)
+        self.assertEqual(len(result.passed), 8 + 14 + 3)
 
     def test_the_test_plugin_passes_the_tests_of_version_3(self):
         result = run_layer_j("test_spc_001", "test_stm_001", "test_p_suite", api=3)
