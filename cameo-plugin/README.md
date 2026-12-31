@@ -92,6 +92,9 @@ Two things stay off even then, and answer 403 SWITCHED_OFF. Only a Java argument
 | `-Dcameo.mcp.allow.save_project=true` | Saving the project to its own file, if the request also says `allow_write: true` | A saved change cannot be undone by closing the project without saving |
 | `-Dcameo.mcp.allow.runnable_text=true` | Writing guards, change triggers, effects, entry, do and exit behaviors, and expressions of constraints | A simulation may run such text as a script |
 
+The first time a switch stops something, Cameo's notification window says what was refused and which argument allows it: once for each
+switch until the plugin is loaded again, in fixed words, so nothing from the request appears there.
+
 Without the second one, reading all of these, removing them, and signal and plain time triggers still work.
 
 Setting the `Id` of a new requirement takes two undo steps in Cameo, because Cameo numbers it when the first one ends.

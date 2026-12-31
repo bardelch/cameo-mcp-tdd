@@ -29,7 +29,11 @@ final class Log {
             }
             lastDropped = now;
         }
-        String message = "dropped a request that did not arrive completely; more within a minute are not listed";
+        tell("dropped a request that did not arrive completely; more within a minute are not listed");
+    }
+
+    /** For the person at Cameo. */
+    static void tell(String message) {
         say(message);
         window(message);
     }

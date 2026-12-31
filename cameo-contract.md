@@ -2554,6 +2554,8 @@ The draft probes use Cameo API names written from general knowledge. They are un
 
 ## 10. Decisions log
 
+Decisions about security are gathered by topic in section 14.
+
 | ID | Decision | State |
 | --- | --- | --- |
 | D-001 | Clean-room: the reference may inform the contract; implementation is built only from the contract | Decided |
@@ -2788,8 +2790,104 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 | Plugin conformance suite | Implementer | 159 layer-J test methods. For api_version 9 (`CAMEO_CONFORMANCE_API=9`, 9): CL-LBL-001 (2), CL-LBL-002 (2), CL-DSP-003 (2) and CL-TXT-001 (3). For api_version 8 (`CAMEO_CONFORMANCE_API=8`, 11): CL-DGM-013 (2), CL-DGM-014 (5), CL-DGM-015 (3) and CL-SPC-005 (1). For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 20): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (3), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (4), CL-STR-002 (1), CL-STM-001 (5), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (32): CL-GLB-001 (1), G-019 (1), G-023 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (7), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
 | Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2 to 0.5, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 262 deliberate mistakes, each caught by the intended test |
 | Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 68 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 114 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 74 follow-up probes at the end of section 8 | 109 probes reviewed against live evidence, eleven of them in part, most of those completed by a later probe; P-PRJ-002 awaits a live run; 103 harness tests pass |
+| Probe harness | Authors | 114 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 74 follow-up probes at the end of section 8 | 111 probes reviewed against live evidence, some in part, most of those completed by a later probe; P-PRJ-002 awaits a live run, and P-SPC-004 a second one; 106 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the clauses still marked Outline.
 
+## 14. Security decisions
+
+This section gathers what the contract decides about security, so that it can be reviewed in one place. It adds no rule. The rules, with their
+tests, are where the third column says; if this section and a rule disagree, the rule counts and the difference is a defect. A new decision
+about security goes into the log (section 10) and into this section. "Proposed" means built and tested as written, but not yet accepted by the owner.
+
+### 14.1 What is protected, and from whom
+
+What is protected: the user's models and files, and the computer Cameo runs on. The client is an AI, which can make mistakes and can be misled
+by text it reads. So the plugin does not trust it: the plugin's guards do not depend on the client or the Python server behaving well.
+The bridge guards against:
+
+- a client that is mistaken or misled;
+- a web page in a browser on the same computer;
+- a model that came from somebody else and holds scripts.
+
+It does not guard against other programs on the same computer (14.7).
+
+### 14.2 Principles
+
+| Decision | What it ensures | Where the rule is | State |
+| --- | --- | --- | --- |
+| D-060 | Where security and support for an edge case conflict, security wins | Everywhere | Decided |
+| D-058 | No route or tool runs code from a client, whether macro, script or expression, not even as an option | G-019 | Decided |
+| D-062 | Reports, criteria and simulation start with a probe of whether Cameo runs code from them; if it does, the bridge does not take that content from a client | 5.1, Security gate | Decided |
+
+### 14.3 Who can reach the bridge
+
+| Decision | What it ensures | Where the rule is | State |
+| --- | --- | --- | --- |
+| A-003, A-004 | The plugin listens on 127.0.0.1 only, never on a network | Section 3; T-HSK-001-05 | Decided |
+| D-018 | The Python server connects to 127.0.0.1 only | CL-MCP-001 | Decided |
+| D-011 | A web page cannot drive it: no CORS headers, and only JSON bodies | G-013 | Decided |
+| D-069 | A web page cannot reach it through a host name of its own (DNS rebinding) | G-020 | Decided |
+
+### 14.4 Text that Cameo could run
+
+Cameo runs scripts stored in validation rules when their suite is run (LIVE, P-VAL-005, 2026-12-28, Cameo 2024x Refresh 3 HF3). So text is
+watched both on its way in and when something would run it.
+
+| Decision | What it ensures | Where the rule is | State |
+| --- | --- | --- | --- |
+| D-061 | A client cannot turn stored text into a validation rule or a Cameo customization, nor change one | G-019 | Decided |
+| D-082 | Storing state machine text that a simulation might run is off, and so is saving, until whoever starts Cameo switches them on. No request can | G-025 | Decided |
+| D-083 | The same switch covers a Constraint's `expression`, and a time trigger's unless it is a plain time | G-025 | Proposed |
+| D-097 | The same switch covers guards on flows and the conditions of a UseCase | G-025 | Proposed |
+| D-093 | A validation suite that did not come with Cameo runs only if its own switch is on | CL-VAL-002 B5, G-025 | Proposed |
+
+### 14.5 Changes nobody meant
+
+| Decision | What it ensures | Where the rule is | State |
+| --- | --- | --- | --- |
+| D-076 | A request that may change something names its project, so it cannot land in another one | G-023 | Decided |
+| D-077 | That name is made up by the plugin for each open project, because copies of a file may share Cameo's IDs | G-023 | Decided |
+| D-010 | A delete is previewed unless the request says `allow_write` | CL-ELM-003 | Decided |
+| D-016 | Only the JSON value true commits a delete, and the root model cannot be deleted | CL-ELM-003 B4, B10 | Decided |
+| D-078 | A delete needs the token of its preview, and is refused if what would go has changed | CL-ELM-003 B14 | Decided |
+| D-071 | In doubt, a preview lists too much rather than too little | CL-ELM-003 B7, B13 | Proposed |
+| D-115 | A delete that takes something its preview did not list is undone | CL-ELM-003 B15 | Proposed |
+| D-038 | A save is previewed, never picks a file name, and refuses remote projects | CL-PRJ-002 | Decided |
+| D-086 | Only a project with an absolute file name can be saved, so that no save opens a dialog or picks a place | CL-PRJ-002 B2 | Proposed |
+| D-028 | A session that somebody else opened is never touched | G-004 | Decided |
+| D-089 | An edit to a diagram that changes which elements the model has, or who owns them, is undone | 5.6 | Decided in part |
+| D-087 | Automatic layout is previewed unless the request says `allow_write` | CL-DGM-009 B4 | Decided |
+| D-118 | A text is replaced only if the request names the text that is there now | CL-TXT-001 B1, B2 | Proposed |
+| D-119 | No tool of 0.5 removes anything from a diagram by itself | 5.11 | Proposed |
+
+### 14.6 Holding up or damaging Cameo, and what replies reveal
+
+| Decision | What it ensures | Where the rule is | State |
+| --- | --- | --- | --- |
+| D-072 | A request has at most 1 MiB | G-021 | Decided |
+| D-079 | At most 16 requests run at once, and one that does not arrive within 10 s is dropped | G-024 | Decided |
+| D-074 | Characters that could make a project file unreadable are refused | G-022 | Decided |
+| D-040 | Pictures have limits on pixels and bytes, checked before drawing | CL-DGM-005 B3 | Decided |
+| D-088 | Automatic layout is refused above 500 shapes and paths, because it cannot be stopped | CL-DGM-009 B3 | Decided in part |
+| D-094 | A search needs a filter and looks at no more than 20,000 elements for one page | CL-ELM-004 B2, B5 | Proposed |
+| D-120 | When something changed since it was read, the reply says so but not what is there now | G-028 | Proposed |
+
+The reply PROJECT\_CHANGED does not give the right ID (G-023), and INTERNAL\_ERROR never holds the exception: that is told in Cameo's own window (A-006).
+
+### 14.7 Accepted limits
+
+- **No password** (A-003). Any program on the same computer, of any user, can use the bridge while it is loaded. The plugin's guards hold for it as
+  for the client.
+- **Rules that call text stored elsewhere** (D-061, G-019). If a person made a rule in Cameo that calls a behavior elsewhere in the model, a client
+  could change that behavior.
+- **Query expressions of some other stereotypes** (D-061, G-019). The bridge cannot create one, but no probe has tried them.
+
+### 14.8 Still to be decided
+
+- **D-083, D-093 and D-097.** The owner tries the bridge with the switches off first, to see how much they limit (2026-12-31).
+- **D-084.** Setting a text that is stored in several languages replaces all of them, so the others are lost. Safer: refuse to change it.
+- **Text that misleads the client.** Names and documentation of a model from somebody else can hold instructions meant for an AI. The bridge passes them
+  on unchanged and unmarked. The guards above limit what a misled client can do, but nothing here addresses the text itself.
+- **Telling the person at Cameo.** The authors' plugin explains once in Cameo's window which switch stopped a request. Whether every plugin must is open.

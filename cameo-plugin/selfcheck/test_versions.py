@@ -51,6 +51,22 @@ class VersionTests(unittest.TestCase):
         self.assertIn("dropped a request that did not arrive completely", told[0])
         self.assertNotIn("Exception", cameo.output())
 
+    def test_a_switch_that_is_off_is_explained_once_in_cameos_window(self):
+        cameo = FakeCameo(built._built.jar, "cameomcp.BridgePlugin", built._built.plugin, free_port(), "sysml-project", jvm_args=["-Dcameo.mcp.api=5"])
+        self.addCleanup(cameo.stop)
+        session = Quick(f"http://127.0.0.1:{cameo.port}", "", "")
+        project = session.call("GET", "/project")
+        for _ in range(3):
+            reply = session.ask("POST", "/project/save", {"project_id": project["project_id"], "allow_write": True})
+            self.assertEqual((reply.status, reply.body["error"]["code"]), (403, "SWITCHED_OFF"))
+        made = session.call("POST", "/elements", {"type": "Constraint", "name": "SECRET name", "parent_id": project["root_model_id"], "project_id": project["project_id"]})
+        for _ in range(3):
+            reply = session.ask("POST", f"/elements/{made['id']}/specification", {"project_id": project["project_id"], "properties": {"expression": "SECRET text"}})
+            self.assertEqual((reply.status, reply.body["error"]["code"]), (403, "SWITCHED_OFF"), reply.body)
+        told = [line for line in cameo.output().splitlines() if "[notification window]" in line]
+        self.assertEqual([[s in line for line in told] for s in ("allow.save_project=true", "allow.runnable_text=true")], [[True, False], [False, True]], told)
+        self.assertNotIn("SECRET", " ".join(told))
+
     def test_nothing_runs_when_saving_is_switched_on(self):
         with self.assertRaisesRegex(Stop, "save_project"):
             self.run_suite("-Dcameo.mcp.api=5", "-Dcameo.mcp.allow.save_project=true")
