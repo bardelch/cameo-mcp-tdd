@@ -5,6 +5,7 @@ from .helpers import problems, run_layer_j
 
 GLB = "test_glb_002.ProtectedStereotypeTests."
 GLB5 = "test_glb_005.TokenTests."
+GLB6 = "test_glb_006.ReadOnlyTests."
 GLB3 = "test_glb_003.ExpectedProjectTests."
 HSK, ELM1, ELM2, ELM3 = ("test_hsk_001.StatusTests.", "test_elm_001.CreateTests.", "test_elm_002.ReadTests.", "test_elm_003.DeleteTests.")
 # fault in src/testplugin -> the layer-J test that must fail
@@ -16,6 +17,8 @@ FAULTS = {
     "version_error_escapes": HSK + "test_t_hsk_001_07b_no_version_when_the_jar_cannot_be_found",
     "init_throws": HSK + "test_t_hsk_001_08_a_port_it_cannot_use_does_not_disturb_cameo",
     "bad_port_means_default": HSK + "test_t_hsk_001_08_a_port_it_cannot_use_does_not_disturb_cameo",
+    "read_only_allows_previews": GLB6 + "test_t_glb_006_01_nothing_can_be_changed",
+    "read_only_needs_true": GLB6 + "test_t_glb_006_02_only_the_word_false_allows_changes",
     "token_in_the_log": GLB5 + "test_t_glb_005_02_the_token_is_shown_in_cameos_window",
     "token_can_be_guessed": GLB5 + "test_t_glb_005_02_the_token_is_shown_in_cameos_window",
     "token_not_kept": GLB5 + "test_t_glb_005_03_the_token_stays_when_the_plugin_is_loaded_again",
@@ -108,6 +111,8 @@ FAULTS_3 = {
     "stm_unnamed_triggers": STM + "test_t_stm_001_07_where_everything_is",
     "stm_always_relative": STM + "test_t_stm_001_07_where_everything_is",
     "stm_keeps_the_old_guard": STM + "test_t_stm_001_08_a_failure_at_any_step_keeps_the_old_ones",
+    "spc_replaces_every_language": STM + "test_t_stm_001_12_a_text_in_several_languages_is_not_replaced",
+    "stm_replaces_every_language_of_a_trigger": STM + "test_t_stm_001_12_a_text_in_several_languages_is_not_replaced",
     "stm_deletes_a_shared_event": STM + "test_t_stm_001_09_a_shared_event_stays",
     "stm_hides_text_when_off": STM + "test_t_stm_001_10_what_somebody_wrote_by_hand",
     "stm_from_any_pseudostate": STM + "test_t_stm_001_11_refused_before_any_session",
@@ -331,7 +336,7 @@ class LayerJTests(unittest.TestCase):
         result = run_layer_j("test_spc_001", "test_stm_001", "test_p_suite", api=3)
         self.assertEqual(problems(result), "", "\n" + problems(result))
         self.assertEqual(result.skipped, [])
-        self.assertEqual(len(result.passed), 9 + 11 + 4)
+        self.assertEqual(len(result.passed), 9 + 12 + 4)
 
     def test_the_test_plugin_passes_the_tests_of_version_4(self):
         result = run_layer_j("test_dgm_005", "test_p_suite", api=4)

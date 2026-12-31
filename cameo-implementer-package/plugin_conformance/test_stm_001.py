@@ -98,6 +98,24 @@ class TransitionTests(MachineCase):
             "do": {"name": "Wave", "language": None, "body": None}, "exit": None})
         self.assertEqual(self.assert_ok(self.transition(ids["opens"], guard=None, effect=None))["guard"], None, "nor does clearing")
 
+    def test_t_stm_001_12_a_text_in_several_languages_is_not_replaced(self):
+        """CL-SPC-001 B5, for every text a client can set: neither replaced nor cleared, and refused before any session."""
+        cameo = self.launch(jvm_args=SWITCHED_ON)
+        before = {e["id"] for e in cameo.state()["elements"]}
+        new = [e for e in cameo.command("languages")["elements"] if e["id"] not in before]
+        ids = {e["name"]: e["id"] for e in new if e["name"]}
+        code, change = {"language": "English", "body": "x"}, {"kind": "change", "expression": "x"}
+        cases = [(self.transition, "crossing", {"guard": "x"}, "guard"), (self.transition, "crossing", {"effect": code}, "effect"),
+                 (self.transition, "crossing", {"triggers": [change]}, "triggers"), (self.transition, "crossing", {"triggers": []}, "triggers"),
+                 *((self.behaviors, "From", {slot: code}, slot) for slot in ("entry", "do", "exit"))]
+        cases += [(ask, name, {field: None}, field) for ask, name, _, field in cases if field != "triggers"]
+        self.refused_quietly([(lambda c=c: c[0](ids[c[1]], **c[2]), "INVALID_VALUE", {"name": c[3], "reason": "several_languages"}) for c in cases])
+        texts = [("rule", "expression")] + ([("flow", "guard"), ("Aim", "goal")] if declared_api() >= 6 else [])
+        self.refused_quietly([(lambda n=n, p=p, v=v: self.set(ids[n], properties={p: v}), "INVALID_VALUE", {"name": p, "reason": "several_languages"})
+                              for n, p in texts for v in ("x", None)])
+        self.assertEqual(self.assert_ok(self.transition(ids["crossing"]))["guard"], "first text", "it can still be read")
+        self.assert_ok(self.set(ids["rule"], name="renamed"))
+
     def test_t_stm_001_11_refused_before_any_session(self):
         """B1: any other Pseudostate is no start. Then the shared rules."""
         self.launch(jvm_args=SWITCHED_ON)

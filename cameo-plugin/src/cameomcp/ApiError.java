@@ -155,6 +155,10 @@ final class ApiError extends RuntimeException {
         return new ApiError(401, "UNAUTHORIZED", "The request does not carry the token that Cameo's notification window shows", Json.object());
     }
 
+    static ApiError readOnlyMode() {
+        return new ApiError(403, "READ_ONLY_MODE", "The bridge only reads; whoever starts it decides that", Json.object());
+    }
+
     static ApiError switchedOff(String name) {
         return new ApiError(403, "SWITCHED_OFF", "This is off; only whoever starts Cameo can switch it on",
                 Json.object("switch", name));

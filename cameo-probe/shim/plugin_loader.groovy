@@ -20,6 +20,8 @@ def cfg = [
                                     // CAMEO_DEV_PLUGIN_JAR, else a file dialog, remembered until Cameo closes
     sha256         : "",            // load only a jar with this SHA-256; empty: any, and its hash is shown
     api            : "",            // "1" to "9", the version to serve; empty: as Cameo was started, else 1
+    readOnly       : false,         // true: the bridge reads the project but refuses every change
+    newToken       : false,         // true: this run makes a new token, and the old one stops working. Set it back to false
     autoStopMinutes: 240
 ]
 // --------------------------------------------------------------------------------------------
@@ -102,10 +104,14 @@ if (!free) {
 }
 
 String before = System.getProperty("cameo.mcp.api")
+String readOnlyBefore = System.getProperty("cameo.mcp.read_only")
+if (cfg.newToken) { UIManager.put("cameo.mcp.bridge.token", UUID.randomUUID().toString()) }     // the plugin takes the one that is there
 try {
+    if (cfg.readOnly) { System.setProperty("cameo.mcp.read_only", "true") }                     // it can only be made stricter here
     if (cfg.api) { System.setProperty("cameo.mcp.api", cfg.api) }        // the plugin reads it once, in init()
     plugin.init()
 } finally {
+    if (cfg.readOnly) { readOnlyBefore == null ? System.clearProperty("cameo.mcp.read_only") : System.setProperty("cameo.mcp.read_only", readOnlyBefore) }
     if (cfg.api) { before == null ? System.clearProperty("cameo.mcp.api") : System.setProperty("cameo.mcp.api", before) }
 }
 fresh.plugin = plugin

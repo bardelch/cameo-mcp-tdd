@@ -216,6 +216,9 @@ public final class Main {
             case "machine":                              // a package "Handmade" with a state machine and texts in it
                 SwingUtilities.invokeAndWait(World::plantMachine);
                 break;
+            case "languages":                            // a package "Translated" with every text a client can set, each in two languages
+                SwingUtilities.invokeAndWait(World::plantLanguages);
+                break;
             case "uses":                                 // a package "Drawn by hand" with Associations, conditions and notes
                 SwingUtilities.invokeAndWait(World::plantUses);
                 break;

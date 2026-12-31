@@ -195,6 +195,15 @@ final class Editing {
         return held;
     }
 
+    /** CL-SPC-001 B5 */
+    private static void oneLanguage(String name, Object held) {
+        List<String> texts = held instanceof OpaqueExpression ? ((OpaqueExpression) held).getBody()
+                : held instanceof OpaqueBehavior ? ((OpaqueBehavior) held).getBody() : List.of();
+        if (texts.size() > 1 && !Faults.on("spc_replaces_every_language")) {
+            throw badValue(name, "several_languages");
+        }
+    }
+
     private static String textOf(ValueSpecification held) {
         if (held instanceof LiteralString) {
             return ((LiteralString) held).getValue();
@@ -476,6 +485,14 @@ final class Editing {
             Constraint held = CONDITIONS.containsKey(name) ? condition(e, name) : null;
             if (held != null && !Faults.on("cnd_ignores_protection")) {
                 Elements.refuseProtected(held);
+            }
+        }
+        for (String name : wanted.keySet()) {
+            Constraint held = CONDITIONS.containsKey(name) ? condition(e, name) : name.equals("expression") ? (Constraint) e : null;
+            if (held != null) {
+                oneLanguage(name, held.getSpecification());
+            } else if (name.equals("guard")) {
+                oneLanguage(name, ((com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge) e).getGuard());
             }
         }
         return resolved;
@@ -956,6 +973,20 @@ final class Editing {
                 }
                 signals.add((Signal) signal);
             }
+            Transition t = (Transition) e;
+            if (body.containsKey("guard") && t.getGuard() != null) {
+                oneLanguage("guard", t.getGuard().getSpecification());
+            }
+            if (body.containsKey("effect")) {
+                oneLanguage("effect", t.getEffect());
+            }
+            for (Trigger old : body.containsKey("triggers") && !Faults.on("stm_replaces_every_language_of_a_trigger") ? t.getTrigger() : List.<Trigger>of()) {
+                if (old.getEvent() instanceof ChangeEvent) {
+                    oneLanguage("triggers", ((ChangeEvent) old.getEvent()).getChangeExpression());
+                } else if (old.getEvent() instanceof TimeEvent && ((TimeEvent) old.getEvent()).getWhen() != null) {
+                    oneLanguage("triggers", ((TimeEvent) old.getEvent()).getWhen().getExpr());
+                }
+            }
             requireEditable(e);
             return session(project, e, () -> {
                 write(project, (Transition) e, body, triggers, signals);
@@ -1062,8 +1093,13 @@ final class Editing {
             if (!(e instanceof State)) {
                 throw notApplicable(e, "behaviors");
             }
-            requireEditable(e);
             State state = (State) e;
+            for (String slot : SLOTS) {
+                if (body.containsKey(slot)) {
+                    oneLanguage(slot, slot.equals("entry") ? state.getEntry() : slot.equals("do") ? state.getDoActivity() : state.getExit());
+                }
+            }
+            requireEditable(e);
             return session(project, e, () -> {
                 for (String slot : SLOTS) {
                     if (body.containsKey(slot)) {

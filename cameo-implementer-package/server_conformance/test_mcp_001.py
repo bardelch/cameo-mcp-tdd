@@ -5,7 +5,7 @@ import subprocess
 import time
 from unittest import mock
 
-from contract_constants import CHECK_TIMEOUT_ENV, MCP_PROTOCOL_VERSION, TEST_TOKEN, TOKEN_ENV
+from contract_constants import CHECK_TIMEOUT_ENV, INSTRUCTIONS_SENTENCE, MCP_PROTOCOL_VERSION, TEST_TOKEN, TOKEN_ENV
 
 from .base import ServerCase, free_port, server_api, server_command
 from .mcp_client import McpClient
@@ -20,6 +20,11 @@ class TransportTests(ServerCase):
         self.assertIsInstance(result["capabilities"].get("tools"), dict)
         self.assertIsInstance(result["serverInfo"]["name"], str)
         self.assertIsInstance(result["serverInfo"]["version"], str)
+
+    def test_t_mcp_001_15_the_client_is_told_what_text_from_a_model_is(self):
+        """B9"""
+        result = self.launch(free_port()).initialize()["result"]
+        self.assertIn(INSTRUCTIONS_SENTENCE, result.get("instructions", ""))
 
     def test_t_mcp_001_02_unknown_requested_version_gets_the_contract_version(self):
         stub = self.stub()

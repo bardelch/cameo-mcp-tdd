@@ -288,6 +288,35 @@ final class Relations {
         add(Constraint.class, "empty rule", pkg);
     }
 
+    /** Texts in two languages everywhere a client can set one. */
+    static void plantLanguages(FakeElement pkg) {
+        FakeElement region = add(Region.class, "Two region", add(StateMachine.class, "Two", pkg));
+        FakeElement from = add(State.class, "From", region);
+        FakeElement to = add(State.class, "To", region);
+        FakeElement line = add(Transition.class, "crossing", region);
+        between(line, from, to);
+        twice(part(OpaqueExpression.class, "", part(Constraint.class, "crossing guard", line, "guard"), "specification"));
+        twice(part(OpaqueBehavior.class, "crossing effect", line, "effect"));
+        FakeElement event = add(ChangeEvent.class, "changed", pkg);
+        twice(part(OpaqueExpression.class, "", event, "changeExpression"));
+        add(Trigger.class, "changed", line).link("event", event);
+        twice(part(OpaqueBehavior.class, "From entry", from, "entry"));
+        twice(part(OpaqueBehavior.class, "From do", from, "doActivity"));
+        twice(part(OpaqueBehavior.class, "From exit", from, "exit"));
+        twice(part(OpaqueExpression.class, "", add(Constraint.class, "rule", pkg), "specification"));
+        FakeElement activity = add(Activity.class, "Flowing", pkg);
+        FakeElement flow = add(ControlFlow.class, "flow", activity);
+        flow.link("source", add(OpaqueAction.class, "one", activity));
+        flow.link("target", add(OpaqueAction.class, "other", activity));
+        twice(part(OpaqueExpression.class, "", flow, "guard"));
+        twice(part(OpaqueExpression.class, "", add(Constraint.class, "Goal", add(UseCase.class, "Aim", pkg)), "specification"));
+    }
+
+    private static void twice(FakeElement text) {
+        text.values.put("body", List.of("first text", "second text"));
+        text.values.put("language", List.of("English", "OCL2.0"));
+    }
+
     /** Built like the stereotypes of P-STR-002 and P-STR-004, and two classes, of which "Tagged" has the stereotype. */
     static void plantLabels(FakeElement pkg) {
         FakeElement profile = add(Profile.class, "Labels", pkg);

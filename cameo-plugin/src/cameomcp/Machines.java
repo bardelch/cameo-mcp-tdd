@@ -129,6 +129,21 @@ final class Machines {
                         : signal(model, trigger.signalId(), "triggers[" + signals.size() + "].signal_id"));
             }
         }
+        for (String field : request.sets()) {
+            if (field.equals("guard") && transition.getGuard() != null) {
+                Specifications.requireOneLanguage(field, transition.getGuard().getSpecification());
+            } else if (field.equals("effect")) {
+                Specifications.requireOneLanguage(field, transition.getEffect());
+            }
+        }
+        if (request.triggers() != null) {
+            for (Trigger trigger : transition.getTrigger()) {
+                Event event = trigger.getEvent();
+                TimeExpression when = event instanceof TimeEvent time ? time.getWhen() : null;
+                Specifications.requireOneLanguage("triggers", event instanceof ChangeEvent change ? change.getChangeExpression()
+                        : when == null ? null : when.getExpr());
+            }
+        }
         Specifications.requireEditable(model, transition);
 
         Writes.change(model, "MCP set transition", transition, () -> {
@@ -229,6 +244,11 @@ final class Machines {
             switches.require(Switches.RUNNABLE_TEXT);
         }
         State state = state(model, Specifications.target(model, id));
+        for (String slot : SLOTS) {
+            if (request.codes().containsKey(slot)) {
+                Specifications.requireOneLanguage(slot, behavior(state, slot));
+            }
+        }
         Specifications.requireEditable(model, state);
         Writes.change(model, "MCP set state behaviors", state, () -> request.codes().forEach((slot, code) -> {
             OpaqueBehavior behavior = opaque(model, Model.name(state) + " " + slot, code);

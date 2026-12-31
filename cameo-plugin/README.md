@@ -46,13 +46,23 @@ console.
 Every request must carry the token, so that only programs you gave it to can use the bridge. Give it to the Python server in
 `CAMEO_BRIDGE_TOKEN`, usually in the MCP client's configuration. It stays the same until Cameo closes, also when the plugin is loaded again.
 
-Each start of Cameo makes a new token. To keep one, start Cameo with `-Dcameo.mcp.token=...`: 16 to 200 letters, digits, dots, hyphens
+If a token leaks, set `newToken: true` in the loader macro for one run. Each start of Cameo makes a new token too. To keep one, start Cameo with `-Dcameo.mcp.token=...`: 16 to 200 letters, digits, dots, hyphens
 or underscores. With anything else the plugin serves nothing. Treat it like a password: other programs of yours can read it where it is stored.
 
 ## The warning about text in models
 
 When a program first reads a project, the plugin says in Cameo's message window that text from the model goes to the AI unchanged. A model from
 somebody else can hold text written to mislead an AI. It says so once for each project you open, and stops nothing.
+
+## Read only
+
+With `-Dcameo.mcp.read_only=true`, or `readOnly: true` in the loader macro, the bridge reads a project but refuses every change. Use it for models
+from somebody else.
+
+## Changes are shown
+
+After changes the plugin says in Cameo's message window how many there were and how many elements were deleted, at most once in 30 seconds. Undo in Cameo takes
+them back, except a save.
 
 ## Another port
 
@@ -70,7 +80,7 @@ Close Cameo and delete `plugins\cameo.mcp.bridge`.
 
 From `cameo-implementer-package/`, after `py -m fake_cameo build --out FAKE` and a build of this plugin against the jar in FAKE:
 set `CAMEO_PLUGIN_CLASS=cameomcp.BridgePlugin` and `CAMEO_PLUGIN_CLASSPATH` to this plugin's jar, and run
-`py -m unittest discover -s plugin_conformance -t . -v`. All 35 tests of api_version 1 pass; the later ones are skipped.
+`py -m unittest discover -s plugin_conformance -t . -v`. All 37 tests of api_version 1 pass; the later ones are skipped.
 
 ## Test in a live Cameo
 

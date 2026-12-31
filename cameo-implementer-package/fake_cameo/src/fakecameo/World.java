@@ -305,6 +305,12 @@ public final class World {
     }
 
     /** Associations as somebody could have drawn them, two texts under one name, and more, in a package "Drawn by hand". See the README. */
+    static void plantLanguages() {
+        synchronized (LOCK) {
+            Relations.plantLanguages(plant(Package.class, "Translated", root));
+        }
+    }
+
     static void plantUses() {
         synchronized (LOCK) {
             Relations.plantUses(plant(Package.class, "Drawn by hand", root));

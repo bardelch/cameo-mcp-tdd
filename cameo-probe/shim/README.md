@@ -64,6 +64,8 @@ away from `127.0.0.1`.
 3. The message window shows when the jar was built, its SHA-256 and the plugin's status. After each build, run the macro again.
 
 - It serves `api_version` 1 unless Cameo was started with `-Dcameo.mcp.api`; `cfg.api` at the top of the macro sets another, 2 to 9.
+- `cfg.readOnly` lets the bridge read a project but refuse every change; use it for models from somebody else. `cfg.newToken` makes a new token for
+  the plugin, for example after the old one leaked; set it back afterwards.
 - The switches for risky functions (`cameo.mcp.allow...`) stay as Cameo was started; the macro cannot turn them on.
 - A jar that cannot be loaded leaves the last copy running. If the port is taken, for example by an installed plugin, nothing is loaded.
 - The plugin shows its token in the message window (`token=...`) and answers only requests that carry it. It is another token than the shim's, and

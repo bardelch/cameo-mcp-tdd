@@ -18,6 +18,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralString;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression;
+import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Package;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
@@ -198,6 +199,15 @@ final class Specifications {
 
     // Writing.
 
+    /** A text that a person stored in several languages is not replaced: the others would be lost (CL-SPC-001 B5). */
+    static void requireOneLanguage(String name, Object holder) {
+        List<String> texts = holder instanceof OpaqueExpression expression ? expression.getBody()
+                : holder instanceof OpaqueBehavior behavior ? behavior.getBody() : List.of();
+        if (texts.size() > 1) {
+            throw ApiError.invalidValue(name, "several_languages");
+        }
+    }
+
     static LiteralString literal(Model model, String text) {
         LiteralString literal = model.project.getElementsFactory().createLiteralStringInstance();
         literal.setValue(text);
@@ -318,6 +328,12 @@ final class Specifications {
                 model.requireUnprotected(condition);
                 conditions.add(condition);
             }
+        }
+        for (String property : ready.keySet()) {
+            Constraint holder = CONDITIONS.containsKey(property) ? condition(element, property)
+                    : property.equals("expression") ? (Constraint) element : null;
+            requireOneLanguage(property, holder != null ? holder.getSpecification()
+                    : property.equals("guard") ? ((ActivityEdge) element).getGuard() : null);
         }
         requireEditable(model, element);
         for (Constraint condition : conditions) {

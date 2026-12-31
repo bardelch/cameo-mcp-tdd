@@ -20,6 +20,7 @@ final class Api {
     static final int VERSION = List.of("2", "3", "4", "5", "6", "7", "8", "9").contains(System.getProperty("cameo.mcp.api", ""))
             ? Integer.parseInt(System.getProperty("cameo.mcp.api")) : 1;
     private final Switches switches = new Switches();
+    private final Changes changes = new Changes();
 
     static final List<String> ELEMENT_TYPES = List.of(
             "Package", "Profile", "Stereotype", "Class", "Block", "Property", "FlowProperty", "Port", "Interface",
@@ -209,6 +210,7 @@ final class Api {
     }
 
     void stop() {
+        changes.stop();
         writer.stop();
     }
 
@@ -270,7 +272,10 @@ final class Api {
             if (body.length > 0 && !isJson(contentType)) {
                 throw ApiError.invalid("content_type");
             }
-            return route.handler().handle(id, body);
+            changes.require(method, route.path());
+            Map<String, Object> reply = route.handler().handle(id, body);
+            changes.done(method, route.path(), reply);
+            return reply;
         }
         throw owner == null ? ApiError.routeNotFound() : ApiError.methodNotAllowed();
     }

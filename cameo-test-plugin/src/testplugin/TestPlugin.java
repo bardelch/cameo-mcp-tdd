@@ -249,6 +249,11 @@ public final class TestPlugin extends Plugin {
             throw ApiError.invalid("content_type");
         }
         boolean get = exchange.getRequestMethod().equals("GET");
+        String readOnly = System.getProperty("cameo.mcp.read_only");
+        if (!get && (Faults.on("read_only_needs_true") ? "true".equals(readOnly) : readOnly != null && !readOnly.equals("false"))
+                && !template.matches(".*/(query|tree|image|run)") && !(Faults.on("read_only_allows_previews") && template.endsWith("/delete"))) {
+            throw new ApiError(403, "READ_ONLY_MODE");                                    // G-030
+        }
         switch (template) {
             case "/api/v1/diagrams/{id}/labels/query":
                 return read(() -> Mending.query(segments[4], body));

@@ -18,6 +18,7 @@ EXPECTED = {
     "log_to_stdout": "t_mcp_001_05",
     "html_404_protocol_error": "t_mcp_003_04",
     "missing_routes_unsorted": "t_hsk_002_05",
+    "no_instructions": "t_mcp_001_15",
     "no_token_sent": "t_mcp_001_13",
     "token_in_the_log": "t_mcp_001_07",
     "token_required_at_start": "t_mcp_001_14",
