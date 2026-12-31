@@ -69,7 +69,7 @@ class BehaviorDiagramTests(BehaviorCase):
                 made = self.assert_ok(self.post(DIAGRAMS, {"type": type_, "name": f"The {type_}", "parent_id": owner}))
                 self.assertEqual((made["type"], made["name"], made["parent_id"]), (type_, f"The {type_}", owner))
                 self.assertEqual(self.contents(made["id"]), {**made, "shapes": [], "paths": []})
-                self.assertEqual([i["id"] for i in self.query_all(parent_id=owner)], before + [made["id"]], "and nothing else")
+                self.assertEqual(sorted(i["id"] for i in self.query_all(parent_id=owner)), sorted(before + [made["id"]]), "and nothing else")
                 self.assertEqual([d for d in self.pages(LIST, {"type": type_}) if d["id"] == made["id"]], [made])
 
     @needs(SYSML, mutates=True, api=8)

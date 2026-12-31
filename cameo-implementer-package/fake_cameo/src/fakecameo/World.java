@@ -353,6 +353,13 @@ public final class World {
         }
     }
 
+    static void plantOwnRequirement() {
+        synchronized (LOCK) {
+            FakeElement own = plant(Stereotype.class, "houseRequirement", plant(Profile.class, "House requirements", root));
+            Relations.generalize(own, find("Requirement", "SysML"));
+        }
+    }
+
     /** A stereotype of the user's own, in a profile of their own inside the model. */
     static void plantStereotype(String name) {
         synchronized (LOCK) {

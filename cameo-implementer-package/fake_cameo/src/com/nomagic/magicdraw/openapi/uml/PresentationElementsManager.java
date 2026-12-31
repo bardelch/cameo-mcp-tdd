@@ -72,6 +72,11 @@ public class PresentationElementsManager {
         Canvas.route(element, newBreakPoints);
     }
 
+    /** Puts all labels of a line back to where Cameo would put them (P-DGM-047). */
+    public void resetLabelPositions(PathElement path) throws ReadOnlyElementException {
+        Canvas.resetLabels(path);
+    }
+
     /** The display settings of a shape, a path or a diagram (P-DGM-032). */
     public PropertyManager getPropertyManager(PresentationElement view) {
         return Canvas.settings(view);

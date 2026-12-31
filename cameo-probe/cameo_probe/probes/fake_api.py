@@ -62,6 +62,7 @@ method com.nomagic.magicdraw.uml.symbols.paths.PathElement createPathElement(com
 method void reshapeShapeElement(com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement,java.awt.Rectangle) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void movePresentationElement(com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.uml.symbols.PresentationElement,java.awt.Point) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void changePathBreakPoints(com.nomagic.magicdraw.uml.symbols.paths.PathElement,java.util.List<java.awt.Point>) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method void resetLabelPositions(com.nomagic.magicdraw.uml.symbols.paths.PathElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method com.nomagic.magicdraw.properties.PropertyManager getPropertyManager(com.nomagic.magicdraw.uml.symbols.PresentationElement) -
 method void setPresentationElementProperties(com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.properties.PropertyManager) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void deletePresentationElement(com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
@@ -117,6 +118,7 @@ type com.nomagic.magicdraw.uml.symbols.NoRectangleDefinedException class java.la
 type com.nomagic.magicdraw.uml.symbols.PresentationElement class com.nomagic.magicdraw.uml.BaseElement
 method java.lang.String getID() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getElement() -
+method java.lang.String getName() -
 method com.nomagic.magicdraw.uml.symbols.PresentationElement getParent() -
 method java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement> getPresentationElements() -
 method java.awt.Rectangle getBounds() -

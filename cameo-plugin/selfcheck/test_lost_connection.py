@@ -51,6 +51,7 @@ class Shim:
 
     def __init__(self, cameo):
         self.cameo, self.undone, self.lock = cameo, 0, threading.Lock()
+        self.swept, self.stuck = [], None
         shim = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -69,6 +70,9 @@ class Shim:
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    def roots(self):
+        return [e["id"] for e in self.cameo.state()["elements"] if e["owner"] == self.cameo.root_id]
 
     def run(self, code):
         if "user.home" in code and "home:" in code:
@@ -97,6 +101,12 @@ class Shim:
             self.cameo.command("undo")
             self.undone += 1
             return {"ok": True, "undone": True}
+        if "roots:" in code:
+            return {"ok": True, "roots": self.roots()}
+        if "Remove what the tests left" in code:
+            known = re.search(r"def known = '([^']*)'", code).group(1).split()
+            self.swept.append([e for e in self.cameo.state()["elements"] if e["id"] in set(self.roots()) - set(known)])
+            return {"ok": True, "left": max(0, 2 - len(self.swept)) if self.stuck is None else self.stuck, "others": []}
         if "probe cleanup" in code:
             return {"ok": True, "removed": []}
         raise AssertionError("a snippet the stand-in does not know: " + code[-300:])
@@ -342,6 +352,21 @@ class LostConnectionTests(unittest.TestCase):
                             run()
                         self.assertNotIn("sysml-project", remote.results)
                 self.assertEqual(len(remote.drops), times)
+
+    def test_a_suite_leaves_nothing_behind(self):
+        """Whatever the suite adds under the root has a name that only it makes, so the sweep finds it; it stops when nothing more goes."""
+        remote = self.session()
+        with mock.patch("sys.stdout", io.StringIO()):
+            self.quietly(lambda: remote.suite("sysml-project"))
+        self.assertEqual(len(self.shim.swept), 2)
+        self.assertGreater(len(self.shim.swept[0]), 20)
+        for element in self.shim.swept[0]:
+            if element["kind"] != "Comment":
+                self.assertRegex(element["name"], r"(?s)^.+-[0-9a-f]{8}\s*$")
+        self.assertNotIn("left_behind", remote.results["sysml-project"])
+        self.shim.stuck = 7
+        self.quietly(lambda: remote.sweep("sysml-project", []))
+        self.assertEqual(remote.results["sysml-project"]["left_behind"], "7 elements are still there")
 
     def test_a_probe_that_is_cut_runs_again(self):
         runs = []

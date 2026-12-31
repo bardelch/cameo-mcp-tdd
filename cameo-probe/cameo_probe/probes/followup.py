@@ -1517,8 +1517,13 @@ out.compartments = read { pem.getPropertyManager(block).getProperties().findAll 
     _probe("P-SPC-004", ("CL-SPC-001", "CL-GLB-001"),
            "No new classifier is abstract, whatever its type, and Cameo gives the same Project object every time while the project is open.", r"""
 out.created = inSession { def pkg = add("Package", "__probe_spc004__", primaryModel)
-  ["Class", "Component", "Node", "Artifact", "DataType", "Enumeration", "PrimitiveType", "Signal", "Interface", "UseCase", "Actor", "Activity", "StateMachine", "Interaction", "Association", "Stereotype"].each { t ->
-    out[t] = read { add(t, t, pkg).isAbstract() } } }
+  ["Class", "Component", "Node", "Artifact", "DataType", "Enumeration", "PrimitiveType", "Signal", "Interface", "UseCase", "Actor", "Activity", "StateMachine", "Interaction", "Stereotype"].each { t ->
+    out[t] = read { add(t, t, pkg).isAbstract() } }
+  // With ends, or Cameo's integrity check asks the user about it when the session closes, and everything waits for the answer.
+  def ends = ["End1", "End2"].collect { add("Class", it, pkg) }
+  def a = ef.createAssociationInstance(); a.setName("Association")
+  new ArrayList(a.getMemberEnd()).eachWithIndex { e, i -> e.setType(ends[i]) }
+  mem.addElement(a, pkg); out.Association = read { a.isAbstract() } }
 def app = com.nomagic.magicdraw.core.Application.getInstance()
 out.sameProject = (1..5).every { app.getProject().is(project) }"""),
     _probe("P-DGM-049", ("CL-DGM-009", "CL-DSP-001"),
@@ -1531,4 +1536,25 @@ def ids = Class.forName("com.nomagic.magicdraw.properties.PropertyID").getFields
   out[n] = [selected: read { s.dpe.getSelected().collect { show(it) } }, layout: inSession { s.dpe.layout(true) }, places: diff(before, state(s).places), selectedAfter: read { s.dpe.getSelected().collect { show(it) } }]
   if (some) { out.ids = [s.top, s.path, s.dpe].collect { pe -> def all = pe.getPropertyManager().getProperties().collect { String.valueOf(it.getID()) }; [all.size(), all.findAll { !ids.contains(it) }.sort()] } }
 }"""),
+    _probe("P-DGM-050", ("CL-DGM-003", "CL-LBL-001", "CL-LBL-002", "CL-TXT-001"),
+           "A Dependency is drawn like an Allocate: from its client to its supplier, with its name as a label. Resetting the labels of one line in "
+           "a session changes no bend of any line and no label of another, and an undo restores it. Records which kinds of line have SHOW_NAME, "
+           "and whether replacing a documentation keeps its Comment.", FLAT + r"""
+def m = behavior("__probe_dgm050__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def labels = { Object p -> read { p.getPresentationElements().findAll { it.getClass().getSimpleName().startsWith("TextBox") }.collect { [it.getClass().getSimpleName(), it.getName(), bounds(it)] }.sort { String.valueOf(it) } } }
+def e = [:]; out.make = inSession { ["A", "B"].each { e[it] = add("Class", it, m.pkg) }
+  ["one", "two"].each { n -> e[n] = ef.createDependencyInstance(); e[n].setName(n); e[n].getClient().add(e.A); e[n].getSupplier().add(e.B); mem.addElement(e[n], m.pkg) }
+  com.nomagic.uml2.ext.jmi.helpers.CoreHelper.setComment(e.A, "It  is.") }
+def v = [:]; def d = null
+out.draw = inSession { d = open(mem.createDiagram(BDD, m.pkg)); v.A = pem.createShapeElement(e.A, d, false, P(60, 80)); v.B = pem.createShapeElement(e.B, d, false, P(500, 80)) }
+out.lines = inSession { ["one", "two"].each { v[it] = pem.createPathElement(e[it], v.A, v.B) } }
+if (v.one == null || v.two == null) { out.drawn = false; return __json(out) }
+def look = { ["one", "two"].collectEntries { [it, [line(v[it]), labels(v[it])]] } }
+out.ends = read { [show(v.one.getClient()), show(v.one.getSupplier())] }; out.drawn = look()
+out.showName = ["one", "two"].collect { n -> read { def s = setting(v[n], "SHOW_NAME"); s == null ? null : s.getValue() } }
+def drag = { n -> def l = read { v[n].getPresentationElements().find { it.getClass().getSimpleName() == "TextBoxView" } }; def b = read { l.getBounds() }; pem.reshapeShapeElement(l, new java.awt.Rectangle((int) b.x + 40, (int) b.y + 90, (int) b.width, (int) b.height)) }
+out.drag = [inSession { drag("one"); drag("two") }, look()]
+out.reset = [inSession { pem.resetLabelPositions(v.one) }, look()]; out.undone = [undo(), look()]
+def note = { read { e.A.getOwnedComment().collect { it.getID() } } }; def was = note()
+out.comment = [inSession { com.nomagic.uml2.ext.jmi.helpers.CoreHelper.setComment(e.A, "It is.") }, note() == was, read { com.nomagic.uml2.ext.jmi.helpers.CoreHelper.getComment(e.A) }]"""),
 )

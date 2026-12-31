@@ -61,7 +61,7 @@ away from `127.0.0.1`.
    `CAMEO_DEV_PLUGIN_JAR` to the jar's full path before starting Cameo.
 3. The message window shows when the jar was built, its SHA-256 and the plugin's status. After each build, run the macro again.
 
-- It serves `api_version` 1 unless Cameo was started with `-Dcameo.mcp.api`; `cfg.api` at the top of the macro sets another, 2 to 7.
+- It serves `api_version` 1 unless Cameo was started with `-Dcameo.mcp.api`; `cfg.api` at the top of the macro sets another, 2 to 9.
 - The switches for risky functions (`cameo.mcp.allow...`) stay as Cameo was started; the macro cannot turn them on.
 - A jar that cannot be loaded leaves the last copy running. If the port is taken, for example by an installed plugin, nothing is loaded.
 - The plugin has no password: while loaded, any program on this computer can use it, on `127.0.0.1` only. It stops itself after 4 hours, or

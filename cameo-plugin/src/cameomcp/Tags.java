@@ -196,6 +196,12 @@ final class Tags {
                 || stereotype.getGeneral().stream().anyMatch(general -> isRequirement(general, seen)));
     }
 
+    /** The stereotype that makes this element a requirement, or null. */
+    static Stereotype requirement(Element element) {
+        return Model.stereotypes(element).stream().filter(one -> isRequirement(one, new HashSet<>()))
+                .min((a, b) -> Model.codePointOrder(Model.name(a), Model.name(b))).orElse(null);
+    }
+
     static Map<String, Object> apply(String id, Edits.Stereotype request) {
         Model model = Model.open(request.projectId());
         Element element = Specifications.target(model, id);

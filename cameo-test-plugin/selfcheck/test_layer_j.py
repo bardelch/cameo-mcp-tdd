@@ -283,12 +283,37 @@ FAULTS_8 = {
     "spc_in_two_sessions": WHO + "spc_005_04_in_the_model",
 }
 
+LBL, BAT, TXT = ("test_release_05." + c for c in ("LabelTests.test_t_lbl_", "BatchTests.test_t_dsp_", "TextTests.test_t_txt_"))
+FAULTS_9 = {
+    "lbl_lists_empty_ones": LBL + "001_05_what_a_label_is",
+    "lbl_lists_every_part": LBL + "001_05_what_a_label_is",
+    "lbl_forgets_stereotypes": LBL + "001_05_what_a_label_is",
+    "rst_resets_every_line": LBL + "002_02_one_session_for_all_lines",
+    "rst_a_session_for_each": LBL + "002_02_one_session_for_all_lines",
+    "rst_failed_close_is_kept": LBL + "002_02_one_session_for_all_lines",
+    "rst_trusts_cameo": LBL + "002_03_only_labels_or_nothing_happens",
+    "drw_trusts_the_model": LBL + "002_03_only_labels_or_nothing_happens",
+    "bat_a_session_for_each": BAT + "003_05_one_session_for_all",
+    "bat_always_a_session": BAT + "003_05_one_session_for_all",
+    "bat_compares_too_early": BAT + "003_06_what_changed_while_it_waited",
+    "bat_compares_first": BAT + "003_06_what_changed_while_it_waited",
+    "txt_a_session_for_each": TXT + "001_05_one_session_for_all",
+    "txt_always_a_session": TXT + "001_05_one_session_for_all",
+    "txt_previews_in_a_session": TXT + "001_05_one_session_for_all",
+    "txt_failed_close_is_kept": TXT + "001_05_one_session_for_all",
+    "txt_only_sysml_requirements": TXT + "001_06_whose_texts",
+    "txt_ignores_protection": TXT + "001_06_whose_texts",
+    "txt_previews_what_is_read_only": TXT + "001_06_whose_texts",
+    "txt_nothing_equals_nothing": TXT + "001_06_whose_texts",
+    "txt_compares_too_early": TXT + "001_07_what_the_user_changed_while_it_waited",
+}
+
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_release_04", "test_p_suite"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_release_04", "test_release_05", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
@@ -333,8 +358,14 @@ class LayerJTests(unittest.TestCase):
         self.assertEqual(result.skipped, [])
         self.assertEqual(len(result.passed), 11 + 4)
 
+    def test_the_test_plugin_passes_the_tests_of_version_9(self):
+        result = run_layer_j("test_release_05", "test_p_suite", api=9)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 9 + 4)
+
     def test_every_mistake_is_caught(self):
-        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()] + [(7, *f) for f in FAULTS_7.items()] + [(8, *f) for f in FAULTS_8.items()]:
+        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()] + [(7, *f) for f in FAULTS_7.items()] + [(8, *f) for f in FAULTS_8.items()] + [(9, *f) for f in FAULTS_9.items()]:
             with self.subTest(fault=fault, api=api):
                 result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")

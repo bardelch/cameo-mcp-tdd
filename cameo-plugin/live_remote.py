@@ -118,6 +118,36 @@ return __json([ok: true, drawn: drawn])
 } catch (Throwable t) { return fail(t) }
 """
 
+# What lies directly under the root model. The suites put a package there for nearly every test, and only undoing or deleting removes it.
+ROOTS = """
+return __json([ok: true, roots: primaryModel.getOwnedElement().collect { it.getID() }])
+"""
+
+# Removes up to 50 of what is new there and has a name that only the suites make: it ends in "-" and eight hexadecimal digits. In one session,
+# which is undone if anything else in the project changed. What is new but has another name is somebody else's: it is named, and stays.
+SWEEP = r"""
+def path = __PATH__
+if (path.startsWith("~")) { path = System.getProperty("user.home") + path.substring(1) }
+if (project == null || project.getFileName() == null || new File(project.getFileName()).getCanonicalPath() != new File(path).getCanonicalPath()) {
+  return __json([ok: false, error: "another project is active"]) }
+def sm = com.nomagic.magicdraw.openapi.uml.SessionManager.getInstance()
+def known = __KNOWN__.tokenize(" ") as Set
+def label = { e -> e.eClass().getName() == "Comment" ? e.getBody() : e.hasProperty("name") ? e.getName() : null }
+def added = { primaryModel.getOwnedElement().findAll { it.isEditable() && !known.contains(it.getID()) } }
+def ours = { added().findAll { label(it) ==~ /(?s).+-[0-9a-f]{8}\s*/ } }
+def ids; ids = { e, l -> l.add(e.getID() + " " + e.getOwner()?.getID()); e.getOwnedElement().each { ids(it, l) }; l }
+def rest = { def mine = ours() as Set; def l = [] as TreeSet; primaryModel.getOwnedElement().findAll { !mine.contains(it) }.each { ids(it, l) }; l }
+if (!ours().isEmpty()) {
+  if (sm.isSessionCreated(project)) { return __json([ok: false, error: "a session is open, and it may be somebody else's"]) }
+  def before = rest(); def failed = null
+  sm.createSession(project, "Remove what the tests left")
+  try { ours().take(50).each { com.nomagic.magicdraw.openapi.uml.ModelElementsManager.getInstance().removeElement(it) } } catch (Throwable t) { failed = String.valueOf(t) }
+  sm.closeSession(project)
+  if (failed != null || rest() != before) { project.getCommandHistory().undo(); return __json([ok: false, error: failed ?: "something else would have changed"]) }
+}
+return __json([ok: true, left: ours().size(), others: added().findAll { !ours().contains(it) }.collect { it.eClass().getName() + " " + label(it) }])
+"""
+
 
 def groovy(text):
     """A Groovy string literal: single-quoted, so $ means nothing."""
@@ -261,6 +291,34 @@ class Remote(Session):
         return project
 
     def suite(self, scenario):
+        if scenario == "no-project":
+            return self.suite_again(scenario)
+        self.confirm_project()
+        known = self.shim(ROOTS)["roots"]
+        try:
+            self.suite_again(scenario)
+        finally:
+            self.sweep(scenario, known)
+
+    def sweep(self, scenario, known):
+        """Raises nothing: what is left behind is named in the results."""
+        code, left = fill(SWEEP, PATH=self.expected, KNOWN=" ".join(known)), None
+        try:
+            while left != 0:
+                if self.ended:
+                    raise Ended(self.ended)
+                now = self.shim(code)
+                if left is not None and now["left"] >= left:
+                    raise Stop(f"{now['left']} elements are still there")
+                left = now["left"]
+            print("removed what the tests left; the project was not saved", flush=True)
+            if now["others"]:
+                print("new, but not from the tests, so it stays: " + ", ".join(now["others"]), flush=True)
+        except Stop as exc:
+            print(f"LEFT BEHIND: elements of the tests in {scenario}: {exc}")
+            self.results.setdefault(scenario, {})["left_behind"] = str(exc)
+
+    def suite_again(self, scenario):
         for _ in range(TRIES):
             try:
                 return super().suite(scenario)

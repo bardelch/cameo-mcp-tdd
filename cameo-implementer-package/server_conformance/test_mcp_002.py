@@ -549,7 +549,7 @@ class ToolSurfaceTests(ServerCase):
         call = self.caller(client)
         pkg = call("cameo_create_element", type="Package", name="mcp-r5", parent_id=call("cameo_get_project")["root_model_id"])["id"]
         a, b = (call("cameo_create_element", type="Block", name=n, parent_id=pkg)["id"] for n in ("Pump", "Tank"))
-        feeds = call("cameo_create_relationship", type="Dependency", source_id=a, target_id=b, name="feeds")["id"]
+        feeds = call("cameo_create_relationship", type="Allocate", source_id=a, target_id=b, name="feeds")["id"]
         dgm = call("cameo_create_diagram", type="BDD", name="Water", parent_id=pkg)["id"]
         for element, x in ((a, 50), (b, 600)):
             call("cameo_add_to_diagram", diagram_id=dgm, element_id=element, x=x, y=50)

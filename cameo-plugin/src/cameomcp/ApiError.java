@@ -166,6 +166,12 @@ final class ApiError extends RuntimeException {
                 Json.object("name", name, "reason", reason));
     }
 
+    /** What is there instead is not told: the client reads it again (G-028). */
+    static ApiError valueChanged(int index, String name) {
+        return new ApiError(409, "VALUE_CHANGED", "Something else is there now; nothing was changed",
+                Json.object("index", index, "name", name));
+    }
+
     static ApiError stereotypeNotFound(String stereotype, String profile) {
         return new ApiError(404, "STEREOTYPE_NOT_FOUND", "No such stereotype",
                 Json.object("stereotype", stereotype, "profile", profile));

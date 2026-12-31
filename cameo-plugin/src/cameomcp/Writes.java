@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 /** The routes that change the model. Every method here runs on the EDT, in one session (G-004). */
 final class Writes {
@@ -283,16 +284,21 @@ final class Writes {
 
     /** Changes one element, in one session. It may replace parts of it, so a failure is undone and not cancelled (G-006). */
     static void change(Model model, String name, Element element, Change change) {
-        String before = trace(model, element);
+        change(model, name, element.getID(), () -> trace(model, element), change);
+    }
+
+    /** {@code trace} differs after the change, whatever it was. */
+    static void change(Model model, String name, String elementId, Supplier<String> trace, Change change) {
+        String before = trace.get();
         openSession(model, name);
         boolean done = false;
         try {
             change.run();
             done = true;
         } catch (ReadOnlyElementException e) {
-            throw ApiError.readOnly(element.getID());
+            throw ApiError.readOnly(elementId);
         } finally {
-            closeOrUndo(model, done, () -> !trace(model, element).equals(before));
+            closeOrUndo(model, done, () -> !trace.get().equals(before));
         }
     }
 

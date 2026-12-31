@@ -61,7 +61,7 @@ final class Tidy {
         return list;
     }
 
-    private static Map<?, ?> object(Object value, String where, Set<String> fields) {
+    static Map<?, ?> object(Object value, String where, Set<String> fields) {
         if (!(value instanceof Map<?, ?> map)) {
             throw ApiError.invalid(where, "wrong_type");
         }
@@ -69,7 +69,7 @@ final class Tidy {
         return map;
     }
 
-    private static String text(Object value, String where) {
+    static String text(Object value, String where) {
         if (!(value instanceof String text)) {
             throw ApiError.invalid(where, "wrong_type");
         }
@@ -90,6 +90,12 @@ final class Tidy {
     private static <T> Items<T> items(byte[] body, String field, BiFunction<Object, String, T> read,
             Function<T, String> id, String idField) {
         Map<?, ?> map = Requests.changing(body, Set.of("project_id", field));
+        return new Items<>((String) map.get("project_id"), items(map, field, read, id, idField));
+    }
+
+    /** {@code id} is what may not repeat; it can be null. */
+    static <T> List<T> items(Map<?, ?> map, String field, BiFunction<Object, String, T> read, Function<T, ?> id,
+            String idField) {
         List<?> given = list(map, field, field, ITEMS_MAX);
         if (given.isEmpty()) {
             throw ApiError.invalid("nothing_to_set");
@@ -98,13 +104,13 @@ final class Tidy {
         for (Object one : given) {
             items.add(read.apply(one, field + "[" + items.size() + "]"));
         }
-        Set<String> seen = new HashSet<>();
+        Set<Object> seen = new HashSet<>();
         for (int i = 0; i < items.size(); i++) {
             if (!seen.add(id.apply(items.get(i)))) {
                 throw ApiError.invalid(field + "[" + i + "]" + idField, "duplicate");
             }
         }
-        return new Items<>((String) map.get("project_id"), items);
+        return items;
     }
 
     static Items<Move> moves(byte[] body) {
@@ -169,6 +175,48 @@ final class Tidy {
 
     static Items<String> removals(byte[] body) {
         return items(body, "ids", Tidy::text, id -> id, "");
+    }
+
+    /** The IDs of lines (CL-LBL-001 B4). The items are null for every line, which only a read may ask for. */
+    static Items<String> labels(byte[] body, boolean changes) {
+        Map<?, ?> map = changes ? Requests.changing(body, Set.of("project_id", "path_ids"))
+                : Requests.reading(body, Set.of("path_ids"));
+        return new Items<>((String) map.get("project_id"), changes || map.containsKey("path_ids")
+                ? items(map, "path_ids", Tidy::text, id -> id, "") : null);
+    }
+
+    /** What to set on one thing, and what must be there now for some of it. {@code id} is null for the diagram itself. */
+    record Setting(String id, SortedMap<String, Object> values, SortedMap<String, Object> expected) {
+    }
+
+    /** CL-DSP-003 B4. */
+    static Items<Setting> batch(byte[] body) {
+        return items(body, "items", (value, where) -> {
+            Map<?, ?> map = object(value, where, Set.of("presentation_id", "values", "expected"));
+            Object id = Repairs.need(map, "presentation_id", where);
+            String presentationId = id == null ? null : text(id, where + ".presentation_id");
+            SortedMap<String, Object> values = sorted(Repairs.need(map, "values", where), where + ".values");
+            if (values.isEmpty()) {
+                throw ApiError.invalid(where + ".values", "nothing_to_set");
+            }
+            SortedMap<String, Object> expected =
+                    sorted(map.containsKey("expected") ? map.get("expected") : Map.of(), where + ".expected");
+            for (String name : expected.keySet()) {
+                if (!values.containsKey(name)) {
+                    throw ApiError.invalid(where + ".expected." + name, "not_allowed");
+                }
+            }
+            return new Setting(presentationId, values, expected);
+        }, Setting::id, ".presentation_id");
+    }
+
+    private static SortedMap<String, Object> sorted(Object given, String where) {
+        if (!(given instanceof Map<?, ?> map)) {
+            throw ApiError.invalid(where, "wrong_type");
+        }
+        SortedMap<String, Object> sorted = new TreeMap<>(Model::codePointOrder);
+        map.forEach((key, value) -> sorted.put((String) key, value));
+        return sorted;
     }
 
     static Layout layout(byte[] body) {

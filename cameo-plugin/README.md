@@ -151,6 +151,14 @@ are built too, and again only the fake Cameo has run them. `-Dcameo.mcp.api=8` s
 - Cameo itself decides where pins and lifelines go; the reply says where that is.
 - Messages are neither made nor drawn.
 
+## Release 0.5, switched off
+
+Labels of lines, many display settings at once, and replacing texts (contract 5.11), also run only in the fake Cameo. `-Dcameo.mcp.api=9`
+serves them.
+
+- A repair changes exactly what the request names. For texts, and for settings if the client says so, only while the old value is still there.
+- Each repair is one undo step. If Cameo changes more than was asked, the plugin undoes it and reports an error.
+
 ## Where it comes from
 
 Blind build 3 (`review/blind-builds/2026-12-28-phase1-plugin/`), corrected for the contract changes that build led to: the `Host` check

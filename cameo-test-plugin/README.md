@@ -1,6 +1,6 @@
 # Test plugin (authors only)
 
-A small plugin for releases 0.1 to 0.4, written by the authors to prove that the implementer package's layer-J suite
+A small plugin for releases 0.1 to 0.5, written by the authors to prove that the implementer package's layer-J suite
 (`cameo-implementer-package/plugin_conformance/`, on `fake_cameo/`) can be passed and catches real mistakes. It has
 only run in the fake Cameo.
 

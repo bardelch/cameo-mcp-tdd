@@ -101,7 +101,7 @@ Remove-Item Env:CAMEO_CONFORMANCE_URL, Env:CAMEO_CONFORMANCE_SCENARIO, Env:CAMEO
 ```
 
 The suite checks api_version 1 unless you also set `$env:CAMEO_CONFORMANCE_API = "2"`; then the
-Phase 2 tests run too, and with `"3"` the Phase 3 tests, with `"4"` the Phase 4a tests, with `"5"` the Phase 5 tests, with `"6"` those of release 0.2, with `"7"` those of release 0.3, with `"8"` those of release 0.4, and with `"9"` those of release 0.5. The layer-J tests and the fake Cameo reach version 8. **T-PRJ-002-02 saves the open project** if it
+Phase 2 tests run too, and with `"3"` the Phase 3 tests, with `"4"` the Phase 4a tests, with `"5"` the Phase 5 tests, with `"6"` those of release 0.2, with `"7"` those of release 0.3, with `"8"` those of release 0.4, and with `"9"` those of release 0.5. The layer-J tests and the fake Cameo reach version 9. **T-PRJ-002-02 saves the open project** if it
 has a file, so use a disposable one. Remove that variable afterwards as well.
 
 Run it once per scenario: tests that need another scenario are skipped, never faked.

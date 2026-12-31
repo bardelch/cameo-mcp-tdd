@@ -195,6 +195,14 @@ final class Reads {
         return retrying(() -> Display.describe(Drawing.open(loaded(Model.open(), id), id), presentationId));
     }
 
+    Map<String, Object> labels(String id, List<String> pathIds) {
+        return retrying(() -> Repairs.labels(Drawing.open(loaded(Model.open(), id), id), pathIds));
+    }
+
+    Map<String, Object> texts(Repairs.Texts request) {
+        return retrying(() -> Repairs.preview(request));
+    }
+
     Map<String, Object> layout(String id, Tidy.Layout request) {
         return retrying(() -> {
             loaded(Model.open(request.projectId()), id);

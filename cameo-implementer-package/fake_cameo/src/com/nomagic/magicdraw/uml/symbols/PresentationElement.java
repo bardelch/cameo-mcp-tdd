@@ -25,6 +25,11 @@ public abstract class PresentationElement implements BaseElement {
         return view.element();
     }
 
+    /** The text of a line's label (P-DGM-047). Anything else is not modeled. */
+    public String getName() {
+        return view.name();
+    }
+
     /** What it is drawn on or in. For a shape directly on the diagram that is a container without an element (P-DGM-027). */
     public PresentationElement getParent() {
         return view.parent();

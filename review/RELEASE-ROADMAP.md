@@ -198,10 +198,11 @@ Every repair first reports what it would change. Proofing belongs in the Python 
 CL-DSP-001 and -002 can already read and set them; the presets can be built in the Python server. A label is a shape in its line, with a text and a place.
 Cameo's `resetLabelPositions` puts a line's labels back, and an undo restores them. Still open: how a Connector shows what the flow over it conveys.
 
-**State (2026-12-31).** Contract 5.11, its black-box tests, the fake plugin and the server's checks are written, and pass (`api_version` 9). Four
-routes: read labels, reset them, set many display settings at once, replace texts. The server reports hidden or stray labels and untidy texts, and
-plans display presets. By decision D-119 nothing is ever removed by itself, so the two prune tools become a report. D-116 to D-121 are Proposed.
-Left: the fake Cameo, the layer-J tests and the plugins at version 9, a probe for resets, and the live run.
+**State (2026-12-31).** Contract 5.11, its black-box tests, the fake plugin and the server's checks are written, and pass (`api_version` 9).
+The authors' plugin passes the black-box and layer-J tests in the fake Cameo. Four routes: read labels, reset them, set many display settings
+at once, replace texts. The server reports hidden or stray labels and untidy texts, and plans display presets. By decision D-119 nothing is ever
+removed by itself, so the two prune tools become a report. D-116 to D-121 are Proposed.
+Left: the live run at version 9, and P-DGM-050, which also draws a Dependency for the first time.
 
 **Done when:** for each tool, a diagram with one seeded defect is reported, repaired, and then reported clean.
 

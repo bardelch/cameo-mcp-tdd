@@ -104,7 +104,7 @@ public final class Main {
             case "traces":                               // a package "Traced" with Abstractions as a person can draw them
                 SwingUtilities.invokeAndWait(Validation::plantTraces);
                 break;
-            case "fail-canvas":                          // the next layout is "false", route "elsewhere", picture "null" or "noisy"; a shape "stays"
+            case "fail-canvas":                          // the next layout is "false", route or reset of labels "elsewhere", picture "null" or "noisy"; a shape "stays"
                 if (!java.util.List.of("false", "elsewhere", "null", "noisy", "stays").contains(command[1])) {
                     throw new IllegalArgumentException("fail-canvas false, elsewhere, null, noisy or stays");
                 }
@@ -115,6 +115,9 @@ public final class Main {
                 break;
             case "show":                                 // the user opens a diagram and selects these on it
                 Canvas.show(command[1], java.util.List.of(command).subList(2, command.length));
+                break;
+            case "drag-labels":                          // the user drags the labels of this path on this diagram, by x and y
+                Canvas.dragLabels(command[1], command[2], Integer.parseInt(command[3]), Integer.parseInt(command[4]));
                 break;
             case "select-tree":                          // the user selects these elements in the containment tree
                 Canvas.selectInTree(java.util.List.of(command).subList(1, command.length));
@@ -204,6 +207,9 @@ public final class Main {
                 break;
             case "library":                              // a used "Library" with the classes "Library base" and "Library part"
                 SwingUtilities.invokeAndWait(World::plantLibrary);
+                break;
+            case "own-requirement":                      // a stereotype "houseRequirement" that specializes SysML's Requirement
+                SwingUtilities.invokeAndWait(World::plantOwnRequirement);
                 break;
             case "own-rule":                             // a Constraint "Own rule", whose stereotype specializes validationRule
                 SwingUtilities.invokeAndWait(World::plantOwnRule);

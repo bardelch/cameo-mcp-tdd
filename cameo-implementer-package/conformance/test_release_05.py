@@ -14,7 +14,7 @@ class CleanupCase(SettingsCase):
     def lines(self):
         """The drawing of 5.6, and Car "feeds" Vehicle as a second line."""
         dgm = self.drawing()
-        self.feeds = self.assert_ok(self.relate(type="Dependency", source_id=self.car, target_id=self.vehicle, name="feeds"))["id"]
+        self.feeds = self.assert_ok(self.relate(type="Allocate", source_id=self.car, target_id=self.vehicle, name="feeds"))["id"]
         self.line = self.assert_ok(self.add_path(dgm, relationship_id=self.feeds))
         return dgm
 

@@ -19,7 +19,7 @@ def cfg = [
     jar            : "",            // full path of cameo-mcp-bridge.jar; empty: the environment variable
                                     // CAMEO_DEV_PLUGIN_JAR, else a file dialog, remembered until Cameo closes
     sha256         : "",            // load only a jar with this SHA-256; empty: any, and its hash is shown
-    api            : "",            // "1" to "8", the version to serve; empty: as Cameo was started, else 1
+    api            : "",            // "1" to "9", the version to serve; empty: as Cameo was started, else 1
     autoStopMinutes: 240
 ]
 // --------------------------------------------------------------------------------------------
@@ -44,8 +44,8 @@ def stopHolder = { Object holder ->
     }
 }
 
-if (!(cfg.api in ["", "1", "2", "3", "4", "5", "6", "7", "8"])) {
-    throw new IllegalArgumentException("cfg.api must be empty or \"1\" to \"8\"")
+if (!(cfg.api in ["", "1", "2", "3", "4", "5", "6", "7", "8", "9"])) {
+    throw new IllegalArgumentException("cfg.api must be empty or \"1\" to \"9\"")
 }
 
 // ---- which jar -----------------------------------------------------------------------------

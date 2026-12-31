@@ -62,6 +62,9 @@ final class Look {
             case "RegionView" -> new RegionView(view);
             case "SwimlaneCellView" -> new SwimlaneCellView(view);
             case "SwimlaneView" -> new SwimlaneView(view);
+            case "TextBoxView", "TextBoxView of flows" -> new TextBoxView(view);
+            case "TextBoxWithIconView" -> new TextBoxWithIconView(view);
+            case "RoleView" -> new RoleView(view);
             default -> throw new IllegalArgumentException(look);
         };
     }
@@ -158,6 +161,18 @@ final class Look {
 
     private static final class TextBoxView extends ShapeElement {
         TextBoxView(View view) {
+            super(view);
+        }
+    }
+
+    private static final class TextBoxWithIconView extends ShapeElement {
+        TextBoxWithIconView(View view) {
+            super(view);
+        }
+    }
+
+    private static final class RoleView extends ShapeElement {
+        RoleView(View view) {
             super(view);
         }
     }

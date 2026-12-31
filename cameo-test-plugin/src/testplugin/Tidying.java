@@ -50,7 +50,7 @@ final class Tidying {
     }
 
     // ---- requests
-    private static Map<String, Object> object(Object value, String where, String... allowed) {
+    static Map<String, Object> object(Object value, String where, String... allowed) {
         if (!(value instanceof Map)) {
             throw ApiError.invalid("wrong_type", where);
         }
@@ -64,14 +64,14 @@ final class Tidying {
         return map;
     }
 
-    private static Object need(Map<String, Object> map, String field, String where) {
+    static Object need(Map<String, Object> map, String field, String where) {
         if (!map.containsKey(field)) {
             throw ApiError.invalid("missing", where + field);
         }
         return map.get(field);
     }
 
-    private static String text(Object value, String where) {
+    static String text(Object value, String where) {
         if (!(value instanceof String)) {
             throw ApiError.invalid("wrong_type", where);
         }
@@ -93,7 +93,7 @@ final class Tidying {
         return number.intValue();
     }
 
-    private static List<?> list(Map<String, Object> map, String field, String where, int most) {
+    static List<?> list(Map<String, Object> map, String field, String where, int most) {
         Object value = need(map, field, where);
         if (!(value instanceof List)) {
             throw ApiError.invalid("wrong_type", where + field);
@@ -170,13 +170,16 @@ final class Tidying {
     }
 
     /** All of a drawing that an edit can change. */
-    private static String look(DiagramPresentationElement drawing) {
+    static String look(DiagramPresentationElement drawing) {
         StringBuilder all = new StringBuilder(settings(drawing).toString());
         Set<PresentationElement> parts = new java.util.LinkedHashSet<>(drawing.getPresentationElements());
         parts.addAll(Diagrams.shapes(drawing));
         for (PresentationElement one : parts) {
             all.append(one.getID()).append(settings(one));
             all.append(one instanceof PathElement ? ((PathElement) one).getAllBreakPoints() : Diagrams.bounds(one));
+            if (TestPlugin.API >= 9 && one instanceof PathElement && !Faults.on("rst_failed_close_is_kept")) {
+                all.append(Mending.labels((PathElement) one));
+            }
         }
         return all.toString();
     }
@@ -189,7 +192,7 @@ final class Tidying {
         return drawing;
     }
 
-    private static PresentationElement on(DiagramPresentationElement drawing, String id) {
+    static PresentationElement on(DiagramPresentationElement drawing, String id) {
         List<PresentationElement> all = new ArrayList<>(Diagrams.shapes(drawing));
         if (Faults.on("drw_finds_nested")) {
             Diagrams.shapes(drawing).forEach(s -> all.addAll(s.getPresentationElements()));
@@ -573,7 +576,7 @@ final class Tidying {
         return data;
     }
 
-    private static Map<String, Map<String, Object>> settings(PresentationElement of) {
+    static Map<String, Map<String, Object>> settings(PresentationElement of) {
         Map<String, Map<String, Object>> all = new TreeMap<>();
         for (Property property : PresentationElementsManager.getInstance().getPropertyManager(of).getProperties()) {
             all.put(property.getID(), setting(property));
@@ -622,16 +625,22 @@ final class Tidying {
         }
         Diagrams.requireEditable(drawing);
         return edit(project, drawing, () -> {
-            PropertyManager changed = Faults.on("dsp_without_a_clone") ? PresentationElementsManager.getInstance().getPropertyManager(of) : PresentationElementsManager.getInstance().getPropertyManager(of).clone();
-            values.forEach((name, value) -> changed.getProperty(name).setValue(
-                    value instanceof BigInteger ? (Object) ((BigInteger) value).intValue()
-                            : settings.get(name).get("kind").equals("color") ? Color.decode((String) value) : value));
-            PresentationElementsManager.getInstance().setPresentationElementProperties(of, changed);
+            write(of, values);
             return null;
         }, () -> true, () -> display(drawing, presentationId));
     }
 
-    private static String misfit(Map<String, Object> setting, Object value) {
+    static void write(PresentationElement of, Map<String, Object> values) throws Exception {
+        PropertyManager now = PresentationElementsManager.getInstance().getPropertyManager(of);
+        PropertyManager changed = Faults.on("dsp_without_a_clone") ? now : now.clone();
+        Map<String, Map<String, Object>> settings = settings(of);
+        values.forEach((name, value) -> changed.getProperty(name).setValue(
+                value instanceof BigInteger ? (Object) ((BigInteger) value).intValue()
+                        : settings.get(name).get("kind").equals("color") ? Color.decode((String) value) : value));
+        PresentationElementsManager.getInstance().setPresentationElementProperties(of, changed);
+    }
+
+    static String misfit(Map<String, Object> setting, Object value) {
         switch ((String) setting.get("kind")) {
             case "other":
                 return "read_only";

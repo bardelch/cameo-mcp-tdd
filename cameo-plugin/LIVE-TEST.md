@@ -41,7 +41,8 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 - The files are paths on Cameo's computer. Naming one says that it is disposable: the tests write to it.
 - It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the probe that still waits (P-ENV-002).
 - It stops before writing if both projects have the same `project_id`, and every write names the project it is meant for (G-023).
-- It never saves or closes a project, and removes only the package it made. It stops deleting as soon as one undo does not restore the model.
+- It never saves or closes a project. It removes the package it made and, after each suite, what the tests added directly under the root.
+  Anything else that is new there stays, and is named. It stops deleting as soon as one undo does not restore the model.
 - It leaves out P-PRJ-002, which saves the project. Do not use Cameo while it runs.
 - `--stage deletes` runs one stage alone.
 - **Later versions.** Set `api` at the top of `plugin_loader.groovy`, for example to `"5"`, and run the macro again. The script asks the plugin for

@@ -1,6 +1,7 @@
 package cameomcp;
 
 import com.nomagic.magicdraw.openapi.uml.PresentationElementsManager;
+import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
 import com.nomagic.magicdraw.properties.AbstractChoiceProperty;
 import com.nomagic.magicdraw.properties.BooleanProperty;
 import com.nomagic.magicdraw.properties.ColorProperty;
@@ -16,6 +17,7 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
@@ -136,22 +138,84 @@ final class Display {
         Drawing drawing = Drawing.open(Model.open(request.projectId()), diagramId);
         String presentationId = request.presentationId();
         PresentationElement one = presentationId == null ? drawing.view : drawing.listed(presentationId);
+        SortedMap<String, Object> ready = ready(one, presentationId == null, request.values());
+        drawing.requireEditable();
+        Tidying.edit(drawing, "MCP set display settings", () -> write(one, ready), () -> true);
+        return describe(drawing, presentationId);
+    }
+
+    /** The values as Cameo stores them, if this has all these settings and they fit (CL-DSP-002 B4). */
+    private static SortedMap<String, Object> ready(PresentationElement one, boolean diagram, SortedMap<String, Object> values) {
         SortedMap<String, Property> settings = settings(manager(one));
-        for (String id : request.values().keySet()) {
+        for (String id : values.keySet()) {
             if (!settings.containsKey(id)) {
-                throw ApiError.notApplicable(presentationId == null ? "diagram"
-                        : one instanceof PathElement ? "path" : "shape", id);
+                throw ApiError.notApplicable(diagram ? "diagram" : one instanceof PathElement ? "path" : "shape", id);
             }
         }
-        SortedMap<String, Object> ready = new TreeMap<>(request.values());
+        SortedMap<String, Object> ready = new TreeMap<>(values);
         ready.replaceAll((id, value) -> resolve(settings.get(id), value));
+        return ready;
+    }
+
+    private static void write(PresentationElement one, SortedMap<String, Object> ready) throws ReadOnlyElementException {
+        PropertyManager changed = manager(one).clone();
+        SortedMap<String, Property> copies = settings(changed);
+        ready.forEach((id, value) -> copies.get(id).setValue(value));
+        PresentationElementsManager.getInstance().setPresentationElementProperties(one, changed);
+    }
+
+    // CL-DSP-003.
+
+    /** What a setting is now, as a reply would say it. */
+    private static Object value(PresentationElement one, String id) {
+        return describe(settings(manager(one)).get(id)).get("value");
+    }
+
+    /** Null if there is no such setting, or if it is neither on nor off. */
+    static Boolean flag(PresentationElement one, String id) {
+        return settings(manager(one)).get(id) instanceof BooleanProperty setting && setting.getValue() instanceof Boolean on
+                ? on : null;
+    }
+
+    static Map<String, Object> setAll(String diagramId, Tidy.Items<Tidy.Setting> request) {
+        Drawing drawing = Drawing.open(Model.open(request.projectId()), diagramId);
+        List<Tidy.Setting> items = request.items();
+        List<PresentationElement> found = items.stream()
+                .map(item -> item.id() == null ? drawing.view : drawing.listed(item.id())).toList();
+        List<SortedMap<String, Object>> ready = new ArrayList<>();
+        for (Tidy.Setting item : items) {
+            ready.add(ready(found.get(ready.size()), item.id() == null, item.values()));
+        }
         drawing.requireEditable();
-        Tidying.edit(drawing, "MCP set display settings", () -> {
-            PropertyManager changed = manager(one).clone();
-            SortedMap<String, Property> copies = settings(changed);
-            ready.forEach((id, value) -> copies.get(id).setValue(value));
-            PresentationElementsManager.getInstance().setPresentationElementProperties(one, changed);
-        }, () -> true);
-        return describe(drawing, presentationId);
+        for (int i = 0; i < items.size(); i++) {
+            for (Map.Entry<String, Object> one : items.get(i).expected().entrySet()) {
+                Object there = value(found.get(i), one.getKey());
+                if (!Objects.equals(there instanceof Integer number ? BigInteger.valueOf(number) : there, one.getValue())) {
+                    throw ApiError.valueChanged(i, one.getKey());
+                }
+            }
+        }
+        boolean allThere = true;
+        for (int i = 0; i < items.size(); i++) {
+            SortedMap<String, Property> settings = settings(manager(found.get(i)));
+            allThere &= ready.get(i).entrySet().stream()
+                    .allMatch(one -> one.getValue().equals(settings.get(one.getKey()).getValue()));
+        }
+        if (!allThere) {
+            Tidying.edit(drawing, "MCP set display settings", () -> {
+                for (int i = 0; i < items.size(); i++) {
+                    write(found.get(i), ready.get(i));
+                }
+            }, () -> true);
+        }
+        List<Object> replies = new ArrayList<>();
+        for (int i = 0; i < items.size(); i++) {
+            Map<String, Object> now = Json.object();
+            for (String id : items.get(i).values().keySet()) {
+                now.put(id, value(found.get(i), id));
+            }
+            replies.add(Json.object("presentation_id", items.get(i).id(), "values", now));
+        }
+        return Json.object("diagram_id", drawing.id(), "items", replies);
     }
 }

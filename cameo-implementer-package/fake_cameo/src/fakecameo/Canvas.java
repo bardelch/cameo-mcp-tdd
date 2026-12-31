@@ -154,6 +154,35 @@ public final class Canvas {
         }
     }
 
+    /** Puts a line's labels where Cameo would put them (P-DGM-047). */
+    public static void resetLabels(PresentationElement of) throws ReadOnlyElementException {
+        World.beforeEdit("resetLabelPositions");
+        synchronized (World.LOCK) {
+            View path = World.editable(of);
+            Point dragged = path.dragged;
+            List<Point> bends = path.bends;
+            path.dragged = new Point();
+            if (take("elsewhere") != null) {                              // made up: a version of Cameo that also touches the line
+                path.bends = List.of(new Point(middle(path.supplier).x + 45, middle(path.supplier).y + 245));
+            }
+            World.did(() -> {
+                if (!World.cancelling()) {                                // P-DGM-047: a cancel does not move a label back
+                    path.dragged = dragged;
+                    path.bends = bends;
+                }
+            });
+            startle(path);
+        }
+    }
+
+    /** The user drags the labels of this line; in no session here, and in no undo step. */
+    static void dragLabels(String diagramId, String pathId, int dx, int dy) {
+        synchronized (World.LOCK) {
+            View drawing = World.drawing(diagramId);
+            drawing.all().stream().filter(v -> v.id.equals(pathId)).findFirst().orElseThrow().dragged = new Point(dx, dy);
+        }
+    }
+
     /** P-DGM-023: bends that repeat, are close together or lie on the line anyway make no difference and go. */
     private static void merge(View path) {
         for (int i = 0; i < path.bends.size(); ) {

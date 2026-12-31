@@ -36,6 +36,8 @@ public final class View {
     PropertyManager settings;
     View cell;                                    // a lane's header: the rest of the lane
     View lane;                                    // a lane's cell: its header
+    private final List<View> labels = new ArrayList<>();                 // a path's, in the order of LABELS
+    Point dragged = new Point();                  // how far the user has moved a path's labels
     boolean loaded = true;
     boolean settled;                              // the first close with a shape on it is over (P-DGM-015)
 
@@ -67,7 +69,53 @@ public final class View {
         View made = new View(childId, shown, this, kind, null);
         made.bounds = place;
         children.add(made);
+        if (made.isPath()) {
+            LABELS.forEach(look -> made.labels.add(new View(made.id + "_" + look, null, made, "inner", look)));
+        }
         return made;
+    }
+
+    // ---- a line's labels (P-DGM-047, P-DGM-048): what they show and how large they are is probed, their exact place is not
+
+    private static final List<String> LABELS = List.of("TextBoxView", "TextBoxWithIconView", "TextBoxView of flows", "RoleView");
+
+    /** Which of LABELS this is, or -1. */
+    private int which() {
+        return type == null ? -1 : LABELS.indexOf(type);
+    }
+
+    /** What Cameo shows on this line now. */
+    private List<View> labels() {
+        return labels.stream().filter(label -> switch (label.which()) {
+            case 0 -> element != null && !element.name.isEmpty() && Boolean.TRUE.equals(settings.getProperty("SHOW_NAME").getValue());
+            case 1 -> element != null && List.of("Include", "Extend").contains(element.kind);
+            default -> element != null && element.kind.equals("Connector");                  // an empty one for the flows, and what is no label at all
+        }).toList();
+    }
+
+    private Rectangle labelPlace() {
+        int which = which();
+        List<Point> line = Canvas.line(parent);
+        Point a = line.get((line.size() - 1) / 2);
+        Point b = line.get(line.size() / 2);
+        int width = which == 2 ? 0 : which == 3 ? 10 : 6 * name().length();
+        Rectangle place = new Rectangle((a.x + b.x - width) / 2, (a.y + b.y) / 2 - (which == 1 ? 30 : 15), width, which == 2 ? 0 : 12);
+        if (which < 2) {
+            place.translate(parent.dragged.x, parent.dragged.y);
+        }
+        return place;
+    }
+
+    /** The text of a label. What Cameo says for other things was not probed. */
+    public String name() {
+        synchronized (World.LOCK) {
+            return switch (which()) {
+                case 0 -> parent.element.name;
+                case 1 -> "\u00ab" + parent.element.kind.toLowerCase(java.util.Locale.ROOT) + "\u00bb";
+                case 2 -> "";
+                default -> throw World.notModeled("the name of something drawn that is not a label");
+            };
+        }
     }
 
     /** One of the parts that Cameo makes a shape of: its header, a compartment, a row. */
@@ -279,7 +327,7 @@ public final class View {
         synchronized (World.LOCK) {
             List<PresentationElement> list = new ArrayList<>();
             if (root().loaded) {
-                children.forEach(c -> list.add(c.self));
+                (isPath() ? labels() : children).forEach(c -> list.add(c.self));
             }
             return list;
         }
@@ -289,6 +337,9 @@ public final class View {
         synchronized (World.LOCK) {
             if (parent == null) {
                 return Canvas.frame(this);
+            }
+            if (which() >= 0) {
+                return labelPlace();
             }
             if (bounds == null) {
                 throw new NoRectangleDefinedException();
@@ -401,6 +452,10 @@ public final class View {
         if (isPath()) {
             one.put("bends", bends.stream().map(p -> (Object) List.of(p.x, p.y)).toList());
             one.put("client", client.id);
+            one.put("labels", labels().stream().filter(v -> !v.type.equals("RoleView")).map(v -> {
+                Rectangle at = v.labelPlace();
+                return (Object) Map.of("id", v.id, "text", v.name(), "bounds", List.of(at.x, at.y, at.width, at.height));
+            }).toList());
             one.put("supplier", supplier.id);
         }
         return one;

@@ -44,7 +44,7 @@ final class Tidying {
     static void edit(Drawing drawing, String name, Writes.Change change, BooleanSupplier asAsked) {
         Model model = drawing.model;
         Map<String, String> owners = owners(model);
-        String before = trace(drawing);
+        String before = whole(drawing);
         Writes.openSession(model, name);
         boolean done = false;
         try {
@@ -53,7 +53,7 @@ final class Tidying {
         } catch (ReadOnlyElementException e) {
             throw ApiError.readOnly(drawing.id());
         } finally {
-            Writes.closeOrUndo(model, done, () -> !trace(drawing).equals(before));
+            Writes.closeOrUndo(model, done, () -> !whole(drawing).equals(before));
         }
         boolean good = false;
         try {
@@ -91,7 +91,12 @@ final class Tidying {
     }
 
     /** Differs after any change the bridge makes to a drawing. */
-    private static String trace(Drawing drawing) {
+    private static String whole(Drawing drawing) {
+        return trace(drawing) + (Api.VERSION >= 9 ? Repairs.places(drawing.paths()) : "");
+    }
+
+    /** All but the labels of lines, which follow whatever happens to the line. */
+    static String trace(Drawing drawing) {
         StringBuilder trace = new StringBuilder();
         List<PresentationElement> all = drawing.everything();
         drawing.placed().stream().filter(shape -> shape.outer() != null).forEach(shape -> all.add(shape.shape()));

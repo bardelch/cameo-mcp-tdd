@@ -15,9 +15,9 @@ final class Api {
      * 1 unless {@code -Dcameo.mcp.api} asks for more: 2 adds relationships and diagrams, 3 the editing of what exists,
      * 4 the editing of diagrams, and pictures of them, 5 traces, flows and Cameo's validation, 6 release 0.2: search, more
      * relationships and more properties, 7 release 0.3: the other structure diagrams and what lies inside a shape, 8 release 0.4:
-     * behavior diagrams. See LIVE-TEST.md for the versions that have run in a live Cameo.
+     * behavior diagrams, 9 release 0.5: labels, many settings at once, and texts. See LIVE-TEST.md for the versions that have run in a live Cameo.
      */
-    static final int VERSION = List.of("2", "3", "4", "5", "6", "7", "8").contains(System.getProperty("cameo.mcp.api", ""))
+    static final int VERSION = List.of("2", "3", "4", "5", "6", "7", "8", "9").contains(System.getProperty("cameo.mcp.api", ""))
             ? Integer.parseInt(System.getProperty("cameo.mcp.api")) : 1;
     private final Switches switches = new Switches();
 
@@ -121,6 +121,21 @@ final class Api {
             add("POST", "/api/v1/diagrams/{id}/swimlanes", (id, body) -> {
                 Behaviors.Request request = Tidy.swimlanes(body);
                 return writer.run(() -> Behaviors.addLanes(id, request));
+            });
+        }
+        if (VERSION >= 9) {
+            add("POST", "/api/v1/diagrams/{id}/labels/query", (id, body) -> reads.labels(id, Tidy.labels(body, false).items()));
+            add("POST", "/api/v1/diagrams/{id}/labels/reset", (id, body) -> {
+                Tidy.Items<String> request = Tidy.labels(body, true);
+                return writer.run(() -> Repairs.reset(id, request));
+            });
+            add("POST", "/api/v1/diagrams/{id}/display/batch", (id, body) -> {
+                Tidy.Items<Tidy.Setting> request = Tidy.batch(body);
+                return writer.run(() -> Display.setAll(id, request));
+            });
+            add("POST", "/api/v1/texts/replace", (id, body) -> {
+                Repairs.Texts request = Repairs.texts(body);
+                return request.allowWrite() ? writer.run(() -> Repairs.replace(request)) : reads.texts(request);
             });
         }
     }

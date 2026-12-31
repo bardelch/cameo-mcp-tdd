@@ -226,6 +226,14 @@ public final class TestPlugin extends Plugin {
         }
         boolean get = exchange.getRequestMethod().equals("GET");
         switch (template) {
+            case "/api/v1/diagrams/{id}/labels/query":
+                return read(() -> Mending.query(segments[4], body));
+            case "/api/v1/diagrams/{id}/labels/reset":
+                return Mending.reset(segments[4], body);
+            case "/api/v1/diagrams/{id}/display/batch":
+                return Mending.batch(segments[4], body);
+            case "/api/v1/texts/replace":
+                return Mending.replace(body);
             case "/api/v1/ui":
                 return tidying.screen();
             case "/api/v1/diagrams/{id}/image":
@@ -325,6 +333,9 @@ public final class TestPlugin extends Plugin {
         }
         if (API >= 8) {
             routes.addAll(Arrays.asList(ROUTES_8));
+        }
+        if (API >= 9) {
+            routes.addAll(Arrays.asList(Mending.ROUTES));
         }
         return routes;
     }
