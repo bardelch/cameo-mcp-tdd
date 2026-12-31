@@ -63,6 +63,17 @@ EXPECTED = {
     "limit_reached_is_truncated": "t_ver_006_02",
     "no_check_limit": "t_ver_007_06",
     "unverified_replies": "t_ver_007_07",
+    "blank_names_are_hidden": "t_ver_008_01",
+    "distance_from_the_middle": "t_ver_008_01",
+    "outer_shapes_are_in_the_way": "t_ver_008_01",
+    "touching_labels_overlap": "t_ver_008_01",
+    "colons_are_marks": "t_ver_008_02",
+    "words_across_marks": "t_ver_008_02",
+    "suggests_for_judgement": "t_ver_008_02",
+    "reads_names_only": "t_ver_008_02",
+    "plans_everything": "t_ver_008_04",
+    "plans_other_kinds": "t_ver_008_04",
+    "plan_is_cut_silently": "t_ver_008_04",
 }
 
 

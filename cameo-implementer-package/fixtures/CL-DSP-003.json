@@ -1,0 +1,304 @@
+{
+  "clause": "CL-DSP-003",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <FEEDS>, <DGM>, <SHAPE-A>, <SHAPE-B>, <LINE> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-DSP-003-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Pump",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Tank",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<FEEDS>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Dependency",
+              "source_id": "<A>",
+              "target_id": "<B>",
+              "name": "feeds"
+            }
+          }
+        },
+        {
+          "as": "<DGM>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "BDD",
+              "name": "Water",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<A>",
+              "x": 50,
+              "y": 50
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<B>",
+              "x": 400,
+              "y": 50
+            }
+          }
+        },
+        {
+          "as": "<LINE>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/paths",
+            "body": {
+              "project_id": "<PROJECT>",
+              "relationship_id": "<FEEDS>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/diagrams/<DGM>/display/batch",
+        "body": {
+          "project_id": "<PROJECT>",
+          "items": [
+            {
+              "presentation_id": "<LINE>",
+              "values": {
+                "SHOW_NAME": false
+              },
+              "expected": {
+                "SHOW_NAME": true
+              }
+            },
+            {
+              "presentation_id": "<SHAPE-A>",
+              "values": {
+                "SUPPRESS_ATTRIBUTES": true
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "diagram_id": "<DGM>",
+            "items": [
+              {
+                "presentation_id": "<LINE>",
+                "values": {
+                  "SHOW_NAME": false
+                }
+              },
+              {
+                "presentation_id": "<SHAPE-A>",
+                "values": {
+                  "SUPPRESS_ATTRIBUTES": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "F-DSP-003-b",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Pump",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Tank",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<FEEDS>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Dependency",
+              "source_id": "<A>",
+              "target_id": "<B>",
+              "name": "feeds"
+            }
+          }
+        },
+        {
+          "as": "<DGM>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "BDD",
+              "name": "Water",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<A>",
+              "x": 50,
+              "y": 50
+            }
+          }
+        },
+        {
+          "as": "<SHAPE-B>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/shapes",
+            "body": {
+              "project_id": "<PROJECT>",
+              "element_id": "<B>",
+              "x": 400,
+              "y": 50
+            }
+          }
+        },
+        {
+          "as": "<LINE>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams/<DGM>/paths",
+            "body": {
+              "project_id": "<PROJECT>",
+              "relationship_id": "<FEEDS>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/diagrams/<DGM>/display/batch",
+        "body": {
+          "project_id": "<PROJECT>",
+          "items": [
+            {
+              "presentation_id": "<LINE>",
+              "values": {
+                "SHOW_NAME": true
+              },
+              "expected": {
+                "SHOW_NAME": false
+              }
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "VALUE_CHANGED",
+            "details": {
+              "index": 0,
+              "name": "SHOW_NAME"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

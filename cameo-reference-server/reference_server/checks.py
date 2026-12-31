@@ -6,6 +6,7 @@ raises ToolError, BadReply or OutOfTime; everything here is plain logic over the
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections import deque
 from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Optional, Set, Tuple
@@ -13,11 +14,17 @@ from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Optional, Set
 TREE, QUERY = "/api/v1/elements/tree", "/api/v1/elements/query"
 ELEMENT, SPEC = "/api/v1/elements/{id}", "/api/v1/elements/{id}/specification"
 RELATED, DIAGRAM = "/api/v1/relationships/query", "/api/v1/diagrams/{id}"
+LABELS, SETTINGS = DIAGRAM + "/labels/query", DIAGRAM + "/display/query"
 ELEMENTS_MAX, FINDINGS_MAX, PAGE = 5000, 500, 500
 
 ERROR, WARNING = "error", "warning"
 WARNINGS = {"no_directive", "no_number", "vague_term", "not_verified", "cannot_finish", "no_flow_properties", "type_missing",
-            "shapes_overlap", "relationship_not_drawn"}
+            "shapes_overlap", "relationship_not_drawn", "name_hidden", "label_far", "label_on_shape", "labels_overlap",
+            "edge_space", "double_space", "space_before_mark", "repeated_word", "unbalanced"}
+FAR = 60                                                                    # CL-VER-007
+# CL-VER-009: preset -> list of the diagram, the setting's ID or how it begins, value
+PRESETS = {"line_names_shown": ("paths", "SHOW_NAME", True), "flow_names_shown": ("paths", "SHOW_NAME_OF_INFORMATION_FLOW", True),
+           "compartments_hidden": ("shapes", "SUPPRESS_", True), "compartments_shown": ("shapes", "SUPPRESS_", False)}
 DIRECTIVES = ("shall", "must", "will")
 VAGUE_TERMS = ("adequate", "and or", "appropriate", "as possible", "easy", "easily", "efficient", "etc", "fast", "flexible",
                "quickly", "robust", "sufficient", "tbc", "tbd", "user friendly")
@@ -32,6 +39,9 @@ FAULTS = (
     # after blind build 2
     "ids_untrimmed", "judge_unread_groups", "empty_when_unfinished", "asks_for_every_leaf", "nulls_last", "ignore_other_nodes",
     "limit_reached_is_truncated", "no_check_limit", "unverified_replies",
+    # version 9
+    "blank_names_are_hidden", "distance_from_the_middle", "outer_shapes_are_in_the_way", "touching_labels_overlap", "colons_are_marks",
+    "words_across_marks", "suggests_for_judgement", "reads_names_only", "plans_everything", "plans_other_kinds", "plan_is_cut_silently",
 )
 Read = Callable[[str, str, Optional[str], Any], Dict[str, Any]]
 
@@ -85,6 +95,13 @@ def validate(name: str, args: Dict[str, Any], properties: Iterable[str]) -> None
     _string(args, next(iter(properties)))
     if name == "cameo_check_diagram":
         _strings(args, "expected_element_ids")
+    if name == "cameo_plan_display":
+        if "preset" not in args:
+            raise BadArgument("preset", "missing")
+        if not isinstance(args["preset"], str):
+            raise BadArgument("preset", "wrong_type")
+        if args["preset"] not in PRESETS:
+            raise BadArgument("preset", "not_allowed")
     if name == "cameo_get_trace_graph":
         if "direction" in args:
             if not isinstance(args["direction"], str):
@@ -123,6 +140,8 @@ SHAPES: Dict[str, Any] = {
     SPEC: ({"properties": dict}, {"stereotypes": {"name": str, "values": dict}}),
     RELATED: ({"next_cursor": NULLABLE}, {"items": _RELATION}),
     DIAGRAM: ({"id": str}, {"shapes": _SHAPE, "paths": {"relationship_id": NULLABLE}}),
+    LABELS: ({}, {"paths": {"id": str, "name": NULLABLE, "name_shown": (bool, type(None)), "labels": list}}),
+    SETTINGS: ({}, {"settings": {"id": str, "kind": str, "value": object}}),
 }
 
 
@@ -471,7 +490,151 @@ def graph(read: Read, args: Dict[str, Any], faults: FrozenSet[str]) -> Dict[str,
             "truncated": truncated}
 
 
+# ---- version 9 (contract 5.11.4)
+
+Box = Tuple[float, float, float, float]                                     # left, top, right, bottom
+
+
+def _box(item: Dict[str, Any]) -> Box:
+    return item["x"], item["y"], item["x"] + item["width"], item["y"] + item["height"]
+
+
+def _share_area(a: Box, b: Box, slack: int = 0) -> bool:
+    return a[0] < b[2] + slack and b[0] < a[2] + slack and a[1] < b[3] + slack and b[1] < a[3] + slack
+
+
+def _distance(box: Box, a: Tuple[float, float], b: Tuple[float, float]) -> float:
+    """The shortest one between a rectangle and the straight line from a to b."""
+    low, high = 0.0, 1.0                                                    # the part of the line inside the rectangle, if any (Liang-Barsky)
+    inside = True
+    for start, end, least, most in ((a[0], b[0], box[0], box[2]), (a[1], b[1], box[1], box[3])):
+        step = end - start
+        if step == 0:
+            inside = inside and least <= start <= most
+            continue
+        first, last = sorted(((least - start) / step, (most - start) / step))
+        low, high = max(low, first), min(high, last)
+    if inside and low <= high:
+        return 0.0
+
+    def from_point(p: Tuple[float, float]) -> float:
+        """A corner of the rectangle to the line."""
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        length = dx * dx + dy * dy
+        t = 0.0 if not length else max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length))
+        return math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
+
+    def to_box(p: Tuple[float, float]) -> float:
+        return math.hypot(max(box[0] - p[0], 0, p[0] - box[2]), max(box[1] - p[1], 0, p[1] - box[3]))
+    return min([from_point((x, y)) for x in (box[0], box[2]) for y in (box[1], box[3])] + [to_box(a), to_box(b)])
+
+
+def _outer(shapes: List[Dict[str, Any]], shape_id: Optional[str]) -> Set[str]:
+    """This shape and every shape it lies in."""
+    parents, found = {s["id"]: s.get("parent_shape_id") for s in shapes}, set()
+    while shape_id is not None and shape_id not in found:
+        found.add(shape_id)
+        shape_id = parents.get(shape_id)
+    return found
+
+
+def labels(read: Read, args: Dict[str, Any], faults: FrozenSet[str]) -> Dict[str, Any]:
+    d = read("GET", DIAGRAM, args["diagram_id"], None)
+    if not all(_holds(p, {"id": str, "source_shape_id": NULLABLE, "target_shape_id": NULLABLE, "points": list}) for p in d["paths"]):
+        raise BadReply(DIAGRAM)
+    lines = read("POST", LABELS, args["diagram_id"], {})["paths"]
+    label = {"id": str, "text": str, **{f: (int, float) for f in ("x", "y", "width", "height")}}
+    if not all(_holds(x, label) for line in lines for x in line["labels"]):
+        raise BadReply(LABELS)
+    report, drawn, shapes = Report("labels", faults), {p["id"]: p for p in d["paths"]}, {s["id"]: s for s in d["shapes"]}
+    everything = []
+    for line in lines:
+        path = drawn.get(line["id"], {})
+        about = {"id": path.get("relationship_id"), "name": line["name"]}
+        if line["name_shown"] is False and ("blank_names_are_hidden" in faults or (line["name"] or "").strip()):
+            report.add("name_hidden", about, "the line does not show its name", path_id=line["id"])
+        ends = [path.get("source_shape_id"), path.get("target_shape_id")]
+        exempt = set(ends) if "outer_shapes_are_in_the_way" in faults else _outer(d["shapes"], ends[0]) | _outer(d["shapes"], ends[1])
+        course = []
+        if all(e in shapes for e in ends):
+            middle = [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in (_box(shapes[e]) for e in ends)]
+            course = [middle[0]] + [(p["x"], p["y"]) for p in path["points"]] + [middle[1]]
+        for one in line["labels"]:
+            box = _box(one)
+            everything.append((one["id"], box, about))
+            if course:
+                if "distance_from_the_middle" in faults:
+                    box = ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2) * 2
+                far = min(_distance(box, a, b) for a, b in zip(course, course[1:]))
+                box = _box(one)
+                if far > FAR:
+                    report.add("label_far", about, "the label lies far from its line", path_id=line["id"], label_id=one["id"], distance=int(far))
+            for shape in d["shapes"]:
+                if shape["id"] not in exempt and _share_area(box, _box(shape)):
+                    report.add("label_on_shape", about, "the label lies on another shape", path_id=line["id"], label_id=one["id"], shape_id=shape["id"])
+    everything.sort(key=lambda x: x[0])
+    for i, (a, box, about) in enumerate(everything):
+        for b, other, _ in everything[i + 1:]:
+            if _share_area(box, other, 1 if "touching_labels_overlap" in faults else 0):
+                report.add("labels_overlap", about, "two labels overlap", label_ids=[a, b])
+    return report.result(len(lines), True, {"id": d["id"]})
+
+
+def _judge(text: str, faults: FrozenSet[str]) -> Tuple[List[str], Optional[str]]:
+    """The rules this text breaks, and what it should read (CL-VER-008)."""
+    marks = ",;.?!:" if "colons_are_marks" in faults else ",;.?!"
+    between = r"[\s,.]+" if "words_across_marks" in faults else r"\s+"
+    broken = [rule for rule, found in (
+        ("edge_space", text != text.strip()), ("double_space", re.search(r"(?<=\S) {2,}(?=\S)", text)),
+        ("space_before_mark", re.search(rf" [{marks}](?=\s|\Z)", text)),
+        ("repeated_word", re.search(rf"\b([a-z]+){between}\1\b", text, re.IGNORECASE | re.ASCII)),
+        ("unbalanced", any(text.count(a) != text.count(b) for a, b in ("()", "[]", "{}")))) if found]
+    better = re.sub(r"(?<=\S) {2,}(?=\S)", " ", re.sub(rf" +(?=[{marks}](?:\s|\Z))", "", text)).strip()
+    return broken, better if better and better != text else None
+
+
+def text(read: Read, args: Dict[str, Any], faults: FrozenSet[str]) -> Dict[str, Any]:
+    scope = Scope(read, args["root_id"], faults)
+    report, checked = Report("text", faults), 0
+    for e, spec in scope.each(list(scope.by_id.values()), lambda e: read("GET", SPEC, e["id"], None)):
+        if not _holds(spec, {"name": NULLABLE, "documentation": NULLABLE}):
+            raise BadReply(SPEC)
+        checked += 1
+        needed = _tag(spec, "Requirement", "Text") if e["type"] == "Requirement" else None
+        for field, there in (("name", spec["name"]), ("documentation", spec["documentation"]), ("requirement_text", needed)):
+            if not there or field != "name" and "reads_names_only" in faults:
+                continue
+            broken, better = _judge(there, faults)
+            for rule in broken:
+                judged = rule in ("repeated_word", "unbalanced") and "suggests_for_judgement" not in faults
+                report.add(rule, e, "the text may need a correction", field=field, expected=there, suggestion=None if judged else better)
+    return report.result(checked, scope.complete, scope.root)
+
+
+def plan(read: Read, args: Dict[str, Any], faults: FrozenSet[str]) -> Dict[str, Any]:
+    d = read("GET", DIAGRAM, args["diagram_id"], None)
+    where, wanted, value = PRESETS[args["preset"]]
+    if not all(_holds(p, {"id": str}) for p in d[where]):
+        raise BadReply(DIAGRAM)
+    changes, checked, complete = [], 0, True
+    for one in sorted(i["id"] for i in d[where]):
+        try:
+            settings = read("POST", SETTINGS, args["diagram_id"], {"presentation_id": one})["settings"]
+        except OutOfTime:
+            complete = False
+            break
+        checked += 1
+        differ = [s for s in settings if (s["id"].startswith(wanted) if wanted.endswith("_") else s["id"] == wanted)
+                  and (s["kind"] == "boolean" or "plans_other_kinds" in faults) and (s["value"] is not value or "plans_everything" in faults)]
+        if differ:
+            changes.append({"presentation_id": one, "values": {s["id"]: value for s in differ}, "expected": {s["id"]: s["value"] for s in differ}})
+    listed = changes[:FINDINGS_MAX]
+    return {"diagram_id": d["id"], "preset": args["preset"], "complete": complete, "checked_count": checked,
+            "change_count": len(listed) if "plan_is_cut_silently" in faults else len(changes), "changes": listed}
+
+
 CHECKS = {
+    "cameo_check_labels": labels, "cameo_check_text": text, "cameo_plan_display": plan,
     "cameo_check_requirements": requirements, "cameo_check_traceability": traceability, "cameo_check_activity": activity,
     "cameo_check_interfaces": interfaces, "cameo_check_diagram": diagram, "cameo_get_trace_graph": graph,
 }

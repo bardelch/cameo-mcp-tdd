@@ -24,7 +24,7 @@ from . import checks
 PROTOCOL_VERSION = "2025-06-18"   # CL-MCP-001 T2
 # The server's own version (CL-MCP-003 T2). A real server is one or the other; the reference can be either, so
 # that the suite is proven for both: CAMEO_REFSERVER_API=1|2|3|4|5|6|7|8.
-CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 8)
+CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 9)
 ROUTES = (("GET", "/api/v1/status"), ("GET", "/api/v1/capabilities"), ("GET", "/api/v1/project"),
           ("POST", "/api/v1/elements"), ("GET", "/api/v1/elements/{id}"), ("POST", "/api/v1/elements/query"),
           ("POST", "/api/v1/elements/{id}/delete"))
@@ -126,6 +126,12 @@ PHASE8_TOOLS: Dict[str, Any] = {                                              # 
     "cameo_add_swimlanes": ({"diagram_id": STR, "partition_ids": ARR, "orientation": STR}, ("diagram_id", "partition_ids"),
                             ("POST", DGM + "swimlanes"), "write"),
 }
+PHASE9_TOOLS: Dict[str, Any] = {                                              # CL-MCP-002 5.11.5
+    "cameo_get_labels": ({"diagram_id": STR, "path_ids": ARR}, ("diagram_id",), ("POST", DGM + "labels/query"), "read"),
+    "cameo_reset_labels": ({"diagram_id": STR, "path_ids": ARR}, ("diagram_id", "path_ids"), ("POST", DGM + "labels/reset"), "write"),
+    "cameo_set_display_batch": ({"diagram_id": STR, "items": OBJS}, ("diagram_id", "items"), ("POST", DGM + "display/batch"), "write"),
+    "cameo_replace_texts": ({"items": OBJS, "allow_write": BOOL}, ("items",), ("POST", "/api/v1/texts/replace"), "write"),
+}
 _TREE, _SPEC, _RELATED = ("POST", checks.TREE), ("GET", checks.SPEC), ("POST", checks.RELATED)
 # These run here, over many reads. The third entry is every later route they need.
 CHECK_TOOLS: Dict[str, Any] = {
@@ -138,13 +144,20 @@ CHECK_TOOLS: Dict[str, Any] = {
     "cameo_get_trace_graph": ({"element_id": STR, "direction": STR, "types": ARR, "depth": INT, "limit": INT}, ("element_id",),
                               (("GET", checks.ELEMENT), _RELATED), "check"),
 } if CLIENT_API_VERSION >= 5 else {}
+CHECK_TOOLS.update({
+    "cameo_check_labels": ({"diagram_id": STR}, ("diagram_id",), (("GET", checks.DIAGRAM), ("POST", checks.LABELS)), "check"),
+    "cameo_check_text": ({"root_id": STR}, ("root_id",), (_TREE, _SPEC), "check"),
+    "cameo_plan_display": ({"diagram_id": STR, "preset": STR}, ("diagram_id", "preset"),
+                           (("GET", checks.DIAGRAM), ("POST", checks.SETTINGS)), "check"),
+} if CLIENT_API_VERSION >= 9 else {})
 NEEDED_TYPES = {"cameo_check_traceability": ("Satisfy", "Verify"), "cameo_check_activity": ("ControlFlow", "ObjectFlow")}
 LATER_TOOLS = {**(PHASE2_TOOLS if CLIENT_API_VERSION >= 2 else {}), **(PHASE3_TOOLS if CLIENT_API_VERSION >= 3 else {}),
                **(PHASE4_TOOLS if CLIENT_API_VERSION >= 4 else {}),
                **(PHASE5_TOOLS if CLIENT_API_VERSION >= 5 else {}),
                **(PHASE6_TOOLS if CLIENT_API_VERSION >= 6 else {}),
                **(PHASE7_TOOLS if CLIENT_API_VERSION >= 7 else {}),
-               **(PHASE8_TOOLS if CLIENT_API_VERSION >= 8 else {})}
+               **(PHASE8_TOOLS if CLIENT_API_VERSION >= 8 else {}),
+               **(PHASE9_TOOLS if CLIENT_API_VERSION >= 9 else {})}
 TOOLS.update(LATER_TOOLS)
 for _name, (_props, _required, _route, _kind) in list(TOOLS.items()):   # G-023: what may change something names its project
     if _route[0] == "POST" and not _route[1].endswith(("/query", "/tree")):

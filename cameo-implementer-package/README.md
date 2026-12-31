@@ -9,7 +9,7 @@ you must not look for them.
 | Path | What it is |
 | --- | --- |
 | `contract_constants.py` | Machine-readable extract of the contract: routes' field sets, type tokens, error-to-status map. The document wins if they differ. |
-| `conformance/` | (Phase 1; Phase 2 adds `test_rel.py` and `test_dgm.py`, Phase 3 `test_spc.py` and `test_stm.py`, Phase 4a `test_drawing.py`, Phase 5 `test_trace.py`, release 0.2 `test_release_02.py`, release 0.3 `test_release_03.py`, release 0.4 `test_release_04.py`, see below) Black-box tests for the plugin's HTTP boundary: every Phase 1 clause (CL-GLB-001, CL-HSK-001, CL-HSK-002, CL-PRJ-001, CL-ELM-001, CL-ELM-002, CL-ELM-003) plus the Phase 1 end-to-end scenario T-PH1-001. Test names carry the contract test IDs. |
+| `conformance/` | (Phase 1; Phase 2 adds `test_rel.py` and `test_dgm.py`, Phase 3 `test_spc.py` and `test_stm.py`, Phase 4a `test_drawing.py`, Phase 5 `test_trace.py`, release 0.2 `test_release_02.py`, release 0.3 `test_release_03.py`, release 0.4 `test_release_04.py`, release 0.5 `test_release_05.py`, see below) Black-box tests for the plugin's HTTP boundary: every Phase 1 clause (CL-GLB-001, CL-HSK-001, CL-HSK-002, CL-PRJ-001, CL-ELM-001, CL-ELM-002, CL-ELM-003) plus the Phase 1 end-to-end scenario T-PH1-001. Test names carry the contract test IDs. |
 | `server_conformance/` | Layer-C tests of your Python MCP server (contract Section 5.3: CL-MCP-001 to -003, plus T-HSK-001-04 and T-HSK-002-05; for version 5 servers also CL-VER-001 to -006). They launch your server over stdio and point it at the fake plugin or a scripted stub plugin. |
 | `fake_plugin/` | A contract-derived fake of the plugin, for building the Python MCP server without Cameo. |
 | `fake_cameo/` | A stand-in for the parts of Cameo a Phase 1 plugin uses, so that your Java plugin runs without Cameo. Its own `README.md` lists what it does and on what evidence. Needs a JDK 17 or later. |
@@ -37,7 +37,7 @@ Scenarios: `no-project`, `uml-project` (no SysML profile), `sysml-project`.
 saving (contract 5.5). `--api 4` adds Phase 4a: editing diagrams, images, display settings and the UI
 state (contract 5.6). `--api 5` adds Phase 5: traces, activity flows and native validation (contract
 5.7); its rule checks are part of your server, not of the plugin. `--api 6` adds release 0.2: search, more relationships and more properties
-(contract 5.8). `--api 7` adds release 0.3: more kinds of diagram, shapes inside shapes, connectors and item flows (contract 5.9). `--api 8` adds release 0.4: activity, state machine, use case and sequence diagrams, and swimlanes (contract 5.10).
+(contract 5.8). `--api 7` adds release 0.3: more kinds of diagram, shapes inside shapes, connectors and item flows (contract 5.9). `--api 8` adds release 0.4: activity, state machine, use case and sequence diagrams, and swimlanes (contract 5.10). `--api 9` adds release 0.5: labels of lines, many settings at once, and replacing texts (contract 5.11).
 Build the phases in order.
 
 ## Check your Python MCP server against the contract
@@ -49,7 +49,7 @@ Remove-Item Env:CAMEO_SERVER_CMD
 ```
 
 The suite expects a version 1 server (seven tools). For a server with the Phase 2 tools (contract
-5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8), `"4"` for the Phase 4a tools too (5.6.8), `"5"` for the Phase 5 tools and checks (5.7), `"6"` for the tools of release 0.2 (5.8), `"7"` for those of release 0.3 (5.9), or `"8"` for those of release 0.4 (5.10), and remove it afterwards.
+5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8), `"4"` for the Phase 4a tools too (5.6.8), `"5"` for the Phase 5 tools and checks (5.7), `"6"` for the tools of release 0.2 (5.8), `"7"` for those of release 0.3 (5.9), `"8"` for those of release 0.4 (5.10), or `"9"` for those of release 0.5 (5.11), and remove it afterwards.
 
 `-S` also hides `site-packages`, so Python finds your package only in the current folder or on
 `PYTHONPATH`: set `$env:PYTHONPATH` to the folder that holds it.
@@ -101,7 +101,7 @@ Remove-Item Env:CAMEO_CONFORMANCE_URL, Env:CAMEO_CONFORMANCE_SCENARIO, Env:CAMEO
 ```
 
 The suite checks api_version 1 unless you also set `$env:CAMEO_CONFORMANCE_API = "2"`; then the
-Phase 2 tests run too, and with `"3"` the Phase 3 tests, with `"4"` the Phase 4a tests, with `"5"` the Phase 5 tests, with `"6"` those of release 0.2, with `"7"` those of release 0.3, and with `"8"` those of release 0.4. The layer-J tests and the fake Cameo reach version 8. **T-PRJ-002-02 saves the open project** if it
+Phase 2 tests run too, and with `"3"` the Phase 3 tests, with `"4"` the Phase 4a tests, with `"5"` the Phase 5 tests, with `"6"` those of release 0.2, with `"7"` those of release 0.3, with `"8"` those of release 0.4, and with `"9"` those of release 0.5. The layer-J tests and the fake Cameo reach version 8. **T-PRJ-002-02 saves the open project** if it
 has a file, so use a disposable one. Remove that variable afterwards as well.
 
 Run it once per scenario: tests that need another scenario are skipped, never faked.

@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
-from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_3, API_VERSION_8, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES_BY_API,
+from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_3, API_VERSION_9, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES_BY_API,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT, REQUEST_ARRIVES_S, REQUESTS_MAX,
                                 MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
                                 NEW_ELEMENT_TYPES_V8, SUPPORTED_TYPES_BY_API, SWITCHES, SWITCHES_BY_API, SYSML_TYPES, names_project)
@@ -31,6 +31,7 @@ from .phase5 import PHASE5_FAULTS, PHASE5_ROUTES, Phase5Mixin
 from .phase6 import PHASE6_FAULTS, PHASE6_ROUTES, Phase6Mixin
 from .phase7 import PHASE7_FAULTS, PHASE7_ROUTES, Phase7Mixin
 from .phase8 import PHASE8_FAULTS, PHASE8_ROUTES, Phase8Mixin
+from .phase9 import PHASE9_FAULTS, PHASE9_ROUTES, Phase9Mixin
 
 # Deliberate defects, used by selfcheck/ to prove the conformance suite catches them.
 FAULTS = (
@@ -47,7 +48,7 @@ FAULTS = (
     "preview_token_optional", "preview_token_ignored", "preview_token_counts_only", "preview_token_from_shown",
     # v0.5
     "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
-) + PHASE2_FAULTS + PHASE3_FAULTS + SWITCH_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS + PHASE6_FAULTS + PHASE7_FAULTS + PHASE8_FAULTS
+) + PHASE2_FAULTS + PHASE3_FAULTS + SWITCH_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS + PHASE6_FAULTS + PHASE7_FAULTS + PHASE8_FAULTS + PHASE9_FAULTS
 
 # Only used by the type_filter_follows_subtyping fault.
 _CLASS_SUBTYPES = {"Block", "ConstraintBlock", "InterfaceBlock", "Requirement"}
@@ -97,7 +98,7 @@ def validate_delete(raw: bytes, faults: frozenset) -> Tuple[bool, Optional[str]]
 
 # ---------------------------------------------------------------- the model
 
-class FakeModel(Phase8Mixin, Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin, Phase7Mixin):
+class FakeModel(Phase9Mixin, Phase8Mixin, Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin, Phase7Mixin):
     def __init__(self, scenario: str, faults: Iterable[str] = (), api_version: int = API_VERSION,
                  file_path: Optional[str] = None, with_suite: bool = False,
                  switches: Iterable[str] = SWITCHES) -> None:
@@ -125,6 +126,7 @@ class FakeModel(Phase8Mixin, Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin,
         self.tags: Dict[str, Dict[str, Dict[str, Any]]] = {} # element ID -> stereotype -> tag values
         self.transitions: Dict[str, Dict[str, Any]] = {}
         self.behaviors: Dict[str, Dict[str, Any]] = {}
+        self.moved_labels: Dict[str, Tuple[int, int]] = {}  # Release 0.5: how far somebody moved a path's label
         self.display: Dict[str, Dict[str, Any]] = {}         # Phase 4a: settings changed, by presentation or diagram ID
         self.active_diagram_id: Optional[str] = None         # nobody is at the fake's screen
         self.root_id: Optional[str] = None
@@ -406,6 +408,7 @@ ROUTE_TABLES = {1: ROUTES, 2: ROUTES + PHASE2_ROUTES, 3: ROUTES + PHASE2_ROUTES 
 ROUTE_TABLES[6] = ROUTE_TABLES[5] + PHASE6_ROUTES
 ROUTE_TABLES[7] = ROUTE_TABLES[6] + PHASE7_ROUTES
 ROUTE_TABLES[8] = ROUTE_TABLES[7] + PHASE8_ROUTES
+ROUTE_TABLES[9] = ROUTE_TABLES[8] + PHASE9_ROUTES
 
 
 def _segments(raw_path: str, faults: frozenset) -> List[str]:
@@ -415,7 +418,7 @@ def _segments(raw_path: str, faults: frozenset) -> List[str]:
     return [unquote(s) for s in raw_path.split("/")[1:]]
 
 
-def resolve(raw_path: str, faults: frozenset = frozenset(), api_version: int = API_VERSION_8) -> Optional[Tuple[Dict[str, Handler], Dict[str, str]]]:
+def resolve(raw_path: str, faults: frozenset = frozenset(), api_version: int = API_VERSION_9) -> Optional[Tuple[Dict[str, Handler], Dict[str, str]]]:
     """Exact, case-sensitive match. A literal segment beats a {param} at the first position where
     two matching templates differ (G-011)."""
     segs = _segments(raw_path, faults)

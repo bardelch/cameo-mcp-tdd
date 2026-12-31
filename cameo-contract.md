@@ -8,7 +8,7 @@ This contract is the only specification an implementer receives. Together with i
 
 The exercise tests one thesis: a TDD contract can carry enough scope and detail for an AI implementer to build correct software from it alone, and the contract's defect log measures how much detail that takes.
 
-**Where things stand (v0.6).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. No Phase 1 statement rests on REF or OBSERVED any more; what keeps Phase 1 from READY is what is still ASSUMED (in A-006 and G-021) and the live runs that are still missing (with no project open, and with slow connections). A plugin for Phase 1 was built blind on 2026-12-28 (section 11). It passed 18 of 20 tests at once; the authors' corrected copy has since run live (below). The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 95 later probes, 92 have run live, from 2026-12-27 to 2026-12-31, and are reviewed. P-ENV-002 has run again (r7), and every method of the fake Cameo exists in the real one. Three wait: P-PRJ-002, which saves a project, and P-SPC-004 and P-DGM-049, which ask about what 0.1 still assumes. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Release 0.2 (search and relationships, 5.8) and release 0.3 (structure diagrams, 5.9) have their clauses and tests, a fake plugin that passes them, and probes, all of which have run. In a live Cameo the plugin at version 1, loaded by a macro, passed the black-box suite in the UML and the SysML scenario and 31 deletes (2026-12-30). At version 5 it passed both too (2026-12-31); at version 7 two tests failed (CD-070, CD-071), and the corrections have not run live yet. Release 0.4 (behavior diagrams, 5.10) has clauses, tests and a fake plugin that passes them; its probes have run (P-DGM-035 to -046), the clauses follow what they showed, and the authors' plugin passes its tests in the fake Cameo. A Java plugin for 0.1, 0.2 and 0.3 can be tested without Cameo, in the fake Cameo (section 13), whose class and method signatures were compared with the real ones.
+**Where things stand (v0.6).** Phase 1, the basic functions, is written at full depth: seven plugin clauses in Sections 5.2, 6 and 7, with a conformance test behind every DECISION statement and a contract-derived fake plugin that passes them all, and three Python MCP server clauses in Section 5.3 (new in v0.5), with a layer-C suite that an author-side reference server passes. No Phase 1 statement rests on REF or OBSERVED any more; what keeps Phase 1 from READY is what is still ASSUMED (in A-006 and G-021) and the live runs that are still missing (with no project open, and with slow connections). A plugin for Phase 1 was built blind on 2026-12-28 (section 11). It passed 18 of 20 tests at once; the authors' corrected copy has since run live (below). The authors' probe shim now runs inside a live Cameo and passes its acceptance checks, and all 18 Phase 1 probes are reviewed, on Cameo 2024x Refresh 3 HF3. Of the 95 later probes, 92 have run live, from 2026-12-27 to 2026-12-31, and are reviewed. P-ENV-002 has run again (r7), and every method of the fake Cameo exists in the real one. Three wait: P-PRJ-002, which saves a project, and P-SPC-004 and P-DGM-049, which ask about what 0.1 still assumes. Their observations are tagged LIVE: G-006's cancel mechanism, CL-HSK-001 B5, CL-ELM-001 B5, CL-ELM-002 B3 and B5, and CL-ELM-003 B3 for Generalizations. P-ELM-001, P-ELM-002, P-PRJ-001 and P-ELM-021 followed: the ID formats (G-003), CL-ELM-001 B1 without the profile, CL-PRJ-001 B3 and CL-ELM-003 B8. The backlog probes then settled G-004, G-005 and G-008 (D-026 to D-028), CL-ELM-001 B1, B3, B6 and B8 (D-029) and CL-ELM-003 B5. The first look at the target workstation added A-005: the Python server uses only the standard library and runs under `python -S`. Phase 2 (diagrams from scratch) and Phase 3 (full model editing) are written on both sides (5.4, 5.5), with tests, a fake and probes. So are Phase 4a (diagram editing and images, 5.6) and Phase 5 (checks, 5.7). Release 0.2 (search and relationships, 5.8) and release 0.3 (structure diagrams, 5.9) have their clauses and tests, a fake plugin that passes them, and probes, all of which have run. In a live Cameo the plugin at version 1, loaded by a macro, passed the black-box suite in the UML and the SysML scenario and 31 deletes (2026-12-30). At version 5 it passed both too (2026-12-31); at version 7 two tests failed (CD-070, CD-071), and the corrections have not run live yet. Release 0.4 (behavior diagrams, 5.10) has clauses, tests and a fake plugin that passes them; its probes have run (P-DGM-035 to -046), the clauses follow what they showed, and the authors' plugin passes its tests in the fake Cameo. Release 0.5 (clean-up, 5.11) has clauses, black-box tests, a fake plugin and server checks; a plugin for it does not exist yet. A Java plugin for 0.1, 0.2 and 0.3 can be tested without Cameo, in the fake Cameo (section 13), whose class and method signatures were compared with the real ones.
 
 ## 2. How to read this contract
 
@@ -101,6 +101,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 - **G-018 (DECISION) Phase 5 error codes.** 404 SUITE\_NOT\_FOUND (5.7).
 - **G-026 (DECISION) Release 0.3 error codes.** 409 AMBIGUOUS\_SHAPE; 422 INVALID\_SHAPE\_PARENT (5.9).
 - **G-027 (DECISION) Release 0.4 error code.** 409 DIAGRAM\_NOT\_EMPTY (5.10).
+- **G-028 (DECISION) Release 0.5 error code.** 409 VALUE\_CHANGED (5.11).
 - **G-019 (DECISION, D-058, D-061) Text from a client is never run.** The bridge stores text (a Constraint's `expression`, a behavior's `body`) but never runs it, and it must not let a client turn stored text into something Cameo runs. (LIVE, P-VAL-003, 2026-12-27, Cameo 2024x Refresh 3 HF3) Cameo's validation suites, their rules and metrics are ordinary model elements marked by stereotypes of "UML Standard Profile::Validation Profile" and "UML Standard Profile::MagicDraw Profile::DSL Customization". (LIVE, P-VAL-005, 2026-12-28, Cameo 2024x Refresh 3 HF3) Cameo does run script text in elements marked this way: when a suite ran, it ran the Groovy, BeanShell, Jython and JavaScript Rhino text of the `validationRule` Constraints in it. It ran nothing when the text was stored, and nothing in a Constraint without that stereotype, although it lay in the same kind of suite. So:
   - A stereotype is **protected** if it lies in one of these two packages, at any depth, if it is `rule` of "UML Standard Profile::MagicDraw Profile", or if it specializes, directly or not, a protected one. The plugin goes by where a stereotype is, never by its name. The two packages count wherever they appear in its owner chain, also inside a used project. `Classifier.getGeneral()` gives what a stereotype specializes.
   - Why `rule`: (OBSERVED, P-VAL-005 and a look at the profile, 2026-12-28, Cameo 2024x Refresh 3 HF3) it is the abstract stereotype that `validationRule` specializes, with a text tag `implementation`. `searchRule` and `adornmentRule` specialize it too and lie outside the two packages. (DECISION, D-061) They are refused without knowing whether Cameo runs their text (D-060).
@@ -208,12 +209,19 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 | CL-DGM-015 | Swimlanes | 0.4 | Write that spares the model | DRAFT (tests written, 5.10) |
 | CL-ELM-005 | Interaction and Lifeline | 0.4 | As CL-ELM-001 | DRAFT (tests written, 5.10) |
 | CL-SPC-005 | The lanes of a node, and what a lifeline stands for | 0.4 | Atomic multi-field write | DRAFT (tests written, 5.10) |
+| CL-LBL-001 | Read the labels of lines | 0.5 | Reading presentation state | DRAFT (tests written, 5.11) |
+| CL-LBL-002 | Reset the labels of lines | 0.5 | Atomic list write | DRAFT (tests written, 5.11) |
+| CL-DSP-003 | Set many display settings | 0.5 | Atomic list write | DRAFT (tests written, 5.11) |
+| CL-TXT-001 | Replace texts, guarded | 0.5 | Guarded write that names what it replaces | DRAFT (tests written, 5.11) |
+| CL-VER-007 | Check labels | 0.5 | Geometry over readback | DRAFT (tests written, 5.11) |
+| CL-VER-008 | Check text | 0.5 | Pure logic over readback, in the server | DRAFT (tests written, 5.11) |
+| CL-VER-009 | Plan display presets | 0.5 | As CL-VER-008 | DRAFT (tests written, 5.11) |
 
 Calibration note for CL-VER-001: the reference describes this check only as testing requirement IDs, non-blank text and basic measurability. A contract for a heuristic tool must contain the rule table itself (each rule, its input, its threshold and its finding code). Otherwise the implementer invents the heuristic. Section 5.7.5 has these tables.
 
 ### 5.1 Delivery phases
 
-The bridge is built in releases, 0.1 to 1.0 (D-062). Release 0.1 is built in phases 1, 2, 3, 4a and 5 (D-009, D-031); this contract specifies it, release 0.2 (5.8), release 0.3 (5.9) and release 0.4 (5.10). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
+The bridge is built in releases, 0.1 to 1.0 (D-062). Release 0.1 is built in phases 1, 2, 3, 4a and 5 (D-009, D-031); this contract specifies it, release 0.2 (5.8), release 0.3 (5.9), release 0.4 (5.10) and release 0.5 (5.11). Each phase ends with a blind build round, so the defect log measures contract detail per phase.
 
 **Phase 1, Basics.** A client can check health and compatibility, find the root, create an element, read it back, and delete it safely. Exit criteria:
 
@@ -2034,6 +2042,172 @@ Tests (C): T-MCP-002-23 (part of the exit scenario through the tools), and the t
 - Left out on purpose: messages (CL-ELM-005 B2), states with several regions (CL-DGM-014 B2), partitions inside partitions as lanes, lanes in both directions at once, and object nodes other than pins.
 - Left for later: Communication, Interaction Overview, Timing and Content diagrams. Like every other diagram they are listed and read under Cameo's own type name, and exported. The first three show messages or interactions inside others, so they wait for D-114.
 
+### 5.11 Release 0.5 clauses: clean-up
+
+These clauses let a client find untidy lines, settings and texts, and put them right. They add to earlier clauses and change none of them at an older version.
+
+**One rule stands above the others: report first, then change exactly what was reported.** (DECISION, D-116) Finding is a read, done by checks in the Python server. Changing is a write that names every item. For settings and texts the client can send along what the report said was there, and must for texts; if it is no longer so, nothing changes.
+
+**Exit scenario (T-PH9-001).** Draw two blocks and a named relationship. Hide the line's name, and put a double space into a documentation. Both are reported, repaired and then reported clean. One undo step takes back each repair. Delete the package.
+
+**Versioning.** (DECISION) Release 0.5 is `api_version` 9: the forty routes of versions 1 to 8, plus the four below. `min_client_api_version` stays 1. Types and switches stay those of version 8.
+
+| Method | Path | Clause |
+| --- | --- | --- |
+| POST | /api/v1/diagrams/{id}/labels/query | CL-LBL-001 |
+| POST | /api/v1/diagrams/{id}/labels/reset | CL-LBL-002 |
+| POST | /api/v1/diagrams/{id}/display/batch | CL-DSP-003 |
+| POST | /api/v1/texts/replace | CL-TXT-001 |
+
+**G-028 (DECISION, D-120) Something else is there now.** 409 VALUE\_CHANGED means that a request said what it expected to replace, and that is not there. `details` `{"index", "name"}` give the first such item, by its place in the request, and the setting or field. The reply does not say what is there: read it again. This is checked in the same EDT task as the write, and nothing has changed.
+
+**Nothing is removed.** (DECISION, D-119) No tool of 0.5 removes a shape, a path or a decoration by itself. What looks superfluous to a program may be a note somebody wrote. CL-VER-005 reports what overlaps or is missing, and CL-DGM-008 removes what a client names.
+
+#### 5.11.1 CL-LBL-001 Read and CL-LBL-002 reset the labels of lines
+
+**T1 Intent.** Find names that are hidden, or that lie far from their line or on something else, and put them back.
+
+**T2 Interface.** `labels/query` takes optional `path_ids` and is a read; without it, every path that CL-DGM-004 lists is reported. `labels/reset` takes required `path_ids` and is a write. Both reply with `diagram_id` and `paths`, sorted by `id`: those named, or all.
+
+| Field of a path | Meaning |
+| --- | --- |
+| id | The path's presentation ID |
+| name | The relationship's name; null if it has none, or if the path stands for no element |
+| name\_shown | The value of Cameo's setting SHOW\_NAME for the path; null if the path has no such setting |
+| labels | The labels Cameo shows on the line, sorted by `id`: each `id`, `text`, `x`, `y`, `width`, `height` |
+
+Errors, in this order: INVALID\_REQUEST, NO\_ACTIVE\_PROJECT, PROJECT\_CHANGED (reset), DIAGRAM\_NOT\_FOUND, PRESENTATION\_NOT\_FOUND, NOT\_APPLICABLE with `details` `{"type": "shape", "name": "labels"}`, SESSION\_CONFLICT (reset), TIMEOUT.
+
+**T3 Behavior.**
+
+- **B1 What a label is.** (LIVE, P-DGM-047, P-DGM-048, 2026-12-31, Cameo 2024x Refresh 3 HF3) A shape in its line: a `TextBoxView` or `TextBoxWithIconView`, with its text as `getName()`. It shows a name, a stereotype, or a Transition's guard and triggers. (DECISION) One with no width or height is left out: a Connector has an empty one for the flows over it. `text` is never null; (LIVE, P-DGM-048, 2026-12-31, Cameo 2024x Refresh 3 HF3) it may read as empty after an undo, although the place is right.
+- **B2 Reset.** (LIVE, P-DGM-047, 2026-12-31, Cameo 2024x Refresh 3 HF3) `PresentationElementsManager.resetLabelPositions(PathElement)` puts a line's labels where Cameo would put them, and an undo takes it back. (DECISION) It changes no bend, shape or setting, and no other line's labels. A line without labels is fine. A hidden name stays hidden: CL-DSP-003 shows it.
+- **B3 Never in part.** (DECISION) All paths are checked before the session opens. One session, one undo step (G-004, G-006).
+- **B4 Validation.** (DECISION) Unknown field; `path_ids` by the rules for lists in 5.6: `missing` (reset only), `wrong_type`, `out_of_range` above 500, `nothing_to_set` when empty; then each item, as `path_ids[0]`: `wrong_type`, `blank`; then `duplicate`.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-LBL-001-01 | P | Every path, sorted, with well-formed labels; a name that is there and one that is hidden | T2, B1 |
+| T-LBL-001-02 | P | Only the paths named; a shape and an unknown ID are refused by both routes | T2 |
+| T-LBL-001-03, -04 | P | Eight invalid bodies on both routes, unknown diagram; no project, on all four routes | B4, G-010 |
+| T-LBL-002-01 | P | A reset leaves the drawing, the settings and the other lines alone, and repeating it changes nothing | B2 |
+
+#### 5.11.2 CL-DSP-003 Set display settings of many things at once
+
+**T2 Interface.** `items`, a list; each has `presentation_id` (null for the diagram itself), `values` as in CL-DSP-002, and optionally `expected`, an object from setting ID to the value that must be there now. Reply: `diagram_id` and `items`, in the order of the request, each `presentation_id` and `values`: the settings named, as they are now.
+
+- **B1 All or nothing.** (DECISION, D-117) One session and one undo step, however many items there are. That is the point of the route: with CL-DSP-002 a preset over forty lines would be forty steps.
+- **B2 Order.** (DECISION) After DIAGRAM\_NOT\_FOUND: every ID (PRESENTATION\_NOT\_FOUND); then CL-DSP-002 B4 for each item in turn; then `expected` for each item in turn (G-028), in alphabetical order.
+- **B3 Nothing to do.** (DECISION) If every value is there already, no session is opened.
+- **B4 Validation.** (DECISION) Unknown field; `items` by the rules for lists in 5.6; then each item, named as `items[0].values`: unknown field, `presentation_id` (`missing`, `wrong_type`, `blank`), `values` (`missing`, `wrong_type`, `nothing_to_set`), `expected` (`wrong_type`; `not_allowed` for `items[0].expected.X` when `values` does not have X); then a repeated `presentation_id` (`duplicate`).
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-DSP-003-01 | P | A shape, a path and the diagram in one request; the reply; nothing else changes | T2, B1 |
+| T-DSP-003-02 | P | One bad item of each kind changes nothing, and which error comes first | B1, B2 |
+| T-DSP-003-03 | P | What is no longer as expected is refused, naming the item and the setting | G-028 |
+| T-DSP-003-04 | P | Eleven invalid bodies | B4 |
+
+#### 5.11.3 CL-TXT-001 Replace texts, guarded
+
+**T1 Intent.** Correct names, documentation and requirement texts that a check or a person has found, without touching what changed in the meantime.
+
+**T2 Interface.** `POST /api/v1/texts/replace` with `items` and optional `allow_write` (G-007). Each item has `element_id`, `field`, `expected` (the text that is there now) and `value` (the new one).
+
+| field | What it is |
+| --- | --- |
+| name | The element's name, as in CL-SPC-002 |
+| documentation | Its documentation, as in CL-SPC-002 |
+| requirement\_text | The tag Text of SysML's Requirement, or of a stereotype that specializes it |
+
+Reply: `preview` (boolean) and `count`, the number of items.
+
+- **B1 Whole texts only.** (DECISION, D-118) An item replaces one whole text by another. There is no search and replace, and no pattern: the client sees every change it asks for.
+- **B2 The old text is required.** (DECISION, D-118) `expected` must equal the text exactly, or the reply is VALUE\_CHANGED with the item's `index` and its `field` as `name`. So a person's edit since the report is never overwritten. A field without a text never equals.
+- **B3 Guard.** (DECISION) Without `allow_write` true nothing changes and no session opens, but everything else is checked as for a commit, so a preview that succeeds says the request fits.
+- **B4 All or nothing.** (DECISION) One session, one undo step. It touches no other text: renaming an element renames nothing else (CL-SPC-002 B1).
+- **B5 Text that something may run stays out of reach.** (DECISION) Guards, triggers, behaviors and expressions are no fields here, with or without a switch (G-019, G-025).
+- **B6 Order.** (DECISION) After PROJECT\_CHANGED: every `element_id` (ELEMENT\_NOT\_FOUND, `details` `{"id"}`); then for each item in turn PROTECTED\_STEREOTYPE, ELEMENT\_READ\_ONLY, NOT\_APPLICABLE with `details` `{"type", "name": <field>}` for a name on a type without one or a requirement text on something else; then VALUE\_CHANGED.
+- **B7 Validation.** (DECISION) Unknown field; `allow_write` (`wrong_type`); `items` by the rules for lists in 5.6; then each item, named as `items[0].value`: unknown field; `element_id` (`missing`, `wrong_type`, `blank`); `field` (`missing`, `wrong_type`, `not_allowed`); `expected` (`missing`, `wrong_type`); `value` (`missing`, `wrong_type`, `blank`: to clear a text, use CL-SPC-002); then the same element and field twice (`duplicate`, as `items[1].field`).
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-TXT-001-01 | P | A preview changes nothing; a commit changes all three fields and nothing else | B1, B3, B4 |
+| T-TXT-001-02 | P | A text that has changed, has other blanks, or is not there: nothing changes | B2 |
+| T-TXT-001-03 | P | Elements that are unknown, have no name, or are no Requirement; which error comes first | B6 |
+| T-TXT-001-04 | P | Fourteen invalid bodies | B7 |
+
+#### 5.11.4 Checks and plans in the server
+
+**CL-VER-007 Labels.** `cameo_check_labels` (`diagram_id`) is a check in the sense of 5.7.4, with `check` `labels`. It reads CL-DGM-004 and then CL-LBL-001, and applies to every path; `checked_count` counts them. A finding is reported on the path's relationship, with the relationship's name.
+
+| Rule | Severity | Reported when | details |
+| --- | --- | --- | --- |
+| name\_hidden | warning | The relationship has a name that is not blank, and `name_shown` is false | `path_id` |
+| label\_far | warning | The label is more than 60 units from its line | `path_id`, `label_id`, `distance` (rounded down) |
+| label\_on\_shape | warning | The label and a shape share some area, and the shape is neither an end of the line nor a shape that holds one, at any depth | `path_id`, `label_id`, `shape_id` |
+| labels\_overlap | warning | Two labels share some area; reported on the path of the label with the lower ID | `label_ids` (both, sorted) |
+
+(DECISION, D-121) The line runs from the center of the source shape through its `points` to the center of the target shape, and the distance is the shortest one between the label's rectangle and that line; a path whose end is not listed is not judged for it. Touching edges share no area. The number 60 is Proposed.
+
+**CL-VER-008 Text.** `cameo_check_text` (`root_id`) is a check with `check` `text`. It applies to every element in the scope (5.7.4 B2) and looks at its name, its documentation and, for a Requirement, the tag Text (5.7.4 B7). `checked_count` counts elements.
+
+| Rule | Severity | Reported when |
+| --- | --- | --- |
+| edge\_space | warning | The text begins or ends with white space |
+| double\_space | warning | Two or more spaces stand between two characters that are not white space |
+| space\_before\_mark | warning | A space stands before `,` `;` `.` `?` or `!`, and white space or the end of the text follows the mark |
+| repeated\_word | warning | A word of the letters a to z, with no letter, digit or underscore on either side of it, stands twice in a row, whatever its case, with only white space between |
+| unbalanced | warning | The text does not have as many `(` as `)`, `[` as `]`, or `{` as `}` |
+
+- **B1 Details.** (DECISION) `field` (as in CL-TXT-001), `expected` (the text) and `suggestion`. Each rule is reported at most once for a text.
+- **B2 The suggestion.** (DECISION) The text with all spaces before a mark (third rule) removed, then every run of two or more spaces between two other characters made one, then white space removed at both ends. It is the same in every finding about that text. It is null if nothing would remain, if nothing would change, and for the last two rules, which only a person can judge. So an item for CL-TXT-001 is the finding's `element_id`, `field`, `expected` and, as `value`, the `suggestion`.
+- **B3 No spelling.** (DECISION) The bridge brings no dictionary. The AI client can read, and can use CL-TXT-001 for what it finds.
+
+**CL-VER-009 Display presets.** `cameo_plan_display` (`diagram_id`, `preset`) reads CL-DGM-004 and then CL-DSP-001 for each path or shape, by ID, and replies with what CL-DSP-003 would have to change. It writes nothing.
+
+| preset | For every | Settings | Value |
+| --- | --- | --- | --- |
+| line\_names\_shown | path | SHOW\_NAME | true |
+| flow\_names\_shown | path | SHOW\_NAME\_OF\_INFORMATION\_FLOW | true |
+| compartments\_hidden | shape | Every one whose ID begins with `SUPPRESS_` | true |
+| compartments\_shown | shape | The same | false |
+
+(LIVE, P-DGM-047, P-DGM-048, 2026-12-31, Cameo 2024x Refresh 3 HF3) These are Cameo's own settings, and they do this. (DECISION, D-117) Only settings of kind boolean count, and only those that have the other value now; what a shape or path does not have is left alone. Result: `diagram_id`, `preset`, `complete` (false when the time ran out, 5.7.6 B12), `checked_count`, `change_count`, and `changes`, sorted by `presentation_id`: at most the first 500, each an item for CL-DSP-003 with `presentation_id`, `values` and `expected`.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-VER-008-01 | C | One defect per label rule, and the limits: 60 units, touching edges, a shape around an end | CL-VER-007 |
+| T-VER-008-02 | C | One defect per text rule, in every field; what is no defect; suggestions | CL-VER-008 |
+| T-VER-008-03 | C | A suggestion, sent as it is, repairs the text, and the next check is clean | CL-VER-008 B2 |
+| T-VER-008-04 | C | Each preset: only what differs; the plan, sent as it is, leaves nothing to plan | CL-VER-009 |
+| T-VER-008-05 | C | Invalid arguments of all three, replies that break their clause, and the time limit | 5.7.6 B11, B12 |
+
+#### 5.11.5 The MCP server at version 9
+
+(DECISION) 5.4.6, CL-MCP-002 B10 and 5.7.6 apply with version 9: `client_api_version` is 9, a `min_client_api_version` above 9 is incompatible, and `missing_routes` in status covers all forty-four routes. A version 9 server has the forty-six tools of version 8 and these seven.
+
+| Tool | Properties (required in bold) | Needs | Kind |
+| --- | --- | --- | --- |
+| cameo\_get\_labels | **diagram\_id**, path\_ids | POST /api/v1/diagrams/{id}/labels/query | read |
+| cameo\_reset\_labels | **diagram\_id**, **path\_ids** | POST /api/v1/diagrams/{id}/labels/reset | write |
+| cameo\_set\_display\_batch | **diagram\_id**, **items** | POST /api/v1/diagrams/{id}/display/batch | write |
+| cameo\_replace\_texts | **items**, allow\_write | POST /api/v1/texts/replace | write |
+| cameo\_check\_labels | **diagram\_id** | GET /api/v1/diagrams/{id}, POST /api/v1/diagrams/{id}/labels/query | check |
+| cameo\_check\_text | **root\_id** | POST /api/v1/elements/tree, GET /api/v1/elements/{id}/specification | check |
+| cameo\_plan\_display | **diagram\_id**, **preset** | GET /api/v1/diagrams/{id}, POST /api/v1/diagrams/{id}/display/query | check |
+
+`preset` is `missing`, `wrong_type` or `not_allowed`, after `diagram_id`.
+
+Tests (C): T-MCP-002-24 (the exit scenario through the tools), and the tests of 5.3 to 5.10 at version 9 (`CAMEO_SERVER_API=9`).
+
+#### 5.11.6 Still open in release 0.5
+
+- How a Connector shows what the flow over it conveys: no setting that P-DGM-048 tried does it. An ItemFlow drawn as its own line shows it (CL-REL-009 B5).
+- Allocation compartments: `ALLOCATION_COMPARTMENT_NAMING` is the only setting that names them, and what it does has not been tried.
+- What a reset does on a diagram that has never been opened, and with the SHOW\_NAME of each kind of line. A probe comes with the plugin.
+- The fake Cameo, the layer-J tests and the plugins reach version 8 only. The black-box suite, the fake plugin and the reference server reach version 9.
+
 ## 6. Worked clause: CL-HSK-001 Status
 
 **T1 Intent.** Let a client learn, cheaply and without touching the model, whether the plugin is alive and whether it matches the client.
@@ -2363,6 +2537,9 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | Show who does what in an activity | CL-DGM-015, CL-SPC-005 | T-DGM-015-01 to -09, T-SPC-005-02, -04 | P-DGM-036, -043, -044; F-DGM-015-a, -b, F-SPC-005-a |
 | Name the partners of an interaction | CL-ELM-005, CL-SPC-005 | T-ELM-005-01, T-SPC-005-01 | P-DGM-022, -038, -039; F-ELM-005-a, -b |
 | Release 0.4 works end to end | 5.10 exit scenario | T-PH8-001, T-MCP-002-23 | All probes of 0.4 |
+| Find and repair labels and settings | CL-LBL-001, CL-LBL-002, CL-DSP-003, CL-VER-007, CL-VER-009 | T-LBL-001-01 to T-LBL-002-01, T-DSP-003-01 to -04, T-VER-008-01, -04, -05 | P-DGM-047, -048; F-LBL-001-a, F-DSP-003-a, -b |
+| Find and repair texts | CL-TXT-001, CL-VER-008 | T-TXT-001-01 to -04, T-VER-008-02, -03 | None needed; F-TXT-001-a, -b |
+| Release 0.5 works end to end | 5.11 exit scenario | T-PH9-001, T-MCP-002-24 | P-DGM-047, -048 |
 
 ## 10. Decisions log
 
@@ -2483,6 +2660,12 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | D-113 | Nothing is drawn into a state or machine with more than one region, because its place would decide the region (CL-DGM-014 B2) | Proposed; P-DGM-037 bears it out, P-DGM-041 shows a way for later |
 | D-114 | Messages stay out of 0.4, because Cameo's call for drawing one also writes the model and wants the diagram open (CL-ELM-005 B2) | Proposed; P-DGM-039 shows that it need not be open |
 | D-115 | A delete that takes an element the preview did not list is undone, at every version (CL-ELM-003 B15) | Proposed; found with partitions (P-DGM-036) |
+| D-116 | Release 0.5 reports first and then changes exactly what was reported: finding is a read in the server, changing a write that names every item (5.11) | Proposed |
+| D-117 | Settings of many shapes and lines are set in one request and one undo step; a preset is only a plan, made by the server from Cameo's own settings (CL-DSP-003, CL-VER-009) | Proposed |
+| D-118 | A text is replaced only as a whole, and only if the request names the text that is there now; no search and replace (CL-TXT-001 B1, B2) | Proposed |
+| D-119 | No tool of 0.5 removes anything from a diagram by itself, because a program cannot tell a leftover from a person's note (5.11) | Proposed |
+| D-120 | 409 VALUE\_CHANGED when what a request expected to replace is no longer there, without saying what is (G-028) | Proposed |
+| D-121 | A label is far from its line beyond 60 units, measured from the label's rectangle to a line through the centers of the two ends (CL-VER-007) | Proposed |
 
 ## 11. Contract defect log (blind builds)
 
@@ -2585,15 +2768,15 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
-| Conformance suite | Implementer | 281 black-box test methods. Release 0.4 (20, `CAMEO_CONFORMANCE_API=8`): 5.10. Release 0.3 (30, `CAMEO_CONFORMANCE_API=7`): 5.9. Release 0.2 (32, `CAMEO_CONFORMANCE_API=6`): 5.8. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (40, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, T-REL-001-18 and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
-| Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `8`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
-| Fixtures | Implementer | 84 request and response pairs for 48 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
-| Fault injection | Implementer | 207 deliberate defects in the fake, each breaking one rule | All 207 caught by the intended test |
-| Server conformance suite | Implementer | 77 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on and one from version 8 on: CL-MCP-001 (12), CL-MCP-002 (23), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 8; at versions 1 to 7 only the later tests are skipped |
+| Conformance suite | Implementer | 295 black-box test methods. Release 0.5 (14, `CAMEO_CONFORMANCE_API=9`): 5.11. Release 0.4 (20, `CAMEO_CONFORMANCE_API=8`): 5.10. Release 0.3 (30, `CAMEO_CONFORMANCE_API=7`): 5.9. Release 0.2 (32, `CAMEO_CONFORMANCE_API=6`): 5.8. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (40, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, T-REL-001-18 and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
+| Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `9`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
+| Fixtures | Implementer | 90 request and response pairs for 52 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
+| Fault injection | Implementer | 225 deliberate defects in the fake, each breaking one rule | All 225 caught by the intended test |
+| Server conformance suite | Implementer | 83 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on, one from version 8 on and six from version 9 on (five of them CL-VER): CL-MCP-001 (12), CL-MCP-002 (24), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 9; at versions 1 to 8 only the later tests are skipped |
 | Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for all phases of 0.1 and for 0.2 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines, saving, pictures, lines, layout, display settings, what the user has selected, traces, flows and validation. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 147 types and 305 methods. The 302 methods it had on 2026-12-30 all exist in the real Cameo (P-ENV-002, Cameo 2024x Refresh 3 HF3); of the three added after that only the signatures were read off |
 | Plugin conformance suite | Implementer | 150 layer-J test methods. For api_version 8 (`CAMEO_CONFORMANCE_API=8`, 11): CL-DGM-013 (2), CL-DGM-014 (5), CL-DGM-015 (3) and CL-SPC-005 (1). For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 20): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (3), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (4), CL-STR-002 (1), CL-STM-001 (5), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (32): CL-GLB-001 (1), G-019 (1), G-023 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (7), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
 | Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2 to 0.4, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 241 deliberate mistakes, each caught by the intended test |
-| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 57 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
+| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 68 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
 | Probe harness | Authors | 113 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 73 follow-up probes at the end of section 8 | 109 probes reviewed against live evidence, eleven of them in part, most of those completed by a later probe; P-PRJ-002 awaits a live run; 103 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 

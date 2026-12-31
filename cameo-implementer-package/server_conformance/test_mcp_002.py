@@ -38,18 +38,26 @@ PHASE6_CALLS = [
 ]
 PHASE7_CALLS = [("cameo_reparent_shape", {"diagram_id": "d", "shape_id": "s", "parent_shape_id": None, "x": 0, "y": 0})]
 PHASE8_CALLS = [("cameo_add_swimlanes", {"diagram_id": "d", "partition_ids": ["p"]})]
+PHASE9_CALLS = [
+    ("cameo_get_labels", {"diagram_id": "d", "path_ids": ["p"]}), ("cameo_reset_labels", {"diagram_id": "d", "path_ids": ["p"]}),
+    ("cameo_set_display_batch", {"diagram_id": "d", "items": [{"presentation_id": None, "values": {"SHOW": True}}]}),
+    ("cameo_replace_texts", {"items": [{"element_id": "e", "field": "name", "expected": "a", "value": "b"}]}),
+]
 # The checks run in the server and send many requests (5.7.6), so the one-request tests leave them out.
 CHECK_CALLS = [
     ("cameo_check_requirements", {"root_id": "r"}), ("cameo_check_traceability", {"root_id": "r"}),
     ("cameo_check_activity", {"activity_id": "a"}), ("cameo_check_interfaces", {"root_id": "r"}),
     ("cameo_check_diagram", {"diagram_id": "d"}), ("cameo_get_trace_graph", {"element_id": "e"}),
 ] if server_api() >= 5 else []
+CHECK_CALLS += [("cameo_check_labels", {"diagram_id": "d"}), ("cameo_check_text", {"root_id": "r"}),
+                ("cameo_plan_display", {"diagram_id": "d", "preset": "line_names_shown"})] if server_api() >= 9 else []
 LATER_CALLS = ((PHASE2_CALLS if server_api() >= 2 else []) + (PHASE3_CALLS if server_api() >= 3 else [])
                + (PHASE4_CALLS if server_api() >= 4 else [])
                + (PHASE5_CALLS if server_api() >= 5 else [])
                + (PHASE6_CALLS if server_api() >= 6 else [])
                + (PHASE7_CALLS if server_api() >= 7 else [])
-               + (PHASE8_CALLS if server_api() >= 8 else []))   # after Phase 1
+               + (PHASE8_CALLS if server_api() >= 8 else [])
+               + (PHASE9_CALLS if server_api() >= 9 else []))   # after Phase 1
 
 
 class ToolSurfaceTests(ServerCase):
@@ -534,3 +542,30 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual(call("cameo_check_diagram", diagram_id=dgm)["findings"], [], "a node in its lane is no overlap")
         self.assert_tool_error(client.call_tool("cameo_add_swimlanes", {"diagram_id": dgm, "partition_ids": [driver], **call.meant}),
                                "DIAGRAM_NOT_EMPTY", {"shape_count": 4})
+
+    @needs_api(9)
+    def test_t_mcp_002_24_release_0_5_scenario_through_the_tools(self):
+        _, client = self._fake_client("sysml-project")
+        call = self.caller(client)
+        pkg = call("cameo_create_element", type="Package", name="mcp-r5", parent_id=call("cameo_get_project")["root_model_id"])["id"]
+        a, b = (call("cameo_create_element", type="Block", name=n, parent_id=pkg)["id"] for n in ("Pump", "Tank"))
+        feeds = call("cameo_create_relationship", type="Dependency", source_id=a, target_id=b, name="feeds")["id"]
+        dgm = call("cameo_create_diagram", type="BDD", name="Water", parent_id=pkg)["id"]
+        for element, x in ((a, 50), (b, 600)):
+            call("cameo_add_to_diagram", diagram_id=dgm, element_id=element, x=x, y=50)
+        line = call("cameo_add_diagram_path", diagram_id=dgm, relationship_id=feeds)["id"]
+        call("cameo_set_display_settings", diagram_id=dgm, presentation_id=line, values={"SHOW_NAME": False})
+        call("cameo_set_specification", id=a, documentation="It  pumps.")
+        hidden, = call("cameo_check_labels", diagram_id=dgm)["findings"]
+        self.assertEqual((hidden["rule"], hidden["element_id"], hidden["details"]), ("name_hidden", feeds, {"path_id": line}))
+        plan = call("cameo_plan_display", diagram_id=dgm, preset="line_names_shown")
+        call("cameo_set_display_batch", diagram_id=dgm, items=plan["changes"])
+        call("cameo_reset_labels", diagram_id=dgm, path_ids=[line])
+        self.assertEqual(call("cameo_check_labels", diagram_id=dgm)["findings"], [])
+        found, = call("cameo_check_text", root_id=pkg)["findings"]
+        item = {"element_id": found["element_id"], **{k: found["details"][k] for k in ("field", "expected")}, "value": found["details"]["suggestion"]}
+        self.assertEqual(call("cameo_replace_texts", items=[item]), {"preview": True, "count": 1})
+        call("cameo_replace_texts", items=[item], allow_write=True)
+        self.assertEqual(call("cameo_check_text", root_id=pkg)["findings"], [])
+        self.assert_tool_error(client.call_tool("cameo_replace_texts", {"items": [item], "allow_write": True, **call.meant}),
+                               "VALUE_CHANGED", {"index": 0, "name": "documentation"})

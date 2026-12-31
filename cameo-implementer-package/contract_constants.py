@@ -488,6 +488,29 @@ PROPERTIES_BY_API[8] = PROPERTIES_V8
 REFERENCE_TYPES["partition_ids"] = frozenset({"ActivityPartition"})
 LIFELINE_REPRESENTS = frozenset({"Property", "Port"})
 
+# ---------------------------------------------------------------- Release 0.5 = api_version 9 (Section 5.11)
+API_VERSION_9 = 9
+_D = "/api/v1/diagrams/{id}/"
+ROUTES_V9 = ROUTES_V8 + (("POST", _D + "labels/query"), ("POST", _D + "labels/reset"), ("POST", _D + "display/batch"),
+                         ("POST", "/api/v1/texts/replace"))
+ROUTES_BY_API[9] = ROUTES_V9
+for _table in (SWITCHES_BY_API, CAPABILITIES_FIELDS_BY_API, RELATIONSHIP_TYPES_BY_API, RELATIONSHIP_REQUEST_FIELDS_BY_API,
+               RELATIONSHIP_FIELDS_BY_API, SHAPE_REQUEST_FIELDS_BY_API, SHAPE_FIELDS_BY_API, PATH_REQUEST_FIELDS_BY_API,
+               PATH_FIELDS_BY_API, DIAGRAM_TYPES_BY_API, SUPPORTED_TYPES_BY_API, PROPERTIES_BY_API):
+    _table[9] = _table[8]
+LABEL_PATH_FIELDS = ("id", "name", "name_shown", "labels")                                   # CL-LBL-001
+LABEL_FIELDS = ("id", "text", "x", "y", "width", "height")
+BATCH_FIELDS, BATCH_ITEM_FIELDS = ("items",), ("presentation_id", "values", "expected")      # CL-DSP-003
+REPLACE_FIELDS, REPLACE_ITEM_FIELDS = ("items", "allow_write"), ("element_id", "field", "expected", "value")      # CL-TXT-001
+TEXT_FIELDS = ("name", "documentation", "requirement_text")
+LABEL_FAR = 60                                                                               # CL-VER-007
+# CL-VER-009: preset -> the list of CL-DGM-004 it is for, how a setting's ID begins or reads, and the value
+DISPLAY_PRESETS = {
+    "line_names_shown": ("paths", "SHOW_NAME", True), "flow_names_shown": ("paths", "SHOW_NAME_OF_INFORMATION_FLOW", True),
+    "compartments_hidden": ("shapes", "SUPPRESS_", True), "compartments_shown": ("shapes", "SUPPRESS_", False),
+}
+PLAN_FIELDS = ("diagram_id", "preset", "complete", "checked_count", "change_count", "changes")
+
 # CL-VER-001 to -005: check -> rule -> severity. These run in the Python server.
 CHECK_FIELDS = ("check", "passed", "complete", "checked_count", "finding_count", "findings")
 FINDING_FIELDS = ("rule", "severity", "element_id", "element_name", "message", "details")
@@ -501,6 +524,10 @@ CHECK_RULES = {
                    "name_duplicate": "error", "direction_missing": "error", "type_missing": "warning"},
     "diagram": {"nothing_to_check": "error", "element_missing": "error", "shapes_overlap": "warning",
                 "relationship_not_drawn": "warning"},
+    "labels": {"nothing_to_check": "error", "name_hidden": "warning", "label_far": "warning", "label_on_shape": "warning",
+               "labels_overlap": "warning"},                                                 # CL-VER-007
+    "text": {"nothing_to_check": "error", "edge_space": "warning", "double_space": "warning", "space_before_mark": "warning",
+             "repeated_word": "warning", "unbalanced": "warning"},                           # CL-VER-008
 }
 DIRECTIVES = ("shall", "must", "will")
 VAGUE_TERMS = ("adequate", "and or", "appropriate", "as possible", "easy", "easily", "efficient", "etc", "fast", "flexible",
@@ -546,6 +573,7 @@ ERROR_STATUS = {
     "INVALID_SHAPE_PARENT": 422,               # Release 0.3 (G-026)
     "AMBIGUOUS_SHAPE": 409,
     "DIAGRAM_NOT_EMPTY": 409,                  # G-027
+    "VALUE_CHANGED": 409,                      # G-028
     "SUITE_NOT_FOUND": 404,                    # Phase 5 (G-018)
     "INTERNAL_ERROR": 500,
     "BUSY": 503,                               # G-024
@@ -680,7 +708,18 @@ TOOLS_V8 = {   # 5.10.6
     "cameo_add_swimlanes": (("diagram_id",) + SWIMLANES_FIELDS, ("diagram_id", "partition_ids"),
                             (("POST", "/api/v1/diagrams/{id}/swimlanes"),), "write"),
 }
-TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5, 6: TOOLS_V6, 7: TOOLS_V7, 8: TOOLS_V8}
+TOOLS_V9 = {   # 5.11.5
+    **TOOLS_V8,
+    "cameo_get_labels": (("diagram_id", "path_ids"), ("diagram_id",), (("POST", _D + "labels/query"),), "read"),
+    "cameo_reset_labels": (("diagram_id", "path_ids"), ("diagram_id", "path_ids"), (("POST", _D + "labels/reset"),), "write"),
+    "cameo_set_display_batch": (("diagram_id", "items"), ("diagram_id", "items"), (("POST", _D + "display/batch"),), "write"),
+    "cameo_replace_texts": (REPLACE_FIELDS, ("items",), (("POST", "/api/v1/texts/replace"),), "write"),
+    "cameo_check_labels": (("diagram_id",), ("diagram_id",), (("GET", "/api/v1/diagrams/{id}"), ("POST", _D + "labels/query")), "check"),
+    "cameo_check_text": (("root_id",), ("root_id",), (_TREE, _SPEC), "check"),
+    "cameo_plan_display": (("diagram_id", "preset"), ("diagram_id", "preset"),
+                           (("GET", "/api/v1/diagrams/{id}"), ("POST", _D + "display/query")), "check"),
+}
+TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5, 6: TOOLS_V6, 7: TOOLS_V7, 8: TOOLS_V8, 9: TOOLS_V9}
 
 
 # G-023: every POST that is not one of these names the project it is meant for, in the required body field project_id.
@@ -699,10 +738,11 @@ IMAGE_TOOL = "cameo_get_diagram_image"   # CL-MCP-002 B10: its result carries an
 PATH_ARGUMENT = {"cameo_get_element": "id", "cameo_delete_element": "id", "cameo_get_diagram": "diagram_id",
                  "cameo_add_to_diagram": "diagram_id", "cameo_add_diagram_path": "diagram_id",
                  "cameo_get_element_details": "id", "cameo_reparent_shape": "diagram_id", "cameo_add_swimlanes": "diagram_id",
+                 "cameo_get_labels": "diagram_id", "cameo_reset_labels": "diagram_id", "cameo_set_display_batch": "diagram_id",
                  **{name: "id" for name in TOOLS_V3 if name not in TOOLS_V2 and "id" in TOOLS_V3[name][0]},
                  **{name: "diagram_id" for name in TOOLS_V4 if "diagram_id" in TOOLS_V4[name][0]}}
 STATUS_COMPATIBILITY_FIELDS_V2 = STATUS_COMPATIBILITY_FIELDS + ("unavailable_tools",)       # CL-MCP-003 B10 (5.4.6)
 STATUS_COMPATIBILITY_FIELDS_BY_API = {1: STATUS_COMPATIBILITY_FIELDS, 2: STATUS_COMPATIBILITY_FIELDS_V2, 3: STATUS_COMPATIBILITY_FIELDS_V2,
                                       4: STATUS_COMPATIBILITY_FIELDS_V2, 5: STATUS_COMPATIBILITY_FIELDS_V2,
                                       6: STATUS_COMPATIBILITY_FIELDS_V2, 7: STATUS_COMPATIBILITY_FIELDS_V2,
-                                      8: STATUS_COMPATIBILITY_FIELDS_V2}
+                                      8: STATUS_COMPATIBILITY_FIELDS_V2, 9: STATUS_COMPATIBILITY_FIELDS_V2}

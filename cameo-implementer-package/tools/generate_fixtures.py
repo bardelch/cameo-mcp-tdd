@@ -52,6 +52,7 @@ CLAUSES_BY_API = {
         ", <CAR>, <AXLE>, <WHEEL>, <FRONT>, <REAR>, <LEFT>, <SHAFT>, <DGM>, <SHAPE-FRONT>, <SHAPE-REAR>, <SHAPE-LEFT>"),
     8: (("CL-DGM-013", "CL-DGM-014", "CL-DGM-015", "CL-ELM-005", "CL-SPC-005"),
         ", <ACT>, <DRIVER>, <CAR>, <STEER>, <TALK>, <DGM>, <NODE>"),
+    9: (("CL-LBL-", "CL-DSP-003", "CL-TXT-"), ", <FEEDS>, <DGM>, <SHAPE-A>, <SHAPE-B>, <LINE>"),
 }
 
 
@@ -95,6 +96,14 @@ IBD = INSIDE + [("<DGM>", "POST", D, {"type": "IBD", "name": "Car inside", "pare
 LEFT = {"element_id": "<LEFT>", "x": 100, "y": 120, "width": 100, "height": 60, "parent_shape_id": "<SHAPE-FRONT>"}
 
 # id, clause, scenario, setup, (method, path, body)
+LABELLED = TREE[:1] + [("<A>", "POST", E, {"type": "Block", "name": "Pump", "parent_id": "<PKG>"}),
+                       ("<B>", "POST", E, {"type": "Block", "name": "Tank", "parent_id": "<PKG>"}),
+                       ("<FEEDS>", "POST", R, {"type": "Dependency", "source_id": "<A>", "target_id": "<B>", "name": "feeds"}),
+                       ("<DGM>", "POST", D, {"type": "BDD", "name": "Water", "parent_id": "<PKG>"}),
+                       ("<SHAPE-A>", "POST", D + "/<DGM>/shapes", {"element_id": "<A>", "x": 50, "y": 50}),
+                       ("<SHAPE-B>", "POST", D + "/<DGM>/shapes", {"element_id": "<B>", "x": 400, "y": 50}),
+                       ("<LINE>", "POST", D + "/<DGM>/paths", {"relationship_id": "<FEEDS>"})]
+
 FIXTURES = [
     ("F-HSK-001-a", "CL-HSK-001", "sysml-project", [], ("GET", "/api/v1/status", None)),
     ("F-HSK-001-b", "CL-HSK-001", "no-project", [], ("GET", "/api/v1/status", None)),
@@ -219,6 +228,17 @@ FIXTURES = [
     ("F-ELM-005-b", "CL-ELM-005", "sysml-project", TREE[:1], ("POST", E, {**TALK[2][3], "parent_id": "<PKG>"})),
     ("F-SPC-005-a", "CL-SPC-005", "sysml-project", LANED,
      ("POST", E + "/<STEER>/specification", {"properties": {"partition_ids": ["<DRIVER>"]}})),
+    ("F-LBL-001-a", "CL-LBL-001", "sysml-project", LABELLED, ("POST", D + "/<DGM>/labels/query", {})),
+    ("F-LBL-002-a", "CL-LBL-002", "sysml-project", LABELLED, ("POST", D + "/<DGM>/labels/reset", {"path_ids": ["<LINE>"]})),
+    ("F-DSP-003-a", "CL-DSP-003", "sysml-project", LABELLED, ("POST", D + "/<DGM>/display/batch", {"items": [
+        {"presentation_id": "<LINE>", "values": {"SHOW_NAME": False}, "expected": {"SHOW_NAME": True}},
+        {"presentation_id": "<SHAPE-A>", "values": {"SUPPRESS_ATTRIBUTES": True}}]})),
+    ("F-DSP-003-b", "CL-DSP-003", "sysml-project", LABELLED, ("POST", D + "/<DGM>/display/batch", {"items": [
+        {"presentation_id": "<LINE>", "values": {"SHOW_NAME": True}, "expected": {"SHOW_NAME": False}}]})),
+    ("F-TXT-001-a", "CL-TXT-001", "sysml-project", LABELLED, ("POST", "/api/v1/texts/replace", {"allow_write": True, "items": [
+        {"element_id": "<A>", "field": "name", "expected": "Pump", "value": "Water pump"}]})),
+    ("F-TXT-001-b", "CL-TXT-001", "sysml-project", LABELLED, ("POST", "/api/v1/texts/replace", {"items": [
+        {"element_id": "<A>", "field": "documentation", "expected": "It pumps.", "value": "It pumps water."}]})),
     ("F-PRJ-002-a", "CL-PRJ-002", "sysml-project", [], ("POST", "/api/v1/project/save", {})),
 ]
 

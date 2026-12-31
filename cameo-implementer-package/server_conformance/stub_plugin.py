@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 from urllib.parse import unquote
 
-from contract_constants import (DIAGRAM_TYPES_BY_API, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V8,
+from contract_constants import (DIAGRAM_TYPES_BY_API, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V9,
                                 SUPPORTED_TYPES_BY_API, SWITCHES_BY_API)
 
 
@@ -24,7 +24,7 @@ class Seen(NamedTuple):
 
 
 def template_of(raw_path: str) -> Optional[str]:
-    templates = [path for _, path in ROUTES_V8]
+    templates = [path for _, path in ROUTES_V9]
     if raw_path in templates:                       # a literal segment beats {id} (G-011)
         return raw_path
     segs = raw_path.split("?")[0].split("/")
@@ -79,6 +79,13 @@ PHASE6_REPLIES = {
     "/api/v1/elements/{id}/details": {"id": "el-1", "type": "Class", "name": "C", "details": []},
     "/api/v1/profiles/query": {"items": [{"id": "pr-1", "name": "P", "qualified_name": "P", "stereotype_count": 0}], "next_cursor": None},
     "/api/v1/stereotypes/query": {"items": [], "next_cursor": None},
+}
+
+PHASE9_REPLIES = {
+    "/api/v1/diagrams/{id}/labels/query": {"diagram_id": "d-1", "paths": []},
+    "/api/v1/diagrams/{id}/labels/reset": {"diagram_id": "d-1", "paths": []},
+    "/api/v1/diagrams/{id}/display/batch": {"diagram_id": "d-1", "items": []},
+    "/api/v1/texts/replace": {"preview": True, "count": 1},
 }
 
 
@@ -136,7 +143,7 @@ class StubPlugin:
         self.port = self.server.server_address[1]
 
     def default(self, seen: Seen, template: Optional[str]) -> Tuple[int, Any, str]:
-        if template and (seen.method, template) not in ROUTES_V8:            # G-011: GET /elements/query is no element
+        if template and (seen.method, template) not in ROUTES_V9:            # G-011: GET /elements/query is no element
             return error("METHOD_NOT_ALLOWED", 405)(seen)
         ok = lambda data: (200, {"ok": True, "data": data}, "application/json")
         if template == "/api/v1/status":
@@ -168,6 +175,8 @@ class StubPlugin:
             return ok(PHASE5_REPLIES[template])
         if template in PHASE6_REPLIES and self.api >= 6:
             return ok(PHASE6_REPLIES[template])
+        if template in PHASE9_REPLIES and self.api >= 9:
+            return ok(PHASE9_REPLIES[template])
         if template == "/api/v1/diagrams/{id}/swimlanes" and self.api >= 8:
             return ok(CONTENTS)
         if template == "/api/v1/diagrams/{id}/shapes/reparent" and self.api >= 7:

@@ -10,6 +10,7 @@ from fake_plugin.phase5 import PHASE5_FAULTS
 from fake_plugin.phase6 import PHASE6_FAULTS
 from fake_plugin.phase7 import PHASE7_FAULTS
 from fake_plugin.phase8 import PHASE8_FAULTS
+from fake_plugin.phase9 import PHASE9_FAULTS
 
 from .helpers import SWITCHES, run_suite
 
@@ -363,6 +364,34 @@ class ConformanceHasTeeth(unittest.TestCase):
         for fault, test in self.PHASE8.items():
             with self.subTest(fault=fault):
                 self.assert_detected(fault, "uml-project" if fault == "behavior_without_profile" else "sysml-project", test, api=8)
+
+    # ---- release 0.5 (api_version 9)
+    PHASE9 = {
+        "labels_unsorted": "t_lbl_001_01",
+        "hidden_labels_are_listed": "t_lbl_001_01",
+        "labels_ignore_the_filter": "t_lbl_001_02",
+        "labels_of_shapes": "t_lbl_001_02",
+        "reset_straightens": "t_lbl_002_01",
+        "reset_shows_names": "t_lbl_002_01",
+        "batch_replies_with_everything": "t_dsp_003_01",
+        "batch_in_part": "t_dsp_003_02",
+        "batch_checks_as_it_goes": "t_dsp_003_02",
+        "batch_ignores_expected": "t_dsp_003_03",
+        "batch_names_the_first": "t_dsp_003_03",
+        "texts_without_guard": "t_txt_001_01",
+        "texts_rename_children": "t_txt_001_01",
+        "texts_ignore_expected": "t_txt_001_02",
+        "texts_expect_loosely": "t_txt_001_02",
+        "texts_in_part": "t_txt_001_02",
+        "texts_tell_what_is_there": "t_txt_001_02",
+        "any_requirement_text": "t_txt_001_03",
+    }
+
+    def test_each_release_0_5_fault_is_caught(self):
+        self.assertEqual(set(self.PHASE9), set(PHASE9_FAULTS))
+        for fault, test in self.PHASE9.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "sysml-project", test, api=9)
 
     @unittest.skipIf(non_loopback_ip() is None, "no non-loopback interface in this environment")
     def test_binding_all_interfaces_is_caught(self):

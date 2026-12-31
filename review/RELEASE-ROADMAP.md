@@ -196,8 +196,12 @@ Every repair first reports what it would change. Proofing belongs in the Python 
 
 **Known already (P-DGM-047, P-DGM-048, 2026-12-31).** What a label shows, and which compartments a shape has, are display settings, so 0.1's
 CL-DSP-001 and -002 can already read and set them; the presets can be built in the Python server. A label is a shape in its line, with a text and a place.
-Cameo's `resetLabelPositions` puts a line's labels back, and an undo restores them. So the plugin needs labels in what it reads of a diagram, and a route that
-resets them. Still open: how a Connector shows what the flow over it conveys, and which shapes and decorations a clean-up may remove.
+Cameo's `resetLabelPositions` puts a line's labels back, and an undo restores them. Still open: how a Connector shows what the flow over it conveys.
+
+**State (2026-12-31).** Contract 5.11, its black-box tests, the fake plugin and the server's checks are written, and pass (`api_version` 9). Four
+routes: read labels, reset them, set many display settings at once, replace texts. The server reports hidden or stray labels and untidy texts, and
+plans display presets. By decision D-119 nothing is ever removed by itself, so the two prune tools become a report. D-116 to D-121 are Proposed.
+Left: the fake Cameo, the layer-J tests and the plugins at version 9, a probe for resets, and the live run.
 
 **Done when:** for each tool, a diagram with one seeded defect is reported, repaired, and then reported clean.
 
@@ -211,6 +215,9 @@ resets them. Still open: how a Connector shows what the flow over it conveys, an
 
 Order: requirements exchange, tables, matrices, reports. Imports and reports are guarded (G-007). ReqIF import is not part of
 parity: the reference only previews or refuses it.
+
+**State (2026-12-31).** `DRAFT-0.6.md` has clauses for the requirements exchange, the security rules for all of 0.6, and the questions that probes must
+answer about tables, matrices and reports. No tests yet, and its five decisions are open.
 
 **Done when:** requirements imported from CSV appear in a table and a matrix, export unchanged, and one report is generated.
 

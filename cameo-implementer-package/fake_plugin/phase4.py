@@ -30,7 +30,9 @@ MARGIN = 20
 SETTINGS = {
     "shape": {"AUTOSIZE": ("Autosize", "boolean", False, None), "FILL_COLOR": ("Fill Color", "color", "#FFFFCC", None),
               "FONT": ("Font", "other", None, None), "SUPPRESS_ATTRIBUTES": ("Suppress Attributes", "boolean", False, None)},
-    "path": {"LINE_COLOR": ("Line Color", "color", "#000000", None),
+    "path": {"SHOW_NAME": ("Show Name", "boolean", True, None),                          # this one is Cameo's (P-DGM-047)
+             "SHOW_NAME_OF_INFORMATION_FLOW": ("Show Name Of Information Flow", "boolean", False, None),
+             "LINE_COLOR": ("Line Color", "color", "#000000", None),
              "LINE_STYLE": ("Path Style", "choice", "Oblique", ["Bezier", "Oblique", "Rectilinear"])},
     "diagram": {"GRID_SIZE": ("Grid Size", "integer", 7, None), "SHOW_GRID": ("Show Grid", "boolean", False, None)},
 }
