@@ -36,12 +36,13 @@ class CliTests(unittest.TestCase):
     def test_run_against_a_shim_writes_evidence(self):
         shim = StubShim().start()
         self.addCleanup(shim.stop)
-        shim.handler = lambda body: (200, {"ok": True, "result": '{"ok": true}'})
+        shim.handler = lambda body: (200, {"ok": True, "result": '{"ok": true, "left": []}'})
         # A reviewed probe gives LIVE evidence (the draft case is covered in test_runner).
         for probe_id, level in (("P-ELM-001", "LIVE"),):
             with self.subTest(probe=probe_id), tempfile.TemporaryDirectory() as tmp:
                 code, out, _ = run_cli("run", "--url", shim.url, "--probe", probe_id,
                                        "--repeat", "2", "--out", tmp)
+                self.assertIn("Clean-up\n  nothing left", out)
                 self.assertEqual(code, 0)
                 data = json.loads((Path(tmp) / "elements" / f"{probe_id}.json").read_text())
                 self.assertEqual(data["evidence_level"], level)
@@ -64,7 +65,7 @@ class TokenAndDoctorCliTests(unittest.TestCase):
     def test_run_sends_the_token_header(self):
         shim = StubShim().start()
         self.addCleanup(shim.stop)
-        shim.handler = lambda body: (200, {"ok": True, "result": '{"ok": true}'})
+        shim.handler = lambda body: (200, {"ok": True, "result": '{"ok": true, "left": []}'})
         with tempfile.TemporaryDirectory() as tmp:
             run_cli("run", "--url", shim.url, "--probe", "P-ELM-001", "--repeat", "1",
                     "--out", tmp, "--token", "abc")

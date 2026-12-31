@@ -83,7 +83,7 @@ class NoProjectCliTests(unittest.TestCase):
     def setUp(self):
         self.shim = StubShim().start()
         self.addCleanup(self.shim.stop)
-        self.shim.handler = lambda body: (200, {"ok": True, "result": json.dumps({"ok": True, "hasProject": False})})
+        self.shim.handler = lambda body: (200, {"ok": True, "result": json.dumps({"ok": True, "hasProject": False, "left": []})})
 
     def test_probes_that_need_a_project_are_refused(self):
         with tempfile.TemporaryDirectory() as tmp:

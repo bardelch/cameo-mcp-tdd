@@ -5,6 +5,7 @@ import os
 import sys
 from typing import List, Optional
 
+from .cleanup import clean_up
 from .doctor import TOKEN_HEADER, run_doctor
 from .executors import HttpExecutor
 from .model import OUTCOME_LEFT_STATE, OUTCOME_PROBE_FAILURE
@@ -33,6 +34,12 @@ def _parser() -> argparse.ArgumentParser:
     run.add_argument("--no-state-check", action="store_true",
                      help="skip the before/after model snapshot that detects leftover state")
 
+    clean = sub.add_parser("cleanup", help="list what probes left in the open project, and remove it with --remove")
+    clean.add_argument("--url", required=True)
+    clean.add_argument("--token", help="shim token (or set CAMEO_PROBE_TOKEN)")
+    clean.add_argument("--timeout", type=float, default=30.0)
+    clean.add_argument("--remove", action="store_true", help="remove the listed elements; the project is not saved")
+
     doc = sub.add_parser("doctor", help="check that a probe shim behaves as protocol v0 says")
     doc.add_argument("--url", required=True)
     doc.add_argument("--token", help="shim token (or set CAMEO_PROBE_TOKEN)")
@@ -50,6 +57,12 @@ def _doctor(args, token) -> int:
     print(f"{sum(c.status == 'pass' for c in checks)} passed, {failed} failed, "
           f"{sum(c.status == 'skip' for c in checks)} skipped")
     return 1 if failed else 0
+
+
+def _cleanup(executor, *, remove: bool) -> int:
+    clean, lines = clean_up(executor, remove=remove)
+    print("\n".join(lines))
+    return 0 if clean else 1
 
 
 def _tolerant_streams() -> None:
@@ -70,6 +83,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     token = getattr(args, "token", None) or os.environ.get("CAMEO_PROBE_TOKEN")
     if args.command == "doctor":
         return _doctor(args, token)
+    if args.command == "cleanup":
+        return _cleanup(HttpExecutor(args.url, timeout_s=args.timeout, headers={TOKEN_HEADER: token} if token else None), remove=args.remove)
     try:
         selected = builtin().select(family=args.family, ids=getattr(args, "probes", None))
     except KeyError as exc:
@@ -104,4 +119,5 @@ def main(argv: Optional[List[str]] = None) -> int:
     for report, path in zip(reports, write_reports(reports, args.out)):
         print(f"{report.probe_id:<10} {report.evidence_level:<12} {report.stability:<7} {path}")
     failed = any(run.outcome in (OUTCOME_PROBE_FAILURE, OUTCOME_LEFT_STATE) for r in reports for run in r.runs)
-    return 1 if failed else 0
+    left = _cleanup(executor, remove=True)
+    return 1 if failed or left else 0

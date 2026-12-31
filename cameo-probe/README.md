@@ -123,6 +123,20 @@ P-THR-001 and P-THR-002 must run on the EDT, the default `--thread`. They start 
 Cleanup convention: a probe creates its elements directly under the root model, or inside a package
 there, named `__probe_<id>__`; `CLEANUP` removes only those (checked by `tests/test_hardening.py`).
 
+### Clean-up
+
+`run` ends with a clean-up section: it looks once more for elements named `__probe_...` directly under the root model, removes them
+and says so. If something stays, or Cameo no longer answers, it says that too and the exit code is 1. `live_session.ps1` does the same.
+After a dropped tunnel or a crash, do it by hand:
+
+```powershell
+py -m cameo_probe cleanup --url http://127.0.0.1:18750/probe            # only lists
+py -m cameo_probe cleanup --url http://127.0.0.1:18750/probe --remove   # removes what it lists
+```
+
+Nothing is saved, and one undo in Cameo brings the removed elements back. When a session is open in Cameo, nothing is removed.
+
+
 Review workflow: run the draft live, read the evidence, fix the snippet if it misbehaved, then
 set `status="reviewed"` in the probe, re-run, and update the contract clause.
 

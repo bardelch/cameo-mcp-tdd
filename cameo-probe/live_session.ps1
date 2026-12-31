@@ -44,6 +44,8 @@ $ErrorActionPreference = 'Continue'
 $QueuedProbes = @('P-ENV-002')
 
 $script:Rows = @()
+$script:Confirmed = $false
+$script:Clean = $true
 $script:Python = $null
 $script:Utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -174,8 +176,20 @@ function Confirm-Project([string]$Stage, [string]$Kind) {
     Say "  Open project: $name   (needed: $Kind)" 'Cyan'
     Say '  The probes add elements and diagrams to it and remove them again.' 'Cyan'
     if ((Read-Host '  Is this a disposable project? Type yes to continue') -ne 'yes') { Say '  Stopped; no probe has changed it.'; return $null }
+    $script:Confirmed = $true
     if (-not (Test-Healthy $Stage)) { Say '  The basic session check (P-SES-001) failed, so nothing else will run.' 'Red'; return $null }
     return $name
+}
+
+# The last section: removes what a probe could not remove itself, for example after a crash. Only in a project that was confirmed.
+function Invoke-CleanUp {
+    if (-not $script:Confirmed) { return }
+    $lines = Invoke-Harness @('cleanup', '--url', $Url, '--remove')
+    $lines | ForEach-Object { Add-LogLine $_ }
+    $color = 'Red'; if ($script:Exit -eq 0) { $color = 'Green' }
+    Say ''
+    $lines | ForEach-Object { Say $_ $color }
+    $script:Clean = ($script:Exit -eq 0)
 }
 
 function Write-Summary {
@@ -244,7 +258,8 @@ try {
         }
     }
     finally {
-        # Also after Ctrl+C or an error: whatever was recorded is kept and zipped.
+        # Also after Ctrl+C or an error: what is left is removed, and whatever was recorded is kept and zipped.
+        Invoke-CleanUp
         Write-Summary
         Hide-HomeFolder
         $zip = $script:Session + '.zip'
@@ -254,7 +269,7 @@ try {
         Say ("`n{0} of {1} probes gave a stable result. Details: summary.txt in" -f $good.Count, $asked.Count) 'White'
         Say "  $zip"
         Say '  Look through it before you send it: it holds the name of the project and of its profiles.'
-        if ($asked.Count -and $good.Count -eq $asked.Count) { $exitCode = 0 }
+        if ($asked.Count -and $good.Count -eq $asked.Count -and $script:Clean) { $exitCode = 0 }
     }
 }
 finally {

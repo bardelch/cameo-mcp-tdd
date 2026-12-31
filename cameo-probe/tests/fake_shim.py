@@ -7,6 +7,7 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from cameo_probe.cleanup import LOOK
 from cameo_probe.doctor import PRELUDE_JSON_EXPECTED, SNIPPETS
 from cameo_probe.probes.env import ENV_FINGERPRINT
 from cameo_probe.runner import PRELUDE
@@ -135,4 +136,6 @@ class FakeShim:
         if body == ENV_FINGERPRINT.code:
             return json.dumps({"java": "17.0.9", "groovy": "3.0.9", "hasProject": self.project,
                                "boundNames": ["application", "ef", "primaryModel", "project"]})
+        if body == LOOK.code:
+            return json.dumps({"ok": True, "left": [], "session_open": False})
         raise _Failure("FakeShimLimit", "the fake shim cannot evaluate this snippet")
