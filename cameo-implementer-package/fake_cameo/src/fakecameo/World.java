@@ -842,6 +842,14 @@ public final class World {
         });
     }
 
+    private static boolean deleteMore;
+
+    static void deleteMore() {
+        synchronized (LOCK) {
+            deleteMore = true;
+        }
+    }
+
     public static void removeElement(Element element) throws ReadOnlyElementException {
         beforeEdit("removeElement");
         synchronized (LOCK) {
@@ -853,6 +861,10 @@ public final class World {
                 throw new ReadOnlyElementException();                     // P-ELM-021
             }
             Set<FakeElement> gone = Deletion.of(e);
+            if (deleteMore) {                                             // made up: something that nobody has seen Cameo take
+                deleteMore = false;
+                gone.addAll(Deletion.of(e.owner.children.stream().filter(one -> one.name.equals("Bystander")).findFirst().orElseThrow()));
+            }
             session.removed.addAll(gone);
             for (FakeElement other : everything()) {
                 if (!gone.contains(other)) {
@@ -1135,8 +1147,8 @@ public final class World {
         beforeEdit("movePresentationElement");
         synchronized (LOCK) {
             View shape = editable(child);
-            View outer = editable(newParent);
             View drawing = shape.root();
+            View outer = drawing.isContainer(newParent) ? drawing : editable(newParent);
             if (!shape.isShape() || outer.root() != drawing || outer != drawing && !outer.isShape()) {
                 throw notModeled("giving anything but a shape another outer shape, or one on another diagram");
             }
@@ -1144,7 +1156,8 @@ public final class World {
             View from = shape.parent;
             boolean around = outer.isIn(shape);                           // into itself: Cameo says nothing, and only moves it
             // A part that the diagram's owner does not have stays where it is, and its outer shape grows around it.
-            boolean stays = around || Canvas.take("stays") != null || outer == drawing && List.of("Property", "Port").contains(shape.element.kind) && !hasFeature(drawing, shape.element);
+            boolean stays = around || Canvas.take("stays") != null || outer == drawing && (List.of("Property", "Port").contains(shape.element.kind) && !hasFeature(drawing, shape.element)
+                    || shape.outer() != null && newParent == drawing.self);   // P-DGM-034, P-DGM-040: only the container lets it out
             if (!stays) {
                 requireTried(drawing, outer, shape.element);
                 from.children.remove(shape);

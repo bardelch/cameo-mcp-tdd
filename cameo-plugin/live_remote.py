@@ -32,7 +32,7 @@ from cameo_probe.probes.followup import TOOLS  # noqa: E402
 from cameo_probe.runner import PRELUDE  # noqa: E402
 
 STAGES = ("no-project", "uml-project", "sysml-project", "deletes", "probes")
-PROBES = ("P-DGM-034", "P-DGM-035", "P-DGM-036", "P-DGM-037", "P-DGM-038", "P-DGM-039", "P-ENV-002")
+PROBES = ("P-ENV-002",)
 OPEN_LIMIT_S = 600
 TRIES = 3               # of anything that a lost connection interrupted
 
@@ -81,6 +81,11 @@ def made = inSession {
   ends[0].setRole(parts[0]); ends[1].setRole(parts[1])
   def drive = add("Activity", "Drive", pkg); def a = add("OpaqueAction", "read", drive); def b = add("OpaqueAction", "write", drive)
   def flow = ef.createControlFlowInstance(); flow.setName("read to write"); flow.setSource(a); flow.setTarget(b); mem.addElement(flow, drive)
+  // CL-ELM-003 B3a: "read" goes with Mine, "both" with neither alone, and "spin" and a flow with Inner, which is in Yours.
+  def mine = add("ActivityPartition", "Mine", drive); def yours = add("ActivityPartition", "Yours", drive); def inner = add("ActivityPartition", "Inner", yours)
+  def both = add("OpaqueAction", "both", drive); def spin = add("OpaqueAction", "spin", drive)
+  a.getInPartition().add(mine); both.getInPartition().add(mine); both.getInPartition().add(yours); spin.getInPartition().add(inner)
+  def back = ef.createControlFlowInstance(); back.setName("write to both"); back.setSource(b); back.setTarget(both); mem.addElement(back, drive); back.getInPartition().add(inner)
   def m = add("StateMachine", "M", pkg); def r = m.getRegion().isEmpty() ? add("Region", "x", m) : m.getRegion().iterator().next(); r.setName("M region")
   def off = add("State", "Off", r); def on = add("State", "On", r)
   def t = ef.createTransitionInstance(); t.setName("Off to On"); mem.addElement(t, r); t.setSource(off); t.setTarget(on)

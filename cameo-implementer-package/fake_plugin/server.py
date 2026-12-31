@@ -379,6 +379,8 @@ class FakeModel(Phase8Mixin, Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin,
             for values in self.properties.values():                      # CL-ELM-003 B3: what it typed has no type now
                 if values.get("type_id") == i:
                     values["type_id"] = None
+                if i in values.get("partition_ids", ()):                 # a node that is in another one too (B3a)
+                    values["partition_ids"] = [p for p in values["partition_ids"] if p != i]
             for table in (self.diagrams, self.properties, self.documentation, self.tags, self.transitions, self.behaviors):
                 table.pop(i, None)
         self._loosen_flows(set(doomed))

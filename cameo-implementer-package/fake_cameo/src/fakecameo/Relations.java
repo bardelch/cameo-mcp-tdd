@@ -23,6 +23,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.OpaqueExpression;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.PackageImport;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdbasicbehaviors.OpaqueBehavior;
+import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.ChangeEvent;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Signal;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.SignalEvent;
@@ -143,6 +144,22 @@ final class Relations {
         FakeElement in = add(InputPin.class, "data in", write);
         between(add(ControlFlow.class, "read to write", activity), read, write);
         between(add(ObjectFlow.class, "data out to data in", activity), out, in);
+
+        FakeElement shared = add(Activity.class, "Shared work", pkg);     // P-DGM-041
+        FakeElement mine = add(ActivityPartition.class, "Mine", shared);
+        FakeElement yours = add(ActivityPartition.class, "Yours", shared);
+        FakeElement within = add(ActivityPartition.class, "Within yours", yours);
+        FakeElement ask = add(OpaqueAction.class, "ask", shared);
+        FakeElement answer = add(OpaqueAction.class, "answer", shared);
+        ask.link("inPartition", mine);
+        answer.link("inPartition", yours);
+        add(OpaqueAction.class, "look up", shared).link("inPartition", within);
+        FakeElement agree = add(OpaqueAction.class, "agree", shared);
+        agree.link("inPartition", mine, yours);
+        between(add(ControlFlow.class, "ask to answer", shared), ask, answer);
+        FakeElement kept = add(ControlFlow.class, "answer to agree", shared);
+        between(kept, answer, agree);
+        kept.link("inPartition", mine);
 
         FakeElement region = add(Region.class, "Lamp region", add(StateMachine.class, "Lamp", pkg));
         FakeElement transition = add(Transition.class, "Off to On", region);

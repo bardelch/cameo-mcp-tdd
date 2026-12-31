@@ -111,16 +111,16 @@
               {
                 "id": "<NEW:1>",
                 "element_id": "<CAR>",
-                "width": 300,
+                "width": 200,
                 "height": 600,
-                "x": 340,
+                "x": 240,
                 "y": 40,
                 "parent_shape_id": null
               },
               {
                 "id": "<NEW:2>",
                 "element_id": "<DRIVER>",
-                "width": 300,
+                "width": 200,
                 "height": 600,
                 "x": 40,
                 "y": 40,

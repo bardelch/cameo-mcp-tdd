@@ -199,7 +199,7 @@ class Phase3Mixin:
         """Does an element that stays refer to one of these?"""
         for owner, values in self.properties.items():
             for name, value in values.items():
-                if owner not in doomed and name != "type_id" and name.endswith(("_id", "_ids")):
+                if owner not in doomed and name not in ("type_id", "partition_ids") and name.endswith(("_id", "_ids")):
                     if doomed & set(value if isinstance(value, list) else [value]):
                         return True
         return any(t["signal_id"] in doomed for i, x in self.transitions.items() if i not in doomed for t in x["triggers"])

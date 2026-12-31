@@ -304,7 +304,8 @@ def _build_one(scenario: str, setup: List[tuple], request: tuple, api_version: i
                 for x in v.values():
                     collect(x)
             elif isinstance(v, list):
-                for x in v:
+                # A reply's shapes come sorted by the fake's random IDs: name the new ones in the order of their elements' placeholders.
+                for x in sorted(v, key=lambda x: reverse.get(x.get("element_id"), "") if isinstance(x, dict) and "parent_shape_id" in x else ""):
                     collect(x)
         collect(reply.body)
         return {

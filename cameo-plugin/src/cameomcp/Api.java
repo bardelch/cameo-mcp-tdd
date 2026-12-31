@@ -10,7 +10,7 @@ import java.util.Set;
 
 /** The route catalogue (CL-HSK-002, 5.2.1 and 5.4) and what each route does. */
 final class Api {
-    static final String PLUGIN_VERSION = "0.1.0";
+    static final String PLUGIN_VERSION = "0.1.0-alpha.1";
     /**
      * 1 unless {@code -Dcameo.mcp.api} asks for more: 2 adds relationships and diagrams, 3 the editing of what exists,
      * 4 the editing of diagrams, and pictures of them, 5 traces, flows and Cameo's validation, 6 release 0.2: search, more

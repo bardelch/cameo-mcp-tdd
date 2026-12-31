@@ -1,6 +1,6 @@
 # Reference MCP server (authors only)
 
-A contract-derived implementation of the Python MCP server (contract v0.5, Sections 5.3, 5.4.6 and 5.5.8), written by
+A contract-derived implementation of the Python MCP server (contract v0.6, Sections 5.3, 5.4.6 and 5.5.8), written by
 the authors for one purpose: to prove that the implementer package's layer-C suite
 (`cameo-implementer-package/server_conformance/`) can be passed and catches real defects.
 

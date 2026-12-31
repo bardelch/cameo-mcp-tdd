@@ -1,0 +1,571 @@
+{
+  "clauses": [
+    "CL-DGM-014",
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "4f0592be086efc84",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A state drawn into the shape of its own region keeps that region, also when its state has two. A pin comes with its action and can be removed. Deleting a partition takes the nodes in it, also those in inner partitions, and the flows of those nodes.",
+  "probe_id": "P-DGM-041",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterUndo": [
+              ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+            ],
+            "build": "ok",
+            "delete Car": {
+              "bothIsIn": [
+                "ActivityPartition:Driver"
+              ],
+              "changed": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Wheels",
+                  "ControlFlow:steer to roll",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:roll",
+                  "OpaqueAction:spin"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "undo": "ok"
+            },
+            "delete Wheels": {
+              "bothIsIn": [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              "changed": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Wheels",
+                  "OpaqueAction:spin"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "undo": "ok"
+            },
+            "deleteNodeOnly": [
+              "ok",
+              {
+                "added": [],
+                "gone": [
+                  "ControlFlow:steer to roll",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:roll"
+                ]
+              },
+              "ok",
+              true
+            ],
+            "draw": "ok",
+            "drawAction": "ok",
+            "inTheirOwn": "ok",
+            "inTheirOwnAre": [
+              [
+                "...BaseNameHeaderView Region:first BaseNameHeaderView [71, 106, 588, 42]",
+                "...BaseNameHeaderView Region:second BaseNameHeaderView [71, 160, 588, 319]",
+                "...StateView State:Fast StateView [120, 130, 100, 21]",
+                "...StateView State:Slow StateView [120, 330, 100, 21]",
+                "..RegionView Region:first RegionView [68, 103, 594, 48]",
+                "..RegionView Region:second RegionView [68, 157, 594, 325]",
+                "StateView State:Twin StateView [65, 85, 600, 400]"
+              ],
+              {
+                "fast": "Region:first",
+                "slow": "Region:second"
+              }
+            ],
+            "nestPartitions": "ok",
+            "ok": true,
+            "pinAgain": "ok",
+            "pinAgainIs": [
+              [
+                "..PinView OutputPin:angle PinView [110, 116, 12, 12]",
+                ".OpaqueActionView OpaqueAction:steer OpaqueActionView [100, 90, 100, 26]",
+                ".PinView OutputPin:angle PinView [75, 136, 12, 12]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 69, 139, 67]"
+              ],
+              "OpaqueActionView OpaqueAction:steer",
+              [
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ]
+            ],
+            "pinComesAlong": [
+              ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+            ],
+            "pinDrawn": "ok",
+            "pinDrawnIs": [
+              "..PinView OutputPin:angle PinView [110, 116, 12, 12]",
+              ".OpaqueActionView OpaqueAction:steer OpaqueActionView [100, 90, 100, 26]",
+              ".PinView OutputPin:angle PinView [75, 136, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 69, 139, 67]"
+            ],
+            "pinRemoved": [
+              ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+            ],
+            "placesAfterUndo": {
+              "fast": "Region:first",
+              "slow": "Region:second"
+            },
+            "removePin": "ok",
+            "start": [
+              [
+                "...BaseNameHeaderView Region:first BaseNameHeaderView [71, 106, 588, 18]",
+                "...BaseNameHeaderView Region:second BaseNameHeaderView [71, 136, 588, 343]",
+                "..RegionView Region:first RegionView [68, 103, 594, 24]",
+                "..RegionView Region:second RegionView [68, 133, 594, 349]",
+                "StateView State:Twin StateView [65, 85, 600, 400]"
+              ],
+              {
+                "fast": "Region:first",
+                "slow": "Region:second"
+              }
+            ],
+            "undoPin": "ok",
+            "undoStates": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm041__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterUndo": [
+              ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+            ],
+            "build": "ok",
+            "delete Car": {
+              "bothIsIn": [
+                "ActivityPartition:Driver"
+              ],
+              "changed": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Wheels",
+                  "ControlFlow:steer to roll",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:roll",
+                  "OpaqueAction:spin"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "undo": "ok"
+            },
+            "delete Wheels": {
+              "bothIsIn": [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              "changed": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Wheels",
+                  "OpaqueAction:spin"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "undo": "ok"
+            },
+            "deleteNodeOnly": [
+              "ok",
+              {
+                "added": [],
+                "gone": [
+                  "ControlFlow:steer to roll",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:roll"
+                ]
+              },
+              "ok",
+              true
+            ],
+            "draw": "ok",
+            "drawAction": "ok",
+            "inTheirOwn": "ok",
+            "inTheirOwnAre": [
+              [
+                "...BaseNameHeaderView Region:first BaseNameHeaderView [71, 106, 588, 42]",
+                "...BaseNameHeaderView Region:second BaseNameHeaderView [71, 160, 588, 319]",
+                "...StateView State:Fast StateView [120, 130, 100, 21]",
+                "...StateView State:Slow StateView [120, 330, 100, 21]",
+                "..RegionView Region:first RegionView [68, 103, 594, 48]",
+                "..RegionView Region:second RegionView [68, 157, 594, 325]",
+                "StateView State:Twin StateView [65, 85, 600, 400]"
+              ],
+              {
+                "fast": "Region:first",
+                "slow": "Region:second"
+              }
+            ],
+            "nestPartitions": "ok",
+            "ok": true,
+            "pinAgain": "ok",
+            "pinAgainIs": [
+              [
+                "..PinView OutputPin:angle PinView [110, 116, 12, 12]",
+                ".OpaqueActionView OpaqueAction:steer OpaqueActionView [100, 90, 100, 26]",
+                ".PinView OutputPin:angle PinView [75, 136, 12, 12]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 69, 139, 67]"
+              ],
+              "OpaqueActionView OpaqueAction:steer",
+              [
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ]
+            ],
+            "pinComesAlong": [
+              ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+            ],
+            "pinDrawn": "ok",
+            "pinDrawnIs": [
+              "..PinView OutputPin:angle PinView [110, 116, 12, 12]",
+              ".OpaqueActionView OpaqueAction:steer OpaqueActionView [100, 90, 100, 26]",
+              ".PinView OutputPin:angle PinView [75, 136, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 69, 139, 67]"
+            ],
+            "pinRemoved": [
+              ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+            ],
+            "placesAfterUndo": {
+              "fast": "Region:first",
+              "slow": "Region:second"
+            },
+            "removePin": "ok",
+            "start": [
+              [
+                "...BaseNameHeaderView Region:first BaseNameHeaderView [71, 106, 588, 18]",
+                "...BaseNameHeaderView Region:second BaseNameHeaderView [71, 136, 588, 343]",
+                "..RegionView Region:first RegionView [68, 103, 594, 24]",
+                "..RegionView Region:second RegionView [68, 133, 594, 349]",
+                "StateView State:Twin StateView [65, 85, 600, 400]"
+              ],
+              {
+                "fast": "Region:first",
+                "slow": "Region:second"
+              }
+            ],
+            "undoPin": "ok",
+            "undoStates": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm041__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "afterUndo": [
+              ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+            ],
+            "build": "ok",
+            "delete Car": {
+              "bothIsIn": [
+                "ActivityPartition:Driver"
+              ],
+              "changed": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Car",
+                  "ActivityPartition:Wheels",
+                  "ControlFlow:steer to roll",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:roll",
+                  "OpaqueAction:spin"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "undo": "ok"
+            },
+            "delete Wheels": {
+              "bothIsIn": [
+                "ActivityPartition:Car",
+                "ActivityPartition:Driver"
+              ],
+              "changed": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Wheels",
+                  "OpaqueAction:spin"
+                ]
+              },
+              "restored": true,
+              "result": "ok",
+              "undo": "ok"
+            },
+            "deleteNodeOnly": [
+              "ok",
+              {
+                "added": [],
+                "gone": [
+                  "ControlFlow:steer to roll",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:roll"
+                ]
+              },
+              "ok",
+              true
+            ],
+            "draw": "ok",
+            "drawAction": "ok",
+            "inTheirOwn": "ok",
+            "inTheirOwnAre": [
+              [
+                "...BaseNameHeaderView Region:first BaseNameHeaderView [71, 106, 588, 42]",
+                "...BaseNameHeaderView Region:second BaseNameHeaderView [71, 160, 588, 319]",
+                "...StateView State:Fast StateView [120, 130, 100, 21]",
+                "...StateView State:Slow StateView [120, 330, 100, 21]",
+                "..RegionView Region:first RegionView [68, 103, 594, 48]",
+                "..RegionView Region:second RegionView [68, 157, 594, 325]",
+                "StateView State:Twin StateView [65, 85, 600, 400]"
+              ],
+              {
+                "fast": "Region:first",
+                "slow": "Region:second"
+              }
+            ],
+            "nestPartitions": "ok",
+            "ok": true,
+            "pinAgain": "ok",
+            "pinAgainIs": [
+              [
+                "..PinView OutputPin:angle PinView [110, 116, 12, 12]",
+                ".OpaqueActionView OpaqueAction:steer OpaqueActionView [100, 90, 100, 26]",
+                ".PinView OutputPin:angle PinView [75, 136, 12, 12]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 69, 139, 67]"
+              ],
+              "OpaqueActionView OpaqueAction:steer",
+              [
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ]
+            ],
+            "pinComesAlong": [
+              ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+            ],
+            "pinDrawn": "ok",
+            "pinDrawnIs": [
+              "..PinView OutputPin:angle PinView [110, 116, 12, 12]",
+              ".OpaqueActionView OpaqueAction:steer OpaqueActionView [100, 90, 100, 26]",
+              ".PinView OutputPin:angle PinView [75, 136, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 69, 139, 67]"
+            ],
+            "pinRemoved": [
+              ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+              "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+            ],
+            "placesAfterUndo": {
+              "fast": "Region:first",
+              "slow": "Region:second"
+            },
+            "removePin": "ok",
+            "start": [
+              [
+                "...BaseNameHeaderView Region:first BaseNameHeaderView [71, 106, 588, 18]",
+                "...BaseNameHeaderView Region:second BaseNameHeaderView [71, 136, 588, 343]",
+                "..RegionView Region:first RegionView [68, 103, 594, 24]",
+                "..RegionView Region:second RegionView [68, 133, 594, 349]",
+                "StateView State:Twin StateView [65, 85, 600, 400]"
+              ],
+              {
+                "fast": "Region:first",
+                "slow": "Region:second"
+              }
+            ],
+            "undoPin": "ok",
+            "undoStates": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm041__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      670.4,
+      822.6,
+      950.0
+    ],
+    "precondition:sysml-present": [
+      43.3,
+      62.5,
+      84.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      127.4,
+      131.2,
+      141.5
+    ]
+  }
+}

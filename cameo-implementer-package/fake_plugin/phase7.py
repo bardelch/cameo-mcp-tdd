@@ -230,6 +230,7 @@ class Phase7Mixin:
                 raise ApiError("NOT_APPLICABLE", "a path has no outer shape", {"type": "path", "name": "parent_shape_id"})
             self._refuse_lanes([shape], "parent_shape_id")                              # CL-DGM-015 B4
             element_id, outer = shape["element_id"], self._outer(diagram, body["parent_shape_id"])
+            self._keeps_its_subject(diagram, shape, body["parent_shape_id"])             # CL-DGM-014 B5
             if outer and outer["id"] in self._inside(diagram, [shape["id"]]):
                 if "reparent_in_a_circle" not in self.faults:
                     raise ApiError("INVALID_SHAPE_PARENT", "a shape cannot lie in itself", {"parent_shape_id": outer["id"], "reason": "cycle"})

@@ -1,0 +1,1251 @@
+{
+  "clauses": [
+    "CL-DGM-011",
+    "CL-DGM-012",
+    "CL-DGM-014",
+    "CL-DGM-015"
+  ],
+  "differing_steps": [],
+  "digest": "6a33b3ad388d2adb",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A shape leaves a package's shape, or a lane, when the new parent is the container that holds the diagram's own shapes, not the diagram. The model stays as it is. What differs in the drawing after an undo is listed.",
+  "probe_id": "P-DGM-040",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "drawLanes": "ok",
+            "drawNodes": "ok",
+            "drawPackage": "ok",
+            "drawnInCell": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:roll OpaqueActionView [400, 85, 100, 21]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "holder": [
+              "DiagramObjectViewContainer null",
+              [
+                "PackageView Package:Inner PackageView",
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm040__ DiagramPresentationElement"
+              ]
+            ],
+            "holderToCell": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": false,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:free OpaqueActionView [400, 85, 100, 21]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]"
+              ],
+              "undo": "ok"
+            },
+            "holderToLane": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [400, 85, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "laneToCell": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": false,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [410, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [400, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "laneToHolder": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                ".PinView OutputPin:angle PinView [910, 226, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [900, 200, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "lanes": [
+              ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+              ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+              "[5, 26, 200, 379]",
+              "[205, 26, 400, 379]"
+            ],
+            "layout": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [180, 91, 80, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [100, 91, 80, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [98, 231, 100, 22]"
+              ],
+              "undo": "ok"
+            },
+            "nodes": [
+              [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ]
+            ],
+            "nothing": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                ".ClassView Class:Deep ClassView [125, 165, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "ok": true,
+            "removeLane": {
+              "leftByUndo": {
+                "added": [
+                  "...StereotypeIconView null StereotypeIconView [659, 10, 0, 0]",
+                  "...TextAreaView null TextAreaView [611, 8, 48, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [608, 8, 54, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [605, 26, 60, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [605, 5, 60, 21]",
+                  "SwimlaneView null SwimlaneView [5, 5, 660, 400]"
+                ],
+                "gone": [
+                  "...StereotypeIconView null StereotypeIconView [599, 10, 0, 0]",
+                  "...TextAreaView null TextAreaView [211, 8, 388, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [208, 8, 394, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [205, 26, 400, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                  "SwimlaneView null SwimlaneView [5, 5, 600, 400]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 600, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "removeSwimlane": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "removedAndDrawnAgain": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "ClassView Class:Deep ClassView [700, 400, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "removedAndDrawnInLane": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [410, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [400, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "resizeAgain": {
+              "leftByUndo": {
+                "added": [
+                  "...TextAreaView null TextAreaView [211, 8, 448, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [208, 8, 454, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [205, 26, 460, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 460, 21]"
+                ],
+                "gone": [
+                  "...TextAreaView null TextAreaView [611, 8, 48, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [608, 8, 54, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [605, 26, 60, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [605, 5, 60, 21]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 100, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "resizeLanes": "ok",
+            "start": [
+              ".ClassView Class:Deep ClassView [125, 165, 44, 33]",
+              "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+              "PackageView Package:Side PackageView [65, 505, 400, 300]"
+            ],
+            "toAnotherPackage": {
+              "leftByUndo": {
+                "added": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [575, 675, 6, 6]"
+                ],
+                "gone": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [580, 240, 6, 6]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "PackageView Package:Side PackageView",
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm040__ DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                ".ClassView Class:Deep ClassView [120, 600, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "toTheHolder": {
+              "leftByUndo": {
+                "added": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [580, 240, 6, 6]"
+                ],
+                "gone": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [5, 5, 6, 6]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm040__ DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "ClassView Class:Deep ClassView [700, 400, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm040__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "drawLanes": "ok",
+            "drawNodes": "ok",
+            "drawPackage": "ok",
+            "drawnInCell": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:roll OpaqueActionView [400, 85, 100, 21]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "holder": [
+              "DiagramObjectViewContainer null",
+              [
+                "PackageView Package:Inner PackageView",
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm040__ DiagramPresentationElement"
+              ]
+            ],
+            "holderToCell": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": false,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:free OpaqueActionView [400, 85, 100, 21]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]"
+              ],
+              "undo": "ok"
+            },
+            "holderToLane": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [400, 85, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "laneToCell": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": false,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [410, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [400, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "laneToHolder": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                ".PinView OutputPin:angle PinView [910, 226, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [900, 200, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "lanes": [
+              ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+              ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+              "[5, 26, 200, 379]",
+              "[205, 26, 400, 379]"
+            ],
+            "layout": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [180, 91, 80, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [100, 91, 80, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [98, 231, 100, 22]"
+              ],
+              "undo": "ok"
+            },
+            "nodes": [
+              [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ]
+            ],
+            "nothing": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                ".ClassView Class:Deep ClassView [125, 165, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "ok": true,
+            "removeLane": {
+              "leftByUndo": {
+                "added": [
+                  "...StereotypeIconView null StereotypeIconView [659, 10, 0, 0]",
+                  "...TextAreaView null TextAreaView [611, 8, 48, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [608, 8, 54, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [605, 26, 60, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [605, 5, 60, 21]",
+                  "SwimlaneView null SwimlaneView [5, 5, 660, 400]"
+                ],
+                "gone": [
+                  "...StereotypeIconView null StereotypeIconView [599, 10, 0, 0]",
+                  "...TextAreaView null TextAreaView [211, 8, 388, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [208, 8, 394, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [205, 26, 400, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                  "SwimlaneView null SwimlaneView [5, 5, 600, 400]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 600, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "removeSwimlane": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "removedAndDrawnAgain": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "ClassView Class:Deep ClassView [700, 400, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "removedAndDrawnInLane": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [410, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [400, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "resizeAgain": {
+              "leftByUndo": {
+                "added": [
+                  "...TextAreaView null TextAreaView [211, 8, 448, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [208, 8, 454, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [205, 26, 460, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 460, 21]"
+                ],
+                "gone": [
+                  "...TextAreaView null TextAreaView [611, 8, 48, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [608, 8, 54, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [605, 26, 60, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [605, 5, 60, 21]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 100, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "resizeLanes": "ok",
+            "start": [
+              ".ClassView Class:Deep ClassView [125, 165, 44, 33]",
+              "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+              "PackageView Package:Side PackageView [65, 505, 400, 300]"
+            ],
+            "toAnotherPackage": {
+              "leftByUndo": {
+                "added": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [575, 675, 6, 6]"
+                ],
+                "gone": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [580, 240, 6, 6]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "PackageView Package:Side PackageView",
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm040__ DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                ".ClassView Class:Deep ClassView [120, 600, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "toTheHolder": {
+              "leftByUndo": {
+                "added": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [580, 240, 6, 6]"
+                ],
+                "gone": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [5, 5, 6, 6]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm040__ DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "ClassView Class:Deep ClassView [700, 400, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm040__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "drawLanes": "ok",
+            "drawNodes": "ok",
+            "drawPackage": "ok",
+            "drawnInCell": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:roll OpaqueActionView [400, 85, 100, 21]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "holder": [
+              "DiagramObjectViewContainer null",
+              [
+                "PackageView Package:Inner PackageView",
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm040__ DiagramPresentationElement"
+              ]
+            ],
+            "holderToCell": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": false,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:free OpaqueActionView [400, 85, 100, 21]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]"
+              ],
+              "undo": "ok"
+            },
+            "holderToLane": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [400, 85, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "laneToCell": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": false,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneCellView null SwimlaneCellView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [410, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [400, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "laneToHolder": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                ".PinView OutputPin:angle PinView [910, 226, 12, 12]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [900, 200, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "lanes": [
+              ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+              ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+              "[5, 26, 200, 379]",
+              "[205, 26, 400, 379]"
+            ],
+            "layout": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [180, 91, 80, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [100, 91, 80, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [98, 231, 100, 22]"
+              ],
+              "undo": "ok"
+            },
+            "nodes": [
+              [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              [
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ]
+            ],
+            "nothing": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                ".ClassView Class:Deep ClassView [125, 165, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "ok": true,
+            "removeLane": {
+              "leftByUndo": {
+                "added": [
+                  "...StereotypeIconView null StereotypeIconView [659, 10, 0, 0]",
+                  "...TextAreaView null TextAreaView [611, 8, 48, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [608, 8, 54, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [605, 26, 60, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [605, 5, 60, 21]",
+                  "SwimlaneView null SwimlaneView [5, 5, 660, 400]"
+                ],
+                "gone": [
+                  "...StereotypeIconView null StereotypeIconView [599, 10, 0, 0]",
+                  "...TextAreaView null TextAreaView [211, 8, 388, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [208, 8, 394, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [205, 26, 400, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                  "SwimlaneView null SwimlaneView [5, 5, 600, 400]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 600, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "removeSwimlane": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "removedAndDrawnAgain": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "ClassView Class:Deep ClassView [700, 400, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "removedAndDrawnInLane": {
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": null,
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [410, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [400, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "resizeAgain": {
+              "leftByUndo": {
+                "added": [
+                  "...TextAreaView null TextAreaView [211, 8, 448, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [208, 8, 454, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [205, 26, 460, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 460, 21]"
+                ],
+                "gone": [
+                  "...TextAreaView null TextAreaView [611, 8, 48, 12]",
+                  "..HeaderView ActivityPartition:Car HeaderView [608, 8, 54, 15]",
+                  ".SwimlaneCellView null SwimlaneCellView [605, 26, 60, 379]",
+                  ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [605, 5, 60, 21]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView",
+                "SwimlaneView null SwimlaneView",
+                "ActivityObjectViewContainer null ActivityObjectViewContainer",
+                "DiagramPresentationElement Diagram:Drive DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "...PinView OutputPin:angle PinView [55, 111, 12, 12]",
+                "..OpaqueActionView OpaqueAction:steer OpaqueActionView [45, 85, 100, 26]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [205, 5, 100, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [5, 5, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [900, 80, 100, 21]"
+              ],
+              "undo": "ok"
+            },
+            "resizeLanes": "ok",
+            "start": [
+              ".ClassView Class:Deep ClassView [125, 165, 44, 33]",
+              "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+              "PackageView Package:Side PackageView [65, 505, 400, 300]"
+            ],
+            "toAnotherPackage": {
+              "leftByUndo": {
+                "added": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [575, 675, 6, 6]"
+                ],
+                "gone": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [580, 240, 6, 6]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "PackageView Package:Side PackageView",
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm040__ DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                ".ClassView Class:Deep ClassView [120, 600, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "toTheHolder": {
+              "leftByUndo": {
+                "added": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [580, 240, 6, 6]"
+                ],
+                "gone": [
+                  "..StructureCompartmentView Class:Deep StructureCompartmentView [5, 5, 6, 6]"
+                ]
+              },
+              "modelKept": true,
+              "modelRestored": true,
+              "parent": [
+                "DiagramObjectViewContainer null DiagramObjectViewContainer",
+                "DiagramPresentationElement Diagram:__probe_dgm040__ DiagramPresentationElement"
+              ],
+              "result": "ok",
+              "shapes": [
+                "ClassView Class:Deep ClassView [700, 400, 44, 33]",
+                "PackageView Package:Inner PackageView [65, 65, 400, 300]",
+                "PackageView Package:Side PackageView [65, 505, 400, 300]"
+              ],
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm040__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1513.1,
+      1655.7,
+      1730.9
+    ],
+    "precondition:sysml-present": [
+      44.9,
+      64.3,
+      92.3
+    ],
+    "teardown:cleanup-probe-elements": [
+      127.8,
+      128.1,
+      130.3
+    ]
+  }
+}

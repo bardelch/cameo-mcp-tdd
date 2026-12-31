@@ -32,8 +32,10 @@ import com.nomagic.uml2.ext.magicdraw.statemachines.mdbehaviorstatemachines.Vert
 import com.nomagic.uml2.impl.ElementsFactory;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 /** The routes that change the model. Every method here runs on the EDT, in one session (G-004). */
@@ -360,6 +362,8 @@ final class Writes {
         }
         Element target = plan.get(0);
         List<String> ids = plan.stream().map(Element::getID).toList();      // a deleted element may not say its ID
+        Set<String> others = new HashSet<>(Tidying.owners(model).keySet());
+        ids.forEach(others::remove);
         openSession(model, "MCP delete element");
         boolean removed = false;
         try {
@@ -370,6 +374,11 @@ final class Writes {
         } finally {
             closeOrUndo(model, removed,
                     () -> ids.stream().anyMatch(gone -> model.project.getElementByID(gone) == null));
+        }
+        others.removeAll(Tidying.owners(model).keySet());
+        if (!others.isEmpty()) {                                           // CL-ELM-003 B15: Cameo took more than the preview said
+            model.project.getCommandHistory().undo();
+            throw new IllegalStateException("a delete took " + others.size() + " elements that the preview did not list");
         }
         return Json.object("preview", false, "deleted_count",
                 (int) ids.stream().filter(gone -> model.project.getElementByID(gone) == null).count());

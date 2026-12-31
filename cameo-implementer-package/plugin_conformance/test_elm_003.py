@@ -33,6 +33,11 @@ GOES_WITH = {
     "Off to On": ["Go event"],
     "Go trigger": ["Go event"],
     "Go": [],
+    "Mine": ["ask", "ask to answer", "answer to agree"],                           # P-DGM-041: "agree" is also in Yours, and stays
+    "Yours": ["answer", "look up", "ask to answer", "answer to agree"],
+    "Within yours": ["look up"],
+    "ask": ["ask to answer"],
+    "Shared work": [],
     "Wired": [],
 }
 BOOKKEEPING = ("ConnectorEnd", "Extension", "ExtensionEnd", "PackageImport", "ProfileApplication")
@@ -75,6 +80,17 @@ class DeleteTests(PluginCase):
                 left = {e["id"] for e in cameo.state()["elements"]}
                 self.assertEqual(set(by_id) - left - hidden, set(expected), "what went is not what was announced")
                 self.assertEqual(cameo.command("undo")["elements"], state["elements"])
+
+    def test_t_elm_003_17_nothing_goes_that_the_preview_did_not_list(self):
+        """B15: whatever nobody has tried, a delete that takes more than announced is undone."""
+        cameo = self.launch()
+        target, _ = self.assert_ok(self.create("Class", "Target"))["id"], self.assert_ok(self.create("Class", "Bystander"))
+        before = cameo.state()
+        self.assert_ok(self.post(self.delete_path(target), {}))
+        cameo.command("delete-more")
+        self.assert_error(self.post(self.delete_path(target), {"allow_write": True}), "INTERNAL_ERROR")
+        self.assert_untouched(before, cameo.state())
+        self.assertEqual(self.assert_ok(self.post(self.delete_path(target), {"allow_write": True})), {"preview": False, "deleted_count": 1})
 
     def tree(self):
         """A package with a class and a state machine (and its region) in it."""

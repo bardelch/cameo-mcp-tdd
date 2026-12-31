@@ -1,0 +1,3396 @@
+{
+  "clauses": [
+    "CL-ELM-005"
+  ],
+  "differing_steps": [],
+  "digest": "0f34f7e9bf31bc12",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "createSequenceMessage draws a message on a diagram that is not open, and makes its ends in the model by itself. Undo takes back both.",
+  "probe_id": "P-DGM-039",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "added": {
+              "added": [
+                "MessageOccurrenceSpecification:",
+                "MessageOccurrenceSpecification:",
+                "Message:call"
+              ],
+              "gone": []
+            },
+            "build": "ok",
+            "draw": "ok",
+            "ends": {
+              "owner": "Interaction:Talk",
+              "receive": "MessageOccurrenceSpecification:",
+              "send": "MessageOccurrenceSpecification:",
+              "sort": "synchCall"
+            },
+            "message": "ok",
+            "ok": true,
+            "restored": [
+              false,
+              true
+            ],
+            "shown": [
+              [
+                "DiagramFrameView Diagram:Talk",
+                "DiagramFrameView",
+                [
+                  5,
+                  5,
+                  471,
+                  246
+                ],
+                [
+                  [
+                    " Diagram:Talk",
+                    "",
+                    [
+                      8,
+                      8,
+                      154,
+                      12
+                    ],
+                    [
+                      [
+                        "ConstraintsView null",
+                        "ConstraintsView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "DiagramFrameLabelView null",
+                        "DiagramFrameLabelView",
+                        [
+                          11,
+                          8,
+                          148,
+                          12
+                        ],
+                        [
+                          [
+                            "ImageView null",
+                            "ImageView",
+                            [
+                              11,
+                              8,
+                              16,
+                              16
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              11,
+                              8,
+                              1,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              110,
+                              8,
+                              1,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              111,
+                              8,
+                              7,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              118,
+                              8,
+                              20,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              12,
+                              8,
+                              18,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              138,
+                              8,
+                              7,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              30,
+                              8,
+                              60,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              90,
+                              8,
+                              20,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextView null",
+                            "TextView",
+                            [
+                              11,
+                              8,
+                              4,
+                              12
+                            ],
+                            []
+                          ]
+                        ]
+                      ],
+                      [
+                        "ElementPropertiesCompartmentView null",
+                        "ElementPropertiesCompartmentView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          159,
+                          10,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypesView null",
+                        "StereotypesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TaggedValuesView null",
+                        "TaggedValuesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "SequenceLifelineView Lifeline:client",
+                "SequenceLifelineView",
+                [
+                  105,
+                  75,
+                  36,
+                  21
+                ],
+                [
+                  [
+                    "LifeLineLineView Lifeline:client",
+                    "LifeLineLineView",
+                    [
+                      123,
+                      96,
+                      0,
+                      135
+                    ],
+                    [
+                      [
+                        "ActivationView Lifeline:client",
+                        "ActivationView",
+                        [
+                          118,
+                          136,
+                          10,
+                          70
+                        ],
+                        []
+                      ],
+                      [
+                        "SeqMessageView Message:call",
+                        "SeqMessageView",
+                        "line",
+                        [
+                          [
+                            "MessageSignatureView null",
+                            "MessageSignatureView",
+                            [
+                              262,
+                              121,
+                              30,
+                              12
+                            ],
+                            [
+                              [
+                                "OperationTextArea null",
+                                "OperationTextArea",
+                                [
+                                  275,
+                                  121,
+                                  17,
+                                  12
+                                ],
+                                []
+                              ],
+                              [
+                                "TextAreaView null",
+                                "TextAreaView",
+                                [
+                                  262,
+                                  121,
+                                  13,
+                                  12
+                                ],
+                                []
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "SequenceLifelineHeaderView Lifeline:client",
+                    "SequenceLifelineHeaderView",
+                    [
+                      108,
+                      78,
+                      30,
+                      15
+                    ],
+                    [
+                      [
+                        "ConstraintsView null",
+                        "ConstraintsView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "ElementPropertiesCompartmentView null",
+                        "ElementPropertiesCompartmentView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          135,
+                          80,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypesView null",
+                        "StereotypesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TaggedValuesView null",
+                        "TaggedValuesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          111,
+                          78,
+                          24,
+                          12
+                        ],
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "SequenceLifelineView Lifeline:server",
+                "SequenceLifelineView",
+                [
+                  406,
+                  75,
+                  50,
+                  21
+                ],
+                [
+                  [
+                    "LifeLineLineView Lifeline:server",
+                    "LifeLineLineView",
+                    [
+                      431,
+                      96,
+                      0,
+                      135
+                    ],
+                    [
+                      [
+                        "ActivationView Lifeline:server",
+                        "ActivationView",
+                        [
+                          426,
+                          136,
+                          10,
+                          50
+                        ],
+                        []
+                      ]
+                    ]
+                  ],
+                  [
+                    "SequenceLifelineHeaderView Lifeline:server",
+                    "SequenceLifelineHeaderView",
+                    [
+                      409,
+                      78,
+                      44,
+                      15
+                    ],
+                    [
+                      [
+                        "ConstraintsView null",
+                        "ConstraintsView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "ElementPropertiesCompartmentView null",
+                        "ElementPropertiesCompartmentView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          450,
+                          80,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypesView null",
+                        "StereotypesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TaggedValuesView null",
+                        "TaggedValuesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          412,
+                          78,
+                          38,
+                          12
+                        ],
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "start": [
+              [
+                [
+                  "DiagramFrameView Diagram:Talk",
+                  "DiagramFrameView",
+                  [
+                    5,
+                    5,
+                    469,
+                    156
+                  ],
+                  [
+                    [
+                      " Diagram:Talk",
+                      "",
+                      [
+                        8,
+                        8,
+                        154,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            11,
+                            8,
+                            148,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                11,
+                                8,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                11,
+                                8,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                110,
+                                8,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                111,
+                                8,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                118,
+                                8,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                12,
+                                8,
+                                18,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                138,
+                                8,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                30,
+                                8,
+                                60,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                90,
+                                8,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                11,
+                                8,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            159,
+                            10,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "SequenceLifelineView Lifeline:client",
+                  "SequenceLifelineView",
+                  [
+                    103,
+                    75,
+                    36,
+                    21
+                  ],
+                  [
+                    [
+                      "LifeLineLineView Lifeline:client",
+                      "LifeLineLineView",
+                      [
+                        121,
+                        96,
+                        0,
+                        40
+                      ],
+                      []
+                    ],
+                    [
+                      "SequenceLifelineHeaderView Lifeline:client",
+                      "SequenceLifelineHeaderView",
+                      [
+                        106,
+                        78,
+                        30,
+                        15
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            133,
+                            80,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            109,
+                            78,
+                            24,
+                            12
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "SequenceLifelineView Lifeline:server",
+                  "SequenceLifelineView",
+                  [
+                    404,
+                    75,
+                    50,
+                    21
+                  ],
+                  [
+                    [
+                      "LifeLineLineView Lifeline:server",
+                      "LifeLineLineView",
+                      [
+                        429,
+                        96,
+                        0,
+                        40
+                      ],
+                      []
+                    ],
+                    [
+                      "SequenceLifelineHeaderView Lifeline:server",
+                      "SequenceLifelineHeaderView",
+                      [
+                        407,
+                        78,
+                        44,
+                        15
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            448,
+                            80,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            410,
+                            78,
+                            38,
+                            12
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "Interaction:Talk",
+                "Diagram:Talk",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "Lifeline:client",
+                "Lifeline:server"
+              ]
+            ],
+            "stillNotOpened": true,
+            "undo": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm039__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "added": {
+              "added": [
+                "MessageOccurrenceSpecification:",
+                "MessageOccurrenceSpecification:",
+                "Message:call"
+              ],
+              "gone": []
+            },
+            "build": "ok",
+            "draw": "ok",
+            "ends": {
+              "owner": "Interaction:Talk",
+              "receive": "MessageOccurrenceSpecification:",
+              "send": "MessageOccurrenceSpecification:",
+              "sort": "synchCall"
+            },
+            "message": "ok",
+            "ok": true,
+            "restored": [
+              false,
+              true
+            ],
+            "shown": [
+              [
+                "DiagramFrameView Diagram:Talk",
+                "DiagramFrameView",
+                [
+                  5,
+                  5,
+                  471,
+                  246
+                ],
+                [
+                  [
+                    " Diagram:Talk",
+                    "",
+                    [
+                      8,
+                      8,
+                      154,
+                      12
+                    ],
+                    [
+                      [
+                        "ConstraintsView null",
+                        "ConstraintsView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "DiagramFrameLabelView null",
+                        "DiagramFrameLabelView",
+                        [
+                          11,
+                          8,
+                          148,
+                          12
+                        ],
+                        [
+                          [
+                            "ImageView null",
+                            "ImageView",
+                            [
+                              11,
+                              8,
+                              16,
+                              16
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              11,
+                              8,
+                              1,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              110,
+                              8,
+                              1,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              111,
+                              8,
+                              7,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              118,
+                              8,
+                              20,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              12,
+                              8,
+                              18,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              138,
+                              8,
+                              7,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              30,
+                              8,
+                              60,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              90,
+                              8,
+                              20,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextView null",
+                            "TextView",
+                            [
+                              11,
+                              8,
+                              4,
+                              12
+                            ],
+                            []
+                          ]
+                        ]
+                      ],
+                      [
+                        "ElementPropertiesCompartmentView null",
+                        "ElementPropertiesCompartmentView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          159,
+                          10,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypesView null",
+                        "StereotypesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TaggedValuesView null",
+                        "TaggedValuesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "SequenceLifelineView Lifeline:client",
+                "SequenceLifelineView",
+                [
+                  105,
+                  75,
+                  36,
+                  21
+                ],
+                [
+                  [
+                    "LifeLineLineView Lifeline:client",
+                    "LifeLineLineView",
+                    [
+                      123,
+                      96,
+                      0,
+                      135
+                    ],
+                    [
+                      [
+                        "ActivationView Lifeline:client",
+                        "ActivationView",
+                        [
+                          118,
+                          136,
+                          10,
+                          70
+                        ],
+                        []
+                      ],
+                      [
+                        "SeqMessageView Message:call",
+                        "SeqMessageView",
+                        "line",
+                        [
+                          [
+                            "MessageSignatureView null",
+                            "MessageSignatureView",
+                            [
+                              262,
+                              121,
+                              30,
+                              12
+                            ],
+                            [
+                              [
+                                "OperationTextArea null",
+                                "OperationTextArea",
+                                [
+                                  275,
+                                  121,
+                                  17,
+                                  12
+                                ],
+                                []
+                              ],
+                              [
+                                "TextAreaView null",
+                                "TextAreaView",
+                                [
+                                  262,
+                                  121,
+                                  13,
+                                  12
+                                ],
+                                []
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "SequenceLifelineHeaderView Lifeline:client",
+                    "SequenceLifelineHeaderView",
+                    [
+                      108,
+                      78,
+                      30,
+                      15
+                    ],
+                    [
+                      [
+                        "ConstraintsView null",
+                        "ConstraintsView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "ElementPropertiesCompartmentView null",
+                        "ElementPropertiesCompartmentView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          135,
+                          80,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypesView null",
+                        "StereotypesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TaggedValuesView null",
+                        "TaggedValuesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          111,
+                          78,
+                          24,
+                          12
+                        ],
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "SequenceLifelineView Lifeline:server",
+                "SequenceLifelineView",
+                [
+                  406,
+                  75,
+                  50,
+                  21
+                ],
+                [
+                  [
+                    "LifeLineLineView Lifeline:server",
+                    "LifeLineLineView",
+                    [
+                      431,
+                      96,
+                      0,
+                      135
+                    ],
+                    [
+                      [
+                        "ActivationView Lifeline:server",
+                        "ActivationView",
+                        [
+                          426,
+                          136,
+                          10,
+                          50
+                        ],
+                        []
+                      ]
+                    ]
+                  ],
+                  [
+                    "SequenceLifelineHeaderView Lifeline:server",
+                    "SequenceLifelineHeaderView",
+                    [
+                      409,
+                      78,
+                      44,
+                      15
+                    ],
+                    [
+                      [
+                        "ConstraintsView null",
+                        "ConstraintsView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "ElementPropertiesCompartmentView null",
+                        "ElementPropertiesCompartmentView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          450,
+                          80,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypesView null",
+                        "StereotypesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TaggedValuesView null",
+                        "TaggedValuesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          412,
+                          78,
+                          38,
+                          12
+                        ],
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "start": [
+              [
+                [
+                  "DiagramFrameView Diagram:Talk",
+                  "DiagramFrameView",
+                  [
+                    5,
+                    5,
+                    469,
+                    156
+                  ],
+                  [
+                    [
+                      " Diagram:Talk",
+                      "",
+                      [
+                        8,
+                        8,
+                        154,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            11,
+                            8,
+                            148,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                11,
+                                8,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                11,
+                                8,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                110,
+                                8,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                111,
+                                8,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                118,
+                                8,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                12,
+                                8,
+                                18,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                138,
+                                8,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                30,
+                                8,
+                                60,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                90,
+                                8,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                11,
+                                8,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            159,
+                            10,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "SequenceLifelineView Lifeline:client",
+                  "SequenceLifelineView",
+                  [
+                    103,
+                    75,
+                    36,
+                    21
+                  ],
+                  [
+                    [
+                      "LifeLineLineView Lifeline:client",
+                      "LifeLineLineView",
+                      [
+                        121,
+                        96,
+                        0,
+                        40
+                      ],
+                      []
+                    ],
+                    [
+                      "SequenceLifelineHeaderView Lifeline:client",
+                      "SequenceLifelineHeaderView",
+                      [
+                        106,
+                        78,
+                        30,
+                        15
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            133,
+                            80,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            109,
+                            78,
+                            24,
+                            12
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "SequenceLifelineView Lifeline:server",
+                  "SequenceLifelineView",
+                  [
+                    404,
+                    75,
+                    50,
+                    21
+                  ],
+                  [
+                    [
+                      "LifeLineLineView Lifeline:server",
+                      "LifeLineLineView",
+                      [
+                        429,
+                        96,
+                        0,
+                        40
+                      ],
+                      []
+                    ],
+                    [
+                      "SequenceLifelineHeaderView Lifeline:server",
+                      "SequenceLifelineHeaderView",
+                      [
+                        407,
+                        78,
+                        44,
+                        15
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            448,
+                            80,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            410,
+                            78,
+                            38,
+                            12
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "Interaction:Talk",
+                "Diagram:Talk",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "Lifeline:client",
+                "Lifeline:server"
+              ]
+            ],
+            "stillNotOpened": true,
+            "undo": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm039__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "added": {
+              "added": [
+                "MessageOccurrenceSpecification:",
+                "MessageOccurrenceSpecification:",
+                "Message:call"
+              ],
+              "gone": []
+            },
+            "build": "ok",
+            "draw": "ok",
+            "ends": {
+              "owner": "Interaction:Talk",
+              "receive": "MessageOccurrenceSpecification:",
+              "send": "MessageOccurrenceSpecification:",
+              "sort": "synchCall"
+            },
+            "message": "ok",
+            "ok": true,
+            "restored": [
+              false,
+              true
+            ],
+            "shown": [
+              [
+                "DiagramFrameView Diagram:Talk",
+                "DiagramFrameView",
+                [
+                  5,
+                  5,
+                  471,
+                  246
+                ],
+                [
+                  [
+                    " Diagram:Talk",
+                    "",
+                    [
+                      8,
+                      8,
+                      154,
+                      12
+                    ],
+                    [
+                      [
+                        "ConstraintsView null",
+                        "ConstraintsView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "DiagramFrameLabelView null",
+                        "DiagramFrameLabelView",
+                        [
+                          11,
+                          8,
+                          148,
+                          12
+                        ],
+                        [
+                          [
+                            "ImageView null",
+                            "ImageView",
+                            [
+                              11,
+                              8,
+                              16,
+                              16
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              11,
+                              8,
+                              1,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              110,
+                              8,
+                              1,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              111,
+                              8,
+                              7,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              118,
+                              8,
+                              20,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              12,
+                              8,
+                              18,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              138,
+                              8,
+                              7,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              30,
+                              8,
+                              60,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextAreaView null",
+                            "TextAreaView",
+                            [
+                              90,
+                              8,
+                              20,
+                              12
+                            ],
+                            []
+                          ],
+                          [
+                            "TextView null",
+                            "TextView",
+                            [
+                              11,
+                              8,
+                              4,
+                              12
+                            ],
+                            []
+                          ]
+                        ]
+                      ],
+                      [
+                        "ElementPropertiesCompartmentView null",
+                        "ElementPropertiesCompartmentView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          159,
+                          10,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypesView null",
+                        "StereotypesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TaggedValuesView null",
+                        "TaggedValuesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "SequenceLifelineView Lifeline:client",
+                "SequenceLifelineView",
+                [
+                  105,
+                  75,
+                  36,
+                  21
+                ],
+                [
+                  [
+                    "LifeLineLineView Lifeline:client",
+                    "LifeLineLineView",
+                    [
+                      123,
+                      96,
+                      0,
+                      135
+                    ],
+                    [
+                      [
+                        "ActivationView Lifeline:client",
+                        "ActivationView",
+                        [
+                          118,
+                          136,
+                          10,
+                          70
+                        ],
+                        []
+                      ],
+                      [
+                        "SeqMessageView Message:call",
+                        "SeqMessageView",
+                        "line",
+                        [
+                          [
+                            "MessageSignatureView null",
+                            "MessageSignatureView",
+                            [
+                              262,
+                              121,
+                              30,
+                              12
+                            ],
+                            [
+                              [
+                                "OperationTextArea null",
+                                "OperationTextArea",
+                                [
+                                  275,
+                                  121,
+                                  17,
+                                  12
+                                ],
+                                []
+                              ],
+                              [
+                                "TextAreaView null",
+                                "TextAreaView",
+                                [
+                                  262,
+                                  121,
+                                  13,
+                                  12
+                                ],
+                                []
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "SequenceLifelineHeaderView Lifeline:client",
+                    "SequenceLifelineHeaderView",
+                    [
+                      108,
+                      78,
+                      30,
+                      15
+                    ],
+                    [
+                      [
+                        "ConstraintsView null",
+                        "ConstraintsView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "ElementPropertiesCompartmentView null",
+                        "ElementPropertiesCompartmentView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          135,
+                          80,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypesView null",
+                        "StereotypesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TaggedValuesView null",
+                        "TaggedValuesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          111,
+                          78,
+                          24,
+                          12
+                        ],
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "SequenceLifelineView Lifeline:server",
+                "SequenceLifelineView",
+                [
+                  406,
+                  75,
+                  50,
+                  21
+                ],
+                [
+                  [
+                    "LifeLineLineView Lifeline:server",
+                    "LifeLineLineView",
+                    [
+                      431,
+                      96,
+                      0,
+                      135
+                    ],
+                    [
+                      [
+                        "ActivationView Lifeline:server",
+                        "ActivationView",
+                        [
+                          426,
+                          136,
+                          10,
+                          50
+                        ],
+                        []
+                      ]
+                    ]
+                  ],
+                  [
+                    "SequenceLifelineHeaderView Lifeline:server",
+                    "SequenceLifelineHeaderView",
+                    [
+                      409,
+                      78,
+                      44,
+                      15
+                    ],
+                    [
+                      [
+                        "ConstraintsView null",
+                        "ConstraintsView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "ElementPropertiesCompartmentView null",
+                        "ElementPropertiesCompartmentView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypeIconView null",
+                        "StereotypeIconView",
+                        [
+                          450,
+                          80,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "StereotypesView null",
+                        "StereotypesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TaggedValuesView null",
+                        "TaggedValuesView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          0,
+                          0,
+                          0,
+                          0
+                        ],
+                        []
+                      ],
+                      [
+                        "TextAreaView null",
+                        "TextAreaView",
+                        [
+                          412,
+                          78,
+                          38,
+                          12
+                        ],
+                        []
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "start": [
+              [
+                [
+                  "DiagramFrameView Diagram:Talk",
+                  "DiagramFrameView",
+                  [
+                    5,
+                    5,
+                    469,
+                    156
+                  ],
+                  [
+                    [
+                      " Diagram:Talk",
+                      "",
+                      [
+                        8,
+                        8,
+                        154,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            11,
+                            8,
+                            148,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                11,
+                                8,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                11,
+                                8,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                110,
+                                8,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                111,
+                                8,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                118,
+                                8,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                12,
+                                8,
+                                18,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                138,
+                                8,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                30,
+                                8,
+                                60,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                90,
+                                8,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                11,
+                                8,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            159,
+                            10,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "SequenceLifelineView Lifeline:client",
+                  "SequenceLifelineView",
+                  [
+                    103,
+                    75,
+                    36,
+                    21
+                  ],
+                  [
+                    [
+                      "LifeLineLineView Lifeline:client",
+                      "LifeLineLineView",
+                      [
+                        121,
+                        96,
+                        0,
+                        40
+                      ],
+                      []
+                    ],
+                    [
+                      "SequenceLifelineHeaderView Lifeline:client",
+                      "SequenceLifelineHeaderView",
+                      [
+                        106,
+                        78,
+                        30,
+                        15
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            133,
+                            80,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            109,
+                            78,
+                            24,
+                            12
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "SequenceLifelineView Lifeline:server",
+                  "SequenceLifelineView",
+                  [
+                    404,
+                    75,
+                    50,
+                    21
+                  ],
+                  [
+                    [
+                      "LifeLineLineView Lifeline:server",
+                      "LifeLineLineView",
+                      [
+                        429,
+                        96,
+                        0,
+                        40
+                      ],
+                      []
+                    ],
+                    [
+                      "SequenceLifelineHeaderView Lifeline:server",
+                      "SequenceLifelineHeaderView",
+                      [
+                        407,
+                        78,
+                        44,
+                        15
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            448,
+                            80,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            410,
+                            78,
+                            38,
+                            12
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "Interaction:Talk",
+                "Diagram:Talk",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "Lifeline:client",
+                "Lifeline:server"
+              ]
+            ],
+            "stillNotOpened": true,
+            "undo": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm039__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      293.4,
+      349.6,
+      355.3
+    ],
+    "precondition:sysml-present": [
+      42.4,
+      48.6,
+      58.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      67.2,
+      70.8,
+      70.9
+    ]
+  }
+}

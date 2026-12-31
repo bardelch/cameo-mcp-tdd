@@ -239,6 +239,7 @@ class Phase4Mixin:
         allow_write = _boolean(_json_object(raw, LAYOUT_REQUEST_FIELDS), "allow_write")
         with self.lock:
             diagram = self._editable(diagram_id)
+            self._refuse_layout(diagram)
             shapes, paths = len(diagram["shapes"]), len(diagram["paths"])
             if shapes + paths > LAYOUT_ITEMS_MAX:                                            # B3
                 raise ApiError("DIAGRAM_TOO_LARGE", "too much on this diagram",

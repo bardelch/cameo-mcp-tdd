@@ -1,4 +1,4 @@
-"""Machine-readable extract of the contract document (v0.5).
+"""Machine-readable extract of the contract document (v0.6).
 
 The document is the source of truth. If this file and the document disagree,
 the document wins: fix this file and log a contract defect.

@@ -221,6 +221,12 @@ final class FakeElement implements InvocationHandler {
                     return Details.references(this, Character.toLowerCase(method.charAt(3)) + method.substring(4));
                 case "getSubject":
                     return Details.references(this, "subject");
+                case "getInPartition":
+                    return Details.references(this, "inPartition");
+                case "getNode":                                         // P-ENV-002's names; only an ActivityPartition has them here
+                    return selves(World.pointingAt(this, "inPartition").stream().filter(e -> !List.of(World.EDGES).contains(e.kind)).toList());
+                case "getEdge":
+                    return pointing("inPartition", World.EDGES);
                 case "getProfileApplication":
                     return selves(children.stream().filter(c -> c.kind.equals("ProfileApplication")).toList());
                 case "getAppliedProfile":

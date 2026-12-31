@@ -9,6 +9,8 @@ public interface ActivityEdge extends com.nomagic.uml2.ext.magicdraw.classes.mdk
 
     void setTarget(com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode value);
 
+    java.util.Collection<com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition> getInPartition();
+
     /** A value, where a Transition has a Constraint. */
     com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification getGuard();
 

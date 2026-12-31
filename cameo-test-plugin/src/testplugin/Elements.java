@@ -15,6 +15,7 @@ import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Type;
 import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
+import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.commonbehaviors.mdcommunications.Trigger;
 import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectableElement;
 import com.nomagic.uml2.ext.magicdraw.compositestructures.mdinternalstructures.ConnectorEnd;
@@ -495,8 +496,18 @@ final class Elements {
                 Writes.run(project, () -> remove(child));
             }
         }
-        Writes.run(project, Faults.on("preview_compared_too_early") || Faults.on("delete_in_many_sessions") ? () -> { } : asPreviewed,
-                () -> remove(target));
+        Writes.turn(project, () -> {
+            Set<String> gone = Tidying.model(project);
+            Writes.run(project, Faults.on("preview_compared_too_early") || Faults.on("delete_in_many_sessions") ? () -> { } : asPreviewed,
+                    () -> remove(target));
+            gone.removeAll(Tidying.model(project));
+            gone.removeIf(one -> doomed.stream().anyMatch(e -> one.startsWith(((Map<?, ?>) e).get("id") + " in ")));
+            if (!gone.isEmpty() && !Faults.on("delete_trusts_the_preview")) {                // B15
+                project.getCommandHistory().undo();
+                throw new IllegalStateException("more went than the preview said: " + gone);
+            }
+            return null;
+        });
         data.put("deleted_count", doomed.size());
         return data;
     }
@@ -536,6 +547,13 @@ final class Elements {
         for (List<Element> todo = owned; !todo.isEmpty() && !Faults.on("preview_forgets_the_rest");) {
             Set<Element> before = new LinkedHashSet<>(all);
             todo.forEach(e -> elsewhere(e).forEach(o -> take(o, all)));
+            for (Element e : List.copyOf(all)) {
+                if (e instanceof ActivityPartition && !Faults.on("preview_forgets_partitions")) {
+                    ((ActivityPartition) e).getNode().stream().filter(n -> all.containsAll(n.getInPartition()) || Faults.on("preview_takes_shared_nodes"))
+                            .forEach(n -> take(n, all));
+                    ((ActivityPartition) e).getEdge().stream().filter(f -> all.containsAll(f.getInPartition())).forEach(f -> take(f, all));
+                }
+            }
             todo = new ArrayList<>(all);
             todo.removeAll(before);
         }

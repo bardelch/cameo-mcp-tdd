@@ -109,13 +109,13 @@ method boolean layout(boolean) -
 type com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement class com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram getDiagram() -
 method com.nomagic.magicdraw.uml.DiagramType getDiagramType() -
-type com.nomagic.magicdraw.uml.symbols.NoRectangleDefinedException class java.lang.Exception
+type com.nomagic.magicdraw.uml.symbols.NoRectangleDefinedException class java.lang.RuntimeException
 type com.nomagic.magicdraw.uml.symbols.PresentationElement class com.nomagic.magicdraw.uml.BaseElement
 method java.lang.String getID() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getElement() -
 method com.nomagic.magicdraw.uml.symbols.PresentationElement getParent() -
 method java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement> getPresentationElements() -
-method java.awt.Rectangle getBounds() com.nomagic.magicdraw.uml.symbols.NoRectangleDefinedException
+method java.awt.Rectangle getBounds() -
 method java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement> getSelected() -
 method void setSelected(java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement>) -
 method boolean isEditable() -
@@ -179,6 +179,7 @@ method com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activit
 method void setSource(com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode) -
 method com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode getTarget() -
 method void setTarget(com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode) -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition> getInPartition() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification getGuard() -
 method void setGuard(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.ValueSpecification) -
 type com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityFinalNode interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode
@@ -189,7 +190,10 @@ type com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.Activity 
 type com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge> getIncoming() -
 method java.util.Collection<com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge> getOutgoing() -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition> getInPartition() -
 type com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition interface com.nomagic.uml2.ext.magicdraw.classes.mdkernel.NamedElement
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode> getNode() -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge> getEdge() -
 method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getRepresents() -
 method void setRepresents(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element) -
 type com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.DecisionNode interface com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode

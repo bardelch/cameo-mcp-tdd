@@ -1,0 +1,1043 @@
+{
+  "clauses": [
+    "CL-DGM-014",
+    "CL-DGM-015",
+    "CL-ELM-003"
+  ],
+  "differing_steps": [],
+  "digest": "e28bbabdbcea32bf",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A pin made after its action was drawn appears by itself or not, which is recorded. A flow in a partition goes with it or stays. A state or a use case leaves an outer shape through the diagram's container. A move into another lane's cell puts the node into that partition.",
+  "probe_id": "P-DGM-042",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "caseIn": {
+              "factsChanged": [
+                [
+                  "subjects",
+                  [
+                    [
+                      "Pay",
+                      [
+                        "Class:Shop"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                "..UseCaseHeaderView UseCase:Buy UseCaseHeaderView [166, 191, 78, 15]",
+                "..UseCaseHeaderView UseCase:Pay UseCaseHeaderView [161, 256, 78, 15]",
+                ".UseCaseView UseCase:Buy UseCaseView [155, 185, 100, 26]",
+                ".UseCaseView UseCase:Pay UseCaseView [150, 250, 100, 26]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "caseOut": {
+              "factsChanged": [
+                [
+                  "subjects",
+                  [
+                    [
+                      "Buy",
+                      []
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".UseCaseHeaderView UseCase:Buy UseCaseHeaderView [711, 86, 78, 15]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]",
+                "UseCaseView UseCase:Buy UseCaseView [700, 80, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "draw": "ok",
+            "drawCases": "ok",
+            "drawLanes": "ok",
+            "drawPay": "ok",
+            "drawStates": "ok",
+            "flowInAPartition": {
+              "factsChanged": [
+                [
+                  "owners",
+                  [
+                    [
+                      "roll",
+                      null
+                    ]
+                  ]
+                ],
+                [
+                  "partitions",
+                  [
+                    [
+                      "roll",
+                      []
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Car",
+                  "ControlFlow:",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:roll"
+                ]
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "flowInAPartitionOnly": {
+              "factsChanged": [
+                [
+                  "partitions",
+                  [
+                    [
+                      "roll",
+                      []
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Car",
+                  "ControlFlow:",
+                  "LiteralUnlimitedNatural:"
+                ]
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "flowToAPin": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [
+                  "ObjectFlow:carry",
+                  "LiteralUnlimitedNatural:",
+                  "InputPin:late"
+                ],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView InputPin:late PinView [415, 73, 12, 12]",
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "intoACell": {
+              "factsChanged": [
+                [
+                  "partitions",
+                  [
+                    [
+                      "free",
+                      [
+                        "ActivityPartition:Car"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                "..OpaqueActionView OpaqueAction:free OpaqueActionView [400, 85, 100, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [210, 10, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [10, 10, 200, 21]"
+              ],
+              "undo": "ok"
+            },
+            "laterPin": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [
+                  "InputPin:late"
+                ],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView InputPin:late PinView [415, 73, 12, 12]",
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "laterPinDrawn": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [
+                  "InputPin:late"
+                ],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView InputPin:late PinView [393, 110, 12, 12]",
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 44]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "ok": true,
+            "pinShapes": [
+              true,
+              false
+            ],
+            "stateOut": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [
+                  "....RegionsCompartmentView State:Dim RegionsCompartmentView [480, 0, 0, 0]"
+                ],
+                "gone": [
+                  "....RegionsCompartmentView State:Dim RegionsCompartmentView [5, 5, 0, 0]"
+                ]
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                "...BaseNameHeaderView Region:inner BaseNameHeaderView [71, 106, 388, 273]",
+                "..RegionView Region:inner RegionView [68, 103, 394, 279]",
+                "StateView State:Dim StateView [600, 80, 100, 21]",
+                "StateView State:On StateView [65, 85, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "wholeSwimlane": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [300, 200, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [100, 200, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [905, 85, 100, 21]"
+              ],
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm042__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "caseIn": {
+              "factsChanged": [
+                [
+                  "subjects",
+                  [
+                    [
+                      "Pay",
+                      [
+                        "Class:Shop"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                "..UseCaseHeaderView UseCase:Buy UseCaseHeaderView [166, 191, 78, 15]",
+                "..UseCaseHeaderView UseCase:Pay UseCaseHeaderView [161, 256, 78, 15]",
+                ".UseCaseView UseCase:Buy UseCaseView [155, 185, 100, 26]",
+                ".UseCaseView UseCase:Pay UseCaseView [150, 250, 100, 26]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "caseOut": {
+              "factsChanged": [
+                [
+                  "subjects",
+                  [
+                    [
+                      "Buy",
+                      []
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".UseCaseHeaderView UseCase:Buy UseCaseHeaderView [711, 86, 78, 15]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]",
+                "UseCaseView UseCase:Buy UseCaseView [700, 80, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "draw": "ok",
+            "drawCases": "ok",
+            "drawLanes": "ok",
+            "drawPay": "ok",
+            "drawStates": "ok",
+            "flowInAPartition": {
+              "factsChanged": [
+                [
+                  "owners",
+                  [
+                    [
+                      "roll",
+                      null
+                    ]
+                  ]
+                ],
+                [
+                  "partitions",
+                  [
+                    [
+                      "roll",
+                      []
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Car",
+                  "ControlFlow:",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:roll"
+                ]
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "flowInAPartitionOnly": {
+              "factsChanged": [
+                [
+                  "partitions",
+                  [
+                    [
+                      "roll",
+                      []
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Car",
+                  "ControlFlow:",
+                  "LiteralUnlimitedNatural:"
+                ]
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "flowToAPin": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [
+                  "ObjectFlow:carry",
+                  "LiteralUnlimitedNatural:",
+                  "InputPin:late"
+                ],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView InputPin:late PinView [415, 73, 12, 12]",
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "intoACell": {
+              "factsChanged": [
+                [
+                  "partitions",
+                  [
+                    [
+                      "free",
+                      [
+                        "ActivityPartition:Car"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                "..OpaqueActionView OpaqueAction:free OpaqueActionView [400, 85, 100, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [210, 10, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [10, 10, 200, 21]"
+              ],
+              "undo": "ok"
+            },
+            "laterPin": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [
+                  "InputPin:late"
+                ],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView InputPin:late PinView [415, 73, 12, 12]",
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "laterPinDrawn": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [
+                  "InputPin:late"
+                ],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView InputPin:late PinView [393, 110, 12, 12]",
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 44]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "ok": true,
+            "pinShapes": [
+              true,
+              false
+            ],
+            "stateOut": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [
+                  "....RegionsCompartmentView State:Dim RegionsCompartmentView [480, 0, 0, 0]"
+                ],
+                "gone": [
+                  "....RegionsCompartmentView State:Dim RegionsCompartmentView [5, 5, 0, 0]"
+                ]
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                "...BaseNameHeaderView Region:inner BaseNameHeaderView [71, 106, 388, 273]",
+                "..RegionView Region:inner RegionView [68, 103, 394, 279]",
+                "StateView State:Dim StateView [600, 80, 100, 21]",
+                "StateView State:On StateView [65, 85, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "wholeSwimlane": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [300, 200, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [100, 200, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [905, 85, 100, 21]"
+              ],
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm042__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "build": "ok",
+            "caseIn": {
+              "factsChanged": [
+                [
+                  "subjects",
+                  [
+                    [
+                      "Pay",
+                      [
+                        "Class:Shop"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                "..UseCaseHeaderView UseCase:Buy UseCaseHeaderView [166, 191, 78, 15]",
+                "..UseCaseHeaderView UseCase:Pay UseCaseHeaderView [161, 256, 78, 15]",
+                ".UseCaseView UseCase:Buy UseCaseView [155, 185, 100, 26]",
+                ".UseCaseView UseCase:Pay UseCaseView [150, 250, 100, 26]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "caseOut": {
+              "factsChanged": [
+                [
+                  "subjects",
+                  [
+                    [
+                      "Buy",
+                      []
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".UseCaseHeaderView UseCase:Buy UseCaseHeaderView [711, 86, 78, 15]",
+                "ClassView Class:Shop ClassView [65, 85, 400, 300]",
+                "UseCaseView UseCase:Buy UseCaseView [700, 80, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "draw": "ok",
+            "drawCases": "ok",
+            "drawLanes": "ok",
+            "drawPay": "ok",
+            "drawStates": "ok",
+            "flowInAPartition": {
+              "factsChanged": [
+                [
+                  "owners",
+                  [
+                    [
+                      "roll",
+                      null
+                    ]
+                  ]
+                ],
+                [
+                  "partitions",
+                  [
+                    [
+                      "roll",
+                      []
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Car",
+                  "ControlFlow:",
+                  "LiteralUnlimitedNatural:",
+                  "OpaqueAction:roll"
+                ]
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "flowInAPartitionOnly": {
+              "factsChanged": [
+                [
+                  "partitions",
+                  [
+                    [
+                      "roll",
+                      []
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": [
+                  "ActivityPartition:Car",
+                  "ControlFlow:",
+                  "LiteralUnlimitedNatural:"
+                ]
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "flowToAPin": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [
+                  "ObjectFlow:carry",
+                  "LiteralUnlimitedNatural:",
+                  "InputPin:late"
+                ],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView InputPin:late PinView [415, 73, 12, 12]",
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "intoACell": {
+              "factsChanged": [
+                [
+                  "partitions",
+                  [
+                    [
+                      "free",
+                      [
+                        "ActivityPartition:Car"
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                "..OpaqueActionView OpaqueAction:free OpaqueActionView [400, 85, 100, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [210, 10, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [10, 10, 200, 21]"
+              ],
+              "undo": "ok"
+            },
+            "laterPin": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [
+                  "InputPin:late"
+                ],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView InputPin:late PinView [415, 73, 12, 12]",
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 21]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "laterPinDrawn": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [
+                  "InputPin:late"
+                ],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".PinView InputPin:late PinView [393, 110, 12, 12]",
+                ".PinView OutputPin:angle PinView [75, 111, 12, 12]",
+                "OpaqueActionView OpaqueAction:roll OpaqueActionView [405, 85, 100, 44]",
+                "OpaqueActionView OpaqueAction:steer OpaqueActionView [65, 85, 100, 26]"
+              ],
+              "undo": "ok"
+            },
+            "ok": true,
+            "pinShapes": [
+              true,
+              false
+            ],
+            "stateOut": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [
+                  "....RegionsCompartmentView State:Dim RegionsCompartmentView [480, 0, 0, 0]"
+                ],
+                "gone": [
+                  "....RegionsCompartmentView State:Dim RegionsCompartmentView [5, 5, 0, 0]"
+                ]
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                "...BaseNameHeaderView Region:inner BaseNameHeaderView [71, 106, 388, 273]",
+                "..RegionView Region:inner RegionView [68, 103, 394, 279]",
+                "StateView State:Dim StateView [600, 80, 100, 21]",
+                "StateView State:On StateView [65, 85, 400, 300]"
+              ],
+              "undo": "ok"
+            },
+            "wholeSwimlane": {
+              "factsChanged": [],
+              "leftByUndo": {
+                "added": [],
+                "gone": []
+              },
+              "model": {
+                "added": [],
+                "gone": []
+              },
+              "result": "ok",
+              "shapes": [
+                ".SwimlaneHeaderView ActivityPartition:Car SwimlaneHeaderView [300, 200, 400, 21]",
+                ".SwimlaneHeaderView ActivityPartition:Driver SwimlaneHeaderView [100, 200, 200, 21]",
+                "OpaqueActionView OpaqueAction:free OpaqueActionView [905, 85, 100, 21]"
+              ],
+              "undo": "ok"
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm042__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1145.6,
+      1333.0,
+      1454.0
+    ],
+    "precondition:sysml-present": [
+      65.4,
+      68.1,
+      77.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      139.6,
+      148.9,
+      166.6
+    ]
+  }
+}

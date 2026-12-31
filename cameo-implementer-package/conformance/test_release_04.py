@@ -119,10 +119,16 @@ class InsideTests(BehaviorCase):
         m = self.activity()
         dgm = self.diagram("ActivityDiagram", m["act"])
         steer, roll = (self.shape(dgm, m[n], x=x, width=200, height=100)["id"] for n, x in (("steer", 50), ("roll", 400)))
+        pin = next(s for s in self.places(dgm).values() if s["element_id"] == m["angle"])       # nobody asked for it
         self.refused(self.add_shape(dgm, element_id=m["angle"], x=400, y=120, parent_shape_id=roll), "not_inside", roll)
-        pin = self.shape(dgm, m["angle"], x=250, y=130, inside=steer)          # on the border, so not within
+        self.assert_error(self.add_shape(dgm, element_id=m["angle"], x=250, y=130, parent_shape_id=steer), "ALREADY_ON_DIAGRAM")
+        self.assert_error(self.remove(dgm, pin["id"]), "NOT_APPLICABLE", details={"type": "OutputPin", "name": "ids"})
         self.refused(self.add_shape(dgm, element_id=m["roll"], x=60, y=110, parent_shape_id=steer), "type", steer)
         self.assertEqual({i: s["parent_shape_id"] for i, s in self.places(dgm).items()}, {steer: None, roll: None, pin["id"]: steer})
+        late = self.make("InputPin", "late", m["roll"])
+        self.assertEqual([s["parent_shape_id"] for s in self.places(dgm).values() if s["element_id"] == late], [roll], "a later pin appears too")
+        gone = self.assert_ok(self.remove(dgm, steer, pin["id"]))
+        self.assertEqual(gone["removed_ids"], sorted((steer, pin["id"])))
 
     @needs(SYSML, mutates=True, api=8)
     def test_t_dgm_014_02_states_in_a_state(self):
@@ -171,6 +177,9 @@ class InsideTests(BehaviorCase):
         self.assertEqual({path["source_shape_id"], path["target_shape_id"]}, {actor, case})
         self.assertEqual({i: s["parent_shape_id"] for i, s in self.places(dgm).items()}, {outer: None, case: outer, actor: None, other: None})
         self.assertEqual(self.properties_of(pay)["subject_ids"], [])
+        before = self.contents(dgm)
+        self.assert_error(self.reparent(dgm, shape_id=case, parent_shape_id=None, x=700, y=300), "NOT_APPLICABLE", details={"type": "UseCase", "name": "parent_shape_id"})
+        self.assertEqual((self.contents(dgm), self.properties_of(buy)["subject_ids"]), (before, [shop]))
 
     def properties_of(self, element_id):
         return self.specification(element_id)["properties"]
@@ -234,7 +243,7 @@ class SwimlaneTests(BehaviorCase):
         bdd = self.diagram("BDD", m["pkg"])
         self.assert_error(self.lanes(bdd, m["Car"]), "NOT_APPLICABLE", details={"type": "BDD", "name": "swimlanes"})
         self.assert_error(self.lanes("nope", m["Car"]), "DIAGRAM_NOT_FOUND")
-        self.shape(act, m["steer"])
+        self.shape(act, m["roll"])
         self.assert_error(self.lanes(act, m["Driver"]), "DIAGRAM_NOT_EMPTY", details={"shape_count": 1})
         self.assertEqual(len(self.places(act)), 1)
         again, _ = self.in_lanes(m)
@@ -248,14 +257,17 @@ class SwimlaneTests(BehaviorCase):
         steer = self.shape(dgm, m["steer"], x=driver["x"] + 40, y=driver["y"] + 80, inside=driver["id"])["id"]
         roll = self.shape(dgm, m["roll"], x=car["x"] + 40, y=car["y"] + 80, inside=car["id"])["id"]
         path = self.assert_ok(self.add_path(dgm, relationship_id=m["flows"][1]))["id"]
+        pins = [i for i, s in self.places(dgm).items() if s["element_id"] == m["angle"]]
         before = self.contents(dgm)
         self.assert_error(self.move(dgm, {"id": roll, "x": car["x"] + 41, "y": car["y"] + 81}, {"id": car["id"], "x": 0, "y": 0}), "NOT_APPLICABLE",
                           details={"type": "ActivityPartition", "name": "bounds"})
         self.assert_error(self.reparent(dgm, shape_id=car["id"], parent_shape_id=None, x=0, y=0), "NOT_APPLICABLE",
                           details={"type": "ActivityPartition", "name": "parent_shape_id"})
+        for body in ({}, {"allow_write": True}):
+            self.assert_error(self.post(f"{DIAGRAMS}/{self.quoted(dgm)}/layout", body), "NOT_APPLICABLE", details={"type": "ActivityPartition", "name": "layout"})
         self.assertEqual(self.contents(dgm), before)
         gone = self.assert_ok(self.remove(dgm, car["id"]))
-        self.assertEqual(gone["removed_ids"], sorted((driver["id"], car["id"], steer, roll, path)))
+        self.assertEqual(gone["removed_ids"], sorted((driver["id"], car["id"], steer, roll, path, *pins)))
         self.assertEqual((gone["shapes"], gone["paths"]), ([], []))
         self.assert_ok(self.get_element(m["Car"]))                              # only the drawing went
 
@@ -322,6 +334,25 @@ class NewElementTests(BehaviorCase):
         self.assertEqual(self.specification(node)["properties"]["partition_ids"], sorted((lane, below)))
         self.assertEqual(self.assert_ok(self.set_spec(node, properties={"partition_ids": []}))["properties"]["partition_ids"], [])
 
+    @needs(SYSML, mutates=True, api=8)
+    def test_t_spc_005_03_a_node_goes_with_its_last_partition(self):
+        """CL-ELM-003 B3: also from an inner one, with its flows; a node that is in another partition too stays, and is no longer in this one."""
+        pkg = self.fresh_package("last lane")
+        act = self.make("Activity", "A", pkg)
+        mine, yours = (self.make("ActivityPartition", n, act) for n in ("Mine", "Yours"))
+        inner = self.make("ActivityPartition", "Inner", yours)
+        nodes = {}
+        for name, lanes in (("ask", [mine]), ("answer", [yours]), ("look", [inner]), ("both", [mine, yours]), ("free", [])):
+            nodes[name] = self.make("OpaqueAction", name, act)
+            self.assert_ok(self.set_spec(nodes[name], properties={"partition_ids": lanes}))
+        flow = self.related(type="ControlFlow", source_id=nodes["ask"], target_id=nodes["answer"])["id"]
+        preview = self.assert_ok(self.delete(yours, {}))
+        self.assertEqual([i["id"] for i in preview["would_delete"]], [yours, inner] + sorted((nodes["answer"], nodes["look"], flow)))
+        self.assertEqual(self.assert_ok(self.delete(yours, {"allow_write": True}))["deleted_count"], 5)
+        self.assertEqual(self.specification(nodes["both"])["properties"]["partition_ids"], [mine])
+        for left in ("ask", "free"):
+            self.specification(nodes[left])
+
 
 class ExitScenarioTests(BehaviorCase):
     @needs(SYSML, mutates=True, api=8)
@@ -342,11 +373,12 @@ class ExitScenarioTests(BehaviorCase):
         self.shape(states, s["Dim"], x=340, y=200, inside=on, width=80, height=50)
         for a, b in (("begin", "Off"), ("Off", "On")):
             self.assert_ok(self.add_path(states, relationship_id=self.related(type="Transition", source_id=s[a], target_id=s[b])["id"]))
-        for dgm, count in ((act, 6), (states, 4)):
+        for dgm, count in ((act, 7), (states, 4)):
             shown = {(x["element_id"], x["parent_shape_id"]) for x in self.contents(dgm)["shapes"]}
             self.assertEqual(len(shown), count)
-            laid = self.assert_ok(self.post(f"{DIAGRAMS}/{self.quoted(dgm)}/layout", {"allow_write": True}))
-            self.assertEqual({(x["element_id"], x["parent_shape_id"]) for x in laid["shapes"]}, shown, "a layout leaves everything in its place")
+            if dgm == states:                                                   # not with lanes (CL-DGM-015 B4)
+                laid = self.assert_ok(self.post(f"{DIAGRAMS}/{self.quoted(dgm)}/layout", {"allow_write": True}))
+                self.assertEqual({(x["element_id"], x["parent_shape_id"]) for x in laid["shapes"]}, shown, "a layout leaves everything in its place")
             self.assertGreater(self.assert_ok(self.post(f"{DIAGRAMS}/{self.quoted(dgm)}/image", {}))["width"], 0)
         self.assertEqual({i: self.specification(i) for i in before}, before)
         for pkg in (m["pkg"], s["pkg"]):

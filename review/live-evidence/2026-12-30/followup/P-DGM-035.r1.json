@@ -1,0 +1,3418 @@
+{
+  "clauses": [
+    "CL-DGM-013",
+    "CL-DGM-014"
+  ],
+  "differing_steps": [],
+  "digest": "0f0537881e248450",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Under a fitting owner a behavior diagram adds nothing but itself, and drawing each kind of node, pin and state once changes no element.",
+  "probe_id": "P-DGM-035",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "SysML Activity Diagram": {
+              "added": [
+                "Diagram:Drive",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "call": [
+                "ok",
+                [
+                  "CallBehaviorActionView",
+                  [
+                    60,
+                    240,
+                    100,
+                    21
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "choice": [
+                "ok",
+                [
+                  "DecisionView",
+                  [
+                    280,
+                    240,
+                    24,
+                    12
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "done": [
+                "ok",
+                [
+                  "PseudoNodeView",
+                  [
+                    500,
+                    400,
+                    18,
+                    18
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "flow": [
+                "ok",
+                13
+              ],
+              "flowEnd": [
+                "ok",
+                [
+                  "PseudoNodeView",
+                  [
+                    280,
+                    400,
+                    18,
+                    18
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "forked": [
+                "ok",
+                [
+                  "BarView",
+                  [
+                    720,
+                    240,
+                    36,
+                    6
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "free": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    720,
+                    80,
+                    100,
+                    21
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "joined": [
+                "ok",
+                [
+                  "BarView",
+                  [
+                    60,
+                    400,
+                    36,
+                    6
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "made": "ok",
+              "merged": [
+                "ok",
+                [
+                  "DecisionView",
+                  [
+                    500,
+                    240,
+                    24,
+                    12
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "owner": true,
+              "pin": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    90,
+                    200,
+                    100,
+                    26
+                  ],
+                  "OpaqueActionView OpaqueAction:steer"
+                ],
+                [
+                  86,
+                  80,
+                  417,
+                  150
+                ],
+                true
+              ],
+              "roll": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    500,
+                    80,
+                    100,
+                    21
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "start": [
+                "ok",
+                [
+                  "PseudoNodeView",
+                  [
+                    65,
+                    85,
+                    18,
+                    18
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "steer": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    280,
+                    80,
+                    100,
+                    26
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ]
+            },
+            "SysML Sequence Diagram": {
+              "added": [
+                "Diagram:Talk",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "client": [
+                "ok",
+                [
+                  "SequenceLifelineView",
+                  [
+                    68,
+                    75,
+                    36,
+                    21
+                  ],
+                  "SequenceObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "made": "ok",
+              "owner": true,
+              "server": [
+                "ok",
+                [
+                  "SequenceLifelineView",
+                  [
+                    280,
+                    75,
+                    50,
+                    21
+                  ],
+                  "SequenceObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "start": [
+                [
+                  "DiagramFrameView Diagram:Talk",
+                  "DiagramFrameView",
+                  [
+                    0,
+                    0,
+                    210,
+                    68
+                  ],
+                  [
+                    [
+                      " Diagram:Talk",
+                      "",
+                      [
+                        3,
+                        3,
+                        154,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            6,
+                            3,
+                            148,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                6,
+                                3,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                105,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                106,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                113,
+                                3,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                133,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                25,
+                                3,
+                                60,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                6,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                7,
+                                3,
+                                18,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                85,
+                                3,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                6,
+                                3,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            154,
+                            5,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "SysML State Machine Diagram": {
+              "Off": [
+                "ok",
+                [
+                  "StateView",
+                  [
+                    280,
+                    80,
+                    100,
+                    21
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "On": [
+                "ok",
+                [
+                  "StateView",
+                  [
+                    500,
+                    80,
+                    100,
+                    45
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Twin": [
+                "ok",
+                [
+                  "StateView",
+                  [
+                    720,
+                    80,
+                    100,
+                    75
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "added": [
+                "Diagram:Light",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "begin": [
+                "ok",
+                [
+                  "PseudoStateView",
+                  [
+                    65,
+                    85,
+                    13,
+                    13
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "made": "ok",
+              "owner": true,
+              "start": [
+                [
+                  "DiagramFrameView Diagram:Light",
+                  "DiagramFrameView",
+                  [
+                    0,
+                    0,
+                    244,
+                    68
+                  ],
+                  [
+                    [
+                      " Diagram:Light",
+                      "",
+                      [
+                        3,
+                        3,
+                        188,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            6,
+                            3,
+                            182,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                6,
+                                3,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                111,
+                                3,
+                                24,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                135,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                136,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                143,
+                                3,
+                                24,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                167,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                33,
+                                3,
+                                78,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                6,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                7,
+                                3,
+                                26,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                6,
+                                3,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            188,
+                            5,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "SysML Use Case Diagram": {
+              "Buy": [
+                "ok",
+                [
+                  "UseCaseView",
+                  [
+                    500,
+                    80,
+                    100,
+                    26
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Customer": [
+                "ok",
+                [
+                  "ActorView",
+                  [
+                    280,
+                    80,
+                    63,
+                    42
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Pay": [
+                "ok",
+                [
+                  "UseCaseView",
+                  [
+                    720,
+                    80,
+                    100,
+                    26
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Shop": [
+                "ok",
+                [
+                  "ClassView",
+                  [
+                    65,
+                    85,
+                    44,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "added": [
+                "Diagram:__probe_dgm035__",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "made": "ok",
+              "owner": true,
+              "start": [
+                [
+                  "DiagramFrameView Diagram:__probe_dgm035__",
+                  "DiagramFrameView",
+                  [
+                    0,
+                    0,
+                    354,
+                    68
+                  ],
+                  [
+                    [
+                      " Diagram:__probe_dgm035__",
+                      "",
+                      [
+                        3,
+                        3,
+                        298,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            6,
+                            3,
+                            292,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                6,
+                                3,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                172,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                173,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                180,
+                                3,
+                                97,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                24,
+                                3,
+                                51,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                277,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                6,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                7,
+                                3,
+                                17,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                75,
+                                3,
+                                97,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                6,
+                                3,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            298,
+                            5,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "build": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm035__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "SysML Activity Diagram": {
+              "added": [
+                "Diagram:Drive",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "call": [
+                "ok",
+                [
+                  "CallBehaviorActionView",
+                  [
+                    60,
+                    240,
+                    100,
+                    21
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "choice": [
+                "ok",
+                [
+                  "DecisionView",
+                  [
+                    280,
+                    240,
+                    24,
+                    12
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "done": [
+                "ok",
+                [
+                  "PseudoNodeView",
+                  [
+                    500,
+                    400,
+                    18,
+                    18
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "flow": [
+                "ok",
+                13
+              ],
+              "flowEnd": [
+                "ok",
+                [
+                  "PseudoNodeView",
+                  [
+                    280,
+                    400,
+                    18,
+                    18
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "forked": [
+                "ok",
+                [
+                  "BarView",
+                  [
+                    720,
+                    240,
+                    36,
+                    6
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "free": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    720,
+                    80,
+                    100,
+                    21
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "joined": [
+                "ok",
+                [
+                  "BarView",
+                  [
+                    60,
+                    400,
+                    36,
+                    6
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "made": "ok",
+              "merged": [
+                "ok",
+                [
+                  "DecisionView",
+                  [
+                    500,
+                    240,
+                    24,
+                    12
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "owner": true,
+              "pin": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    90,
+                    200,
+                    100,
+                    26
+                  ],
+                  "OpaqueActionView OpaqueAction:steer"
+                ],
+                [
+                  86,
+                  80,
+                  417,
+                  150
+                ],
+                true
+              ],
+              "roll": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    500,
+                    80,
+                    100,
+                    21
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "start": [
+                "ok",
+                [
+                  "PseudoNodeView",
+                  [
+                    65,
+                    85,
+                    18,
+                    18
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "steer": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    280,
+                    80,
+                    100,
+                    26
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ]
+            },
+            "SysML Sequence Diagram": {
+              "added": [
+                "Diagram:Talk",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "client": [
+                "ok",
+                [
+                  "SequenceLifelineView",
+                  [
+                    68,
+                    75,
+                    36,
+                    21
+                  ],
+                  "SequenceObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "made": "ok",
+              "owner": true,
+              "server": [
+                "ok",
+                [
+                  "SequenceLifelineView",
+                  [
+                    280,
+                    75,
+                    50,
+                    21
+                  ],
+                  "SequenceObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "start": [
+                [
+                  "DiagramFrameView Diagram:Talk",
+                  "DiagramFrameView",
+                  [
+                    0,
+                    0,
+                    210,
+                    68
+                  ],
+                  [
+                    [
+                      " Diagram:Talk",
+                      "",
+                      [
+                        3,
+                        3,
+                        154,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            6,
+                            3,
+                            148,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                6,
+                                3,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                105,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                106,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                113,
+                                3,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                133,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                25,
+                                3,
+                                60,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                6,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                7,
+                                3,
+                                18,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                85,
+                                3,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                6,
+                                3,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            154,
+                            5,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "SysML State Machine Diagram": {
+              "Off": [
+                "ok",
+                [
+                  "StateView",
+                  [
+                    280,
+                    80,
+                    100,
+                    21
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "On": [
+                "ok",
+                [
+                  "StateView",
+                  [
+                    500,
+                    80,
+                    100,
+                    45
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Twin": [
+                "ok",
+                [
+                  "StateView",
+                  [
+                    720,
+                    80,
+                    100,
+                    75
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "added": [
+                "Diagram:Light",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "begin": [
+                "ok",
+                [
+                  "PseudoStateView",
+                  [
+                    65,
+                    85,
+                    13,
+                    13
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "made": "ok",
+              "owner": true,
+              "start": [
+                [
+                  "DiagramFrameView Diagram:Light",
+                  "DiagramFrameView",
+                  [
+                    0,
+                    0,
+                    244,
+                    68
+                  ],
+                  [
+                    [
+                      " Diagram:Light",
+                      "",
+                      [
+                        3,
+                        3,
+                        188,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            6,
+                            3,
+                            182,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                6,
+                                3,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                111,
+                                3,
+                                24,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                135,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                136,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                143,
+                                3,
+                                24,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                167,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                33,
+                                3,
+                                78,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                6,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                7,
+                                3,
+                                26,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                6,
+                                3,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            188,
+                            5,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "SysML Use Case Diagram": {
+              "Buy": [
+                "ok",
+                [
+                  "UseCaseView",
+                  [
+                    500,
+                    80,
+                    100,
+                    26
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Customer": [
+                "ok",
+                [
+                  "ActorView",
+                  [
+                    280,
+                    80,
+                    63,
+                    42
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Pay": [
+                "ok",
+                [
+                  "UseCaseView",
+                  [
+                    720,
+                    80,
+                    100,
+                    26
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Shop": [
+                "ok",
+                [
+                  "ClassView",
+                  [
+                    65,
+                    85,
+                    44,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "added": [
+                "Diagram:__probe_dgm035__",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "made": "ok",
+              "owner": true,
+              "start": [
+                [
+                  "DiagramFrameView Diagram:__probe_dgm035__",
+                  "DiagramFrameView",
+                  [
+                    0,
+                    0,
+                    354,
+                    68
+                  ],
+                  [
+                    [
+                      " Diagram:__probe_dgm035__",
+                      "",
+                      [
+                        3,
+                        3,
+                        298,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            6,
+                            3,
+                            292,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                6,
+                                3,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                172,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                173,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                180,
+                                3,
+                                97,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                24,
+                                3,
+                                51,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                277,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                6,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                7,
+                                3,
+                                17,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                75,
+                                3,
+                                97,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                6,
+                                3,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            298,
+                            5,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "build": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm035__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "SysML Activity Diagram": {
+              "added": [
+                "Diagram:Drive",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "call": [
+                "ok",
+                [
+                  "CallBehaviorActionView",
+                  [
+                    60,
+                    240,
+                    100,
+                    21
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "choice": [
+                "ok",
+                [
+                  "DecisionView",
+                  [
+                    280,
+                    240,
+                    24,
+                    12
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "done": [
+                "ok",
+                [
+                  "PseudoNodeView",
+                  [
+                    500,
+                    400,
+                    18,
+                    18
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "flow": [
+                "ok",
+                13
+              ],
+              "flowEnd": [
+                "ok",
+                [
+                  "PseudoNodeView",
+                  [
+                    280,
+                    400,
+                    18,
+                    18
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "forked": [
+                "ok",
+                [
+                  "BarView",
+                  [
+                    720,
+                    240,
+                    36,
+                    6
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "free": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    720,
+                    80,
+                    100,
+                    21
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "joined": [
+                "ok",
+                [
+                  "BarView",
+                  [
+                    60,
+                    400,
+                    36,
+                    6
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "made": "ok",
+              "merged": [
+                "ok",
+                [
+                  "DecisionView",
+                  [
+                    500,
+                    240,
+                    24,
+                    12
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "owner": true,
+              "pin": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    90,
+                    200,
+                    100,
+                    26
+                  ],
+                  "OpaqueActionView OpaqueAction:steer"
+                ],
+                [
+                  86,
+                  80,
+                  417,
+                  150
+                ],
+                true
+              ],
+              "roll": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    500,
+                    80,
+                    100,
+                    21
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "start": [
+                "ok",
+                [
+                  "PseudoNodeView",
+                  [
+                    65,
+                    85,
+                    18,
+                    18
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "steer": [
+                "ok",
+                [
+                  "OpaqueActionView",
+                  [
+                    280,
+                    80,
+                    100,
+                    26
+                  ],
+                  "ActivityObjectViewContainer null"
+                ],
+                "model kept"
+              ]
+            },
+            "SysML Sequence Diagram": {
+              "added": [
+                "Diagram:Talk",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "client": [
+                "ok",
+                [
+                  "SequenceLifelineView",
+                  [
+                    68,
+                    75,
+                    36,
+                    21
+                  ],
+                  "SequenceObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "made": "ok",
+              "owner": true,
+              "server": [
+                "ok",
+                [
+                  "SequenceLifelineView",
+                  [
+                    280,
+                    75,
+                    50,
+                    21
+                  ],
+                  "SequenceObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "start": [
+                [
+                  "DiagramFrameView Diagram:Talk",
+                  "DiagramFrameView",
+                  [
+                    0,
+                    0,
+                    210,
+                    68
+                  ],
+                  [
+                    [
+                      " Diagram:Talk",
+                      "",
+                      [
+                        3,
+                        3,
+                        154,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            6,
+                            3,
+                            148,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                6,
+                                3,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                105,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                106,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                113,
+                                3,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                133,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                25,
+                                3,
+                                60,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                6,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                7,
+                                3,
+                                18,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                85,
+                                3,
+                                20,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                6,
+                                3,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            154,
+                            5,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "SysML State Machine Diagram": {
+              "Off": [
+                "ok",
+                [
+                  "StateView",
+                  [
+                    280,
+                    80,
+                    100,
+                    21
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "On": [
+                "ok",
+                [
+                  "StateView",
+                  [
+                    500,
+                    80,
+                    100,
+                    45
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Twin": [
+                "ok",
+                [
+                  "StateView",
+                  [
+                    720,
+                    80,
+                    100,
+                    75
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "added": [
+                "Diagram:Light",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "begin": [
+                "ok",
+                [
+                  "PseudoStateView",
+                  [
+                    65,
+                    85,
+                    13,
+                    13
+                  ],
+                  "StateObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "made": "ok",
+              "owner": true,
+              "start": [
+                [
+                  "DiagramFrameView Diagram:Light",
+                  "DiagramFrameView",
+                  [
+                    0,
+                    0,
+                    244,
+                    68
+                  ],
+                  [
+                    [
+                      " Diagram:Light",
+                      "",
+                      [
+                        3,
+                        3,
+                        188,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            6,
+                            3,
+                            182,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                6,
+                                3,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                111,
+                                3,
+                                24,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                135,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                136,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                143,
+                                3,
+                                24,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                167,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                33,
+                                3,
+                                78,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                6,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                7,
+                                3,
+                                26,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                6,
+                                3,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            188,
+                            5,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "SysML Use Case Diagram": {
+              "Buy": [
+                "ok",
+                [
+                  "UseCaseView",
+                  [
+                    500,
+                    80,
+                    100,
+                    26
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Customer": [
+                "ok",
+                [
+                  "ActorView",
+                  [
+                    280,
+                    80,
+                    63,
+                    42
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Pay": [
+                "ok",
+                [
+                  "UseCaseView",
+                  [
+                    720,
+                    80,
+                    100,
+                    26
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "Shop": [
+                "ok",
+                [
+                  "ClassView",
+                  [
+                    65,
+                    85,
+                    44,
+                    33
+                  ],
+                  "DiagramObjectViewContainer null"
+                ],
+                "model kept"
+              ],
+              "added": [
+                "Diagram:__probe_dgm035__",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "made": "ok",
+              "owner": true,
+              "start": [
+                [
+                  "DiagramFrameView Diagram:__probe_dgm035__",
+                  "DiagramFrameView",
+                  [
+                    0,
+                    0,
+                    354,
+                    68
+                  ],
+                  [
+                    [
+                      " Diagram:__probe_dgm035__",
+                      "",
+                      [
+                        3,
+                        3,
+                        298,
+                        12
+                      ],
+                      [
+                        [
+                          "ConstraintsView null",
+                          "ConstraintsView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "DiagramFrameLabelView null",
+                          "DiagramFrameLabelView",
+                          [
+                            6,
+                            3,
+                            292,
+                            12
+                          ],
+                          [
+                            [
+                              "ImageView null",
+                              "ImageView",
+                              [
+                                6,
+                                3,
+                                16,
+                                16
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                172,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                173,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                180,
+                                3,
+                                97,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                24,
+                                3,
+                                51,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                277,
+                                3,
+                                7,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                6,
+                                3,
+                                1,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                7,
+                                3,
+                                17,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextAreaView null",
+                              "TextAreaView",
+                              [
+                                75,
+                                3,
+                                97,
+                                12
+                              ],
+                              []
+                            ],
+                            [
+                              "TextView null",
+                              "TextView",
+                              [
+                                6,
+                                3,
+                                4,
+                                12
+                              ],
+                              []
+                            ]
+                          ]
+                        ],
+                        [
+                          "ElementPropertiesCompartmentView null",
+                          "ElementPropertiesCompartmentView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypeIconView null",
+                          "StereotypeIconView",
+                          [
+                            298,
+                            5,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "StereotypesView null",
+                          "StereotypesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TaggedValuesView null",
+                          "TaggedValuesView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ],
+                        [
+                          "TextAreaView null",
+                          "TextAreaView",
+                          [
+                            0,
+                            0,
+                            0,
+                            0
+                          ],
+                          []
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            },
+            "build": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm035__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1062.3,
+      1079.0,
+      1692.5
+    ],
+    "precondition:sysml-present": [
+      72.9,
+      84.0,
+      99.9
+    ],
+    "teardown:cleanup-probe-elements": [
+      96.6,
+      118.8,
+      134.3
+    ]
+  }
+}

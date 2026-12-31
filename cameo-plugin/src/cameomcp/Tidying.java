@@ -211,7 +211,7 @@ final class Tidying {
         PresentationElementsManager manager = PresentationElementsManager.getInstance();
         edit(drawing, "MCP reparent shape", () -> {
             if (moves) {                                                   // false: the element keeps its owner in the model
-                manager.movePresentationElement(shape, outer == null ? drawing.view : outer, at, false);
+                manager.movePresentationElement(shape, outer == null ? around(drawing, shape) : outer, at, false);
             }
             Rectangle now = Drawing.bounds(shape);
             if (!now.getSize().equals(size) || !now.getLocation().equals(at) && !Drawing.isPort(shape.getElement()) || !moves) {
@@ -220,6 +220,18 @@ final class Tidying {
         }, () -> outers(drawing).equals(outers) && (Drawing.isPort(shape.getElement())
                 || Drawing.bounds(shape).getLocation().equals(at)));
         return drawing.contents();
+    }
+
+    /**
+     * What Cameo keeps the shapes on a diagram in. Told the diagram itself, it leaves the shape inside and stretches the outer one
+     * (P-DGM-034, P-DGM-040).
+     */
+    private static PresentationElement around(Drawing drawing, PresentationElement shape) {
+        PresentationElement one = shape.getParent();
+        while (one.getParent() != null && !one.getParent().equals(drawing.view)) {
+            one = one.getParent();
+        }
+        return one;
     }
 
     static Map<String, Object> route(String diagramId, Tidy.Items<Tidy.Route> request) {

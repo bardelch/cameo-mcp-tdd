@@ -349,7 +349,13 @@ class ConformanceHasTeeth(unittest.TestCase):
         "lanes_ignore_orientation": "t_dgm_015_05",
         "lifeline_anywhere": "t_elm_005_01",
         "lifeline_stands_for_anything": "t_spc_005_01",
+        "pins_not_drawn": "t_dgm_014_01",
+        "pin_goes_alone": "t_dgm_014_01",
+        "case_leaves_its_subject": "t_dgm_014_04",
+        "layout_tears_lanes": "t_dgm_015_04",
         "node_in_foreign_partition": "t_spc_005_02",
+        "partition_leaves_its_nodes": "t_spc_005_03",
+        "partition_takes_shared_nodes": "t_spc_005_03",
     }
 
     def test_each_release_0_4_fault_is_caught(self):

@@ -313,13 +313,22 @@ final class Tidying {
         return edit(project, drawing, () -> {
             PresentationElementsManager manager = PresentationElementsManager.getInstance();
             if (moves) {
-                manager.movePresentationElement(shape, outer == null ? drawing : outer, at, Faults.on("rep_moves_the_element"));
+                manager.movePresentationElement(shape, outer == null ? Faults.on("rep_onto_the_diagram") ? drawing : holder(drawing, shape) : outer, at, Faults.on("rep_moves_the_element"));
             }
             if (!moves || !Diagrams.bounds(shape).equals(size) && !Structure.isPort(shape.getElement())) {
                 manager.reshapeShapeElement(shape, size);
             }
             return null;
         }, () -> Diagrams.places(drawing).equals(places) || Faults.on("rep_trusts_cameo"), () -> diagrams.get(id));
+    }
+
+    /** Cameo holds the shapes on a diagram in a container; only that lets a shape out of another one (P-DGM-040). */
+    private static PresentationElement holder(DiagramPresentationElement drawing, PresentationElement shape) {
+        PresentationElement one = shape;
+        while (one.getParent() != drawing) {
+            one = one.getParent();
+        }
+        return one;
     }
 
     // ---- CL-DGM-007

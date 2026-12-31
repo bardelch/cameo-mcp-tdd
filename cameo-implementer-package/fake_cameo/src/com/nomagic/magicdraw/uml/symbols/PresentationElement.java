@@ -35,7 +35,7 @@ public abstract class PresentationElement implements BaseElement {
         return view.shown();
     }
 
-    public Rectangle getBounds() throws NoRectangleDefinedException {
+    public Rectangle getBounds() {
         return view.bounds();
     }
 

@@ -1,6 +1,8 @@
 package cameomcp;
 
+import com.nomagic.uml2.ext.magicdraw.activities.mdbasicactivities.ActivityEdge;
 import com.nomagic.uml2.ext.magicdraw.activities.mdfundamentalactivities.ActivityNode;
+import com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Association;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property;
@@ -20,12 +22,14 @@ import java.util.Set;
 
 /**
  * What deleting one element removes (CL-ELM-003 B3), worked out without changing anything.
- * It has run only in the fake Cameo, which removes what the live probes saw.
+ * Writes.delete checks afterwards that nothing else went.
  */
 final class DeletePlan {
     private final Model model;
     private final Set<Element> removed = new LinkedHashSet<>();
     private final Deque<Element> unvisited = new ArrayDeque<>();
+    private final Set<ActivityNode> inPartitions = new LinkedHashSet<>();
+    private final Set<ActivityEdge> edgesInPartitions = new LinkedHashSet<>();
 
     private DeletePlan(Model model) {
         this.model = model;
@@ -65,7 +69,7 @@ final class DeletePlan {
     }
 
     private void follow() {
-        // Events depend on every trigger that uses them, so they are settled after everything else.
+        // Events depend on every trigger that uses them, and nodes on every partition they are in: settled after everything else.
         List<Event> events = new ArrayList<>();
         while (!unvisited.isEmpty()) {
             while (!unvisited.isEmpty()) {
@@ -74,6 +78,16 @@ final class DeletePlan {
             for (Event event : events) {
                 if (removed.containsAll(event.get_triggerOfEvent())) {
                     add(event);
+                }
+            }
+            for (ActivityNode node : inPartitions) {                       // P-DGM-041
+                if (removed.containsAll(node.getInPartition())) {
+                    add(node);
+                }
+            }
+            for (ActivityEdge edge : edgesInPartitions) {                  // P-DGM-042
+                if (removed.containsAll(edge.getInPartition())) {
+                    add(edge);
                 }
             }
         }
@@ -87,6 +101,10 @@ final class DeletePlan {
         if (element instanceof ActivityNode node) {
             node.getIncoming().forEach(this::add);
             node.getOutgoing().forEach(this::add);
+        }
+        if (element instanceof ActivityPartition partition) {
+            inPartitions.addAll(partition.getNode());
+            edgesInPartitions.addAll(partition.getEdge());
         }
         if (element instanceof Vertex vertex) {
             vertex.getIncoming().forEach(this::add);

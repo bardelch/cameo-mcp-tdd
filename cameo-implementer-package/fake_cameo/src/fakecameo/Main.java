@@ -137,6 +137,9 @@ public final class Main {
             case "fail-edit":
                 World.failEdit(Integer.parseInt(command[1]));
                 break;
+            case "delete-more":                          // the next delete also takes the element "Bystander" beside it; made up
+                World.deleteMore();
+                break;
             case "sync":                                 // returns once everything queued on the user interface thread ran
                 SwingUtilities.invokeAndWait(() -> { });
                 break;

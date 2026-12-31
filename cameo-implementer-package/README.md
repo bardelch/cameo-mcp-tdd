@@ -1,4 +1,4 @@
-# Cameo MCP Bridge: implementer package v0.5
+# Cameo MCP Bridge: implementer package v0.6
 
 Everything you may use, besides the contract document, to build the bridge. Build from the
 contract alone: there is no reference repository and no probe harness in this package, and

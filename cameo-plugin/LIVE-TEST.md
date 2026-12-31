@@ -13,8 +13,9 @@ py build.py --cameo "C:\Program Files\<your Cameo folder>\lib"
 - It must end with the path of `dist\cameo.mcp.bridge`. If `javac` reports errors, stop and keep the text: the contract has a call wrong.
 - Close Cameo. Copy the folder `dist\cameo.mcp.bridge` into Cameo's `plugins` folder (as administrator, if Windows asks).
 
-While developing, `..\cameo-probe\shim\plugin_loader.groovy` loads the build as a macro instead, without installing it or restarting Cameo
-(see the README there). Sections 3 to 5 work the same then. Section 2 needs the installed plugin, so only that can show that it loads.
+**Until release 1.0 the plugin is not installed.** `..\cameo-probe\shim\plugin_loader.groovy` loads the build as a macro instead, without installing it or restarting Cameo
+(see the README there). Sections 3 to 5 work the same then. Leave out the copying above, and run the macro in section 2 before you
+ask for the status. Whether an installed plugin loads when Cameo starts is tested with 1.0.
 
 ## 2. Does it load?
 
@@ -38,7 +39,7 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 ```
 
 - The files are paths on Cameo's computer. Naming one says that it is disposable: the tests write to it.
-- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the probes that still wait (P-DGM-034 to -039, P-ENV-002).
+- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the probe that still waits (P-ENV-002).
 - It stops before writing if both projects have the same `project_id`, and every write names the project it is meant for (G-023).
 - It never saves or closes a project, and removes only the package it made. It stops deleting as soon as one undo does not restore the model.
 - It leaves out P-PRJ-002, which saves the project. Do not use Cameo while it runs.
@@ -88,7 +89,7 @@ You can skip elements or stop at any point. The blocks, the requirement and the 
 
 ## 5. The probes
 
-With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-DGM-034 (shapes inside shapes), P-DGM-035 to -039 (behavior diagrams, for release 0.4) and P-ENV-002
+With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-ENV-002
 (the names of Cameo's classes). All other probes ran on 2026-12-30. Say no to P-PRJ-002, unless the project may be saved.
 
 ## Afterwards

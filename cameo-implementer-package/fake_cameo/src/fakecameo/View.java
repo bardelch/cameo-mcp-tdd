@@ -27,6 +27,7 @@ public final class View {
     final List<View> children = new ArrayList<>();
     final String type;                            // a diagram's type
     Rectangle bounds;
+    private View container;                       // a diagram's
     View client;
     View supplier;
     List<Point> bends = List.of();                // a path's, from the supplier to the client
@@ -264,10 +265,17 @@ public final class View {
         }
     }
 
+    /** Whether this is what holds the shapes directly on this diagram. */
+    boolean isContainer(PresentationElement one) {
+        return container != null && container.self == one;
+    }
+
     private PresentationElement container() {
-        View made = new View(id + "_shapes", null, this, "inner", "DiagramObjectViewContainer");
-        made.bounds = bounds;
-        return made.self;
+        if (container == null) {
+            container = new View(id + "_shapes", null, this, "inner", "DiagramObjectViewContainer");
+            container.bounds = bounds;
+        }
+        return container.self;
     }
 
     public PresentationElement client() {

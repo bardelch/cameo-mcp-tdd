@@ -10,7 +10,16 @@ has the older map by phase, with the reason for each folded or excluded tool; wh
   Full compatibility is not a design constraint (D-057, Decided): tool names, routes, replies and behavior may differ, and
   several reference tools may become one of ours.
 
-These numbers are releases of the bridge. The contract document has its own version (now v0.5).
+These numbers are releases of the bridge. The contract document has its own version (now v0.6).
+
+**Tags** (user's decision, 2026-12-30)
+
+- `contract-vX.Y-draft` marks a version of the contract document.
+- `vX.Y.0-alpha.N` marks a preview of release X.Y. N counts up with each tag; it does not stand for a phase. The plugin's status reports the same
+  version, and the tag's message says which `api_version`s were tested live.
+- An alpha needs a passing live run of the plugin on exactly the tagged commit. Before 1.0 the macro loader is enough.
+- `vX.Y.0` needs every phase of release X.Y to pass live, and its clauses FROZEN. `v1.0.0` also needs the plugin installed in the `plugins` folder.
+- Every tag carries a message, and no jars or zips. A pushed tag never moves; a correction gets the next number.
 
 ## The map
 
@@ -102,8 +111,10 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 - Without Cameo: nothing. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5 and release 0.2; the plugin serves the later
   ones only when asked.
-- The blind build of the Java plugin, phase by phase. Phase 1 was built on 2026-12-28; its corrected copy, `cameo-plugin/`, waits for
-  its first live test (`cameo-plugin/LIVE-TEST.md`), then for the tag `v0.1.0-alpha.1`. `review/make_handoff.py` makes the folder for a build,
+- The blind build of the Java plugin, phase by phase. Phase 1 was built on 2026-12-28; its corrected copy, `cameo-plugin/`, passed
+  its first live test on 2026-12-30, loaded by a macro. Once it has passed again with the correction for partitions (D-115), that commit gets the tag
+  `v0.1.0-alpha.1`. Until 1.0 the plugin is tested live only as loaded by the
+  macro; an installation in Cameo's `plugins` folder comes with 1.0 (user's decision, 2026-12-30). `review/make_handoff.py` makes the folder for a build,
   with `review/handoff/BRIEF.md`. The person who installs the result needs Cameo's libraries.
 - With a live Cameo: P-PRJ-002, on a disposable project; then the plugin against the whole suite.
 
@@ -164,8 +175,8 @@ shows its satisfy and derive lines.
 - Sequence diagrams: lifelines, as in the reference; Cameo draws them like other shapes (P-DGM-022). The reference only previews messages, so creating them goes beyond parity
   and is optional. `createPathElement` did not draw one (P-DGM-022); `createSequenceMessage` is the call to try.
 
-**State (2026-12-30).** Contract 5.10, its black-box and server tests and five live probes (P-DGM-035 to -039) are written, and pass against the
-fake plugin only (`api_version` 8). The fake Cameo, the layer-J tests and the plugin's part wait until the probes have run live. A node goes into a lane,
+**State (2026-12-30).** Contract 5.10, its black-box and server tests and live probes P-DGM-035 to -042 have run, and the clauses follow what they showed. The tests pass against the
+fake plugin only (`api_version` 8). The fake Cameo, the layer-J tests and the plugin's part come next. A node goes into a lane,
 a state into a state and a use case into its subject only where the model already has it there; lanes are drawn on an empty diagram; nothing is drawn into
 a state with several regions. Decisions D-111 to D-114 are Proposed. Left for later: messages, and Communication, Interaction Overview, Timing and Content diagrams.
 
@@ -256,6 +267,8 @@ because it runs behavior text stored in the model (D-058, D-061).
 - Every difference that remains is listed under "Intended differences", with a Decided decision.
 - One acceptance model built with each bridge gives the same elements, relationships and diagrams.
 - Every clause is FROZEN after a blind build of both sides.
+- The plugin installed in Cameo's `plugins` folder loads when Cameo starts and passes the live test. Until then only the macro loader has been used,
+  so `plugin.xml` and the start of Cameo are untested.
 
 ## Changes to earlier decisions
 

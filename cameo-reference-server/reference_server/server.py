@@ -1,4 +1,4 @@
-"""Author-only reference implementation of the Python MCP server (contract v0.5, Section 5.3).
+"""Author-only reference implementation of the Python MCP server (contract v0.6, Section 5.3).
 
 It exists to prove that the layer-C suite (implementer package, server_conformance/) is passable
 and has teeth. It is the implementers' deliverable, so it must NEVER be given to them (2.4).
