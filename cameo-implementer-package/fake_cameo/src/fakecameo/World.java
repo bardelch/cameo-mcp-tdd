@@ -1695,6 +1695,9 @@ public final class World {
                 one.put(role, e.linked(role).stream().map(to -> (Object) to.id).toList());
             }
         }
+        if (e.kind.equals("TimeEvent")) {
+            one.put("relative", e.values.getOrDefault("relative", false));
+        }
         if (e.kind.equals("Pseudostate")) {
             one.put("pseudostate_kind", e.pseudostateKind.toString());
         }

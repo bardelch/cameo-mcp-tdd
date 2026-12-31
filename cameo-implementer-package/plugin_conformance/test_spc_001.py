@@ -173,6 +173,20 @@ class StereotypeTests(EditingCase):
             (lambda: self.apply(req, "Requirement", values={"SatisfiedBy": cls}), "INVALID_VALUE", {"name": "SatisfiedBy", "reason": "unknown_tag"})))
         self.assertEqual(self.assert_ok(self.apply(cls, "Block", profile="SysML"))["type"], "Block")
 
+    def test_t_str_001_14_nothing_to_do(self):
+        """B7: no session, so nothing to undo; and CL-ELM-002 B7: names are sorted, whatever was applied first."""
+        cameo = self.launch()
+        cameo.command("labels")
+        plain = self.id_of("Plain", self.id_of("Labelled", cameo.root_id))
+        self.assert_ok(self.apply(plain, "label", profile="Labels"))
+        self.assert_ok(self.apply(plain, "Block"))
+        before = cameo.state()
+        for again in ({}, {"values": {}}):
+            made = self.assert_ok(self.apply(plain, "label", profile="Labels", **again))
+            self.assertEqual([s["name"] for s in made["stereotypes"]], ["Block", "label"])
+        self.assertEqual(self.new_sessions(before, cameo.state()), [])
+        self.assertEqual(self.assert_ok(self.get(f"{ELEMENTS}/{self.quoted(plain)}"))["applied_stereotypes"], ["Block", "label"])
+
     def test_t_str_002_03_a_profile_is_applied_once(self):
         """B1: applying it again opens no session."""
         cameo = self.launch()

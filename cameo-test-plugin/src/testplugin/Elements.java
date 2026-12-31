@@ -232,7 +232,9 @@ final class Elements {
     static List<String> stereotypes(Element e) {
         List<String> names = new ArrayList<>();
         StereotypesHelper.getStereotypes(e).forEach(s -> names.add(s.getName()));
-        names.sort(null);
+        if (!Faults.on("elm_stereotypes_as_applied")) {
+            names.sort(null);
+        }
         return names;
     }
 

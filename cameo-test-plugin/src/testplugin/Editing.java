@@ -720,7 +720,7 @@ final class Editing {
             if (checkOnly) {
                 return checked(project, id, add || !values.isEmpty() || !later.isEmpty());
             }
-            if (!add && values.isEmpty()) {
+            if (!add && values.isEmpty() && !Faults.on("str_opens_a_session_anyway")) {
                 return e;
             }
             session(project, e, () -> {
@@ -999,7 +999,7 @@ final class Editing {
                     TimeExpression when = factory.createTimeExpressionInstance();
                     when.setExpr(text(factory, expression));
                     made.setWhen(when);
-                    made.setRelative(!expression.startsWith("at "));
+                    made.setRelative(!expression.startsWith("at ") || Faults.on("stm_always_relative"));
                     event = made;
                 }
                 manager.addElement(event, pkg);

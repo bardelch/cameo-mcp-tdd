@@ -1513,4 +1513,22 @@ out.afterOthers = [inSession { pem.reshapeShapeElement(v.rear, R(500, 200, 100, 
 def block = null; def b = null; out.block = inSession { b = open(mem.createDiagram(BDD, c.pkg)); block = pem.createShapeElement(c.Car, b, false, P(60, 80)) }
 out.blockAllocations = read { pem.getPropertyManager(block).getProperties().findAll { (it.getID() + it.getName()) =~ /(?i)alloc/ }.collect { [it.getID(), it.getName(), String.valueOf(it.getValue())] } }
 out.compartments = read { pem.getPropertyManager(block).getProperties().findAll { it.getID().startsWith("SUPPRESS_") }.collect { it.getID() + "=" + it.getValue() } }"""),
+    # ---- what release 0.1 still assumes ----
+    _probe("P-SPC-004", ("CL-SPC-001", "CL-GLB-001"),
+           "No new classifier is abstract, whatever its type, and Cameo gives the same Project object every time while the project is open.", r"""
+out.created = inSession { def pkg = add("Package", "__probe_spc004__", primaryModel)
+  ["Class", "Component", "Node", "Artifact", "DataType", "Enumeration", "PrimitiveType", "Signal", "Interface", "UseCase", "Actor", "Activity", "StateMachine", "Interaction", "Association", "Stereotype"].each { t ->
+    out[t] = read { add(t, t, pkg).isAbstract() } } }
+def app = com.nomagic.magicdraw.core.Application.getInstance()
+out.sameProject = (1..5).every { app.getProject().is(project) }"""),
+    _probe("P-DGM-049", ("CL-DGM-009", "CL-DSP-001"),
+           "With one shape selected, layout moves only that shape, as the vendor says; with nothing selected it moves them all. Every display "
+           "property ID is a constant of Cameo's PropertyID class, so it does not depend on the user's language.", r"""
+def ids = Class.forName("com.nomagic.magicdraw.properties.PropertyID").getFields().findAll { it.getType() == String }.collect { f -> f.get(null) } as Set
+[one: true, none: false].each { n, some ->
+  def s = sceneWithExtra("__probe_dgm049_" + n + "__"); inSession { pem.createShapeElement(s.extra, s.dpe, true, P(110, 60)) }
+  s.dpe.setSelected(some ? [s.top] : []); def before = state(s).places
+  out[n] = [selected: read { s.dpe.getSelected().collect { show(it) } }, layout: inSession { s.dpe.layout(true) }, places: diff(before, state(s).places), selectedAfter: read { s.dpe.getSelected().collect { show(it) } }]
+  if (some) { out.ids = [s.top, s.path, s.dpe].collect { pe -> def all = pe.getPropertyManager().getProperties().collect { String.valueOf(it.getID()) }; [all.size(), all.findAll { !ids.contains(it) }.sort()] } }
+}"""),
 )

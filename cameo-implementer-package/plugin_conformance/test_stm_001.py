@@ -58,6 +58,10 @@ class TransitionTests(MachineCase):
             "Constraint": ("Open to Open guard", made), "OpaqueBehavior": ("Open to Open effect", made),
             **{k: (n, self.id_of("Handmade", cameo.root_id)) for k, n in (("SignalEvent", "Knock"), ("ChangeEvent", "b > 0"), ("TimeEvent", "at 12:30"))}})
         self.assertEqual([e["name"] for e in after["elements"] if e["kind"] == "Trigger" and e["owner"] == made], ["Knock", "b > 0", "at 12:30"])
+        self.assertIs(kinds["TimeEvent"]["relative"], False, "CL-STM-001 B7: at a time of day")
+        after_a_while = self.assert_ok(self.relate(ids["Open"], ids["Open"]))["id"]
+        self.assert_ok(self.transition(after_a_while, triggers=[{"kind": "time", "expression": "after 5 s"}]))
+        self.assertEqual([e["relative"] for e in cameo.state()["elements"] if e["kind"] == "TimeEvent" and e["name"] == "after 5 s"], [True], "B7")
         self.leaves_nothing(lambda: self.transition(made, **full), 20)
 
     def test_t_stm_001_08_a_failure_at_any_step_keeps_the_old_ones(self):

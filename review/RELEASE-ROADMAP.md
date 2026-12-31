@@ -109,7 +109,8 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 
 **Left before release**
 
-- Without Cameo: nothing. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5 and release 0.2; the plugin serves the later
+- What is left, clause by clause: `FREEZE-0.1.md`.
+- Without Cameo: the decisions and the blind builds. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5 and release 0.2; the plugin serves the later
   ones only when asked.
 - The blind build of the Java plugin, phase by phase. Phase 1 was built on 2026-12-28; its corrected copy, `cameo-plugin/`, passed
   its first live tests on 2026-12-30 and, with the correction for partitions (D-115), on 2026-12-31, loaded by a macro: tag `v0.1.0-alpha.1`. At
