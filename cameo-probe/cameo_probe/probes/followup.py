@@ -63,6 +63,28 @@ def car = { String n -> def m = [:]
 """
 
 
+# Release 0.4: an activity with two partitions, a state machine with composite states of one and of two regions, use cases
+# with a subject, and an interaction. `facts` lists what a drop in Cameo might change: owners, partitions, subjects, represents.
+BEHAVIOR = INSIDE + r"""
+def behavior = { String n -> def m = [nodes: [:], states: [:], cases: [:], lines: [:]]
+  m.result = inSession { m.pkg = add("Package", n, primaryModel); m.act = add("Activity", "Drive", m.pkg)
+    ["Driver", "Car"].each { m[it] = add("ActivityPartition", it, m.act) }
+    [start: "InitialNode", steer: "OpaqueAction", roll: "OpaqueAction", free: "OpaqueAction", call: "CallBehaviorAction", choice: "DecisionNode", merged: "MergeNode", forked: "ForkNode", joined: "JoinNode", flowEnd: "FlowFinalNode", done: "ActivityFinalNode"].each { k, type -> m.nodes[k] = add(type, k, m.act) }
+    [start: m.Driver, steer: m.Driver, roll: m.Car].each { k, p -> m.nodes[k].getInPartition().add(p) }
+    m.pin = add("OutputPin", "angle", m.nodes.steer); m.flow = ef.createControlFlowInstance(); mem.addElement(m.flow, m.act); m.flow.setSource(m.nodes.start); m.flow.setTarget(m.nodes.steer)
+    m.machine = add("StateMachine", "Light", m.pkg); def r = m.machine.getRegion().isEmpty() ? add("Region", "main", m.machine) : m.machine.getRegion().iterator().next()
+    m.states.begin = add("Pseudostate", "begin", r); ["Off", "On", "Twin"].each { m.states[it] = add("State", it, r) }
+    def one = add("Region", "inner", m.states.On); m.dim = add("State", "Dim", one); m.bright = add("State", "Bright", one)
+    m.fast = add("State", "Fast", add("Region", "first", m.states.Twin)); m.slow = add("State", "Slow", add("Region", "second", m.states.Twin))
+    m.cases.Shop = makeBlock("Shop", m.pkg); m.cases.Customer = add("Actor", "Customer", m.pkg); ["Buy", "Pay"].each { m.cases[it] = add("UseCase", it, m.pkg) }; m.cases.Buy.getSubject().add(m.cases.Shop)
+    m.talk = add("Interaction", "Talk", m.pkg); ["client", "server"].each { m.lines[it] = add("Lifeline", it, m.talk) }; m.till = add("Property", "till", m.cases.Shop); m.lines.client.setRepresents(m.till) }
+  return m }
+def facts = { Object m -> [owners: (m.nodes + m.states + m.cases + m.lines + [dim: m.dim, bright: m.bright, fast: m.fast, slow: m.slow]).collect { k, e -> [k, read { label(e.getOwner()) }] },
+  partitions: m.nodes.collect { k, e -> [k, read { e.getInPartition().collect { label(it) }.sort() }] }, subjects: ["Buy", "Pay"].collect { k -> [k, read { m.cases[k].getSubject().collect { label(it) }.sort() }] },
+  represents: m.lines.collect { k, e -> [k, read { e.getRepresents() == null ? "none" : label(e.getRepresents()) }] }] }
+"""
+
+
 def _layout(blocks):
     return r"""
 def dpe = open(find("__probe_dgm025_big__").getOwnedElement().find { it.eClass().getName() == "Diagram" && it.getName() == "D%d" })
@@ -1135,4 +1157,90 @@ out.outAndPlaced = trial(pd) { pem.movePresentationElement(v.deep, pd, P(700, 40
 out.portAlong = trial(d) { pem.movePresentationElement(v.left, v.rear, P(660, 180), false) }
 out.shrinkTogether = trial(d) { pem.reshapeShapeElement(v.front, R(20, 30, 200, 150)); pem.reshapeShapeElement(v.left, R(40, 60, 100, 80)); pem.reshapeShapeElement(v.front, R(20, 30, 200, 150)) }
 [package: pd, inside: d].each { n, dpe -> out["layout " + n] = trial(dpe) { out["laidOut " + n] = com.nomagic.magicdraw.uml.symbols.layout.Layouting.layout(dpe) } }"""),
+    # ---- release 0.4: behavior diagrams ----
+    _probe("P-DGM-035", ("CL-DGM-013", "CL-DGM-014"),
+           "Under a fitting owner a behavior diagram adds nothing but itself, and drawing each kind of node, pin and state once changes no element.", BEHAVIOR + r"""
+def m = behavior("__probe_dgm035__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def all = { tree(m.pkg).collect { String.valueOf(it) } }
+[["SysML Activity Diagram", m.act, m.nodes], ["SysML State Machine Diagram", m.machine, m.states], ["SysML Use Case Diagram", m.pkg, m.cases], ["SysML Sequence Diagram", m.talk, m.lines]].each { type, owner, things ->
+  def r = [:]; def before = all(); def d = null; r.made = inSession { d = open(mem.createDiagram(type, owner)) }; r.added = diff(before, all()).added; r.owner = d == null ? null : read { d.getDiagram().getOwner().is(owner) }; r.start = d == null ? null : nest(d)
+  int i = 0; if (d != null) { things.each { k, e -> def was = all(); def own = facts(m); def v = null; int x = 60 + 220 * (i % 4); int y = 80 + 160 * (int) (i / 4); i++
+    def a = inSession { v = pem.createShapeElement(e, d, false, P(x, y)) }; r[k] = [a, v == null ? "nothing" : [v.getClass().getSimpleName(), bounds(v), show(v.getParent())], all() == was && facts(m) == own ? "model kept" : [diff(was, all()), facts(m)]] } }
+  if (d != null && type.contains("Activity")) { def outer = read { d.getPresentationElements().find { it.getElement() != null && it.getElement().is(m.nodes.steer) } }; def v = null; def was = all()
+    r.pin = [inSession { v = pem.createShapeElement(m.pin, outer, false, P(90, 200)) }, v == null ? "nothing" : [v.getClass().getSimpleName(), bounds(v), show(v.getParent())], bounds(outer), all() == was]
+    r.flow = [inSession { v = pem.createPathElement(m.flow, read { d.getPresentationElements().find { it.getElement() != null && it.getElement().is(m.nodes.start) } }, outer) }, nest(d).size()] }
+  out[type] = r }"""),
+    _probe("P-DGM-036", ("CL-DGM-014", "CL-DGM-015", "CL-SPC-005"),
+           "createSwimlane draws all lanes at once and changes no element. A node drawn in the lane of its own partition stays in it; one that is dropped on or "
+           "moved to a lane is put into that partition by Cameo or not, which is recorded. Undo restores drawing and model.", BEHAVIOR + r"""
+def m = behavior("__probe_dgm036__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+out.start = facts(m); def lanes = [m.Driver, m.Car]
+def all = { tree(m.pkg).collect { String.valueOf(it) } }
+def laneOf = { Object d, Object part -> def found = null; def w; w = { Object pe -> pe.getPresentationElements().each { c -> if (found == null && c.getElement() != null && c.getElement().is(part)) { found = c }; w(c) } }; read { w(d) }; return found }
+def d = null; def swim = null; def before = all(); def own = facts(m)
+[firstList: { x -> pem.createSwimlane(lanes, [], x) }, secondList: { x -> pem.createSwimlane([], lanes, x) }].each { k, work ->
+  def x = null; def made = inSession { x = open(mem.createDiagram("SysML Activity Diagram", m.act)) }; def was = all(); def r = [diagram: made, lanes: inSession { swim = work(x) }]
+  r.returned = swim == null ? "null" : swim.getClass().getSimpleName(); r.shown = nest(x); r.modelKept = all() == was && facts(m) == own; r.lane = laneOf(x, m.Driver) == null ? "none" : laneOf(x, m.Driver).getClass().getSimpleName(); out[k] = r; d = x }
+def trial = { Closure work -> def was = nest(d); def f = facts(m); def model = all(); def r = [result: inSession(work), after: nest(d), factsNow: facts(m) == f ? "kept" : facts(m), modelChanged: diff(model, all())]
+  if (r.result == "ok") { r.undo = undo() }; r.restored = nest(d) == was && facts(m) == f; return r }
+def laneA = laneOf(d, m.Driver); def laneB = laneOf(d, m.Car); def b = read { laneB == null ? null : laneB.getBounds() }; def a = read { laneA == null ? null : laneA.getBounds() }
+if (a instanceof java.awt.Rectangle && b instanceof java.awt.Rectangle) {
+  def inA = P((int) a.x + 40, (int) a.y + 80); def inB = P((int) b.x + 40, (int) b.y + 80); def steer = null
+  out.intoItsLane = inSession { steer = pem.createShapeElement(m.nodes.steer, laneA, false, inA) }; out.steerIs = [nest(d), facts(m)]
+  out.intoAnotherLane = trial { pem.createShapeElement(m.nodes.roll, laneA, false, P((int) inA.x, (int) inA.y + 100)) }
+  out.withoutPartition = trial { pem.createShapeElement(m.nodes.free, laneB, false, inB) }
+  out.onTheDiagramOverALane = trial { pem.createShapeElement(m.nodes.free, d, false, inB) }
+  out.movedOver = trial { pem.movePresentationElement(steer, inB) }
+  out.movedIntoAnother = trial { pem.movePresentationElement(steer, laneB, inB, false) }
+  out.movedOut = trial { pem.movePresentationElement(steer, d, P(1200, 900), false) }
+  out.partitionChangedInTheModel = trial { m.nodes.steer.getInPartition().clear(); m.nodes.steer.getInPartition().add(m.Car) }
+  out.layout = trial { com.nomagic.magicdraw.uml.symbols.layout.Layouting.layout(d) }
+  out.moveOneLane = trial { pem.movePresentationElement(laneB, P((int) b.x + 300, (int) b.y)) }
+  out.removeOneLane = trial { pem.deletePresentationElement(laneB) }
+  out.deletePartition = trial { mem.removeElement(m.Car) } } else { out.noLanes = [String.valueOf(a), String.valueOf(b)] }"""),
+    _probe("P-DGM-037", ("CL-DGM-014",),
+           "With one region, a state drawn in its composite state keeps its region. With two, its place may move it to the other one.", BEHAVIOR + r"""
+def m = behavior("__probe_dgm037__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def d = null; def on = null; def twin = null; out.draw = inSession { d = open(mem.createDiagram("SysML State Machine Diagram", m.machine)); on = pem.createShapeElement(m.states.On, d, false, P(60, 80)); pem.reshapeShapeElement(on, R(60, 80, 400, 300)) }
+def regions = { [m.dim, m.bright, m.fast, m.slow, m.states.Off, m.states.On].collect { x -> [label(x), read { label(x.getOwner()) }] } }
+def trial = { Closure work -> def was = nest(d); def own = regions(); def model = tree(m.pkg); def r = [result: inSession(work), after: nest(d), regions: regions() == own ? "kept" : regions(), modelChanged: diff(model, tree(m.pkg))]
+  if (r.result == "ok") { r.undo = undo() }; r.restored = nest(d) == was && regions() == own; return r }
+out.start = [nest(d), regions()]
+out.oneRegion = trial { pem.createShapeElement(m.dim, on, false, P(120, 180)) }
+out.foreign = trial { pem.createShapeElement(m.states.Off, on, false, P(120, 180)) }
+out.onTheDiagramOver = trial { pem.createShapeElement(m.dim, d, false, P(120, 180)) }
+out.offMovedOver = trial { def off = pem.createShapeElement(m.states.Off, d, false, P(600, 80)); pem.movePresentationElement(off, P(150, 200)) }
+out.drawTwin = inSession { twin = pem.createShapeElement(m.states.Twin, d, false, P(60, 500)); pem.reshapeShapeElement(twin, R(60, 500, 600, 400)) }; out.twin = nest(d)
+out.firstAbove = trial { pem.createShapeElement(m.fast, twin, false, P(120, 560)) }
+out.firstBelow = trial { pem.createShapeElement(m.fast, twin, false, P(120, 820)) }
+out.secondAbove = trial { pem.createShapeElement(m.slow, twin, false, P(120, 560)) }
+out.secondBelow = trial { pem.createShapeElement(m.slow, twin, false, P(120, 820)) }
+out.layout = trial { pem.createShapeElement(m.dim, on, false, P(120, 180)); pem.createShapeElement(m.bright, on, false, P(260, 180)); com.nomagic.magicdraw.uml.symbols.layout.Layouting.layout(d) }"""),
+    _probe("P-DGM-038", ("CL-DGM-014", "CL-SPC-005"),
+           "A use case drawn in its subject's shape keeps its owner and subject. One without that subject gets it or not, which is recorded. A lifeline "
+           "keeps what it represents when it is drawn.", BEHAVIOR + r"""
+def m = behavior("__probe_dgm038__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def d = null; def shop = null; out.draw = inSession { d = open(mem.createDiagram("SysML Use Case Diagram", m.pkg)); shop = pem.createShapeElement(m.cases.Shop, d, false, P(60, 80)); pem.reshapeShapeElement(shop, R(60, 80, 400, 300)) }
+def trial = { Object dpe, Closure work -> def was = nest(dpe); def f = facts(m); def model = tree(m.pkg); def r = [result: inSession(work), after: nest(dpe), factsNow: facts(m) == f ? "kept" : facts(m), modelChanged: diff(model, tree(m.pkg))]
+  if (r.result == "ok") { r.undo = undo() }; r.restored = nest(dpe) == was && facts(m) == f; return r }
+out.start = facts(m)
+out.withSubject = trial(d) { pem.createShapeElement(m.cases.Buy, shop, false, P(150, 180)) }
+out.withoutSubject = trial(d) { pem.createShapeElement(m.cases.Pay, shop, false, P(150, 180)) }
+out.onTheDiagramOver = trial(d) { pem.createShapeElement(m.cases.Pay, d, false, P(150, 180)) }
+out.movedOver = trial(d) { def v = pem.createShapeElement(m.cases.Pay, d, false, P(700, 80)); pem.movePresentationElement(v, P(150, 180)) }
+out.movedOut = trial(d) { def v = pem.createShapeElement(m.cases.Buy, shop, false, P(150, 180)); pem.movePresentationElement(v, d, P(700, 80), false) }
+def s = null; out.sequence = inSession { s = open(mem.createDiagram("SysML Sequence Diagram", m.talk)) }
+out.lifelines = trial(s) { pem.createShapeElement(m.lines.client, s, false, P(100, 60)); pem.createShapeElement(m.lines.server, s, false, P(400, 200)) }
+out.lifelineMoved = trial(s) { def v = pem.createShapeElement(m.lines.client, s, false, P(100, 60)); pem.movePresentationElement(v, P(300, 250)) }"""),
+    _probe("P-DGM-039", ("CL-ELM-005",),
+           "createSequenceMessage draws a message on a diagram that is not open, and makes its ends in the model by itself. Undo takes back both.", BEHAVIOR + r"""
+def m = behavior("__probe_dgm039__"); out.build = m.result; if (m.result != "ok") { return __json(out) }
+def d = null; def a = null; def b = null; out.draw = inSession { d = open(mem.createDiagram("SysML Sequence Diagram", m.talk)); a = pem.createShapeElement(m.lines.client, d, false, P(100, 60)); b = pem.createShapeElement(m.lines.server, d, false, P(400, 60)) }
+def screen = read { project.getActiveDiagram() }; def sorts = com.nomagic.uml2.ext.magicdraw.interactions.mdbasicinteractions.MessageSortEnum
+def was = nest(d); def model = tree(m.talk); def msg = null
+def ends = { read { msg == null ? null : [owner: msg.getOwner() == null ? "none" : label(msg.getOwner()), sort: String.valueOf(msg.getMessageSort()), send: msg.getSendEvent() == null ? "none" : label(msg.getSendEvent()), receive: msg.getReceiveEvent() == null ? "none" : label(msg.getReceiveEvent())] } }
+out.start = [was, model]
+out.message = inSession { msg = ef.createMessageInstance(); msg.setName("call"); mem.addElement(msg, m.talk); pem.createSequenceMessage(msg, sorts.SYNCHCALL, a, b, false, 0, null, 40) }
+out.shown = nest(d); out.added = diff(model, tree(m.talk)); out.ends = ends(); out.stillNotOpened = read { def now = project.getActiveDiagram(); now == null ? screen == null : now.is(screen) }
+out.undo = undo(); out.restored = [nest(d) == was, tree(m.talk) == model]"""),
 )

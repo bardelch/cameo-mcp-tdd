@@ -23,8 +23,8 @@ from . import checks
 
 PROTOCOL_VERSION = "2025-06-18"   # CL-MCP-001 T2
 # The server's own version (CL-MCP-003 T2). A real server is one or the other; the reference can be either, so
-# that the suite is proven for both: CAMEO_REFSERVER_API=1|2|3|4|5|6|7.
-CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 7)
+# that the suite is proven for both: CAMEO_REFSERVER_API=1|2|3|4|5|6|7|8.
+CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 8)
 ROUTES = (("GET", "/api/v1/status"), ("GET", "/api/v1/capabilities"), ("GET", "/api/v1/project"),
           ("POST", "/api/v1/elements"), ("GET", "/api/v1/elements/{id}"), ("POST", "/api/v1/elements/query"),
           ("POST", "/api/v1/elements/{id}/delete"))
@@ -122,6 +122,10 @@ PHASE7_TOOLS: Dict[str, Any] = {                                              # 
     "cameo_reparent_shape": ({"diagram_id": STR, "shape_id": STR, "parent_shape_id": TEXT, "x": INT, "y": INT},
                              ("diagram_id", "shape_id", "parent_shape_id", "x", "y"), ("POST", DGM + "shapes/reparent"), "write"),
 }
+PHASE8_TOOLS: Dict[str, Any] = {                                              # CL-MCP-002 5.10.6
+    "cameo_add_swimlanes": ({"diagram_id": STR, "partition_ids": ARR, "orientation": STR}, ("diagram_id", "partition_ids"),
+                            ("POST", DGM + "swimlanes"), "write"),
+}
 _TREE, _SPEC, _RELATED = ("POST", checks.TREE), ("GET", checks.SPEC), ("POST", checks.RELATED)
 # These run here, over many reads. The third entry is every later route they need.
 CHECK_TOOLS: Dict[str, Any] = {
@@ -139,7 +143,8 @@ LATER_TOOLS = {**(PHASE2_TOOLS if CLIENT_API_VERSION >= 2 else {}), **(PHASE3_TO
                **(PHASE4_TOOLS if CLIENT_API_VERSION >= 4 else {}),
                **(PHASE5_TOOLS if CLIENT_API_VERSION >= 5 else {}),
                **(PHASE6_TOOLS if CLIENT_API_VERSION >= 6 else {}),
-               **(PHASE7_TOOLS if CLIENT_API_VERSION >= 7 else {})}
+               **(PHASE7_TOOLS if CLIENT_API_VERSION >= 7 else {}),
+               **(PHASE8_TOOLS if CLIENT_API_VERSION >= 8 else {})}
 TOOLS.update(LATER_TOOLS)
 for _name, (_props, _required, _route, _kind) in list(TOOLS.items()):   # G-023: what may change something names its project
     if _route[0] == "POST" and not _route[1].endswith(("/query", "/tree")):

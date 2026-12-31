@@ -6,9 +6,9 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from contract_constants import (CONNECTOR_REQUEST_FIELDS, CONTEXT_TYPES, CONVEYED_MAX, CONVEYED_TYPES, COORDINATE_MAX, DIAGRAM_PARENTS,
+from contract_constants import (CONNECTOR_REQUEST_FIELDS, CONTEXT_TYPES, CONVEYED_MAX, CONVEYED_TYPES, COORDINATE_MAX, DIAGRAM_PARENTS_V8 as DIAGRAM_PARENTS,
                                 ENDS_V7, FLOW_REQUEST_FIELDS, INFORMATION_TYPES, INSIDE_DIAGRAMS, RELATED_NAME, REPARENT_FIELDS,
-                                SHOWN_DIRECTLY, SHOWN_INSIDE, SYSML_DIAGRAM_TYPES)
+                                SHOWN_DIRECTLY_V8 as SHOWN_DIRECTLY, SHOWN_INSIDE_V8 as SHOWN_INSIDE, SYSML_DIAGRAM_TYPES_V8 as SYSML_DIAGRAM_TYPES)
 
 from .common import ApiError, _integer, _invalid, _json_object, _new_id, _ok, _optional_string, _required_string
 
@@ -100,10 +100,11 @@ class Phase7Mixin:
 
     # -- CL-DGM-010
     def _check_owner(self, kind: str, parent_id: str) -> None:
-        if not self.sysml and kind in SYSML_DIAGRAM_TYPES and "ibd_without_profile" not in self.faults:
+        if not self.sysml and kind in SYSML_DIAGRAM_TYPES and not {"ibd_without_profile", "behavior_without_profile"} & self.faults:
             raise ApiError("REQUIRED_PROFILE_MISSING", f"{kind} needs the SysML profile", {"diagram_type": kind})
         parent_type = self.elements[parent_id]["type"]
-        if parent_type not in DIAGRAM_PARENTS[kind] and "ibd_in_package" not in self.faults and "ibd_makes_a_class" not in self.faults:
+        if parent_type not in DIAGRAM_PARENTS[kind] and "ibd_in_package" not in self.faults and "ibd_makes_a_class" not in self.faults \
+                and not (kind == "ActivityDiagram" and "activity_makes_an_owner" in self.faults):
             raise ApiError("INVALID_PARENT_FOR_TYPE", f"a {kind} does not belong there", {"type": kind, "parent_type": parent_type})
 
     # -- CL-DGM-011
@@ -212,7 +213,7 @@ class Phase7Mixin:
         for one in moved:
             s = by_id.get(one)
             outer = s and by_id.get(s["parent_shape_id"])
-            if not outer or self.elements[s["element_id"]]["type"] == "Port" or "move_out_of_the_outer" in self.faults:
+            if not outer or self.elements[s["element_id"]]["type"] in ("Port", "InputPin", "OutputPin") or "move_out_of_the_outer" in self.faults:
                 continue
             if not (outer["x"] <= s["x"] < outer["x"] + outer["width"] and outer["y"] <= s["y"] < outer["y"] + outer["height"]):
                 for shape, old in zip(diagram["shapes"], before):
@@ -227,6 +228,7 @@ class Phase7Mixin:
             kind, shape = self._presentation(diagram, body["shape_id"])
             if kind != "shape":
                 raise ApiError("NOT_APPLICABLE", "a path has no outer shape", {"type": "path", "name": "parent_shape_id"})
+            self._refuse_lanes([shape], "parent_shape_id")                              # CL-DGM-015 B4
             element_id, outer = shape["element_id"], self._outer(diagram, body["parent_shape_id"])
             if outer and outer["id"] in self._inside(diagram, [shape["id"]]):
                 if "reparent_in_a_circle" not in self.faults:

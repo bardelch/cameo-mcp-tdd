@@ -36,7 +36,7 @@ The shim is in `shim/` (see `shim/README.md`).
 ### All waiting probes in one go
 
 `live_session.ps1` runs the probes that still wait for a live run and zips the evidence. Since the live run of
-2026-12-30 these are P-DGM-034, for shapes inside shapes, P-ENV-002, for the names added to the fake Cameo that day, and P-PRJ-002, which saves the project. Start `shim/probe_shim.groovy` in Cameo, have a disposable project ready that you have saved once by hand, then:
+2026-12-30 these are P-DGM-034, for shapes inside shapes, P-DGM-035 to -039, for behavior diagrams, P-ENV-002, for the names added to the fake Cameo that day, and P-PRJ-002, which saves the project. Start `shim/probe_shim.groovy` in Cameo, have a disposable project ready that you have saved once by hand, then:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\live_session.ps1

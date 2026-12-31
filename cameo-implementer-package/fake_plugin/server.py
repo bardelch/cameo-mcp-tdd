@@ -17,10 +17,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
-from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_3, API_VERSION_7, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES_BY_API,
+from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_3, API_VERSION_8, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES_BY_API,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT, REQUEST_ARRIVES_S, REQUESTS_MAX,
                                 MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
-                                SUPPORTED_TYPES, SWITCHES, SWITCHES_BY_API, SYSML_TYPES, names_project)
+                                NEW_ELEMENT_TYPES_V8, SUPPORTED_TYPES_BY_API, SWITCHES, SWITCHES_BY_API, SYSML_TYPES, names_project)
 
 from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
                      _optional_string, _required_string, _take_project_id, _unmodeled)
@@ -30,6 +30,7 @@ from .phase4 import PHASE4_FAULTS, PHASE4_ROUTES, Phase4Mixin
 from .phase5 import PHASE5_FAULTS, PHASE5_ROUTES, Phase5Mixin
 from .phase6 import PHASE6_FAULTS, PHASE6_ROUTES, Phase6Mixin
 from .phase7 import PHASE7_FAULTS, PHASE7_ROUTES, Phase7Mixin
+from .phase8 import PHASE8_FAULTS, PHASE8_ROUTES, Phase8Mixin
 
 # Deliberate defects, used by selfcheck/ to prove the conformance suite catches them.
 FAULTS = (
@@ -46,7 +47,7 @@ FAULTS = (
     "preview_token_optional", "preview_token_ignored", "preview_token_counts_only", "preview_token_from_shown",
     # v0.5
     "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
-) + PHASE2_FAULTS + PHASE3_FAULTS + SWITCH_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS + PHASE6_FAULTS + PHASE7_FAULTS
+) + PHASE2_FAULTS + PHASE3_FAULTS + SWITCH_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS + PHASE6_FAULTS + PHASE7_FAULTS + PHASE8_FAULTS
 
 # Only used by the type_filter_follows_subtyping fault.
 _CLASS_SUBTYPES = {"Block", "ConstraintBlock", "InterfaceBlock", "Requirement"}
@@ -96,7 +97,7 @@ def validate_delete(raw: bytes, faults: frozenset) -> Tuple[bool, Optional[str]]
 
 # ---------------------------------------------------------------- the model
 
-class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin, Phase7Mixin):
+class FakeModel(Phase8Mixin, Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin, Phase7Mixin):
     def __init__(self, scenario: str, faults: Iterable[str] = (), api_version: int = API_VERSION,
                  file_path: Optional[str] = None, with_suite: bool = False,
                  switches: Iterable[str] = SWITCHES) -> None:
@@ -189,7 +190,7 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin,
             routes = [r for r in routes if not r["path"].endswith("/delete")]
         data = {"plugin_version": "fake-0.2.0", "api_version": self.api_version,
                 "min_client_api_version": MIN_CLIENT_API_VERSION, "routes": routes,
-                "element_types": list(SUPPORTED_TYPES)}
+                "element_types": list(SUPPORTED_TYPES_BY_API[self.api_version])}
         if self.api_version >= API_VERSION_2:
             data.update(relationship_types=list(RELATIONSHIP_TYPES_BY_API[self.api_version]), diagram_types=list(DIAGRAM_TYPES_BY_API[self.api_version]))
         if self.api_version >= API_VERSION_3:
@@ -211,7 +212,7 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin,
             kind, name, parent_id = body["type"], body["name"], body["parent_id"]
 
             def check_type():                             # B11 step 3
-                if "accept_any_type" not in self.faults and kind not in SUPPORTED_TYPES:
+                if "accept_any_type" not in self.faults and kind not in SUPPORTED_TYPES_BY_API[self.api_version]:
                     raise ApiError("UNSUPPORTED_TYPE", f"unsupported type {kind!r}", {"type": kind})
 
             def check_parent():                           # B11 step 4
@@ -233,12 +234,15 @@ class FakeModel(Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin,
             child_meta = BASE_METACLASS.get(kind, kind)               # B6: SysML tokens use their base row
             parent_meta = BASE_METACLASS.get(parent["type"], parent["type"])
             more = parent_meta in MORE_PARENTS and child_meta in MORE_PARENTS_TRIED
-            if child_meta not in PARENT_RULES or (parent_meta not in PARENT_KINDS_PROBED and not more):
+            new = kind in NEW_ELEMENT_TYPES_V8                        # CL-ELM-005
+            if new:
+                self._check_new_parent(kind, parent["type"])
+            elif child_meta not in PARENT_RULES or (parent_meta not in PARENT_KINDS_PROBED and not more):
                 raise _unmodeled("B6")                    # this pair has not been probed
-            if not more and child_meta in PARENT_RULES_PARTIAL and parent_meta not in PARENT_RULES[child_meta]:
+            if not new and not more and child_meta in PARENT_RULES_PARTIAL and parent_meta not in PARENT_RULES[child_meta]:
                 raise _unmodeled("B6")                    # row only partly probed (P-ELM-014)
             refused = (child_meta, parent_meta) in BRIDGE_REFUSED_PAIRS and "initial_state_in_machine" not in self.faults
-            accepted = child_meta in MORE_PARENTS[parent_meta] if more else parent_meta in PARENT_RULES[child_meta]
+            accepted = new or child_meta in MORE_PARENTS[parent_meta] if new or more else parent_meta in PARENT_RULES[child_meta]
             if (not accepted or refused) and "accept_any_parent" not in self.faults:
                 raise ApiError("INVALID_PARENT_FOR_TYPE", f"a {kind} cannot be owned by a {parent['type']}",
                                {"type": kind, "parent_type": parent["type"]})
@@ -399,6 +403,7 @@ ROUTE_TABLES = {1: ROUTES, 2: ROUTES + PHASE2_ROUTES, 3: ROUTES + PHASE2_ROUTES 
                 5: ROUTES + PHASE2_ROUTES + PHASE3_ROUTES + PHASE4_ROUTES + PHASE5_ROUTES}
 ROUTE_TABLES[6] = ROUTE_TABLES[5] + PHASE6_ROUTES
 ROUTE_TABLES[7] = ROUTE_TABLES[6] + PHASE7_ROUTES
+ROUTE_TABLES[8] = ROUTE_TABLES[7] + PHASE8_ROUTES
 
 
 def _segments(raw_path: str, faults: frozenset) -> List[str]:
@@ -408,7 +413,7 @@ def _segments(raw_path: str, faults: frozenset) -> List[str]:
     return [unquote(s) for s in raw_path.split("/")[1:]]
 
 
-def resolve(raw_path: str, faults: frozenset = frozenset(), api_version: int = API_VERSION_7) -> Optional[Tuple[Dict[str, Handler], Dict[str, str]]]:
+def resolve(raw_path: str, faults: frozenset = frozenset(), api_version: int = API_VERSION_8) -> Optional[Tuple[Dict[str, Handler], Dict[str, str]]]:
     """Exact, case-sensitive match. A literal segment beats a {param} at the first position where
     two matching templates differ (G-011)."""
     segs = _segments(raw_path, faults)

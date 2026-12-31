@@ -164,6 +164,11 @@ shows its satisfy and derive lines.
 - Sequence diagrams: lifelines, as in the reference; Cameo draws them like other shapes (P-DGM-022). The reference only previews messages, so creating them goes beyond parity
   and is optional. `createPathElement` did not draw one (P-DGM-022); `createSequenceMessage` is the call to try.
 
+**State (2026-12-30).** Contract 5.10, its black-box and server tests and five live probes (P-DGM-035 to -039) are written, and pass against the
+fake plugin only (`api_version` 8). The fake Cameo, the layer-J tests and the plugin's part wait until the probes have run live. A node goes into a lane,
+a state into a state and a use case into its subject only where the model already has it there; lanes are drawn on an empty diagram; nothing is drawn into
+a state with several regions. Decisions D-111 to D-114 are Proposed. Left for later: messages, and Communication, Interaction Overview, Timing and Content diagrams.
+
 **Done when:** the 0.1 activity and state machine examples are drawn, laid out, exported and read back.
 
 ## 0.5 Clean-up

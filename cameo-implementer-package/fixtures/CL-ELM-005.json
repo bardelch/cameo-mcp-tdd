@@ -1,0 +1,105 @@
+{
+  "clause": "CL-ELM-005",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <ACT>, <DRIVER>, <CAR>, <STEER>, <TALK>, <DGM>, <NODE> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-ELM-005-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<TALK>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Interaction",
+              "name": "Talk",
+              "parent_id": "<PKG>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/elements",
+        "body": {
+          "project_id": "<PROJECT>",
+          "type": "Lifeline",
+          "name": "client",
+          "parent_id": "<TALK>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<NEW:1>",
+            "type": "Lifeline",
+            "name": "client",
+            "parent_id": "<TALK>",
+            "applied_stereotypes": []
+          }
+        }
+      }
+    },
+    {
+      "id": "F-ELM-005-b",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/elements",
+        "body": {
+          "project_id": "<PROJECT>",
+          "type": "Lifeline",
+          "name": "client",
+          "parent_id": "<PKG>"
+        }
+      },
+      "response": {
+        "status": 422,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "INVALID_PARENT_FOR_TYPE",
+            "details": {
+              "type": "Lifeline",
+              "parent_type": "Package"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

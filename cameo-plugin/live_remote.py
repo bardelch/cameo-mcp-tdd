@@ -32,7 +32,7 @@ from cameo_probe.probes.followup import TOOLS  # noqa: E402
 from cameo_probe.runner import PRELUDE  # noqa: E402
 
 STAGES = ("no-project", "uml-project", "sysml-project", "deletes", "probes")
-PROBES = ("P-DGM-034", "P-ENV-002")
+PROBES = ("P-DGM-034", "P-DGM-035", "P-DGM-036", "P-DGM-037", "P-DGM-038", "P-DGM-039", "P-ENV-002")
 OPEN_LIMIT_S = 600
 TRIES = 3               # of anything that a lost connection interrupted
 

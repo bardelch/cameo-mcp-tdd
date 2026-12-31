@@ -11,7 +11,7 @@ import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES, PROTECTED_BY_RULE, PROTECTED_EXAMPLES,
-                                PACKAGE_VISIBILITIES, PLAIN_TIME_RE, PROFILE_REQUEST_FIELDS, PROPERTIES_BY_API, PROPERTIES_V6, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
+                                PACKAGE_VISIBILITIES, PLAIN_TIME_RE, PROFILE_REQUEST_FIELDS, PROPERTIES_BY_API, PROPERTIES_V8, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
                                 REFERENCE_TYPES, RUNNABLE_PROPERTIES, RUNNABLE_TEXT, VISIBILITIES, CHECK_ONLY, SAVE_PROJECT, SAVE_REQUEST_FIELDS, SPECIFICATION_REQUEST_FIELDS,
                                 STEREOTYPE_REQUEST_FIELDS, SYSML_TAGS, SYSML_TYPES, TRANSITION_NAME,
                                 TRANSITION_REQUEST_FIELDS, TREE_DEPTH_DEFAULT, TREE_DEPTH_MAX, TREE_REQUEST_FIELDS,
@@ -32,7 +32,7 @@ SWITCH_FAULTS = ("ignores_switches", "constraint_text_is_free", "any_time_is_pla
 Reply = Tuple[int, Dict[str, Any]]
 DEFAULTS = {"aggregation": "none", "lower": 1, "upper": 1, "is_abstract": False, "is_conjugated": False,
             "is_derived": False, "is_read_only": False, "is_ordered": False, "is_unique": True, "is_service": True,
-            "is_behavior": False, "visibility": "public", "metaclasses": [], "subject_ids": []}
+            "is_behavior": False, "visibility": "public", "metaclasses": [], "subject_ids": [], "partition_ids": []}
 
 
 # ---------------------------------------------------------------- validation (needs no model)
@@ -53,7 +53,7 @@ def _something(body: Dict[str, Any]) -> Dict[str, Any]:
 
 def _check_property(name: str, value: Any) -> None:
     """CL-SPC-002 B6: the JSON form of one property value."""
-    kind, field = PROPERTIES_V6[name][0], "properties." + name
+    kind, field = PROPERTIES_V8[name][0], "properties." + name
     number = isinstance(value, int) and not isinstance(value, bool)
     if kind == "text":
         return _nullable_text({name: value}, name, field)
@@ -228,15 +228,15 @@ class Phase3Mixin:
             return _ok(self._specification(element_id))
 
     # -- CL-SPC-002
-    def _check_references(self, name: str, value: Any) -> None:
-        if "any_reference" in self.faults:
+    def _check_references(self, name: str, value: Any, of: str) -> None:
+        if "any_reference" in self.faults or of == "Lifeline" and value is None:
             return
         for target in value if isinstance(value, list) else [value]:
             if target is None:
                 continue
             if target not in self.elements:
                 raise _bad_value(name, "not_found")
-            if self.elements[target]["type"] not in REFERENCE_TYPES[name]:
+            if self.elements[target]["type"] not in REFERENCE_TYPES[name] and of != "Lifeline":
                 raise _bad_value(name, "wrong_element_type")
 
     def set_specification(self, element_id: str, raw: bytes) -> Reply:
@@ -258,9 +258,10 @@ class Phase3Mixin:
                     raise _not_applicable(element, name)
             for name in sorted(wanted):
                 if name in REFERENCE_TYPES:
-                    self._check_references(name, wanted[name])
+                    self._check_references(name, wanted[name], element["type"])
                 if name == "metaclasses" and not set(wanted[name]) <= set(PARENT_RULES):
                     raise _bad_value(name, "not_found")
+            self._check_new_references(element_id, wanted)                                    # CL-SPC-005
             if wanted.get("visibility", "public") not in PACKAGE_VISIBILITIES and "any_visibility" not in self.faults:   # CL-SPC-003 B2
                 if self.elements[element["parent_id"]]["type"] in ("Model", "Package", "Profile"):
                     raise _bad_value("visibility", "not_in_package")
@@ -285,8 +286,8 @@ class Phase3Mixin:
                 wanted["metaclasses"] = sorted(set(wanted["metaclasses"]))
                 if "list_profile_bookkeeping" in self.faults:
                     self._add("Extension", "", element_id)
-            if "subject_ids" in wanted:
-                wanted["subject_ids"] = sorted(set(wanted["subject_ids"]))
+            for name in {"subject_ids", "partition_ids"} & set(wanted):
+                wanted[name] = sorted(set(wanted[name]))
             wanted = self._write_conditions(element_id, wanted)
             if wanted:
                 self.properties.setdefault(element_id, {}).update(wanted)

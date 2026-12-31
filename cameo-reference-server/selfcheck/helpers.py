@@ -43,7 +43,7 @@ def server_command(site=False):
     return subprocess.list2cmdline(argv) if os.name == "nt" else " ".join(shlex.quote(a) for a in argv)
 
 
-def run_suite(faults=(), only=None, command=None, api=7):
+def run_suite(faults=(), only=None, command=None, api=8):
     """Run the server suite (or the tests whose id contains `only`) against the reference server."""
     # The test modules read CAMEO_SERVER_API when imported, so a run at another version imports them again.
     for name in [m for m in sys.modules if m.startswith("server_conformance")]:

@@ -37,6 +37,7 @@ PHASE6_CALLS = [
     ("cameo_list_stereotypes", {"profile_id": "p"}),
 ]
 PHASE7_CALLS = [("cameo_reparent_shape", {"diagram_id": "d", "shape_id": "s", "parent_shape_id": None, "x": 0, "y": 0})]
+PHASE8_CALLS = [("cameo_add_swimlanes", {"diagram_id": "d", "partition_ids": ["p"]})]
 # The checks run in the server and send many requests (5.7.6), so the one-request tests leave them out.
 CHECK_CALLS = [
     ("cameo_check_requirements", {"root_id": "r"}), ("cameo_check_traceability", {"root_id": "r"}),
@@ -47,7 +48,8 @@ LATER_CALLS = ((PHASE2_CALLS if server_api() >= 2 else []) + (PHASE3_CALLS if se
                + (PHASE4_CALLS if server_api() >= 4 else [])
                + (PHASE5_CALLS if server_api() >= 5 else [])
                + (PHASE6_CALLS if server_api() >= 6 else [])
-               + (PHASE7_CALLS if server_api() >= 7 else []))   # after Phase 1
+               + (PHASE7_CALLS if server_api() >= 7 else [])
+               + (PHASE8_CALLS if server_api() >= 8 else []))   # after Phase 1
 
 
 class ToolSurfaceTests(ServerCase):
@@ -511,3 +513,24 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual((missing["rule"], missing["details"]["relationship_id"]), ("relationship_not_drawn", flow["id"]), "a connector's line does not show its flow")
         call("cameo_add_diagram_path", diagram_id=dgm, relationship_id=flow["id"], source_shape_id=front, target_shape_id=rear)
         self.assertEqual(call("cameo_check_diagram", diagram_id=dgm)["findings"], [], "a part in a part is no overlap")
+
+    @needs_api(8)
+    def test_t_mcp_002_23_release_0_4_scenario_through_the_tools(self):
+        _, client = self._fake_client("sysml-project")
+        call = self.caller(client)
+        pkg = call("cameo_create_element", type="Package", name="mcp-r4", parent_id=call("cameo_get_project")["root_model_id"])["id"]
+        act = call("cameo_create_element", type="Activity", name="Drive", parent_id=pkg)["id"]
+        driver, car, start, steer = (call("cameo_create_element", type=t, name=n, parent_id=act)["id"] for t, n in (
+            ("ActivityPartition", "Driver"), ("ActivityPartition", "Car"), ("InitialNode", "start"), ("OpaqueAction", "steer")))
+        call("cameo_set_specification", id=steer, properties={"partition_ids": [car]})
+        flow = call("cameo_create_relationship", type="ControlFlow", source_id=start, target_id=steer)["id"]
+        dgm = call("cameo_create_diagram", type="ActivityDiagram", name="Drive", parent_id=act)["id"]
+        lanes = {s["element_id"]: s for s in call("cameo_add_swimlanes", diagram_id=dgm, partition_ids=[driver, car], orientation="horizontal")["shapes"]}
+        lane = lanes[car]
+        inside = call("cameo_add_to_diagram", diagram_id=dgm, element_id=steer, x=lane["x"] + 20, y=lane["y"] + 60, parent_shape_id=lane["id"])
+        call("cameo_add_to_diagram", diagram_id=dgm, element_id=start, x=lane["x"] + lane["width"] + 50, y=lane["y"])
+        call("cameo_add_diagram_path", diagram_id=dgm, relationship_id=flow)
+        self.assertEqual(inside["parent_shape_id"], lane["id"])
+        self.assertEqual(call("cameo_check_diagram", diagram_id=dgm)["findings"], [], "a node in its lane is no overlap")
+        self.assert_tool_error(client.call_tool("cameo_add_swimlanes", {"diagram_id": dgm, "partition_ids": [driver], **call.meant}),
+                               "DIAGRAM_NOT_EMPTY", {"shape_count": 4})

@@ -1,0 +1,117 @@
+{
+  "clause": "CL-DGM-014",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <ACT>, <DRIVER>, <CAR>, <STEER>, <TALK>, <DGM>, <NODE> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-DGM-014-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<ACT>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Activity",
+              "name": "Drive",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<DRIVER>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "ActivityPartition",
+              "name": "Driver",
+              "parent_id": "<ACT>"
+            }
+          }
+        },
+        {
+          "as": "<CAR>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "ActivityPartition",
+              "name": "Car",
+              "parent_id": "<ACT>"
+            }
+          }
+        },
+        {
+          "as": "<STEER>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "OpaqueAction",
+              "name": "steer",
+              "parent_id": "<ACT>"
+            }
+          }
+        },
+        {
+          "as": "<DGM>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/diagrams",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "ActivityDiagram",
+              "name": "Drive",
+              "parent_id": "<ACT>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/diagrams/<DGM>/shapes",
+        "body": {
+          "project_id": "<PROJECT>",
+          "element_id": "<STEER>",
+          "x": 100,
+          "y": 100
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<NEW:1>",
+            "element_id": "<STEER>",
+            "x": 100,
+            "y": 100,
+            "width": 120,
+            "height": 60,
+            "parent_shape_id": null
+          }
+        }
+      }
+    }
+  ]
+}

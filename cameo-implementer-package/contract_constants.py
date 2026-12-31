@@ -444,6 +444,50 @@ FLOW_REQUEST_FIELDS = ("conveyed_ids", "connector_id")
 RELATIONSHIP_REQUEST_FIELDS_BY_API[7] = RELATIONSHIP_REQUEST_FIELDS_BY_API[6] + CONNECTOR_REQUEST_FIELDS + FLOW_REQUEST_FIELDS
 RELATIONSHIP_FIELDS_BY_API[7] = RELATIONSHIP_FIELDS_BY_API[6] + ("source_part_id", "target_part_id") + FLOW_REQUEST_FIELDS
 
+# ---------------------------------------------------------------- Release 0.4 = api_version 8 (Section 5.10)
+API_VERSION_8 = 8
+ROUTES_V8 = ROUTES_V7 + (("POST", "/api/v1/diagrams/{id}/swimlanes"),)
+ROUTES_BY_API[8] = ROUTES_V8
+SWITCHES_BY_API[8] = SWITCHES
+CAPABILITIES_FIELDS_BY_API[8] = CAPABILITIES_FIELDS_BY_API[3]
+RELATIONSHIP_TYPES_BY_API[8] = RELATIONSHIP_TYPES_BY_API[7]
+RELATIONSHIP_REQUEST_FIELDS_BY_API[8] = RELATIONSHIP_REQUEST_FIELDS_BY_API[7]
+RELATIONSHIP_FIELDS_BY_API[8] = RELATIONSHIP_FIELDS_BY_API[7]
+SHAPE_REQUEST_FIELDS_BY_API[8], SHAPE_FIELDS_BY_API[8] = SHAPE_REQUEST_FIELDS_BY_API[7], SHAPE_FIELDS_BY_API[7]
+PATH_REQUEST_FIELDS_BY_API[8], PATH_FIELDS_BY_API[8] = PATH_REQUEST_FIELDS_BY_API[7], PATH_FIELDS_BY_API[7]
+# CL-DGM-013: token -> Cameo's type name. All four are SysML's.
+NEW_DIAGRAM_TYPES_V8 = {"ActivityDiagram": "SysML Activity Diagram", "StateMachineDiagram": "SysML State Machine Diagram",
+                        "UseCaseDiagram": "SysML Use Case Diagram", "SequenceDiagram": "SysML Sequence Diagram"}
+DIAGRAM_TYPES_BY_API[8] = {**DIAGRAM_TYPES_V7, **NEW_DIAGRAM_TYPES_V8}
+SYSML_DIAGRAM_TYPES_V8 = SYSML_DIAGRAM_TYPES + tuple(NEW_DIAGRAM_TYPES_V8)
+NEW_DIAGRAM_PARENTS_V8 = {"ActivityDiagram": frozenset({"Activity"}), "StateMachineDiagram": frozenset({"StateMachine"}),
+                          "UseCaseDiagram": _PACKAGES, "SequenceDiagram": frozenset({"Interaction"})}
+DIAGRAM_PARENTS_V8 = {**DIAGRAM_PARENTS, **NEW_DIAGRAM_PARENTS_V8}
+NODE_TYPES = frozenset({"ActivityFinalNode", "CallBehaviorAction", "DecisionNode", "FlowFinalNode", "ForkNode", "InitialNode", "JoinNode",
+                        "MergeNode", "OpaqueAction"})
+STATE_TYPES, PIN_TYPES = frozenset({"State", "Pseudostate"}), frozenset({"InputPin", "OutputPin"})
+SUBJECT_TYPES = frozenset({"Block", "Class", "Component"})
+SHOWN_DIRECTLY_V8 = {**SHOWN_DIRECTLY, "ActivityDiagram": NODE_TYPES, "StateMachineDiagram": STATE_TYPES,
+                     "UseCaseDiagram": SUBJECT_TYPES | {"Actor", "UseCase"}, "SequenceDiagram": frozenset({"Lifeline"})}
+# CL-DGM-014 B1
+SHOWN_INSIDE_V8 = {
+    **SHOWN_INSIDE,
+    "ActivityDiagram": {"ActivityPartition": NODE_TYPES, "OpaqueAction": PIN_TYPES, "CallBehaviorAction": PIN_TYPES},
+    "StateMachineDiagram": {"State": STATE_TYPES}, "UseCaseDiagram": {t: _CASE for t in SUBJECT_TYPES},
+}
+SHAPE_PARENT_REASONS_V8 = SHAPE_PARENT_REASONS + ("several_regions", "in_lane")
+SWIMLANES_FIELDS, ORIENTATIONS, LANES_MAX = ("partition_ids", "orientation"), ("vertical", "horizontal"), 20      # CL-DGM-015
+# CL-ELM-005: two more tokens; the parents they may have. For an Interaction Cameo decides; only a Package was tried.
+NEW_ELEMENT_TYPES_V8 = ("Interaction", "Lifeline")
+SUPPORTED_TYPES_BY_API = {**{v: SUPPORTED_TYPES for v in range(1, 8)}, 8: SUPPORTED_TYPES + NEW_ELEMENT_TYPES_V8}
+PARENT_RULES_V8 = {"Interaction": frozenset({"Package"}), "Lifeline": frozenset({"Interaction"})}
+# CL-SPC-005: a node's lanes, and what a lifeline stands for.
+PROPERTIES_V8 = {**PROPERTIES_V6, "partition_ids": ("references", NODE_TYPES),
+                 "represents_id": ("reference", frozenset({"ActivityPartition", "Lifeline"}))}
+PROPERTIES_BY_API[8] = PROPERTIES_V8
+REFERENCE_TYPES["partition_ids"] = frozenset({"ActivityPartition"})
+LIFELINE_REPRESENTS = frozenset({"Property", "Port"})
+
 # CL-VER-001 to -005: check -> rule -> severity. These run in the Python server.
 CHECK_FIELDS = ("check", "passed", "complete", "checked_count", "finding_count", "findings")
 FINDING_FIELDS = ("rule", "severity", "element_id", "element_name", "message", "details")
@@ -501,6 +545,7 @@ ERROR_STATUS = {
     "DIAGRAM_TOO_LARGE": 422,
     "INVALID_SHAPE_PARENT": 422,               # Release 0.3 (G-026)
     "AMBIGUOUS_SHAPE": 409,
+    "DIAGRAM_NOT_EMPTY": 409,                  # G-027
     "SUITE_NOT_FOUND": 404,                    # Phase 5 (G-018)
     "INTERNAL_ERROR": 500,
     "BUSY": 503,                               # G-024
@@ -513,7 +558,7 @@ REQUEST_ARRIVES_S = 10                   # G-024: from its first byte to its las
 
 # ---------------------------------------------------------------- Python MCP server (Section 5.3)
 MCP_PROTOCOL_VERSION = "2025-06-18"      # CL-MCP-001 T2
-SERVER_API_VERSION = 1                   # CL-MCP-003 T2: a Phase 1 server; later ones use 2 to 7 (5.4.6, 5.9.6)
+SERVER_API_VERSION = 1                   # CL-MCP-003 T2: a Phase 1 server; later ones use 2 to 8 (5.4.6, 5.10.6)
 READ_TIMEOUT_S_DEFAULT = 10              # CL-MCP-001 T2, G-008
 WRITE_TIMEOUT_S_DEFAULT = 30
 SERVER_ENV = ("CAMEO_BRIDGE_PORT", "CAMEO_BRIDGE_READ_TIMEOUT_S", "CAMEO_BRIDGE_WRITE_TIMEOUT_S")
@@ -630,7 +675,12 @@ TOOLS_V7 = {   # 5.9.6
     "cameo_reparent_shape": (("diagram_id",) + REPARENT_FIELDS, ("diagram_id",) + REPARENT_FIELDS,
                              (("POST", "/api/v1/diagrams/{id}/shapes/reparent"),), "write"),
 }
-TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5, 6: TOOLS_V6, 7: TOOLS_V7}
+TOOLS_V8 = {   # 5.10.6
+    **TOOLS_V7,
+    "cameo_add_swimlanes": (("diagram_id",) + SWIMLANES_FIELDS, ("diagram_id", "partition_ids"),
+                            (("POST", "/api/v1/diagrams/{id}/swimlanes"),), "write"),
+}
+TOOLS_BY_API = {1: TOOLS, 2: TOOLS_V2, 3: TOOLS_V3, 4: TOOLS_V4, 5: TOOLS_V5, 6: TOOLS_V6, 7: TOOLS_V7, 8: TOOLS_V8}
 
 
 # G-023: every POST that is not one of these names the project it is meant for, in the required body field project_id.
@@ -648,10 +698,11 @@ for _tools in TOOLS_BY_API.values():       # so every such tool has it as a requ
 IMAGE_TOOL = "cameo_get_diagram_image"   # CL-MCP-002 B10: its result carries an MCP image item, not base64 text
 PATH_ARGUMENT = {"cameo_get_element": "id", "cameo_delete_element": "id", "cameo_get_diagram": "diagram_id",
                  "cameo_add_to_diagram": "diagram_id", "cameo_add_diagram_path": "diagram_id",
-                 "cameo_get_element_details": "id", "cameo_reparent_shape": "diagram_id",
+                 "cameo_get_element_details": "id", "cameo_reparent_shape": "diagram_id", "cameo_add_swimlanes": "diagram_id",
                  **{name: "id" for name in TOOLS_V3 if name not in TOOLS_V2 and "id" in TOOLS_V3[name][0]},
                  **{name: "diagram_id" for name in TOOLS_V4 if "diagram_id" in TOOLS_V4[name][0]}}
 STATUS_COMPATIBILITY_FIELDS_V2 = STATUS_COMPATIBILITY_FIELDS + ("unavailable_tools",)       # CL-MCP-003 B10 (5.4.6)
 STATUS_COMPATIBILITY_FIELDS_BY_API = {1: STATUS_COMPATIBILITY_FIELDS, 2: STATUS_COMPATIBILITY_FIELDS_V2, 3: STATUS_COMPATIBILITY_FIELDS_V2,
                                       4: STATUS_COMPATIBILITY_FIELDS_V2, 5: STATUS_COMPATIBILITY_FIELDS_V2,
-                                      6: STATUS_COMPATIBILITY_FIELDS_V2, 7: STATUS_COMPATIBILITY_FIELDS_V2}
+                                      6: STATUS_COMPATIBILITY_FIELDS_V2, 7: STATUS_COMPATIBILITY_FIELDS_V2,
+                                      8: STATUS_COMPATIBILITY_FIELDS_V2}

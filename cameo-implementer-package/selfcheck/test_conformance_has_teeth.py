@@ -9,6 +9,7 @@ from fake_plugin.phase4 import PHASE4_FAULTS
 from fake_plugin.phase5 import PHASE5_FAULTS
 from fake_plugin.phase6 import PHASE6_FAULTS
 from fake_plugin.phase7 import PHASE7_FAULTS
+from fake_plugin.phase8 import PHASE8_FAULTS
 
 from .helpers import SWITCHES, run_suite
 
@@ -325,6 +326,37 @@ class ConformanceHasTeeth(unittest.TestCase):
         for fault, test in self.PHASE7.items():
             with self.subTest(fault=fault):
                 self.assert_detected(fault, "uml-project" if fault == "ibd_without_profile" else "sysml-project", test, api=7)
+
+    # ---- release 0.4 (api_version 8)
+    PHASE8 = {
+        "activity_makes_an_owner": "t_dgm_013_02",
+        "behavior_without_profile": "t_dgm_013_03",
+        "shows_foreign_nodes": "t_dgm_013_04",
+        "any_pin": "t_dgm_014_01",
+        "any_state_inside": "t_dgm_014_02",
+        "guesses_the_region": "t_dgm_014_03",
+        "case_without_its_subject": "t_dgm_014_04",
+        "lanes_sorted": "t_dgm_015_01",
+        "any_lane": "t_dgm_015_02",
+        "ignores_lanes_below": "t_dgm_015_02",
+        "moves_into_a_lane": "t_dgm_015_02",
+        "lanes_on_any_diagram": "t_dgm_015_03",
+        "lanes_over_shapes": "t_dgm_015_03",
+        "any_partition": "t_dgm_015_03",
+        "partition_from_elsewhere": "t_dgm_015_03",
+        "lane_moves_alone": "t_dgm_015_04",
+        "one_lane_goes": "t_dgm_015_04",
+        "lanes_ignore_orientation": "t_dgm_015_05",
+        "lifeline_anywhere": "t_elm_005_01",
+        "lifeline_stands_for_anything": "t_spc_005_01",
+        "node_in_foreign_partition": "t_spc_005_02",
+    }
+
+    def test_each_release_0_4_fault_is_caught(self):
+        self.assertEqual(set(self.PHASE8), set(PHASE8_FAULTS))
+        for fault, test in self.PHASE8.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "uml-project" if fault == "behavior_without_profile" else "sysml-project", test, api=8)
 
     @unittest.skipIf(non_loopback_ip() is None, "no non-loopback interface in this environment")
     def test_binding_all_interfaces_is_caught(self):

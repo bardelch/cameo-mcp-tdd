@@ -298,6 +298,8 @@ class Phase2Mixin:
                 self._check_owner(kind, parent_id)
                 if "ibd_makes_a_class" in self.faults and kind == "IBD" and self.elements[parent_id]["type"] == "Package":
                     parent_id = self._add("Class", body["name"], parent_id)       # what Cameo does (P-DGM-017)
+                if "activity_makes_an_owner" in self.faults and kind == "ActivityDiagram" and self.elements[parent_id]["type"] != "Activity":
+                    parent_id = self._add("Activity", body["name"], parent_id)
             elif not self.sysml and "bdd_without_profile" not in self.faults:
                 self.sysml = "refused_bdd_loads_sysml" in self.faults                      # what calling Cameo first does
                 raise ApiError("REQUIRED_PROFILE_MISSING", "a BDD needs the SysML profile", {"diagram_type": kind})

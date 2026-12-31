@@ -188,6 +188,7 @@ class Phase4Mixin:
                     if move["id"] in known:
                         self._presentation(diagram, move["id"])[1].update(move)
             targets = self._targets(diagram, [m["id"] for m in moves], "shape", "bounds")
+            self._refuse_lanes(targets, "bounds")                                        # CL-DGM-015 B4
             named = [m["id"] for m in moves]
             before = [dict(s) for s in diagram["shapes"]]
             for shape, move in zip(targets, moves):
@@ -219,6 +220,7 @@ class Phase4Mixin:
         with self.lock:
             diagram = self._editable(diagram_id)
             found = [self._presentation(diagram, i) for i in ids]
+            ids = self._whole_swimlane(diagram, ids)
             gone = set(ids if "remove_leaves_the_inside" in self.faults else self._inside(diagram, ids))
             if "remove_keeps_paths" not in self.faults:
                 gone |= {p["id"] for p in diagram["paths"] if {p["source_shape_id"], p["target_shape_id"]} & gone}
@@ -244,7 +246,7 @@ class Phase4Mixin:
             if not allow_write and "layout_without_guard" not in self.faults:                # B4
                 return _ok({"diagram_id": diagram_id, "preview": True, "shape_count": shapes, "path_count": paths})
             x = MARGIN
-            for shape in diagram["shapes"] if "layout_does_nothing" not in self.faults else ():
+            for shape in diagram["shapes"] if "layout_does_nothing" not in self.faults and not self._lanes(diagram) else ():
                 shape.update(x=x, y=MARGIN)
                 x += shape["width"] + 3 * MARGIN
             for path in diagram["paths"]:

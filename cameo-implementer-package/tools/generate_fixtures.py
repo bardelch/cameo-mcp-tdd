@@ -50,6 +50,8 @@ CLAUSES_BY_API = {
     6: (("CL-ELM-004", "CL-REL-005", "CL-REL-006", "CL-REL-007", "CL-SPC-003", "CL-SPC-004", "CL-STR-003", "CL-STR-004"), ", <CASE>, <OTHER>, <STEP>, <CHOICE>"),
     7: (("CL-DGM-010", "CL-DGM-011", "CL-DGM-012", "CL-REL-008", "CL-REL-009"),
         ", <CAR>, <AXLE>, <WHEEL>, <FRONT>, <REAR>, <LEFT>, <SHAFT>, <DGM>, <SHAPE-FRONT>, <SHAPE-REAR>, <SHAPE-LEFT>"),
+    8: (("CL-DGM-013", "CL-DGM-014", "CL-DGM-015", "CL-ELM-005", "CL-SPC-005"),
+        ", <ACT>, <DRIVER>, <CAR>, <STEER>, <TALK>, <DGM>, <NODE>"),
 }
 
 
@@ -66,6 +68,12 @@ CASES = TREE[:1] + [("<A>", "POST", E, {"type": "Actor", "name": "Customer", "pa
                     ("<CASE>", "POST", E, {"type": "UseCase", "name": "Buy ticket", "parent_id": "<PKG>"}),
                     ("<OTHER>", "POST", E, {"type": "UseCase", "name": "Pay for ticket", "parent_id": "<PKG>"})]
 CHOOSING = FLOWING[:2] + [("<CHOICE>", "POST", E, {"type": "DecisionNode", "name": "ready?", "parent_id": "<A>"}), FLOWING[3]]
+LANED = TREE[:1] + [("<ACT>", "POST", E, {"type": "Activity", "name": "Drive", "parent_id": "<PKG>"})] + [
+    (t, "POST", E, {"type": k, "name": n, "parent_id": "<ACT>"}) for t, k, n in (
+        ("<DRIVER>", "ActivityPartition", "Driver"), ("<CAR>", "ActivityPartition", "Car"), ("<STEER>", "OpaqueAction", "steer"))]
+LANED_DGM = {"type": "ActivityDiagram", "name": "Drive", "parent_id": "<ACT>"}
+TALK = TREE[:1] + [("<TALK>", "POST", E, {"type": "Interaction", "name": "Talk", "parent_id": "<PKG>"}),
+                   ("<LINE>", "POST", E, {"type": "Lifeline", "name": "client", "parent_id": "<TALK>"})]
 HOUSE = TREE[:2] + [("<B>", "POST", E, {"type": "Profile", "name": "House", "parent_id": "<PKG>"})]
 
 
@@ -198,6 +206,19 @@ FIXTURES = [
     ("F-REL-008-b", "CL-REL-008", "sysml-project", INSIDE, ("POST", R, {**JOIN, "target_id": "<LEFT>"})),
     ("F-REL-009-a", "CL-REL-009", "sysml-project", JOINED,
      ("POST", R, {"type": "ItemFlow", "source_id": "<FRONT>", "target_id": "<REAR>", "conveyed_ids": ["<WHEEL>"], "connector_id": "<SHAFT>"})),
+    ("F-DGM-013-a", "CL-DGM-013", "sysml-project", LANED[:2], ("POST", D, LANED_DGM)),
+    ("F-DGM-013-b", "CL-DGM-013", "sysml-project", TREE[:1], ("POST", D, {**LANED_DGM, "parent_id": "<PKG>"})),
+    ("F-DGM-014-a", "CL-DGM-014", "sysml-project", LANED + [("<DGM>", "POST", D, LANED_DGM)],
+     ("POST", D + "/<DGM>/shapes", {"element_id": "<STEER>", "x": 100, "y": 100})),
+    ("F-DGM-015-a", "CL-DGM-015", "sysml-project", LANED + [("<DGM>", "POST", D, LANED_DGM)],
+     ("POST", D + "/<DGM>/swimlanes", {"partition_ids": ["<DRIVER>", "<CAR>"]})),
+    ("F-DGM-015-b", "CL-DGM-015", "sysml-project", LANED + [("<DGM>", "POST", D, LANED_DGM),
+                                                            ("<NODE>", "POST", D + "/<DGM>/shapes", {"element_id": "<STEER>", "x": 100, "y": 100})],
+     ("POST", D + "/<DGM>/swimlanes", {"partition_ids": ["<DRIVER>", "<CAR>"]})),
+    ("F-ELM-005-a", "CL-ELM-005", "sysml-project", TALK[:2], ("POST", E, TALK[2][3])),
+    ("F-ELM-005-b", "CL-ELM-005", "sysml-project", TREE[:1], ("POST", E, {**TALK[2][3], "parent_id": "<PKG>"})),
+    ("F-SPC-005-a", "CL-SPC-005", "sysml-project", LANED,
+     ("POST", E + "/<STEER>/specification", {"properties": {"partition_ids": ["<DRIVER>"]}})),
     ("F-PRJ-002-a", "CL-PRJ-002", "sysml-project", [], ("POST", "/api/v1/project/save", {})),
 ]
 
