@@ -112,8 +112,8 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 - Without Cameo: nothing. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5 and release 0.2; the plugin serves the later
   ones only when asked.
 - The blind build of the Java plugin, phase by phase. Phase 1 was built on 2026-12-28; its corrected copy, `cameo-plugin/`, passed
-  its first live test on 2026-12-30, loaded by a macro. Once it has passed again with the correction for partitions (D-115), that commit gets the tag
-  `v0.1.0-alpha.1`. Until 1.0 the plugin is tested live only as loaded by the
+  its first live tests on 2026-12-30 and, with the correction for partitions (D-115), on 2026-12-31, loaded by a macro: tag `v0.1.0-alpha.1`. Versions 2
+  to 5 are to run live next. Until 1.0 the plugin is tested live only as loaded by the
   macro; an installation in Cameo's `plugins` folder comes with 1.0 (user's decision, 2026-12-30). `review/make_handoff.py` makes the folder for a build,
   with `review/handoff/BRIEF.md`. The person who installs the result needs Cameo's libraries.
 - With a live Cameo: P-PRJ-002, on a disposable project; then the plugin against the whole suite.

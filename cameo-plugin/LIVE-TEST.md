@@ -44,6 +44,8 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 - It never saves or closes a project, and removes only the package it made. It stops deleting as soon as one undo does not restore the model.
 - It leaves out P-PRJ-002, which saves the project. Do not use Cameo while it runs.
 - `--stage deletes` runs one stage alone.
+- **Later versions.** Set `api` at the top of `plugin_loader.groovy`, for example to `"5"`, and run the macro again. The script asks the plugin for
+  its version and runs that version's tests. It refuses to start the tests while saving is switched on (`cameo.mcp.allow.save_project`).
 - **If the tunnel drops,** open it again; the script waits 10 minutes for it (`--reconnect MINUTES`). It then checks that the same project
   is still open, compares the model with what it recorded and undoes a delete only if the elements are still gone. An interrupted suite
   or probe is run again. If anything is unclear it stops and changes nothing more. `summary.json` lists every loss (`connection_lost`)

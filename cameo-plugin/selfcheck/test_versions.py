@@ -1,0 +1,48 @@
+"""The live test runs the tests of the version that is loaded, and never with saving switched on."""
+import tempfile
+import unittest
+
+from . import test_lost_connection as built     # first: it makes the other packages importable
+
+from fake_cameo.cameo import FakeCameo  # noqa: E402
+from live_test import Session, Stop  # noqa: E402
+from plugin_conformance.base import free_port  # noqa: E402
+
+
+def setUpModule():
+    built.setUpModule()
+
+
+def tearDownModule():
+    built.tearDownModule()
+
+
+class Quick(Session):
+    LEFT_OUT = ("test_t_glb_001_09",)       # as in live_remote.py
+
+    def confirm_project(self):
+        self.project_id = self.call("GET", "/project")["project_id"]
+
+
+class VersionTests(unittest.TestCase):
+    def run_suite(self, *jvm_args):
+        cameo = FakeCameo(built._built.jar, "cameomcp.BridgePlugin", built._built.plugin, free_port(), "sysml-project", jvm_args=list(jvm_args))
+        self.addCleanup(cameo.stop)
+        with tempfile.TemporaryDirectory() as out:
+            session = Quick(f"http://127.0.0.1:{cameo.port}", out, "")
+            session.suite("sysml-project")
+        return session.results["sysml-project"]
+
+    def test_the_version_that_is_loaded_is_tested(self):
+        first, fifth = self.run_suite(), self.run_suite("-Dcameo.mcp.api=5")
+        self.assertEqual((first["api_version"], fifth["api_version"]), (1, 5))
+        self.assertEqual((first["failed"], fifth["failed"]), ([], []))
+        self.assertGreater(fifth["passed"], first["passed"] + 50)
+
+    def test_nothing_runs_when_saving_is_switched_on(self):
+        with self.assertRaisesRegex(Stop, "save_project"):
+            self.run_suite("-Dcameo.mcp.api=5", "-Dcameo.mcp.allow.save_project=true")
+
+
+if __name__ == "__main__":
+    unittest.main()

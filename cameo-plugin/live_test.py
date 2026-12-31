@@ -88,13 +88,21 @@ class Session:
 
     # ---- the contract's tests
 
+    def switched_on(self, version):
+        """What the suite may expect to be on (G-025). It would save the project if that were on, so then nothing runs."""
+        on = [name for name, value in self.call("GET", "/capabilities")["switches"].items() if value] if version >= 3 else []
+        if "save_project" in on:
+            raise Stop("saving is switched on (cameo.mcp.allow.save_project), and the suite would save this project. Switch it off first")
+        return ",".join(on)
+
     def suite(self, scenario):
         status = self.call("GET", "/status")
         self.save(f"status-{scenario}.json", json.dumps(status, indent=2))
         if status["project_open"] is not (scenario != "no-project"):
             raise Stop(f"needed: {scenario}, but project_open is {status['project_open']}")
         env = {"CAMEO_CONFORMANCE_URL": self.url, "CAMEO_CONFORMANCE_SCENARIO": scenario, "CAMEO_CONFORMANCE_DISPOSABLE": "yes",
-               "CAMEO_CONFORMANCE_API": "1", "CAMEO_CONFORMANCE_SUITE_ID": self.suite_id if scenario == "sysml-project" else ""}
+               "CAMEO_CONFORMANCE_API": str(status["api_version"]), "CAMEO_CONFORMANCE_SWITCHES": self.switched_on(status["api_version"]),
+               "CAMEO_CONFORMANCE_SUITE_ID": self.suite_id if scenario == "sysml-project" else ""}
         if scenario != "no-project":
             self.confirm_project()
             if self.seen.setdefault(self.project_id, scenario) != scenario:
@@ -126,7 +134,7 @@ class Session:
             [f"FAILED   {t.id()}\n{trace}" for t, trace in bad]) + "\n")
         if lost:
             raise Lost(f"the connection was lost during {lost[0]}; this says nothing about the tests, so run {scenario} again")
-        self.results[scenario] = {"passed": len(result.passed), "skipped": len(result.skipped), "failed": [t.id() for t, _ in bad],
+        self.results[scenario] = {"api_version": status["api_version"], "passed": len(result.passed), "skipped": len(result.skipped), "failed": [t.id() for t, _ in bad],
                                   **({"left_out": list(self.LEFT_OUT)} if self.LEFT_OUT else {})}
 
     def confirm_project(self):
