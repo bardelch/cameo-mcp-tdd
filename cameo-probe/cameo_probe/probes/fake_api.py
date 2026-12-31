@@ -17,8 +17,11 @@ method void undo() -
 type com.nomagic.magicdraw.core.Application class -
 method static com.nomagic.magicdraw.core.Application getInstance() -
 method com.nomagic.magicdraw.core.Project getProject() -
+method com.nomagic.magicdraw.core.GUILog getGUILog() -
 method com.nomagic.magicdraw.ui.MainFrame getMainFrame() -
 method com.nomagic.magicdraw.core.project.ProjectsManager getProjectsManager() -
+type com.nomagic.magicdraw.core.GUILog class -
+method void log(java.lang.String) -
 type com.nomagic.magicdraw.core.Project class -
 method java.lang.String getName() -
 method java.lang.String getFileName() -

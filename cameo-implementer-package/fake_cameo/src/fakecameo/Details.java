@@ -73,6 +73,34 @@ public final class Details {
         return new References(e, role);
     }
 
+    /** An Association's own ends that one can navigate to; one that has moved to a classifier is not its own any more. */
+    static List<Element> navigable(FakeElement line) {
+        List<Element> all = references(line, "navigable");
+        return new AbstractList<>() {
+            private List<Element> now() {
+                return all.stream().filter(end -> end.getOwner() == line.self).toList();
+            }
+
+            @Override
+            public Element get(int index) {
+                return now().get(index);
+            }
+
+            @Override
+            public int size() {
+                return now().size();
+            }
+
+            @Override
+            public Element remove(int index) {
+                Element end = get(index);
+                all.remove(end);
+                modCount++;
+                return end;
+            }
+        };
+    }
+
     private static class Live<T> extends AbstractList<T> {
         private final FakeElement of;
         private final String name;

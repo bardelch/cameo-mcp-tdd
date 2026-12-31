@@ -146,6 +146,9 @@ final class Linking {
         boolean mine = type.equals("DirectedAssociation") && !Faults.on("asc_keeps_the_far_end");
         if (mine || Faults.on("asc_moves_the_far_end")) {
             manager.addElement(ends.get(1), source);
+            if (!Faults.on("asc_leaves_the_near_end")) {
+                made.getNavigableOwnedEnd().remove(ends.get(0));
+            }
         }
         return made;
     }

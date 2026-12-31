@@ -66,11 +66,11 @@ away from `127.0.0.1`.
 - A jar that cannot be loaded leaves the last copy running. If the port is taken, for example by an installed plugin, nothing is loaded.
 - The plugin has no password: while loaded, any program on this computer can use it, on `127.0.0.1` only. It stops itself after 4 hours, or
   with `plugin_loader_stop.groovy`. `cfg.sha256` limits the macro to one exact jar.
-- **It does not test the installation:** `plugin.xml`, the start and stop by Cameo itself, and how Cameo loads the classes. The final version
-  still has to pass sections 1 and 2 of `../../cameo-plugin/LIVE-TEST.md` from the `plugins` folder.
+- **It does not test the installation:** `plugin.xml`, the start and stop by Cameo itself, and how Cameo loads the classes. That is tested
+  with release 1.0, from the `plugins` folder (`../../cameo-plugin/LIVE-TEST.md`, sections 1 and 2).
 
 Tried on Groovy 4.0 and 5.0 (Java 17) with the fake Cameo: load, reload, a broken jar, a wrong hash, a taken port, stop and automatic stop.
-**Not run in a real Cameo yet.**
+In a real Cameo (2024x Refresh 3 HF3) since 2026-12-30: load, reload, version 1, 5 and 7, and the automatic stop.
 
 ## Security
 

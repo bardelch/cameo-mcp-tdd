@@ -458,6 +458,7 @@ final class Relations {
         ModelElementsManager.getInstance().addElement(made, home(type, source));
         if (type.equals(DIRECTED)) {
             ModelElementsManager.getInstance().addElement(far, source);
+            made.getNavigableOwnedEnd().remove(near);                      // Cameo lists every end that it owns (P-REL-012)
         }
     }
 

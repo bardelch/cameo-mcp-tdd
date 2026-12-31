@@ -114,7 +114,7 @@ class RelationshipTests(Release02Case):
                 self.assertEqual((near["typed_by"], far["typed_by"]), (inner, street))
                 self.assertEqual((near["aggregation"], far["aggregation"]), ("none", "none"))
                 self.assertEqual((near["owner"], far["owner"]), (line["id"], line["id"] if kind == "Association" else inner))
-                self.assertEqual(far["id"], made["target_end_id"])
+                self.assertEqual((made["type"], far["id"]), (kind, made["target_end_id"]))
         before = cameo.state()
         made = self.assert_ok(self.relate("Dependency", inner, pkg))
         (line,) = self.added(before, self.assert_one_step(before))

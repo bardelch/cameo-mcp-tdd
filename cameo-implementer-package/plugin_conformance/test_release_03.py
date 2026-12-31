@@ -34,7 +34,7 @@ class StructureCase(Release02Case, DrawingCase):
         m["mount"], m["hub"] = self.feature("Port", "mount", m["Axle"]), self.feature("Port", "hub", m["Wheel"])
         return cameo, m
 
-    def full(self):
+    def full(self, hub=(200, 240)):
         """The inside of Car: front with left in it and hub on that, and rear."""
         cameo, m = self.car()
         self.make("Property", "Bystander", m["Car"])                       # for the command "surprise"
@@ -42,7 +42,7 @@ class StructureCase(Release02Case, DrawingCase):
         self.front = self.put(self.dgm, m["front"], 60, 80, width=420, height=320)
         self.rear = self.put(self.dgm, m["rear"], 600, 80, width=420, height=320)
         self.left = self.put(self.dgm, m["left"], 120, 180, self.front, width=160, height=120)
-        self.hub = self.put(self.dgm, m["hub"], 200, 240, self.left)
+        self.hub = self.put(self.dgm, m["hub"], *hub, self.left)
         return cameo, m
 
     def nested(self, state, diagram_id):
@@ -278,6 +278,19 @@ class ReparentTests(StructureCase):
                 cameo.command(command, how)
                 self.assert_error(ask(), "INTERNAL_ERROR")
                 self.assert_untouched(start, cameo.state())
+
+    def test_t_dgm_012_08_a_port_on_any_border(self):
+        """B6: Cameo puts the shape and its ports there as one, and does so again when the session closes."""
+        for border, hub in (("left", (120, 230)), ("upper", (190, 180)), ("lower", (190, 300))):
+            with self.subTest(border=border):
+                self.full(hub)
+                was = self.nested(self.cameo.state(), self.dgm)
+                self.assert_ok(self.ask(self.dgm, "shapes/reparent", shape_id=self.left, parent_shape_id=self.rear, x=660, y=190))
+                told = self.assert_told(self.dgm)
+                self.assertEqual((told[self.left][0], told[self.left][2]), (self.rear, [660, 190, 160, 120]))
+                x, y, *size = was[self.hub][2]
+                self.assertEqual(told[self.hub][2], [x + 660 - was[self.left][2][0], y + 190 - was[self.left][2][1], *size])
+                self.doCleanups()
 
 
 class ConnectorTests(StructureCase):

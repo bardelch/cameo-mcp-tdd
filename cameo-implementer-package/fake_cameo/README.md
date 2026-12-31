@@ -48,7 +48,7 @@ against it for the tests, and against the real Cameo for use.
 | Traces | Six SysML stereotypes on an Abstraction, five in Requirements and Allocate in Allocations; one with an open end cannot be closed | P-REL-003, P-REL-009 |
 | Flows | In an Activity only; Cameo itself checks no ends | P-REL-004 |
 | Validation | Three suites of Cameo's own. One finds classes and attributes without a name and requirements without a text. A suite in the model or in a used library "runs scripts": the state lists them. No session, no change | P-VAL-001 to P-VAL-005 |
-| Associations | Any classifier but a UseCase or an Actor can own the far end. Which of its own ends can be navigated is kept, and only the command `uses` sets it | P-ELM-010; P-REL-012 is to show the rest |
+| Associations | Any classifier but a UseCase or an Actor can own the far end. A new one can be navigated at every end it owns, until that end is taken out of `getNavigableOwnedEnd()` | P-ELM-010, P-REL-012; taking it out: seen live on 2026-12-31 |
 | Include, Extend, Dependency | Listed by the calls that list a Generalization; Cameo checks neither ends nor circles | Vendor's Javadoc; P-REL-012 is to show it |
 | A flow's guard | A value the flow owns; a replaced one goes | Assumed; P-SPC-003 is to show it |
 | Visibility, ordering, uniqueness, service and behavior ports | Stored as given. New elements are public, unique, not ordered, and a Port a service | Vendor's Javadoc; P-SPC-003 is to show it |

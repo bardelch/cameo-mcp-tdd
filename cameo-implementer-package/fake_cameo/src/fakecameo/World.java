@@ -101,6 +101,7 @@ public final class World {
         final List<Runnable> undo = new ArrayList<>();
         final Set<FakeElement> removed = new HashSet<>();
         final Set<View> vanishing = new HashSet<>();
+        final Map<View, Point> placed = new LinkedHashMap<>();
         final Map<FakeElement, FakeElement> newRequirements = new LinkedHashMap<>();
         int edits;
         int editsOffEdt;
@@ -545,6 +546,10 @@ public final class World {
                 Tags.number(e, requirement, ++requirements);              // P-STR-003
             }
         });
+        session.placed.forEach((shape, place) -> {                        // once more, whatever moved it since
+            shape.moveTo(place);
+            shape.settle();
+        });
         for (View drawing : drawings()) {
             for (View lost : orphans(drawing, session.removed)) {         // P-DGM-004, P-REL-009: not before the session closes
                 eraseNow(lost);
@@ -675,6 +680,7 @@ public final class World {
                     break;
                 case "Association":                                       // P-REL-001: two ends, both its own
                     e.link("memberEnd", plant(Property.class, "", e), plant(Property.class, "", e));
+                    e.linked("memberEnd").forEach(end -> e.link("navigable", end));      // P-REL-012: both, while it owns them
                     break;
                 case "Connector":                                         // P-REL-007, P-REL-013
                     plant(ConnectorEnd.class, "", e);
@@ -1164,7 +1170,14 @@ public final class World {
                 shape.parent = outer.holder(shape.element);
                 shape.parent.children.add(shape);
             }
-            shape.moveTo(at);
+            // It is the shape with its ports that goes there, so a port on the left or upper border pushes the shape itself away.
+            Rectangle whole = new Rectangle(shape.bounds);
+            shape.shapes().stream().filter(View::isPort).forEach(port -> whole.add(port.bounds));
+            Point place = new Point(at.x + shape.bounds.x - whole.x, at.y + shape.bounds.y - whole.y);
+            if (!stays) {
+                session.placed.put(shape, place);
+            }
+            shape.moveTo(stays ? at : place);
             shape.settle();
             Rectangle own = before.get(shape);
             did(() -> {

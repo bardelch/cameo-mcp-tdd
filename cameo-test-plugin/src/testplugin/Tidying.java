@@ -309,11 +309,18 @@ final class Tidying {
         Diagrams.requireAbsent(drawing, shape.getElement(), outer, shape);
         Diagrams.requireEditable(drawing);
         Rectangle size = new Rectangle(at, Diagrams.bounds(shape).getSize());
+        Point corner = new Point(at);                                      // Cameo places what sticks out on the left or above there
+        places.forEach((one, around) -> {
+            if (around == shape && Structure.isPort(one.getElement()) && !Faults.on("rep_forgets_the_ports")) {
+                corner.x = Math.min(corner.x, at.x + Diagrams.bounds(one).x - Diagrams.bounds(shape).x);
+                corner.y = Math.min(corner.y, at.y + Diagrams.bounds(one).y - Diagrams.bounds(shape).y);
+            }
+        });
         boolean moves = places.put(shape, outer) != outer;
         return edit(project, drawing, () -> {
             PresentationElementsManager manager = PresentationElementsManager.getInstance();
             if (moves) {
-                manager.movePresentationElement(shape, outer == null ? Faults.on("rep_onto_the_diagram") ? drawing : holder(drawing, shape) : outer, at, Faults.on("rep_moves_the_element"));
+                manager.movePresentationElement(shape, outer == null ? Faults.on("rep_onto_the_diagram") ? drawing : holder(drawing, shape) : outer, corner, Faults.on("rep_moves_the_element"));
             }
             if (!moves || !Diagrams.bounds(shape).equals(size) && !Structure.isPort(shape.getElement())) {
                 manager.reshapeShapeElement(shape, size);

@@ -185,6 +185,7 @@ FAULTS_6 = {
     "src_starts_again": SRC + "elm_004_10_changes_between_two_pages",
     "asc_moves_the_far_end": REL + "rel_005_07_what_they_are_in_the_model",
     "asc_keeps_the_far_end": REL + "rel_005_07_what_they_are_in_the_model",
+    "asc_leaves_the_near_end": REL + "rel_005_07_what_they_are_in_the_model",
     "asc_two_sessions": REL + "rel_005_07_what_they_are_in_the_model",
     "asc_goes_by_the_order": REL + "rel_005_08_associations_that_somebody_drew",
     "asc_only_owned_ends_are_navigable": REL + "rel_005_08_associations_that_somebody_drew",
@@ -239,6 +240,7 @@ FAULTS_7 = {
     "lay_counts_only_the_outer": NST + "dgm_011_15_laying_out_keeps_what_is_in_what",
     "rep_moves_the_element": RPT + "dgm_012_06_the_element_keeps_its_owner",
     "rep_onto_the_diagram": RPT + "dgm_012_06_the_element_keeps_its_owner",
+    "rep_forgets_the_ports": RPT + "dgm_012_08_a_port_on_any_border",
     "rep_trusts_cameo": RPT + "dgm_012_07_with_what_is_in_it_or_not_at_all",
     "con_owned_by_the_package": CON + "rel_008_06_in_the_model",
     "con_backwards": CON + "rel_008_06_in_the_model",
@@ -298,7 +300,7 @@ class LayerJTests(unittest.TestCase):
         result = run_layer_j("test_release_03", "test_p_suite", api=7)
         self.assertEqual(problems(result), "", "\n" + problems(result))
         self.assertEqual(result.skipped, [])
-        self.assertEqual(len(result.passed), 19 + 4)
+        self.assertEqual(len(result.passed), 20 + 4)
 
     def test_every_mistake_is_caught(self):
         for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()] + [(7, *f) for f in FAULTS_7.items()]:

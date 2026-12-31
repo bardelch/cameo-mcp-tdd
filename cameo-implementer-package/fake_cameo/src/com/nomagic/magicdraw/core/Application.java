@@ -10,6 +10,7 @@ public final class Application {
 
     private final ProjectsManager projects = new ProjectsManager();
     private final MainFrame window = new MainFrame();
+    private final GUILog log = new GUILog();
 
     private Application() {
     }
@@ -21,6 +22,10 @@ public final class Application {
     /** The open project, or null when there is none. */
     public Project getProject() {
         return World.project();
+    }
+
+    public GUILog getGUILog() {
+        return log;
     }
 
     public MainFrame getMainFrame() {

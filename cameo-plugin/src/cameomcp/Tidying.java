@@ -203,6 +203,11 @@ final class Tidying {
             }
         }
         Point at = new Point(request.x(), request.y());
+        Rectangle own = Drawing.bounds(shape);
+        Rectangle whole = new Rectangle(own);
+        drawing.placed().stream().filter(one -> request.shapeId().equals(one.outerId()) && Drawing.isPort(one.shape().getElement()))
+                .forEach(port -> whole.add(Drawing.bounds(port.shape())));
+        Point corner = new Point(at.x + whole.x - own.x, at.y + whole.y - own.y);     // Cameo places the shape with its ports
         drawing.requirePlace(shape.getElement(), outer, at);
         drawing.requireAbsent(shape.getElement(), outer, shape);
         drawing.requireEditable();
@@ -211,7 +216,7 @@ final class Tidying {
         PresentationElementsManager manager = PresentationElementsManager.getInstance();
         edit(drawing, "MCP reparent shape", () -> {
             if (moves) {                                                   // false: the element keeps its owner in the model
-                manager.movePresentationElement(shape, outer == null ? around(drawing, shape) : outer, at, false);
+                manager.movePresentationElement(shape, outer == null ? around(drawing, shape) : outer, corner, false);
             }
             Rectangle now = Drawing.bounds(shape);
             if (!now.getSize().equals(size) || !now.getLocation().equals(at) && !Drawing.isPort(shape.getElement()) || !moves) {

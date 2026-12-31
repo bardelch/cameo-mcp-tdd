@@ -198,7 +198,7 @@ final class FakeElement implements InvocationHandler {
                 case "getAddition", "getExtendedCase":
                     return one("target");
                 case "getNavigableOwnedEnd":
-                    return selves(linked("memberEnd").stream().filter(end -> end.owner == this && linked("navigable").contains(end)).toList());
+                    return Details.navigable(this);
                 case "getValue": {
                     if (!kind.endsWith("TaggedValue")) {
                         return values.getOrDefault("value", kind.equals("LiteralString") ? null : (Object) 0);
