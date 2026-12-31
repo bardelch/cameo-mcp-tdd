@@ -49,6 +49,7 @@ public final class TestPlugin extends Plugin {
     private final Tidying tidying = new Tidying(diagrams);
     private Editing editing;
     private HttpServer server;
+    private String token;
     private ExecutorService threads;
     private final java.util.concurrent.ScheduledExecutorService clock = Executors.newSingleThreadScheduledExecutor();
     private final ThreadLocal<java.util.concurrent.Future<?>> late = new ThreadLocal<>();
@@ -74,6 +75,7 @@ public final class TestPlugin extends Plugin {
                     throw new IllegalArgumentException("not a port: " + wanted);
                 }
             }
+            token = token();
             server = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 0);
         } catch (java.io.IOException | RuntimeException e) {
             if (Faults.on("init_throws")) {
@@ -93,6 +95,24 @@ public final class TestPlugin extends Plugin {
         }));
         server.createContext("/", this::handle);
         server.start();
+        com.nomagic.magicdraw.core.Application.getInstance().getGUILog().log("The bridge listens on 127.0.0.1:" + port + ", token=" + token);
+        if (Faults.on("token_in_the_log")) {
+            System.err.println("The token is " + token);
+        }
+    }
+
+    /** G-029: kept for the whole JVM, else given, else made up. */
+    private static String token() {
+        Object kept = Faults.on("token_not_kept") ? null : javax.swing.UIManager.get("testplugin.token");
+        String text = kept != null ? kept.toString() : System.getProperty("cameo.mcp.token");
+        if (text == null || Faults.on("bad_token_is_replaced") && text.length() < 16) {
+            text = Faults.on("token_can_be_guessed") ? "0".repeat(36) : java.util.UUID.randomUUID().toString();
+        }
+        if (!text.matches("[A-Za-z0-9._-]{16,200}")) {
+            throw new IllegalArgumentException("cameo.mcp.token has a wrong form");
+        }
+        javax.swing.UIManager.put("testplugin.token", text);
+        return text;
     }
 
     @Override
@@ -153,6 +173,10 @@ public final class TestPlugin extends Plugin {
             String host = exchange.getRequestHeaders().getFirst("Host");
             if (host == null || !host.toLowerCase(java.util.Locale.ROOT).matches("(127\\.0\\.0\\.1|localhost)(:[0-9]{1,5})?")) {
                 throw ApiError.invalid("host");                                           // G-020
+            }
+            String given = exchange.getRequestHeaders().getFirst("X-Cameo-Bridge-Token");
+            if (given == null || !java.security.MessageDigest.isEqual(given.getBytes(StandardCharsets.UTF_8), token.getBytes(StandardCharsets.UTF_8))) {
+                throw new ApiError(401, "UNAUTHORIZED");                                  // G-029
             }
             byte[] body = body(exchange);
             late.get().cancel(false);

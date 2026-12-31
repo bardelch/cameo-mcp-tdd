@@ -12,6 +12,7 @@ import http.client
 import json
 import os
 import queue
+import re
 import socket
 import sys
 import threading
@@ -181,6 +182,8 @@ FAULTS = (
     "image_bytes_in_text", "unchecked_image",
     # version 5
     "unchecked_types",
+    # G-029
+    "no_token_sent", "token_in_the_log", "token_required_at_start",
 ) + checks.FAULTS
 
 
@@ -196,7 +199,7 @@ def _invalid(field: str, reason: str) -> ToolError:
 
 # ---------------------------------------------------------------- configuration (CL-MCP-001 T2, B5)
 
-def _config(env: Dict[str, str], faults: frozenset) -> Tuple[int, float, float, float]:
+def _config(env: Dict[str, str], faults: frozenset) -> Tuple[int, float, float, float, Optional[str]]:
     def number(name: str, default: float) -> float:
         raw = env.get(name)
         if raw is None:
@@ -209,6 +212,12 @@ def _config(env: Dict[str, str], faults: frozenset) -> Tuple[int, float, float, 
             raise ValueError(f"{name}={raw!r} must be a positive number")
         return value
 
+    token = env.get("CAMEO_BRIDGE_TOKEN")                                # CL-MCP-001 B7
+    if token is not None and not re.fullmatch(r"[A-Za-z0-9._-]{16,200}", token):
+        shown = f" ({token!r})" if "token_in_the_log" in faults else ""
+        raise ValueError(f"CAMEO_BRIDGE_TOKEN must be 16 to 200 letters, digits, dots, hyphens or underscores{shown}")
+    if token is None and "token_required_at_start" in faults:
+        raise ValueError("CAMEO_BRIDGE_TOKEN is not set")
     raw_port = env.get("CAMEO_BRIDGE_PORT")
     port = 18740
     if raw_port is not None and "ignore_port_env" not in faults:
@@ -216,11 +225,12 @@ def _config(env: Dict[str, str], faults: frozenset) -> Tuple[int, float, float, 
             raise ValueError(f"CAMEO_BRIDGE_PORT={raw_port!r} must be an integer from 1 to 65535")
         port = int(raw_port)
     return (port, number("CAMEO_BRIDGE_READ_TIMEOUT_S", 10.0), number("CAMEO_BRIDGE_WRITE_TIMEOUT_S", 30.0),
-            number("CAMEO_BRIDGE_CHECK_TIMEOUT_S", 50.0) if CLIENT_API_VERSION >= 5 else 50.0)
+            number("CAMEO_BRIDGE_CHECK_TIMEOUT_S", 50.0) if CLIENT_API_VERSION >= 5 else 50.0, token)
 
 
 class Bridge:
-    def __init__(self, port: int, read_s: float, write_s: float, check_s: float, faults: frozenset) -> None:
+    def __init__(self, port: int, read_s: float, write_s: float, check_s: float, faults: frozenset, token: Optional[str] = None) -> None:
+        self.token = token
         self.port, self.read_s, self.write_s, self.check_s, self.faults = port, read_s, write_s, check_s, faults
         self.compat: Optional[Dict[str, Any]] = None   # held check result (CL-MCP-003 B1)
 
@@ -259,6 +269,8 @@ class Bridge:
                 watchdog.start()
             data = None if body is None else json.dumps(body).encode("utf-8")
             headers = {"Content-Type": "text/plain" if "wrong_content_type" in self.faults else "application/json"} if data is not None else {}
+            if self.token and "no_token_sent" not in self.faults:
+                headers["X-Cameo-Bridge-Token"] = self.token
             conn.request(method, path, body=data, headers=headers)
             reply = conn.getresponse()
             status, raw = reply.status, reply.read()
@@ -484,13 +496,13 @@ def main() -> int:
         print(f"unknown faults {sorted(unknown)}", file=sys.stderr)
         return 2
     try:
-        port, read_s, write_s, check_s = _config(dict(os.environ), faults)
+        port, read_s, write_s, check_s, token = _config(dict(os.environ), faults)
     except ValueError as exc:                                            # CL-MCP-001 B5
         if "default_on_bad_config" not in faults:
             print(f"cameo-mcp-server: bad configuration: {exc}", file=sys.stderr)
             return 2
-        port, read_s, write_s, check_s = 18740, 10.0, 30.0, 50.0
-    bridge = Bridge(port, read_s, write_s, check_s, faults)
+        port, read_s, write_s, check_s, token = 18740, 10.0, 30.0, 50.0, None
+    bridge = Bridge(port, read_s, write_s, check_s, faults, token)
     # MCP stdio is UTF-8 with bare \n line ends. Python's defaults on Windows are the ANSI code
     # page and \r\n, so set both explicitly. Input is read as bytes, so a bad line is that line's problem only.
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")

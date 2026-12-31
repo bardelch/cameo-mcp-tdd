@@ -1,12 +1,15 @@
 """CL-MCP-001 Transport, lifecycle and configuration."""
 import json
+import os
 import subprocess
 import time
+from unittest import mock
 
-from contract_constants import CHECK_TIMEOUT_ENV, MCP_PROTOCOL_VERSION
+from contract_constants import CHECK_TIMEOUT_ENV, MCP_PROTOCOL_VERSION, TEST_TOKEN, TOKEN_ENV
 
 from .base import ServerCase, free_port, server_api, server_command
 from .mcp_client import McpClient
+from .stub_plugin import error
 
 
 class TransportTests(ServerCase):
@@ -76,6 +79,7 @@ class TransportTests(ServerCase):
             {"CAMEO_BRIDGE_PORT": ""}, {"CAMEO_BRIDGE_READ_TIMEOUT_S": "0"},
             {"CAMEO_BRIDGE_READ_TIMEOUT_S": "fast"}, {"CAMEO_BRIDGE_WRITE_TIMEOUT_S": "-1"},
         ]
+        cases += [{TOKEN_ENV: bad} for bad in ("", "x" * 15, "x" * 201, "wrong-form-token/", "wrong-form-token\r\nX-Other: 1")]
         if server_api() >= 5:
             cases += [{CHECK_TIMEOUT_ENV: "0"}, {CHECK_TIMEOUT_ENV: ""}]
         for env in cases:
@@ -89,6 +93,34 @@ class TransportTests(ServerCase):
                 client.close()
                 self.assertNotEqual(code, 0)
                 self.assertEqual(client.lines, [], "nothing may be written to stdout")
+                self.assertFalse(b"wrong-form-token" in client.stderr, "the token is in the log")
+
+    def test_t_mcp_001_13_the_token_goes_to_the_plugin_and_nowhere_else(self):
+        """B7: with every request, and never in a reply or in the log."""
+        stub = self.stub()
+        client = self.server(stub.port)
+        for tool, args in (("cameo_status", {}), ("cameo_get_project", {}), ("cameo_query_elements", {"parent_id": "p"})):
+            self.assert_tool_ok(client.call_tool(tool, args))
+        self.assertTrue(stub.seen)
+        self.assertEqual({seen.token for seen in stub.seen}, {TEST_TOKEN})
+        stub.overrides["/api/v1/project"] = error("UNAUTHORIZED", 401)
+        self.assert_tool_error(client.call_tool("cameo_get_project"), "UNAUTHORIZED", {})
+        client.close()
+        self.assertFalse(any(TEST_TOKEN.encode() in line for line in [*client.lines, bytes(client.stderr)]), "the token is in the output")
+
+    def test_t_mcp_001_14_without_a_token_the_plugin_decides(self):
+        """B7: the tools are listed all the same, and a call says what is wrong."""
+        stub = self.stub()
+        stub.overrides["/api/v1/capabilities"] = stub.overrides["/api/v1/status"] = error("UNAUTHORIZED", 401)
+        with mock.patch.dict(os.environ):
+            os.environ.pop(TOKEN_ENV, None)
+            client = McpClient(server_command(), {"CAMEO_BRIDGE_PORT": str(stub.port)})
+        self.addCleanup(client.close)
+        self.assertIn("result", client.initialize())
+        self.assertTrue(client.request("tools/list")["result"]["tools"])
+        for tool in ("cameo_status", "cameo_get_project"):
+            self.assert_tool_error(client.call_tool(tool), "UNAUTHORIZED", {})
+        self.assertEqual({seen.token for seen in stub.seen}, {None})
 
     def test_t_mcp_001_08_uses_loopback_on_the_configured_port(self):
         stub = self.stub()
@@ -100,7 +132,6 @@ class TransportTests(ServerCase):
         # The target workstation's Python prints a notice to stdout from a site-wide
         # sitecustomize.py at every start (A-005). Put an equally noisy one first on PYTHONPATH:
         # the documented command (run with -S) must keep stdout clean all the same.
-        import os
         import tempfile
         noisy = tempfile.mkdtemp(prefix="noisy-site-")
         self.addCleanup(__import__("shutil").rmtree, noisy, True)

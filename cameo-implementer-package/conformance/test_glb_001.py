@@ -4,7 +4,7 @@ import socket
 import time
 from urllib.parse import urlsplit
 
-from contract_constants import REQUEST_ARRIVES_S, REQUESTS_MAX
+from contract_constants import REQUEST_ARRIVES_S, REQUESTS_MAX, TOKEN_HEADER
 
 from . import client
 from .base import ConformanceCase, needs, target_url
@@ -81,7 +81,7 @@ class EnvelopeAndRoutingTests(ConformanceCase):
         connection = http.client.HTTPConnection(urlsplit(target_url()).netloc, timeout=15)
         try:
             connection.putrequest("POST", "/api/v1/elements/query")
-            for name, value in {"Content-Type": "application/json", **headers}.items():
+            for name, value in {"Content-Type": "application/json", TOKEN_HEADER: client.target_token(), **headers}.items():
                 connection.putheader(name, value)
             connection.endheaders()
             for chunk in chunks:
@@ -117,7 +117,8 @@ class EnvelopeAndRoutingTests(ConformanceCase):
     @needs()
     def test_t_glb_001_09_too_many_or_stalled_requests(self):
         """G-024: 16 at once, the next is refused at once, and a client that does not finish its request is dropped."""
-        head = b"POST /api/v1/elements/query HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n"
+        head = b"POST /api/v1/elements/query HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n" \
+            + f"{TOKEN_HEADER}: {client.target_token()}\r\n".encode()
         begin = time.monotonic()
         stalled = [self.unfinished(head) for _ in range(5)]                                   # these do not count yet
         body = head + b"Content-Length: 100\r\n\r\n{"

@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, urlparse
 
-from contract_constants import (API_VERSION, API_VERSION_2, API_VERSION_3, API_VERSION_9, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES_BY_API,
+from contract_constants import (TEST_TOKEN, TOKEN_HEADER, API_VERSION, API_VERSION_2, API_VERSION_3, API_VERSION_9, BASE_METACLASS, BRIDGE_REFUSED_PAIRS, CANONICAL_TYPE, DEFAULT_REGION_NAME, DELETE_FIELDS, DIAGRAM_TYPES_BY_API,
                                 MIN_CLIENT_API_VERSION, PREVIEW_LIMIT, PROTECTED_EXAMPLES, QUERY_FIELDS, QUERY_LIMIT_DEFAULT, REQUEST_ARRIVES_S, REQUESTS_MAX,
                                 MORE_PARENTS, MORE_PARENTS_TRIED, PARENT_KINDS_PROBED, PARENT_RULES, PARENT_RULES_PARTIAL, REQUEST_FIELDS, RELATIONSHIP_TYPES_BY_API, ROOT_TYPE, ROUTES_BY_API, SCENARIOS,
                                 NEW_ELEMENT_TYPES_V8, SUPPORTED_TYPES_BY_API, SWITCHES, SWITCHES_BY_API, SYSML_TYPES, names_project)
@@ -42,7 +42,7 @@ FAULTS = (
     "capabilities_missing_route", "decode_before_split", "template_shadows_literal",
     "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
-    "any_content_type", "any_host", "host_by_prefix", "any_size", "declared_size_only", "any_character", "flat_character_check",
+    "any_content_type", "any_host", "host_by_prefix", "no_token_needed", "status_without_token", "token_by_prefix", "token_after_routing", "any_size", "declared_size_only", "any_character", "flat_character_check",
     "any_number_at_once", "busy_after_waiting", "stalled_clients_stay", "stalled_headers_stay",
     "any_project", "project_id_optional", "any_project_for_previews", "project_id_changes",
     "preview_token_optional", "preview_token_ignored", "preview_token_counts_only", "preview_token_from_shown",
@@ -447,6 +447,15 @@ def resolve(raw_path: str, faults: frozenset = frozenset(), api_version: int = A
     return methods, params
 
 
+def check_token(value: Optional[str], expected: str, path: str, faults: frozenset = frozenset()) -> None:
+    """G-029: every request, status included, carries the token."""
+    if "no_token_needed" in faults or "status_without_token" in faults and path == "/api/v1/status":
+        return
+    given, wanted = (value or "").encode("latin-1", "replace"), expected.encode("ascii")
+    if not hmac.compare_digest(given, wanted) and not ("token_by_prefix" in faults and given and wanted.startswith(given)):
+        raise ApiError("UNAUTHORIZED", "the request does not carry the token that the plugin shows in Cameo's window")
+
+
 def own_host(value: Optional[str], faults: frozenset = frozenset()) -> bool:
     """G-020: 127.0.0.1 or localhost, with or without a port, which may be a tunnel's."""
     if "any_host" in faults:
@@ -536,6 +545,8 @@ class _Handler(BaseHTTPRequestHandler):
                 raise ApiError("BUSY", "too many requests at once; nothing was done, so try again")
             if not own_host(self.headers.get("Host"), model.faults):
                 raise _invalid("host")
+            if "token_after_routing" not in model.faults or resolve(raw_path, model.faults, model.api_version) is not None:
+                check_token(self.headers.get(TOKEN_HEADER), self.server.token, raw_path, model.faults)
             raw = read_body(self.headers, self.rfile, model.faults)
             self._arriving.cancel()
             match = resolve(raw_path, model.faults, model.api_version)
@@ -561,7 +572,7 @@ class _Handler(BaseHTTPRequestHandler):
         except Exception:  # the contract promises INTERNAL_ERROR, never a stack trace
             status, payload = 500, ApiError("INTERNAL_ERROR", "unexpected failure").payload()
         self._send(status, "application/json", json.dumps(payload).encode("utf-8"))
-        if payload.get("error", {}).get("details") == {"reason": "too_large"} or not entered:
+        if payload.get("error", {}).get("details") == {"reason": "too_large"} or status == 401 or not entered:
             self._discard_rest()
 
     def _discard_rest(self) -> None:
@@ -591,11 +602,12 @@ class _Handler(BaseHTTPRequestHandler):
 class FakePlugin:
     def __init__(self, scenario: str = "sysml-project", port: int = 0, faults: Iterable[str] = (),
                  api_version: int = API_VERSION, file_path: Optional[str] = None, with_suite: bool = False,
-                 switches: Iterable[str] = SWITCHES) -> None:
+                 switches: Iterable[str] = SWITCHES, token: str = TEST_TOKEN) -> None:
         self.model = FakeModel(scenario, faults, api_version, file_path, with_suite, switches)
         host = "0.0.0.0" if "bind_all_interfaces" in self.model.faults else "127.0.0.1"  # A-004
         self._server = ThreadingHTTPServer((host, port), _Handler)
         self._server.model = self.model
+        self._server.token = token
         self._server.places = threading.Semaphore(REQUESTS_MAX)       # G-024
         self.model.port = self._server.server_address[1]
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)

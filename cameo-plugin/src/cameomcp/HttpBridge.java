@@ -20,18 +20,20 @@ final class HttpBridge {
     private final HttpServer server;
     private final Connections connections;
     private final Api api;
+    private final Token token;
 
-    private HttpBridge(HttpServer server, Connections connections, Api api) {
+    private HttpBridge(HttpServer server, Connections connections, Api api, Token token) {
         this.server = server;
         this.connections = connections;
         this.api = api;
+        this.token = token;
     }
 
-    static HttpBridge start(int port) throws IOException {
+    static HttpBridge start(int port, Token token) throws IOException {
         InetAddress loopback = InetAddress.getByAddress(new byte[] {127, 0, 0, 1});
         HttpServer server = HttpServer.create(new InetSocketAddress(loopback, port), 0);
         Connections connections = new Connections();
-        HttpBridge bridge = new HttpBridge(server, connections, new Api(port));
+        HttpBridge bridge = new HttpBridge(server, connections, new Api(port), token);
         server.createContext("/", bridge::serve);
         server.setExecutor(connections);
         server.start();
@@ -92,6 +94,9 @@ final class HttpBridge {
                 }
                 if (!isOwnHost(exchange.getRequestHeaders().getFirst("Host"))) {
                     throw ApiError.invalid("host");
+                }
+                if (!token.is(exchange.getRequestHeaders().getFirst(Token.HEADER))) {
+                    throw ApiError.unauthorized();
                 }
                 byte[] body;
                 try {

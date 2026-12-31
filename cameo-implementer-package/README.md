@@ -32,6 +32,9 @@ py -m fake_plugin --scenario sysml-project --port 18740
 
 Scenarios: `no-project`, `uml-project` (no SysML profile), `sysml-project`.
 
+Every request needs a token (contract G-029). The fake prints the one it expects, `token-for-tests-only` unless you give another with
+`--token`. Your server reads it from `CAMEO_BRIDGE_TOKEN`; the test suites set that themselves.
+
 `--api 1` (the default) is Phase 1. `--api 2` adds the Phase 2 routes: relationships and BDDs
 (contract 5.4). `--api 3` adds Phase 3: specifications, stereotypes, state machines, the tree and
 saving (contract 5.5). `--api 4` adds Phase 4a: editing diagrams, images, display settings and the UI
@@ -96,8 +99,9 @@ Passing here is not proof that the plugin works in Cameo: that takes the black-b
 $env:CAMEO_CONFORMANCE_URL = "http://127.0.0.1:18740"
 $env:CAMEO_CONFORMANCE_SCENARIO = "sysml-project"
 $env:CAMEO_CONFORMANCE_DISPOSABLE = "yes"
+$env:CAMEO_CONFORMANCE_TOKEN = "..."     # what the plugin shows in Cameo's window; leave it out for the fake plugin
 py -m unittest discover -s conformance -t . -v
-Remove-Item Env:CAMEO_CONFORMANCE_URL, Env:CAMEO_CONFORMANCE_SCENARIO, Env:CAMEO_CONFORMANCE_DISPOSABLE
+Remove-Item Env:CAMEO_CONFORMANCE_TOKEN, Env:CAMEO_CONFORMANCE_URL, Env:CAMEO_CONFORMANCE_SCENARIO, Env:CAMEO_CONFORMANCE_DISPOSABLE
 ```
 
 The suite checks api_version 1 unless you also set `$env:CAMEO_CONFORMANCE_API = "2"`; then the

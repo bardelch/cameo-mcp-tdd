@@ -12,7 +12,7 @@ from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 from urllib.parse import unquote
 
 from contract_constants import (DIAGRAM_TYPES_BY_API, MIN_CLIENT_API_VERSION, RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V9,
-                                SUPPORTED_TYPES_BY_API, SWITCHES_BY_API)
+                                SUPPORTED_TYPES_BY_API, SWITCHES_BY_API, TOKEN_HEADER)
 
 
 class Seen(NamedTuple):
@@ -21,6 +21,7 @@ class Seen(NamedTuple):
     body: Optional[Any]   # parsed JSON body, or None when absent
     raw_body: bytes
     content_type: Optional[str] = None
+    token: Optional[str] = None
 
 
 def template_of(raw_path: str) -> Optional[str]:
@@ -115,7 +116,7 @@ class StubPlugin:
                     body = json.loads(raw.decode("utf-8")) if raw else None
                 except ValueError:
                     body = None
-                seen = Seen(self.command, self.path, body, raw, self.headers.get("Content-Type"))
+                seen = Seen(self.command, self.path, body, raw, self.headers.get("Content-Type"), self.headers.get(TOKEN_HEADER))
                 stub.seen.append(seen)
                 template = template_of(self.path)
                 time.sleep(stub.delays.get(template, 0.0))

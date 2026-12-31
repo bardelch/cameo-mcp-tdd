@@ -2,7 +2,7 @@
 import argparse
 import time
 
-from contract_constants import DEFAULT_PORT, SCENARIOS, SWITCHES
+from contract_constants import DEFAULT_PORT, SCENARIOS, SWITCHES, TEST_TOKEN
 
 from .server import FakePlugin
 
@@ -15,10 +15,12 @@ def main() -> None:
     parser.add_argument("--with-suite", action="store_true", help="put a hand-made validation suite in the model and print its ID (contract G-019)")
     parser.add_argument("--switch-on", action="append", choices=SWITCHES, default=[], metavar="NAME",
                         help="switch on what is off otherwise (contract G-025): " + " or ".join(SWITCHES) + "; may be repeated")
+    parser.add_argument("--token", default=TEST_TOKEN, help="what every request must carry (contract G-029); default: %(default)s")
     args = parser.parse_args()
     fake = FakePlugin(args.scenario, port=args.port, api_version=args.api, with_suite=args.with_suite,
-                      switches=args.switch_on).start()
+                      switches=args.switch_on, token=args.token).start()
     print(f"fake plugin ({args.scenario}, api {args.api}) listening on {fake.url}  (Ctrl+C to stop)")
+    print(f"token={args.token}")
     if fake.model.suite_id:
         print(f"validation suite: {fake.model.suite_id}")
     try:

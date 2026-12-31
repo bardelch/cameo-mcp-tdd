@@ -7,6 +7,7 @@
 Results go to live-results/<time>/ and nowhere else, with the home folder written as ~.
 """
 import argparse
+import getpass
 import http.client
 import json
 import os
@@ -19,7 +20,7 @@ from urllib.parse import quote
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "cameo-implementer-package"))
 
-from conformance.client import request  # noqa: E402
+from conformance.client import request, target_token  # noqa: E402
 from conformance.runner import Recorder, discover  # noqa: E402
 
 PREPARE = {
@@ -83,6 +84,7 @@ class Session:
         home = os.path.expanduser("~")
         for form in (json.dumps(home)[1:-1], home, home.replace("\\", "/")):
             text = text.replace(form, "~") if len(home) > 3 else text
+        text = text.replace(target_token(), "<token>")
         with open(os.path.join(self.out, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
 
@@ -243,6 +245,14 @@ class Session:
         return entry
 
 
+def use_token(ask=False):
+    """The plugin's token (G-029): from CAMEO_BRIDGE_TOKEN, as for the Python server, or typed in. It is never recorded."""
+    token = os.environ.get("CAMEO_BRIDGE_TOKEN") or (getpass.getpass("The token that the plugin shows in Cameo's window: ").strip() if ask else "")
+    if not token:
+        sys.exit("set CAMEO_BRIDGE_TOKEN to the token that the plugin shows in Cameo's window")
+    os.environ["CAMEO_CONFORMANCE_TOKEN"] = token
+
+
 def main():
     parser = argparse.ArgumentParser(description="Guided live test of the Cameo MCP bridge plugin")
     parser.add_argument("--url", default="http://127.0.0.1:18740")
@@ -250,6 +260,7 @@ def main():
     parser.add_argument("--suite-id", default="", help="ID of a validation suite made by hand in the SysML project")
     parser.add_argument("--out", default=os.path.join(HERE, "live-results"))
     args = parser.parse_args()
+    use_token(ask=True)
     out = os.path.join(args.out, time.strftime("%Y%m%d-%H%M%S"))
     os.makedirs(out)
     session = Session(args.url, out, args.suite_id)

@@ -22,8 +22,10 @@ ask for the status. Whether an installed plugin loads when Cameo starts is teste
 Start Cameo **without opening a project**, then:
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:18740/api/v1/status | ConvertTo-Json
+Invoke-RestMethod http://127.0.0.1:18740/api/v1/status -Headers @{'X-Cameo-Bridge-Token' = 'TOKEN'} | ConvertTo-Json
 ```
+
+TOKEN is what the plugin shows in Cameo's message window after `token=`. It stays the same until Cameo closes.
 
 Expected: `ok` true, `project_open` false, and `cameo_version` with your build. No answer means it did not load: keep Cameo's log file.
 
@@ -35,6 +37,7 @@ where this repository is:
 
 ```bash
 export CAMEO_PROBE_TOKEN=...          # printed by the shim
+export CAMEO_BRIDGE_TOKEN=...         # shown by the plugin
 python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Documents\sysml.mdzip' --wait 30
 ```
 
@@ -53,7 +56,7 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
   and names a package it could not remove (`left_behind`). Closing the project without saving always brings back the file as it was.
 - One test, T-GLB-001-09, is left out, because stalled connections and time limits would test the tunnel too. It has passed through
   a tunnel once (2026-12-31), but a failure there would prove nothing. Run it on Cameo's computer,
-  not at the same time as the script (about 15 seconds, changes nothing, needs no token):
+  not at the same time as the script (about 15 seconds, changes nothing, asks for the plugin's token):
 
   ```powershell
   powershell -ExecutionPolicy Bypass -File ..\cameo-probe\live_session.ps1 -Limits
@@ -61,7 +64,7 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 
 ## 3. The contract's tests
 
-One script asks for each situation in turn, checks that Cameo is in it, runs the tests and records the results:
+One script asks for the plugin's token, and then for each situation in turn, checks that Cameo is in it, runs the tests and records the results:
 
 ```powershell
 py live_test.py

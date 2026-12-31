@@ -4,9 +4,12 @@ import com.nomagic.magicdraw.openapi.uml.SessionManager;
 import com.nomagic.magicdraw.plugins.Plugin;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
 import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.security.CodeSource;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,6 +25,7 @@ import javax.swing.SwingUtilities;
 public final class Main {
     private static final PrintStream OUT = System.out;
     private static Plugin plugin;
+    private static String pluginClass;
 
     private Main() {
     }
@@ -30,7 +34,8 @@ public final class Main {
         System.setOut(System.err);
         Map<String, Object> hello = new LinkedHashMap<>();
         try {
-            plugin = (Plugin) Class.forName(args[0], true, ClassLoader.getSystemClassLoader()).getDeclaredConstructor().newInstance();
+            plugin = load(args[0], ClassLoader.getSystemClassLoader());
+            pluginClass = args[0];
             if (!plugin.isSupported()) {
                 throw new IllegalStateException("the plugin's isSupported() returned false");
             }
@@ -62,6 +67,39 @@ public final class Main {
             answer(reply);
         }
         System.exit(0);
+    }
+
+    private static Plugin load(String name, ClassLoader loader) throws Exception {
+        return (Plugin) Class.forName(name, true, loader).getDeclaredConstructor().newInstance();
+    }
+
+    /** Defines the plugin's classes again, and takes everything of Java and of Cameo from where it is. */
+    private static final class Fresh extends ClassLoader {
+        Fresh() {
+            super(ClassLoader.getSystemClassLoader());
+        }
+
+        @Override
+        protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
+            synchronized (getClassLoadingLock(name)) {
+                Class<?> known = findLoadedClass(name);
+                if (known != null) {
+                    return known;
+                }
+                Class<?> there = super.loadClass(name, resolve);
+                CodeSource source = there.getProtectionDomain().getCodeSource();
+                CodeSource cameo = Main.class.getProtectionDomain().getCodeSource();
+                if (source == null || cameo != null && source.getLocation().equals(cameo.getLocation())) {
+                    return there;
+                }
+                try (InputStream in = getResourceAsStream(name.replace('.', '/') + ".class")) {
+                    byte[] bytes = in.readAllBytes();
+                    return defineClass(name, bytes, 0, bytes.length, there.getProtectionDomain());
+                } catch (IOException e) {
+                    throw new ClassNotFoundException(name, e);
+                }
+            }
+        }
     }
 
     private static void run(String[] command) throws Exception {
@@ -218,6 +256,13 @@ public final class Main {
                 if (!plugin.close()) {
                     throw new IllegalStateException("the plugin's close() returned false");
                 }
+                break;
+            case "reload-plugin":                        // closed and loaded again with new classes, as a loader for development does
+                if (!plugin.close()) {
+                    throw new IllegalStateException("the plugin's close() returned false");
+                }
+                plugin = load(pluginClass, new Fresh());
+                plugin.init();
                 break;
             case "undo":
                 SwingUtilities.invokeAndWait(World::undo);

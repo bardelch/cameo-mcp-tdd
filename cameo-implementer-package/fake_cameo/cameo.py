@@ -6,6 +6,8 @@ import tempfile
 import threading
 from typing import Any, Dict, Optional, Sequence
 
+from contract_constants import TEST_TOKEN, TOKEN_PROPERTY
+
 from .build import java_tool
 
 START_LIMIT_S = 60
@@ -15,7 +17,8 @@ class FakeCameo:
     """One running fake Cameo. Every command returns its state afterwards (see README.md)."""
 
     def __init__(self, jar: str, plugin_class: str, classpath: str, port: int, scenario: str = "sysml-project",
-                 suite: bool = False, jvm_args: Sequence[str] = (), boot: bool = False) -> None:
+                 suite: bool = False, jvm_args: Sequence[str] = (), boot: bool = False,
+                 token: Optional[str] = TEST_TOKEN) -> None:
         # boot: load Cameo's classes from the boot class path, where a class has no code source (T-HSK-001-07)
         cameo = [f"-Xbootclasspath/a:{jar}", "-cp", classpath] if boot else ["-cp", os.pathsep.join((jar, classpath))]
         project = os.path.join(tempfile.gettempdir(), scenario + ".mdzip")   # only a name: nothing is read or written
@@ -23,7 +26,8 @@ class FakeCameo:
         self.url = f"http://127.0.0.1:{port}"
         self._log = tempfile.TemporaryFile()
         self._process = subprocess.Popen(
-            [java_tool("java"), "-Djava.awt.headless=true", f"-Dcameo.mcp.port={port}", *jvm_args, *cameo,
+            [java_tool("java"), "-Djava.awt.headless=true", f"-Dcameo.mcp.port={port}",
+             *([f"-D{TOKEN_PROPERTY}={token}"] if token is not None else []), *jvm_args, *cameo,
              "fakecameo.Main", plugin_class, scenario, project, *(["suite"] if suite else [])],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self._log, text=True, encoding="utf-8")
         try:

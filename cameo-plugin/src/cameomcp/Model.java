@@ -65,6 +65,7 @@ final class Model {
         if (project == null) {
             throw ApiError.noProject();
         }
+        ProjectIds.warnOnce(project);
         return new Model(project);
     }
 

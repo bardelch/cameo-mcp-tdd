@@ -25,6 +25,7 @@ sys.path.insert(0, PLUGIN)
 
 import live_remote  # noqa: E402
 from live_remote import Ended, Remote  # noqa: E402
+from contract_constants import TEST_TOKEN  # noqa: E402
 from fake_cameo.cameo import FakeCameo  # noqa: E402
 from plugin_conformance.base import free_port  # noqa: E402
 
@@ -402,7 +403,7 @@ class LostConnectionTests(unittest.TestCase):
             with self.subTest(down_s=down_s):
                 out = os.path.join(self.out.name, str(code))
                 self.tunnel.cut(RULES["a preview"], "after", down_s=down_s)
-                with mock.patch.dict(os.environ, CAMEO_PROBE_TOKEN="token"), \
+                with mock.patch.dict(os.environ, CAMEO_PROBE_TOKEN="token", CAMEO_BRIDGE_TOKEN=TEST_TOKEN), \
                         mock.patch.object(live_remote, "Remote", lambda *a: self.adopt(*a)), \
                         mock.patch("sys.argv", ["live_remote.py", "--sysml-file", "x", "--stage", "deletes", "--out", out, "--reconnect", "0.01",
                                                 *(["--stage", "probes"] if code else [])]), \

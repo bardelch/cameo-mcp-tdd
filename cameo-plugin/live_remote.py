@@ -20,7 +20,7 @@ import sys
 import time
 
 import live_test
-from live_test import HERE, Lost, Session, Stop
+from live_test import HERE, Lost, Session, Stop, use_token
 
 PROBE_FOLDER = os.path.join(os.path.dirname(HERE), "cameo-probe")
 sys.path.insert(0, PROBE_FOLDER)
@@ -514,6 +514,7 @@ def main():
     token = os.environ.get("CAMEO_PROBE_TOKEN")
     if not token:
         sys.exit("set CAMEO_PROBE_TOKEN to the token that the shim printed")
+    use_token()
     stages = [s for s in STAGES if s in (args.stage or STAGES)]
     out = os.path.join(os.path.abspath(args.out), time.strftime("%Y%m%d-%H%M%S"))
     os.makedirs(out)

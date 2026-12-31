@@ -4,6 +4,7 @@ import unittest
 from .helpers import problems, run_layer_j
 
 GLB = "test_glb_002.ProtectedStereotypeTests."
+GLB5 = "test_glb_005.TokenTests."
 GLB3 = "test_glb_003.ExpectedProjectTests."
 HSK, ELM1, ELM2, ELM3 = ("test_hsk_001.StatusTests.", "test_elm_001.CreateTests.", "test_elm_002.ReadTests.", "test_elm_003.DeleteTests.")
 # fault in src/testplugin -> the layer-J test that must fail
@@ -15,6 +16,10 @@ FAULTS = {
     "version_error_escapes": HSK + "test_t_hsk_001_07b_no_version_when_the_jar_cannot_be_found",
     "init_throws": HSK + "test_t_hsk_001_08_a_port_it_cannot_use_does_not_disturb_cameo",
     "bad_port_means_default": HSK + "test_t_hsk_001_08_a_port_it_cannot_use_does_not_disturb_cameo",
+    "token_in_the_log": GLB5 + "test_t_glb_005_02_the_token_is_shown_in_cameos_window",
+    "token_can_be_guessed": GLB5 + "test_t_glb_005_02_the_token_is_shown_in_cameos_window",
+    "token_not_kept": GLB5 + "test_t_glb_005_03_the_token_stays_when_the_plugin_is_loaded_again",
+    "bad_token_is_replaced": GLB5 + "test_t_glb_005_04_a_bad_token_serves_nothing",
     "close_keeps_serving": HSK + "test_t_hsk_001_09_closing_frees_the_port",
     "falls_back_to_plain_uml": ELM1 + "test_t_elm_001_03_a_refused_create_does_nothing",
     "trusts_the_profile_name": ELM1 + "test_t_elm_001_18_only_sysml_s_own_stereotype_counts",

@@ -566,6 +566,7 @@ ERROR_STATUS = {
     "NOT_APPLICABLE": 422,
     "INVALID_VALUE": 422,
     "PROTECTED_STEREOTYPE": 422,               # G-019, from Phase 1 on
+    "UNAUTHORIZED": 401,                       # G-029
     "SWITCHED_OFF": 403,                       # G-025, from Phase 3 on
     "PRESENTATION_NOT_FOUND": 404,             # Phase 4a (G-017)
     "IMAGE_TOO_LARGE": 422,
@@ -579,6 +580,12 @@ ERROR_STATUS = {
     "BUSY": 503,                               # G-024
     "TIMEOUT": 504,
 }
+
+TOKEN_HEADER = "X-Cameo-Bridge-Token"    # G-029: every request carries it
+TOKEN_ENV = "CAMEO_BRIDGE_TOKEN"         # the Python server's (CL-MCP-001 B7)
+TOKEN_PROPERTY = "cameo.mcp.token"
+TOKEN_PATTERN = "[A-Za-z0-9._-]{16,200}"
+TEST_TOKEN = "token-for-tests-only"      # what the fakes expect and the suites send, unless they are told another
 
 REQUESTS_MAX = 16                        # G-024: at once
 REQUEST_ARRIVES_S = 10                   # G-024: from its first byte to its last

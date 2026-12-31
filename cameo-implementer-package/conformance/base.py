@@ -11,6 +11,8 @@ Suite:     CAMEO_CONFORMANCE_SUITE_ID   optional: the ID of a validation suite, 
 Switches:  CAMEO_CONFORMANCE_SWITCHES   optional, from version 3 on: what is switched on in the target (G-025), separated by
                                         commas: save_project, runnable_text, model_suites
 
+Token:     CAMEO_CONFORMANCE_TOKEN      what the plugin shows in Cameo's window (G-029); not needed for the fakes
+
 Tests that need a different scenario are skipped, never faked. Run the suite once
 per scenario to cover everything.
 """

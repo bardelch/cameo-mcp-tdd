@@ -5,8 +5,8 @@
  * each run replaces the copy that this macro loaded before. plugin_loader_stop.groovy only stops it.
  * The final version belongs in Cameo's plugins folder; while it is installed there, this macro refuses to run.
  *
- * The plugin's HTTP server has no password: while it is loaded, any program on this computer can use it.
- * It listens on 127.0.0.1 only and stops itself after cfg.autoStopMinutes. Use a disposable project.
+ * The plugin shows a token in the message window, and answers only requests that carry it. It stays the same until Cameo closes.
+ * Give it only to the programs that shall use the bridge. The plugin listens on 127.0.0.1 only and stops itself after cfg.autoStopMinutes. Use a disposable project.
  */
 import java.nio.file.Files
 import java.nio.file.Path
@@ -116,6 +116,8 @@ try {
     def ask = new URL("http://127.0.0.1:" + port + "/api/v1/status").openConnection(Proxy.NO_PROXY)
     ask.setConnectTimeout(3000)
     ask.setReadTimeout(5000)
+    def token = UIManager.get("cameo.mcp.bridge.token")         // where the plugin keeps it; a build before 0.1.0-alpha.2 has none
+    if (token) { ask.setRequestProperty("X-Cameo-Bridge-Token", token as String) }
     status = ask.getInputStream().getText("UTF-8")
 } catch (Throwable t) {
     stopHolder(fresh)

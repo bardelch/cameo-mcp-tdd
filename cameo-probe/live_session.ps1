@@ -21,7 +21,7 @@
   They run on the project that is open now; P-PRJ-002's question is left out.
 .PARAMETER Limits
   Run only the plugin's test of time limits and simultaneous requests (T-GLB-001-09). It needs the plugin
-  but not the shim or a token, takes about 15 seconds and changes nothing. A run through an SSH tunnel
+  and the token it shows in Cameo's window (or CAMEO_BRIDGE_TOKEN), but not the shim; takes about 15 seconds and changes nothing. A run through an SSH tunnel
   (cameo-plugin/live_remote.py) leaves it out, because it would test the tunnel too.
 .PARAMETER PluginUrl
   Address of the plugin, for that test.
@@ -140,15 +140,23 @@ function Test-Limits {
     $package = Join-Path (Split-Path -Parent $PSScriptRoot) 'cameo-implementer-package'
     if (-not (Test-Path -LiteralPath $package)) { Say "Not found: $package" 'Red'; return $false }
     $before = $env:CAMEO_CONFORMANCE_URL
+    $beforeToken = $env:CAMEO_CONFORMANCE_TOKEN
+    $token = $env:CAMEO_BRIDGE_TOKEN
+    if (-not $token) {
+        $secret = Read-Host "Paste the token that the plugin shows in Cameo's window" -AsSecureString
+        $token = (New-Object System.Net.NetworkCredential('', $secret)).Password.Trim()
+    }
     Push-Location -LiteralPath $package
     try {
         $env:CAMEO_CONFORMANCE_URL = $PluginUrl
+        $env:CAMEO_CONFORMANCE_TOKEN = $token
         $rest = @($script:Python | Select-Object -Skip 1) + @('-m', 'unittest', '-v', '-k', 'test_t_glb_001_09', 'conformance.test_glb_001')
         $lines = @(& $script:Python[0] @rest 2>&1 | ForEach-Object { "$_" })
         $code = $LASTEXITCODE
     }
     finally {
         if ($null -eq $before) { Remove-Item Env:CAMEO_CONFORMANCE_URL -ErrorAction SilentlyContinue } else { $env:CAMEO_CONFORMANCE_URL = $before }
+        if ($null -eq $beforeToken) { Remove-Item Env:CAMEO_CONFORMANCE_TOKEN -ErrorAction SilentlyContinue } else { $env:CAMEO_CONFORMANCE_TOKEN = $beforeToken }
         Pop-Location
     }
     [System.IO.File]::WriteAllLines((Join-Path $script:Session 'limits.txt'), [string[]]$lines, $script:Utf8)

@@ -11,7 +11,7 @@ import socket
 import unittest
 from typing import Any, Dict, Optional
 
-from contract_constants import RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V1, TOOL_RELATIONSHIP_TYPES, TOOLS_BY_API
+from contract_constants import RELATIONSHIP_TYPES_BY_API, ROUTES_BY_API, ROUTES_V1, TEST_TOKEN, TOKEN_ENV, TOOL_RELATIONSHIP_TYPES, TOOLS_BY_API
 from fake_plugin.server import FakePlugin
 
 from .mcp_client import McpClient
@@ -80,7 +80,7 @@ class ServerCase(unittest.TestCase):
 
     # ---- server ----
     def launch(self, port: int, **env: str) -> McpClient:
-        client = McpClient(server_command(), {"CAMEO_BRIDGE_PORT": str(port), **env})
+        client = McpClient(server_command(), {"CAMEO_BRIDGE_PORT": str(port), TOKEN_ENV: TEST_TOKEN, **env})
         self.addCleanup(client.close)
         return client
 

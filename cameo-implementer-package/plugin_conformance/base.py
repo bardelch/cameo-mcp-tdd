@@ -20,7 +20,7 @@ from urllib.parse import quote
 
 from conformance import client
 from conformance.base import ConformanceCase, declared_api
-from contract_constants import SWITCH_PROPERTY, SWITCHES
+from contract_constants import SWITCH_PROPERTY, SWITCHES, TEST_TOKEN
 from fake_cameo.build import build
 from fake_cameo.cameo import FakeCameo
 
@@ -92,11 +92,11 @@ class PluginCase(ConformanceCase):
             self.skipTest(f"needs api_version {self.api}: set CAMEO_CONFORMANCE_API={self.api}")
 
     def launch(self, scenario: str = "sysml-project", jar: Optional[str] = None, jvm_args=(), boot: bool = False,
-               port: Optional[int] = None) -> FakeCameo:
+               port: Optional[int] = None, token: Optional[str] = TEST_TOKEN) -> FakeCameo:
         extra = os.environ.get("CAMEO_PLUGIN_JVM_ARGS", "").split()
         self._project_id = None
         self.cameo = cameo = FakeCameo(jar or cameo_jar(), plugin_class(), os.environ.get("CAMEO_PLUGIN_CLASSPATH", ""),
-                                       port or free_port(), scenario, suite=True, jvm_args=[*extra, *jvm_args], boot=boot)
+                                       port or free_port(), scenario, suite=True, jvm_args=[*extra, *jvm_args], boot=boot, token=token)
         self.addCleanup(cameo.stop)
         self.addCleanup(self._nothing_unmodeled, cameo)
         self.addCleanup(cameo.command, "release")

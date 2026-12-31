@@ -53,7 +53,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 
 - **A-001 (DECISION).** The HTTP boundary is the contract surface between the two implementations. It is specified in full (Section 4 and each clause); neither side may rely on behavior not written here.
 - **A-002 (DECISION).** Default port 18740, set in the plugin by system property `cameo.mcp.port` and in the Python server by environment variable `CAMEO_BRIDGE_PORT`; both sides must agree.
-- **A-003 (DECISION).** The plugin binds to 127.0.0.1 only and has no authentication; it is for local development.
+- **A-003 (DECISION).** The plugin binds to 127.0.0.1 only, and answers only requests that carry its token (G-029, D-122); it is for local development.
 - **A-004 (DECISION).** Binding to any non-loopback address is a contract violation, enforced by a test (T-HSK-001-05).
 - **A-005 (DECISION).** The Python MCP server uses only the Python standard library (Python 3.10 or newer) and works when the interpreter is started with `-S`, which skips the `site` module. The documented launch command uses `-S`, for example `py -S -m cameo_mcp_server` on Windows. Reason, from the target workstation (observed 2026-12-23; Windows, PowerShell, Python 3.15 in `C:\Program Files\Python315`): package installation with pip is disabled, and a site-wide `sitecustomize.py` prints a notice to stdout at every interpreter start, before any server code runs. That line would break the stdio transport (CL-MCP-001); `-S` suppresses it, and with `-S` third-party packages are unavailable anyway. Enforced by T-MCP-001-09.
 - **A-006 (DECISION, D-068) The plugin as Cameo sees it.** One public class extends `com.nomagic.magicdraw.plugins.Plugin` and has a public constructor without parameters. It is compiled for Java 17, the version Cameo runs on (LIVE, P-ENV-001, 2026-12-23, Cameo 2024x Refresh 3 HF3), and uses only the JDK (its `com.sun.net.httpserver` works inside Cameo, as the authors' probe shim shows) and Cameo's own classes.
@@ -75,7 +75,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 ## 4. Global conventions
 
 - **G-001 (DECISION) Envelope.** Success: `{"ok": true, "data": {...}}`. Failure: `{"ok": false, "error": {"code": "...", "message": "...", "details": {...}}}`. Tests assert `code` and `details`, never `message` text.
-- **G-002 (DECISION) Status mapping.** 200 success; 400 INVALID\_REQUEST and UNSUPPORTED\_TYPE; 404 ROUTE\_NOT\_FOUND and PARENT\_NOT\_FOUND; 405 METHOD\_NOT\_ALLOWED; 409 NO\_ACTIVE\_PROJECT, PROJECT\_CHANGED (G-023), PREVIEW\_OUTDATED (CL-ELM-003 B14) and SESSION\_CONFLICT; 422 REQUIRED\_PROFILE\_MISSING and INVALID\_PARENT\_FOR\_TYPE; 500 INTERNAL\_ERROR; 503 BUSY (G-024); 504 TIMEOUT.
+- **G-002 (DECISION) Status mapping.** 200 success; 400 INVALID\_REQUEST and UNSUPPORTED\_TYPE; 401 UNAUTHORIZED (G-029); 404 ROUTE\_NOT\_FOUND and PARENT\_NOT\_FOUND; 405 METHOD\_NOT\_ALLOWED; 409 NO\_ACTIVE\_PROJECT, PROJECT\_CHANGED (G-023), PREVIEW\_OUTDATED (CL-ELM-003 B14) and SESSION\_CONFLICT; 422 REQUIRED\_PROFILE\_MISSING and INVALID\_PARENT\_FOR\_TYPE; 500 INTERNAL\_ERROR; 503 BUSY (G-024); 504 TIMEOUT.
 - **G-003 (DECISION) Identity.** Element IDs are opaque strings. Clients must not parse or construct them. Their observed format is recorded by probe P-ENV-001 for fixture normalization only. Observed formats (LIVE, 2026-12-23, Cameo 2024x Refresh 3 HF3; P-ENV-001, P-ELM-001): the root model is `eee_1045467100313_135436_1`, and new elements have the shape `_####x_#_xxxxxxx_#############_######_####` (for example `_2024x_` then digits and hex). The fixtures' normalizer recognises both.
 - **G-004 (DECISION) Write sessions.** Every mutating request runs in exactly one Cameo session on the Swing EDT, and write sessions are serialized. (LIVE, P-SES-003, 2026-12-23, Cameo 2024x Refresh 3 HF3) Cameo allows one session at a time: `createSession` while one is open throws `IllegalStateException` ("Session is already created..."), and `closeSession` or `cancelSession` with none open throws `IllegalStateException` ("Session is not created!"); `cancelSession` does recover a stuck session. (DECISION, D-028) Before opening its session a write checks `SessionManager.isSessionCreated(project)`. If a session is already open, whoever opened it, the write changes nothing and returns 409 SESSION\_CONFLICT with empty `details`; the plugin never closes or cancels a session it did not open. An `IllegalStateException` from `createSession` gives the same reply. (DECISION, D-054) Two exceptions to one session per request, each two sessions in the same EDT task: a new Requirement's Id (CL-STR-001 B6), and a shape that Cameo put in the wrong place (CL-DGM-002 B2).
 - **G-005 (DECISION) Reads.** Read requests run on the HTTP server's own threads, more than one, not on the EDT. (LIVE, P-THR-001, 2026-12-23, Cameo 2024x Refresh 3 HF3) Reads from another thread while the EDT holds a write session open raised no exception, and `getElementByID` stayed consistent, but they saw the write's uncommitted elements: all 40 children of an open session were visible before `closeSession`. (DECISION, D-026) Reads are not isolated from writes in progress. A read that overlaps a write may include elements that write adds, even ones a later cancel removes; a client that needs certainty reads again after the write has replied. (DECISION, D-108) One exception: a diagram that Cameo has not loaded yet is loaded on the EDT (CL-DGM-004 B5).
@@ -130,6 +130,14 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
   - The Python server passes BUSY on like any other error of the plugin and does not retry (CL-MCP-002 B1).
   - How, with the JDK's `HttpServer`: it reads the headers on the executor's thread. Interrupting that thread while it reads or writes closes the connection. Do not interrupt it while it waits for the EDT. The JDK's own time limits are system properties that would change every such server inside Cameo, so leave them alone.
   - Tests: T-GLB-001-09 (the limit, and stalled clients), T-GLB-001-10 (layer J: waiting writes count).
+- **G-029 (DECISION, D-122) The token.** Any program on the same computer, of any user, can connect to 127.0.0.1. So, at every api\_version:
+  - **Every request carries the token** in the header `X-Cameo-Bridge-Token`, on every route, status included. If it is missing or not exactly the plugin's, the reply is 401 UNAUTHORIZED with empty `details`. This is checked after BUSY (G-024) and the host name (G-020), and before everything else: size, routing, method, content type and body. The plugin compares in a way whose time does not depend on how much of a wrong token is right (in Java, `MessageDigest.isEqual`).
+  - **Where it comes from.** In `init()` the plugin takes the token that an earlier load in the same Cameo left behind; else the system property `cameo.mcp.token`; else it makes one up, a random UUID or something at least as hard to guess. It keeps it in the JVM, so that a plugin that is loaded again has the same one. A new Cameo has a new token, unless the property is set.
+  - **Form.** 16 to 200 characters of `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`. If the property has another form, the plugin says so, without the value, and serves nothing (as with a bad port, A-006).
+  - **Who sees it.** Once it listens, the plugin writes a line with `token=` and the token to Cameo's notification window, and to no other place: not to stderr, and not in any reply.
+  - The Python server gets it from its environment (CL-MCP-001 B8). Changing it needs no other route or tool: there is none that gives, sets or ends a token.
+  - What it does not stop: a program that can read the Cameo user's files or the memory of its programs, since the token is in the MCP client's configuration (14.7).
+  - Tests: T-GLB-005-01 (every route, and the order of the checks), T-GLB-005-02 to -04 (layer J: shown, kept, a bad one), T-MCP-001-07, -13 and -14.
 - **G-025 (DECISION, D-082) What is off until somebody switches it on.** From api\_version 3 on, two functions, and from 5 on a third, are off unless whoever starts Cameo switches them on, with a Java system property whose value is exactly `true`. No request can switch anything on, and the plugin reads the properties once, in `init()`.
 
   | Switch | System property | What is refused while it is off |
@@ -473,6 +481,8 @@ Three later sections extend these clauses for servers of a later version, and go
 | CAMEO\_BRIDGE\_READ\_TIMEOUT\_S | 10 | Positive number of seconds, digits with an optional decimal part (`10`, `0.5`), for read tools (G-008) |
 | CAMEO\_BRIDGE\_WRITE\_TIMEOUT\_S | 30 | Positive number of seconds, digits with an optional decimal part (`10`, `0.5`), for write tools (G-008) |
 
+The token of G-029 comes from CAMEO\_BRIDGE\_TOKEN: 16 to 200 characters of `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`. It has no default (B8).
+
 Version 5 adds one more, CAMEO\_BRIDGE\_CHECK\_TIMEOUT\_S (5.7.6).
 
 The server always connects to `127.0.0.1` (A-003, A-004). It has no host setting.
@@ -486,6 +496,7 @@ The server always connects to `127.0.0.1` (A-003, A-004). It has no host setting
 - B5 Bad configuration. (DECISION) An invalid value for any T2 variable, an empty one included, makes the server exit with a non-zero status before it reads stdin. An unset variable takes its default. It writes nothing to stdout and says why on stderr.
 - B6 Start-up noise. (DECISION) Interpreter start-up code outside the server, such as a site-wide `sitecustomize` module that prints, never reaches stdout when the server is started with its documented command (A-005).
 - B7 Malformed messages. (DECISION) A line that is not UTF-8 JSON gets JSON-RPC error -32700. JSON that is not a request gets -32600: a batch or any other non-object, a missing or non-string `method`, an `id` that is not a string or a number (null included). The error carries the `id` if there is a valid one, and null otherwise. Blank lines, replies to requests the server never made, and notifications it does not know (`notifications/cancelled` too) are ignored. A missing or different `jsonrpc` member is let pass. The server keeps running.
+- B8 The token. (DECISION, D-122; G-029) The server sends the value of CAMEO\_BRIDGE\_TOKEN in the header `X-Cameo-Bridge-Token` of every request to the plugin. It never writes it anywhere else: not to stdout, not in a tool result, not to stderr, also not when it has a wrong form (B5). If the variable is unset, the server starts and lists its tools all the same, and sends no such header; the plugin then answers UNAUTHORIZED, which the tool returns like any other error of the plugin (CL-MCP-002 B1).
 
 **T4 Examples.** None beyond the MCP specification's own.
 
@@ -499,11 +510,13 @@ The server always connects to `127.0.0.1` (A-003, A-004). It has no host setting
 | T-MCP-001-04 | C | Ping, unknown method -32601, no reply to a notification, ids echoed | B3 |
 | T-MCP-001-05 | C | Every stdout line of a whole session is one JSON-RPC 2.0 message | T2 transport |
 | T-MCP-001-06 | C | Exits 0 within 5 s of stdin closing | B4 |
-| T-MCP-001-07 | C | Invalid port and timeout values exit non-zero with empty stdout | B5 |
+| T-MCP-001-07 | C | Invalid port, timeout and token values exit non-zero with empty stdout, and a bad token is not in the log | B5 |
 | T-MCP-001-08 | C | Requests go to `127.0.0.1` on CAMEO\_BRIDGE\_PORT | T2 configuration |
 | T-MCP-001-10 | C | Exits 0 within 5 s of stdin closing while the plugin takes 12 s | B4 |
 | T-MCP-001-11 | C | Ten malformed or stray lines; the server survives them | B7 |
 | T-MCP-001-12 | C | A `tools/call` without an ID makes no plugin request | B3 |
+| T-MCP-001-13 | C | Every request to the plugin carries the token, and nothing the server writes does; UNAUTHORIZED is passed on | B8 |
+| T-MCP-001-14 | C | Without a token the server starts and lists its tools, and a call returns UNAUTHORIZED | B8 |
 | T-MCP-001-09 | C | With a `sitecustomize.py` that prints to stdout placed first on PYTHONPATH, every stdout line is still a JSON-RPC message | B6, A-005 |
 
 #### CL-MCP-002 Tool surface and result mapping
@@ -2266,7 +2279,7 @@ Tests (C): T-MCP-002-24 (the exit scenario through the tools), and the tests of 
 
 **T4 Examples and T5 Non-functional.** None needed beyond the envelope in G-001.
 
-**Tests.** T-GLB-001-01 unknown route. T-GLB-001-02 wrong method. T-GLB-001-03 success envelope. T-GLB-001-04 exact paths. T-GLB-001-05 content type (G-013). T-GLB-001-06 host names (G-020). T-GLB-001-07 large bodies (G-021). T-GLB-001-08 characters (G-022). T-GLB-001-09 and -10 requests at once and stalled clients (G-024). T-GLB-003-01 to -06 the project a request is meant for (G-023).
+**Tests.** T-GLB-001-01 unknown route. T-GLB-001-02 wrong method. T-GLB-001-03 success envelope. T-GLB-001-04 exact paths. T-GLB-001-05 content type (G-013). T-GLB-001-06 host names (G-020). T-GLB-001-07 large bodies (G-021). T-GLB-001-08 characters (G-022). T-GLB-001-09 and -10 requests at once and stalled clients (G-024). T-GLB-005-01 to -04 the token (G-029). T-GLB-003-01 to -06 the project a request is meant for (G-023).
 
 ## 7. Worked clause: CL-ELM-001 Create element
 
@@ -2679,6 +2692,7 @@ Decisions about security are gathered by topic in section 14.
 | D-119 | No tool of 0.5 removes anything from a diagram by itself, because a program cannot tell a leftover from a person's note (5.11) | Proposed |
 | D-120 | 409 VALUE\_CHANGED when what a request expected to replace is no longer there, without saying what is (G-028) | Proposed |
 | D-121 | A label is far from its line beyond 60 units, measured from the label's rectangle to a line through the centers of the two ends (CL-VER-007) | Proposed |
+| D-122 | Every request carries a token that the plugin makes up, or takes from a system property, keeps until Cameo closes and shows only in Cameo's window (G-029). Asked for by the owner, by the method of the authors' probe shim | Decided |
 
 ## 11. Contract defect log (blind builds)
 
@@ -2760,6 +2774,7 @@ One row per question, assumption or deviation raised by an implementer.
 | CD-072 | First live run at version 7 | A-006 | "See Cameo's log" led nowhere: a running Cameo shows stderr to nobody | A-006: a failure is also told in Cameo's notification window | v0.6 |
 | CD-073 | Probes for 0.4 | CL-DGM-011 B4 | A line drawn together with its ends lies inside whatever holds its source, so a list of the diagram's own lines missed it | B4: lines at any depth; T-DGM-014-08 | v0.6 |
 | CD-074 | Probes for 0.4 | CL-DGM-014 B2, B5 | Moving a state into a State's shape did nothing, and a node moved out of a lane left its partition, so CL-DGM-012 would have failed for both | B2, B5; T-DGM-014-09, T-DGM-015-08 | v0.6 |
+| CD-075 | Security review (section 14) | A-003 | **Security.** Any program on the same computer, of any user, could read and change the open project | G-029 (D-122); T-GLB-005, T-MCP-001-13, -14 | v0.7 |
 
 **Blind build 1 (2026-12-25, Phase 1 MCP server).** An agent that saw only this contract and the implementer package built the server before it opened any test. First run: 25 of the 29 version 1 tests passed; the four failures had one cause, a bug of its own where the contract was clear. After the fix all 29 passed. No blockers. After the fixes the unchanged server fails exactly three of the 39 version 1 tests, one for each behavior the fixes changed (CD-013, CD-014, CD-016).
 
@@ -2781,15 +2796,15 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
-| Conformance suite | Implementer | 295 black-box test methods. Release 0.5 (14, `CAMEO_CONFORMANCE_API=9`): 5.11. Release 0.4 (20, `CAMEO_CONFORMANCE_API=8`): 5.10. Release 0.3 (30, `CAMEO_CONFORMANCE_API=7`): 5.9. Release 0.2 (32, `CAMEO_CONFORMANCE_API=6`): 5.8. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (40, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, T-REL-001-18 and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
+| Conformance suite | Implementer | 296 black-box test methods. G-029 (1): T-GLB-005. Release 0.5 (14, `CAMEO_CONFORMANCE_API=9`): 5.11. Release 0.4 (20, `CAMEO_CONFORMANCE_API=8`): 5.10. Release 0.3 (30, `CAMEO_CONFORMANCE_API=7`): 5.9. Release 0.2 (32, `CAMEO_CONFORMANCE_API=6`): 5.8. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (40, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, T-REL-001-18 and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
 | Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `9`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
 | Fixtures | Implementer | 90 request and response pairs for 52 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
-| Fault injection | Implementer | 225 deliberate defects in the fake, each breaking one rule | All 225 caught by the intended test |
-| Server conformance suite | Implementer | 83 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on, one from version 8 on and six from version 9 on (five of them CL-VER): CL-MCP-001 (12), CL-MCP-002 (24), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 9; at versions 1 to 8 only the later tests are skipped |
+| Fault injection | Implementer | 229 deliberate defects in the fake, each breaking one rule | All 229 caught by the intended test |
+| Server conformance suite | Implementer | 85 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on, one from version 8 on and six from version 9 on (five of them CL-VER): CL-MCP-001 (14), CL-MCP-002 (24), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 9; at versions 1 to 8 only the later tests are skipped |
 | Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for all phases of 0.1 and for 0.2 to 0.5 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines, saving, pictures, lines, layout, display settings, what the user has selected, traces, flows and validation. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 156 types and 330 methods. The 328 methods it had for version 8 all exist in the real Cameo (P-ENV-002, 2026-12-31, Cameo 2024x Refresh 3 HF3); P-DGM-047 called the two added for version 9 |
-| Plugin conformance suite | Implementer | 159 layer-J test methods. For api_version 9 (`CAMEO_CONFORMANCE_API=9`, 9): CL-LBL-001 (2), CL-LBL-002 (2), CL-DSP-003 (2) and CL-TXT-001 (3). For api_version 8 (`CAMEO_CONFORMANCE_API=8`, 11): CL-DGM-013 (2), CL-DGM-014 (5), CL-DGM-015 (3) and CL-SPC-005 (1). For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 20): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (3), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (4), CL-STR-002 (1), CL-STM-001 (5), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (32): CL-GLB-001 (1), G-019 (1), G-023 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (7), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
-| Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2 to 0.5, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 262 deliberate mistakes, each caught by the intended test |
-| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 68 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
+| Plugin conformance suite | Implementer | 162 layer-J test methods. For api_version 9 (`CAMEO_CONFORMANCE_API=9`, 9): CL-LBL-001 (2), CL-LBL-002 (2), CL-DSP-003 (2) and CL-TXT-001 (3). For api_version 8 (`CAMEO_CONFORMANCE_API=8`, 11): CL-DGM-013 (2), CL-DGM-014 (5), CL-DGM-015 (3) and CL-SPC-005 (1). For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 20): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (3), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (4), CL-STR-002 (1), CL-STM-001 (5), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (35): CL-GLB-001 (1), G-019 (1), G-023 (2), G-029 (3), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (7), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
+| Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2 to 0.5, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 266 deliberate mistakes, each caught by the intended test |
+| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 71 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
 | Probe harness | Authors | 114 probes: P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 74 follow-up probes at the end of section 8 | 111 probes reviewed against live evidence, some in part, most of those completed by a later probe; P-PRJ-002 awaits a live run, and P-SPC-004 a second one; 106 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
@@ -2808,10 +2823,11 @@ by text it reads. So the plugin does not trust it: the plugin's guards do not de
 The bridge guards against:
 
 - a client that is mistaken or misled;
+- another program or user on the same computer that was not given the token;
 - a web page in a browser on the same computer;
 - a model that came from somebody else and holds scripts.
 
-It does not guard against other programs on the same computer (14.7).
+It does not guard against a program that can read the files or the memory of the user who runs Cameo (14.7).
 
 ### 14.2 Principles
 
@@ -2829,6 +2845,7 @@ It does not guard against other programs on the same computer (14.7).
 | D-018 | The Python server connects to 127.0.0.1 only | CL-MCP-001 | Decided |
 | D-011 | A web page cannot drive it: no CORS headers, and only JSON bodies | G-013 | Decided |
 | D-069 | A web page cannot reach it through a host name of its own (DNS rebinding) | G-020 | Decided |
+| D-122 | Only a program that was given the token can use it, whichever user runs it | G-029, CL-MCP-001 B8 | Decided |
 
 ### 14.4 Text that Cameo could run
 
@@ -2878,8 +2895,8 @@ The reply PROJECT\_CHANGED does not give the right ID (G-023), and INTERNAL\_ERR
 
 ### 14.7 Accepted limits
 
-- **No password** (A-003). Any program on the same computer, of any user, can use the bridge while it is loaded. The plugin's guards hold for it as
-  for the client.
+- **The token is no lock against the user's own programs** (D-122, G-029). It is in the MCP client's configuration, and in Cameo's window and
+  whatever file Cameo keeps of that. A program that can read those can use the bridge. The plugin's guards hold for it as for the client.
 - **Rules that call text stored elsewhere** (D-061, G-019). If a person made a rule in Cameo that calls a behavior elsewhere in the model, a client
   could change that behavior.
 - **Query expressions of some other stereotypes** (D-061, G-019). The bridge cannot create one, but no probe has tried them.
@@ -2889,5 +2906,7 @@ The reply PROJECT\_CHANGED does not give the right ID (G-023), and INTERNAL\_ERR
 - **D-083, D-093 and D-097.** The owner tries the bridge with the switches off first, to see how much they limit (2026-12-31).
 - **D-084.** Setting a text that is stored in several languages replaces all of them, so the others are lost. Safer: refuse to change it.
 - **Text that misleads the client.** Names and documentation of a model from somebody else can hold instructions meant for an AI. The bridge passes them
-  on unchanged and unmarked. The guards above limit what a misled client can do, but nothing here addresses the text itself.
-- **Telling the person at Cameo.** The authors' plugin explains once in Cameo's window which switch stopped a request. Whether every plugin must is open.
+  on unchanged and unmarked. The guards above limit what a misled client can do. At the owner's request the authors' plugin warns the person at Cameo
+  in its window, once for each open project, when a program first reads it. Whether replies should also mark such text for the client is open.
+- **Telling the person at Cameo.** The authors' plugin explains once in Cameo's window which switch stopped a request, and gives the
+  warning above. Whether every plugin must is open.

@@ -66,7 +66,8 @@ away from `127.0.0.1`.
 - It serves `api_version` 1 unless Cameo was started with `-Dcameo.mcp.api`; `cfg.api` at the top of the macro sets another, 2 to 9.
 - The switches for risky functions (`cameo.mcp.allow...`) stay as Cameo was started; the macro cannot turn them on.
 - A jar that cannot be loaded leaves the last copy running. If the port is taken, for example by an installed plugin, nothing is loaded.
-- The plugin has no password: while loaded, any program on this computer can use it, on `127.0.0.1` only. It stops itself after 4 hours, or
+- The plugin shows its token in the message window (`token=...`) and answers only requests that carry it. It is another token than the shim's, and
+  stays the same until Cameo closes, also when you run the macro again. The plugin listens on `127.0.0.1` only. It stops itself after 4 hours, or
   with `plugin_loader_stop.groovy`. `cfg.sha256` limits the macro to one exact jar.
 - **It does not test the installation:** `plugin.xml`, the start and stop by Cameo itself, and how Cameo loads the classes. That is tested
   with release 1.0, from the `plugins` folder (`../../cameo-plugin/LIVE-TEST.md`, sections 1 and 2).

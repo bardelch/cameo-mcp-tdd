@@ -38,7 +38,8 @@ final class Log {
         window(message);
     }
 
-    private static void window(String message) {
+    /** Only in the window, not on stderr: for the token. */
+    static void window(String message) {
         try {
             Application.getInstance().getGUILog().log("Cameo MCP bridge: " + message);
         } catch (RuntimeException | LinkageError e) {

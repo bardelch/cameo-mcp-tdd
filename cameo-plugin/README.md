@@ -33,11 +33,26 @@ For the final version.
 3. Start Cameo. Then check, from the same computer:
 
 ```powershell
-Invoke-RestMethod http://127.0.0.1:18740/api/v1/status
+Invoke-RestMethod http://127.0.0.1:18740/api/v1/status -Headers @{'X-Cameo-Bridge-Token' = 'TOKEN'}
 ```
+
+TOKEN is what the plugin shows in Cameo's message window: `listening on 127.0.0.1:18740, token=...`.
 
 Messages from the plugin start with `[cameo-mcp]` and go to stderr, which you may only see if Cameo is started from a
 console.
+
+## The token
+
+Every request must carry the token, so that only programs you gave it to can use the bridge. Give it to the Python server in
+`CAMEO_BRIDGE_TOKEN`, usually in the MCP client's configuration. It stays the same until Cameo closes, also when the plugin is loaded again.
+
+Each start of Cameo makes a new token. To keep one, start Cameo with `-Dcameo.mcp.token=...`: 16 to 200 letters, digits, dots, hyphens
+or underscores. With anything else the plugin serves nothing. Treat it like a password: other programs of yours can read it where it is stored.
+
+## The warning about text in models
+
+When a program first reads a project, the plugin says in Cameo's message window that text from the model goes to the AI unchanged. A model from
+somebody else can hold text written to mislead an AI. It says so once for each project you open, and stops nothing.
 
 ## Another port
 
@@ -55,7 +70,7 @@ Close Cameo and delete `plugins\cameo.mcp.bridge`.
 
 From `cameo-implementer-package/`, after `py -m fake_cameo build --out FAKE` and a build of this plugin against the jar in FAKE:
 set `CAMEO_PLUGIN_CLASS=cameomcp.BridgePlugin` and `CAMEO_PLUGIN_CLASSPATH` to this plugin's jar, and run
-`py -m unittest discover -s plugin_conformance -t . -v`. All 32 tests of api_version 1 pass; the later ones are skipped.
+`py -m unittest discover -s plugin_conformance -t . -v`. All 35 tests of api_version 1 pass; the later ones are skipped.
 
 ## Test in a live Cameo
 

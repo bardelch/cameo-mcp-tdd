@@ -35,6 +35,11 @@ class ConformanceHasTeeth(unittest.TestCase):
         self.assert_detected("any_host", "no-project", "t_glb_001_06")
         self.assert_detected("host_by_prefix", "no-project", "t_glb_001_06")
 
+    def test_a_request_without_the_token_is_caught(self):
+        for fault in ("no_token_needed", "status_without_token", "token_by_prefix", "token_after_routing"):
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "no-project", "t_glb_005_01")
+
     def test_accepting_a_large_body_is_caught(self):
         self.assert_detected("any_size", "no-project", "t_glb_001_07")
         self.assert_detected("declared_size_only", "no-project", "t_glb_001_07")

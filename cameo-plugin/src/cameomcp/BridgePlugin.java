@@ -24,8 +24,10 @@ public class BridgePlugin extends Plugin {
                     return;
                 }
             }
-            bridge = HttpBridge.start(port);
+            Token token = Token.get();
+            bridge = HttpBridge.start(port, token);
             Log.say("listening on 127.0.0.1:" + port);
+            Log.window("listening on 127.0.0.1:" + port + ", token=" + token.shown());
         } catch (Throwable failure) {
             Log.say("could not start. Nothing is served.", failure);
         }

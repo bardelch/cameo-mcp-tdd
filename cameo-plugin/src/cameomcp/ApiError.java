@@ -151,6 +151,10 @@ final class ApiError extends RuntimeException {
                 Json.object("stereotype", stereotype, "id", id));
     }
 
+    static ApiError unauthorized() {
+        return new ApiError(401, "UNAUTHORIZED", "The request does not carry the token that Cameo's notification window shows", Json.object());
+    }
+
     static ApiError switchedOff(String name) {
         return new ApiError(403, "SWITCHED_OFF", "This is off; only whoever starts Cameo can switch it on",
                 Json.object("switch", name));
