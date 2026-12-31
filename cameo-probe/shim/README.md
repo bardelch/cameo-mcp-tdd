@@ -46,6 +46,8 @@ away from `127.0.0.1`.
   EDT never starts it, it is cancelled before it runs, so it cannot change the model after the
   client has given up. A snippet already running cannot be stopped; the reply then says so
   ("still running"), and the model may still change after the client has given up.
+- If Cameo opens a dialog that waits for an answer, the reply names it (`dialogs`), and until it is answered no further `edt` snippet
+  runs. The harness then stops, so a probe cannot make Cameo ask the same thing again and again. It looks every 0.2 s.
 - The result is stringified; `null` stays `null`.
 - Compile-error line numbers are 27 higher than in the probe, because the harness prepends the
   27-line `__json` prelude.

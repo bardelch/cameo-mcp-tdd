@@ -180,7 +180,7 @@ shows its satisfy and derive lines.
   and is optional. `createPathElement` did not draw one (P-DGM-022); `createSequenceMessage` is the call to try.
 
 **State (2026-12-30).** Contract 5.10, its black-box and server tests and live probes P-DGM-035 to -042 have run, and the clauses follow what they showed. **Since 2026-12-31** the fake Cameo,
-the layer-J tests and the plugin reach `api_version` 8, after four more probes (-043 to -046). Next: a live run at version 8. A node goes into a lane,
+the layer-J tests and the plugin reach `api_version` 8, after four more probes (-043 to -046). It passed live at version 8 on 2026-12-31. A node goes into a lane,
 a state into a state and a use case into its subject only where the model already has it there; lanes are drawn on an empty diagram; nothing is drawn into
 a state with several regions. Decisions D-111 to D-114 are Proposed. Left for later: messages, and Communication, Interaction Overview, Timing and Content diagrams.
 
@@ -202,7 +202,7 @@ Cameo's `resetLabelPositions` puts a line's labels back, and an undo restores th
 The authors' plugin passes the black-box and layer-J tests in the fake Cameo. Four routes: read labels, reset them, set many display settings
 at once, replace texts. The server reports hidden or stray labels and untidy texts, and plans display presets. By decision D-119 nothing is ever
 removed by itself, so the two prune tools become a report. D-116 to D-121 are Proposed.
-Left: the live run at version 9, and P-DGM-050, which also draws a Dependency for the first time.
+P-DGM-050 has run and confirmed what 0.5 assumed; it also drew a Dependency for the first time. Left: the live run at version 9.
 
 **Done when:** for each tool, a diagram with one seeded defect is reported, repaired, and then reported clean.
 

@@ -33,6 +33,20 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("P-NOP-999", err)
 
+    def test_a_dialog_in_cameo_stops_the_run(self):
+        shim = StubShim().start()
+        self.addCleanup(shim.stop)
+
+        def answer(body):
+            asked = "inSession" in body["code"] or "createSession" in body["code"]
+            return 200, {"ok": True, "result": '{"ok": true, "left": []}', **({"dialogs": ["Question (YesNoCancelDlg)"]} if asked else {})}
+        shim.handler = answer
+        with tempfile.TemporaryDirectory() as tmp:
+            code, out, _ = run_cli("run", "--url", shim.url, "--probe", "P-ELM-001", "--probe", "P-ELM-002", "--repeat", "3", "--out", tmp)
+        self.assertEqual(code, 1)
+        self.assertRegex(out, r"STOPPED: Cameo showed a dialog during P-ELM-00[12]: Question \(YesNoCancelDlg\)")
+        self.assertRegex(out, r"not run: P-ELM-00[12]\n")
+
     def test_run_against_a_shim_writes_evidence(self):
         shim = StubShim().start()
         self.addCleanup(shim.stop)

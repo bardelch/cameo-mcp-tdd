@@ -105,8 +105,9 @@ class HttpExecutor:
         if not isinstance(payload, dict) or "ok" not in payload:
             return ExecResult(False, error_type="ProtocolError",
                               error_message="shim reply is not {'ok': ...} JSON", duration_ms=elapsed())
+        dialogs = tuple(str(d) for d in payload.get("dialogs") or ())
         if payload["ok"] is True:
             result = payload.get("result")
-            return ExecResult(True, value=None if result is None else str(result), duration_ms=elapsed())
+            return ExecResult(True, value=None if result is None else str(result), duration_ms=elapsed(), dialogs=dialogs)
         return ExecResult(False, error_type=str(payload.get("error_type") or "RemoteError"),
-                          error_message=payload.get("error_message"), duration_ms=elapsed())
+                          error_message=payload.get("error_message"), duration_ms=elapsed(), dialogs=dialogs)

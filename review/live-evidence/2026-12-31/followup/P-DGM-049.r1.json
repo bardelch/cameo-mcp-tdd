@@ -1,0 +1,685 @@
+{
+  "clauses": [
+    "CL-DGM-009",
+    "CL-DSP-001"
+  ],
+  "differing_steps": [],
+  "digest": "40059f01944bbd14",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "With one shape selected, layout moves only that shape, as the vendor says; with nothing selected it moves them all. Every display property ID is a constant of Cameo's PropertyID class, so it does not depend on the user's language.",
+  "probe_id": "P-DGM-049",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ids": [
+              [
+                127,
+                [
+                  "ALLOCATION_COMPARTMENT_NAMING",
+                  "FULL_PORTS_COMPARTMENT_NAME_PROPERTY_ID",
+                  "SHOW_DIRECTION_FOR_PROXY_PORT_COMPARTMENT",
+                  "SHOW_FEATUREDIRECTION",
+                  "SHOW_FLOW_PROPERTY_UNIT",
+                  "SHOW_UNITS_ON_VALUE_PROPERTY",
+                  "SORT_SYSML_STYLE",
+                  "SUPPRESS_CONSTRAINTS_COMPARTMENT",
+                  "SUPPRESS_FLOWPROPERTIES_COMPARTMENT",
+                  "SUPPRESS_FULLPORTS_COMPARTMENT",
+                  "SUPPRESS_PARTS_COMPARTMENT",
+                  "SUPPRESS_PROPERTIES_COMPARTMENT",
+                  "SUPPRESS_PROXYPORTS_COMPARTMENT",
+                  "SUPPRESS_REFERENCES_COMPARTMENT",
+                  "SUPPRESS_VALUES_COMPARTMENT",
+                  "SYSML_CALLOUT_STYLE",
+                  "SYSML_ELEMENT_TYPE"
+                ]
+              ],
+              [
+                28,
+                []
+              ],
+              [
+                35,
+                [
+                  "SHOW_SYSML_INTERNAL_PROPERTIES_COMPARTMENTS"
+                ]
+              ]
+            ],
+            "none": {
+              "layout": "ok",
+              "places": {
+                "added": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      28,
+                      112,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Extra",
+                    [
+                      28,
+                      175,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      28,
+                      49,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "DiagramFrameView Diagram:D",
+                    [
+                      5,
+                      5,
+                      303,
+                      223
+                    ]
+                  ],
+                  [
+                    "TreeView null",
+                    [
+                      45,
+                      100,
+                      40,
+                      0
+                    ]
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      105,
+                      405,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Extra",
+                    [
+                      110,
+                      60,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      55,
+                      48,
+                      33
+                    ]
+                  ],
+                  [
+                    "DiagramFrameView Diagram:D",
+                    [
+                      5,
+                      5,
+                      303,
+                      453
+                    ]
+                  ]
+                ]
+              },
+              "selected": [],
+              "selectedAfter": []
+            },
+            "ok": true,
+            "one": {
+              "layout": "ok",
+              "places": {
+                "added": [
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      56,
+                      79,
+                      33
+                    ]
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      55,
+                      48,
+                      33
+                    ]
+                  ]
+                ]
+              },
+              "selected": [
+                "ClassView Class:Vehicle"
+              ],
+              "selectedAfter": [
+                "ClassView Class:Vehicle"
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm049_one__",
+              "__probe_dgm049_none__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ids": [
+              [
+                127,
+                [
+                  "ALLOCATION_COMPARTMENT_NAMING",
+                  "FULL_PORTS_COMPARTMENT_NAME_PROPERTY_ID",
+                  "SHOW_DIRECTION_FOR_PROXY_PORT_COMPARTMENT",
+                  "SHOW_FEATUREDIRECTION",
+                  "SHOW_FLOW_PROPERTY_UNIT",
+                  "SHOW_UNITS_ON_VALUE_PROPERTY",
+                  "SORT_SYSML_STYLE",
+                  "SUPPRESS_CONSTRAINTS_COMPARTMENT",
+                  "SUPPRESS_FLOWPROPERTIES_COMPARTMENT",
+                  "SUPPRESS_FULLPORTS_COMPARTMENT",
+                  "SUPPRESS_PARTS_COMPARTMENT",
+                  "SUPPRESS_PROPERTIES_COMPARTMENT",
+                  "SUPPRESS_PROXYPORTS_COMPARTMENT",
+                  "SUPPRESS_REFERENCES_COMPARTMENT",
+                  "SUPPRESS_VALUES_COMPARTMENT",
+                  "SYSML_CALLOUT_STYLE",
+                  "SYSML_ELEMENT_TYPE"
+                ]
+              ],
+              [
+                28,
+                []
+              ],
+              [
+                35,
+                [
+                  "SHOW_SYSML_INTERNAL_PROPERTIES_COMPARTMENTS"
+                ]
+              ]
+            ],
+            "none": {
+              "layout": "ok",
+              "places": {
+                "added": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      28,
+                      112,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Extra",
+                    [
+                      28,
+                      175,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      28,
+                      49,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "DiagramFrameView Diagram:D",
+                    [
+                      5,
+                      5,
+                      303,
+                      223
+                    ]
+                  ],
+                  [
+                    "TreeView null",
+                    [
+                      45,
+                      100,
+                      40,
+                      0
+                    ]
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      105,
+                      405,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Extra",
+                    [
+                      110,
+                      60,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      55,
+                      48,
+                      33
+                    ]
+                  ],
+                  [
+                    "DiagramFrameView Diagram:D",
+                    [
+                      5,
+                      5,
+                      303,
+                      453
+                    ]
+                  ]
+                ]
+              },
+              "selected": [],
+              "selectedAfter": []
+            },
+            "ok": true,
+            "one": {
+              "layout": "ok",
+              "places": {
+                "added": [
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      56,
+                      79,
+                      33
+                    ]
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      55,
+                      48,
+                      33
+                    ]
+                  ]
+                ]
+              },
+              "selected": [
+                "ClassView Class:Vehicle"
+              ],
+              "selectedAfter": [
+                "ClassView Class:Vehicle"
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm049_one__",
+              "__probe_dgm049_none__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "ids": [
+              [
+                127,
+                [
+                  "ALLOCATION_COMPARTMENT_NAMING",
+                  "FULL_PORTS_COMPARTMENT_NAME_PROPERTY_ID",
+                  "SHOW_DIRECTION_FOR_PROXY_PORT_COMPARTMENT",
+                  "SHOW_FEATUREDIRECTION",
+                  "SHOW_FLOW_PROPERTY_UNIT",
+                  "SHOW_UNITS_ON_VALUE_PROPERTY",
+                  "SORT_SYSML_STYLE",
+                  "SUPPRESS_CONSTRAINTS_COMPARTMENT",
+                  "SUPPRESS_FLOWPROPERTIES_COMPARTMENT",
+                  "SUPPRESS_FULLPORTS_COMPARTMENT",
+                  "SUPPRESS_PARTS_COMPARTMENT",
+                  "SUPPRESS_PROPERTIES_COMPARTMENT",
+                  "SUPPRESS_PROXYPORTS_COMPARTMENT",
+                  "SUPPRESS_REFERENCES_COMPARTMENT",
+                  "SUPPRESS_VALUES_COMPARTMENT",
+                  "SYSML_CALLOUT_STYLE",
+                  "SYSML_ELEMENT_TYPE"
+                ]
+              ],
+              [
+                28,
+                []
+              ],
+              [
+                35,
+                [
+                  "SHOW_SYSML_INTERNAL_PROPERTIES_COMPARTMENTS"
+                ]
+              ]
+            ],
+            "none": {
+              "layout": "ok",
+              "places": {
+                "added": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      28,
+                      112,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Extra",
+                    [
+                      28,
+                      175,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      28,
+                      49,
+                      80,
+                      33
+                    ]
+                  ],
+                  [
+                    "DiagramFrameView Diagram:D",
+                    [
+                      5,
+                      5,
+                      303,
+                      223
+                    ]
+                  ],
+                  [
+                    "TreeView null",
+                    [
+                      45,
+                      100,
+                      40,
+                      0
+                    ]
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Car",
+                    [
+                      105,
+                      405,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Extra",
+                    [
+                      110,
+                      60,
+                      44,
+                      33
+                    ]
+                  ],
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      55,
+                      48,
+                      33
+                    ]
+                  ],
+                  [
+                    "DiagramFrameView Diagram:D",
+                    [
+                      5,
+                      5,
+                      303,
+                      453
+                    ]
+                  ]
+                ]
+              },
+              "selected": [],
+              "selectedAfter": []
+            },
+            "ok": true,
+            "one": {
+              "layout": "ok",
+              "places": {
+                "added": [
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      56,
+                      79,
+                      33
+                    ]
+                  ]
+                ],
+                "gone": [
+                  [
+                    "ClassView Class:Vehicle",
+                    [
+                      105,
+                      55,
+                      48,
+                      33
+                    ]
+                  ]
+                ]
+              },
+              "selected": [
+                "ClassView Class:Vehicle"
+              ],
+              "selectedAfter": [
+                "ClassView Class:Vehicle"
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_dgm049_one__",
+              "__probe_dgm049_none__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      262.4,
+      284.1,
+      320.6
+    ],
+    "precondition:sysml-present": [
+      46.5,
+      47.3,
+      48.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      82.2,
+      84.7,
+      101.8
+    ]
+  }
+}

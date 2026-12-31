@@ -93,8 +93,14 @@ final class HttpBridge {
                 if (!isOwnHost(exchange.getRequestHeaders().getFirst("Host"))) {
                     throw ApiError.invalid("host");
                 }
-                byte[] body = body(exchange);
-                connections.received();
+                byte[] body;
+                try {
+                    body = body(exchange);
+                    connections.received();
+                } catch (IOException e) {
+                    Log.dropped();      // the client's doing, not a failure; nobody is left to get a reply
+                    return;
+                }
                 reply = Json.object("ok", true, "data", api.call(exchange.getRequestMethod(), rawPath(exchange),
                         exchange.getRequestHeaders().getFirst("Content-Type"), body));
             } catch (Throwable failure) {

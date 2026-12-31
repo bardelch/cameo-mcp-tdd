@@ -42,7 +42,7 @@ against it for the tests, and against the real Cameo for use.
 | State machines | Transitions in Regions, triggers in Transitions, events in packages. A replaced effect or state behavior goes, a replaced guard stays. An event goes with its last trigger | P-STM-001, P-STM-002 |
 | Saving | On the user interface thread, without a session, `silent` true, and only a project with a file that is not on a server. It writes no file | Vendor's Javadoc; P-PRJ-002 is to show it |
 | Lines | `changePathBreakPoints` drops the first and last point it gets. RECTILINEAR moves bends; bends that make no difference are merged | P-DGM-007, P-DGM-012, P-DGM-023 |
-| Layout | One below the other, larger, with a `TreeView`; only what is selected, if anything is | P-DGM-008, P-DGM-016; the selection: vendor's Javadoc, P-DGM-025 is to show it |
+| Layout | One below the other, larger, with a `TreeView`; only what is selected, if anything is | P-DGM-008, P-DGM-016; the selection: P-DGM-049 |
 | Display settings | Some of Cameo's, of every kind. Nearly any value is stored without a word. Only a clone may be changed and given back | P-DSP-001, P-DSP-002; the clone: vendor's Javadoc |
 | Pictures | The frame and 10 more, times the scale; boxes only. On the user interface thread, without a session | P-DGM-005, P-DGM-021 |
 | The user interface | The diagram in front, and what is selected on it and in the tree; only on its own thread | P-GUI-001, P-GUI-002 |
@@ -64,8 +64,7 @@ a contract defect (contract section 11).
 ## How sure the names and signatures are
 
 The fake's types and their methods, super types and checked exceptions were compared with a live Cameo (P-ENV-002, 2026-12-31, Cameo 2024x
-Refresh 3 HF3), those for version 8 included, and all are there. The two added for version 9, `getName` of something drawn and `resetLabelPositions`,
-were called by P-DGM-047. Mind three that surprise: `addElement` returns nothing, `getElementByID` returns
+Refresh 3 HF3), those for version 9 included, and all are there. Mind three that surprise: `addElement` returns nothing, `getElementByID` returns
 `BaseElement`, so cast it, and a pseudostate's kind is a `PseudostateKind`, whose values are constants in
 `PseudostateKindEnum`, which is not a Java enum. A real class has far more methods than the fake's.
 

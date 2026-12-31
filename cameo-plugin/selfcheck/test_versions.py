@@ -4,6 +4,7 @@ import unittest
 
 from . import test_lost_connection as built     # first: it makes the other packages importable
 
+from conformance.runner import run_against  # noqa: E402
 from fake_cameo.cameo import FakeCameo  # noqa: E402
 from live_test import Session, Stop  # noqa: E402
 from plugin_conformance.base import free_port  # noqa: E402
@@ -38,6 +39,17 @@ class VersionTests(unittest.TestCase):
         self.assertEqual((first["api_version"], fifth["api_version"]), (1, 5))
         self.assertEqual((first["failed"], fifth["failed"]), ([], []))
         self.assertGreater(fifth["passed"], first["passed"] + 50)
+
+    def test_dropped_requests_do_not_fill_cameos_window(self):
+        """Sixteen clients that never finish their request are one line there, and no failure."""
+        cameo = FakeCameo(built._built.jar, "cameomcp.BridgePlugin", built._built.plugin, free_port(), "sysml-project")
+        self.addCleanup(cameo.stop)
+        result = run_against(f"http://127.0.0.1:{cameo.port}", "sysml-project", pattern="test_glb_001.py", only="t_glb_001_09", switches=())
+        self.assertEqual((len(result.passed), result.failures + result.errors), (1, []))
+        told = [line for line in cameo.output().splitlines() if "[notification window]" in line]
+        self.assertEqual(len(told), 1, told)
+        self.assertIn("dropped a request that did not arrive completely", told[0])
+        self.assertNotIn("Exception", cameo.output())
 
     def test_nothing_runs_when_saving_is_switched_on(self):
         with self.assertRaisesRegex(Stop, "save_project"):

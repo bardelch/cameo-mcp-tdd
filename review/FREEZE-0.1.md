@@ -17,8 +17,7 @@ ASSUMED or OBSERVED left), READY (only LIVE or DECISION, and every statement tes
 | --- | --- | --- |
 | G-021 (all clauses) | Cameo gives the same Project object while a project is open | P-SPC-004, and the live run on two projects |
 | CL-SPC-001 B2 | No new classifier is abstract | P-SPC-004 |
-| CL-DGM-009 B5 | A layout moves only what is selected | P-DGM-049 |
-| CL-DSP-001 B1 (and CL-DSP-002) | Display property IDs do not depend on the user's language | P-DGM-049 |
+| CL-DSP-001 B1 (and CL-DSP-002) | The 18 display property IDs that SysML adds do not depend on the user's language. For all others P-DGM-049 showed it | A Cameo in another language, or accepting it as it is |
 | CL-VAL-002 B2 | `isIgnored` tells what the user marked as ignored | Somebody must ignore a finding by hand in Cameo; then a probe |
 | CL-VAL-002 B3 | Validation skips read-only elements, and leaves a saved project saved | A probe on a saved project, next to P-PRJ-002 |
 | CL-PRJ-002 B3 | How a save behaves | P-PRJ-002, which saves the project and needs its own permission |
@@ -32,11 +31,13 @@ tests and a new live run.
 
 ## Live runs that are missing
 
-1. The corrected build at version 7 (CD-070 to CD-072), and again at version 5.
-2. The 14 tests with no project open.
-3. The 6 tests that need Cameo started with `-Dcameo.mcp.allow.runnable_text=true`, and 4 that need a validation suite made by hand.
-4. Slow connections (T-GLB-001-09): `live_session.ps1 -Limits` on the computer that runs Cameo.
-5. The 2 tests that save, after P-PRJ-002, with their own permission.
+Done on 2026-12-31, with the build of `88b5142`: version 8, with the corrections of CD-070 and CD-071; version 5, in both projects, with the
+deletes and with no project open; slow connections (T-GLB-001-09), through a tunnel. The commit that gets the tag `v0.1.0` must pass these again.
+
+1. The 6 tests that need Cameo started with `-Dcameo.mcp.allow.runnable_text=true`. Where Cameo's folder cannot be changed, they must wait.
+2. The 4 tests that need a validation suite made by hand. They need no switch.
+3. The 2 tests that save, after P-PRJ-002, with their own permission and the switch for saving.
+4. P-SPC-004 r2.
 
 ## Blind builds that are missing
 
@@ -48,6 +49,6 @@ tests and a new live run.
 ## Order
 
 1. Settle the decisions, so that a blind build does not have to be repeated.
-2. One live session: the two probes, runs 1 to 4, and 5 if saving is allowed.
+2. One live session: runs 1, 2 and 4, and 3 if saving is allowed.
 3. Blind builds of both sides. New defects are corrected, and only the clauses they touch are built again.
 4. Freeze, and tag `v0.1.0` on exactly the commit that passed live.

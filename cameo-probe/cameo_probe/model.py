@@ -37,6 +37,7 @@ class ExecResult:
     error_type: Optional[str] = None
     error_message: Optional[str] = None
     duration_ms: float = 0.0
+    dialogs: Tuple[str, ...] = ()  # what Cameo asked the user while the snippet waited or ran
 
 
 @dataclass(frozen=True)
@@ -82,6 +83,7 @@ class StepRecord:
     error_type: Optional[str] = None
     error_message: Optional[str] = None
     duration_ms: float = 0.0
+    dialogs: List[str] = field(default_factory=list)
 
 
 @dataclass
@@ -114,4 +116,6 @@ class ProbeReport:
         for run in data["runs"]:
             for step in run["steps"]:
                 step.pop("duration_ms", None)
+                if not step["dialogs"]:
+                    del step["dialogs"]
         return data

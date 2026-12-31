@@ -76,16 +76,17 @@ def run_probe_once(probe: Probe, executor: Executor, *, state_check: Optional[St
         result = executor.execute(PRELUDE + step.code)
         rec = StepRecord(phase=phase, name=step.name, ok=result.ok, value=_parse_value(result),
                          error_type=result.error_type, error_message=result.error_message,
-                         duration_ms=result.duration_ms)
+                         duration_ms=result.duration_ms, dialogs=list(result.dialogs))
         record.steps.append(rec)
         return rec
 
     def failed(rec: StepRecord) -> bool:
-        return (not rec.ok) or _reported_failure(rec)
+        # What a person answered in a dialog may have changed the result.
+        return (not rec.ok) or bool(rec.dialogs) or _reported_failure(rec)
 
     if probe.precondition is not None:
         rec = do("precondition", probe.precondition)
-        if not rec.ok:
+        if not rec.ok or rec.dialogs:
             record.outcome = OUTCOME_PROBE_FAILURE
             return record
         if not (isinstance(rec.value, dict) and rec.value.get("ok") is True):
@@ -169,6 +170,11 @@ def _evidence_level(probe: Probe, executor: Executor, runs: Sequence[RunRecord],
     return LEVEL_LIVE if stable else LEVEL_INCONCLUSIVE
 
 
+def dialogs(runs: Sequence[RunRecord]) -> List[str]:
+    """What Cameo asked the user during these runs. Repeating what causes a dialog would flood the user with it."""
+    return list(dict.fromkeys(d for run in runs for step in run.steps for d in step.dialogs))
+
+
 def run_probe(probe: Probe, executor: Executor, *, repeat: int = 3,
               environment: Optional[Dict[str, Any]] = None,
               normalizer: Optional[Normalizer] = None,
@@ -176,7 +182,9 @@ def run_probe(probe: Probe, executor: Executor, *, repeat: int = 3,
     if repeat < 1:
         raise ValueError("repeat must be at least 1")
     normalizer = normalizer or Normalizer()
-    runs = [run_probe_once(probe, executor, state_check=state_check) for _ in range(repeat)]
+    runs: List[RunRecord] = []
+    while len(runs) < repeat and not (runs and dialogs(runs)):
+        runs.append(run_probe_once(probe, executor, state_check=state_check))
     for run in runs:  # fresh ID map per run, so real IDs never leak into evidence
         payload = [{"value": s.value, "error_message": s.error_message} for s in run.steps]
         normalized = normalizer.normalize_run(payload + [run.skipped_reason])
@@ -198,8 +206,13 @@ def run_probe(probe: Probe, executor: Executor, *, repeat: int = 3,
 def run_probes(probes: Sequence[Probe], executor: Executor, *, repeat: int = 3,
                environment: Optional[Dict[str, Any]] = None,
                state_check: Optional[Step] = None) -> List[ProbeReport]:
-    return [run_probe(p, executor, repeat=repeat, environment=environment, state_check=state_check)
-            for p in probes]
+    """Every probe, or as far as the first during which Cameo asked the user something."""
+    reports: List[ProbeReport] = []
+    for p in probes:
+        reports.append(run_probe(p, executor, repeat=repeat, environment=environment, state_check=state_check))
+        if dialogs(reports[-1].runs):
+            break
+    return reports
 
 
 def capture_environment(executor: Executor) -> Dict[str, Any]:

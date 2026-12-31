@@ -12,6 +12,8 @@
  *     request   {"code": "<groovy>", "thread": "edt" | "http"}      (thread defaults to edt)
  *     reply     {"ok": true,  "result": "<string or null>", "ran_on": "<thread name>"}
  *               {"ok": false, "error_type": "<class name>", "error_message": "<text>"}
+ *     Either also has "dialogs": ["<title> (<class>)", ...] if Cameo asked the user something with a
+ *     dialog while an "edt" snippet waited or ran. While such a dialog is open, no "edt" snippet runs.
  *   The snippet sees four bindings: application, project (the ACTIVE project when the request
  *   arrives), primaryModel and ef. They are null when no project is open.
  *   Protocol-level problems answer 4xx with the same error shape.
@@ -245,13 +247,26 @@ def runSnippet = { String code ->
     return [value: (value == null ? null : String.valueOf(value)), ranOn: Thread.currentThread().getName()]
 }
 
+// The dialogs that wait for an answer. A snippet must not run behind one, or cause one unnoticed.
+def openDialogs = {
+    try {
+        return java.awt.Window.getWindows().findAll { it instanceof java.awt.Dialog && it.isShowing() && it.isModal() }.collect {
+            String.valueOf(it.getTitle() ?: "no title").take(80) + " (" + it.getClass().getSimpleName() + ")"
+        }
+    } catch (Throwable ignored) { return [] }
+}
+
 // "edt" queues the snippet on the Swing event dispatch thread and waits for it. If the EDT is
 // busy for longer than cfg.edtTimeoutMs the snippet is cancelled BEFORE it starts, so it cannot
 // run late and change the model after the client has given up. A snippet that is already
 // running cannot be stopped.
-def dispatch = { String thread, Closure work ->
+def dispatch = { String thread, Collection seen, Closure work ->
     if (thread == "http") {
         return work.call()
+    }
+    seen.addAll(openDialogs())
+    if (!seen.isEmpty()) {
+        throw new IllegalStateException("Cameo shows a dialog that waits for an answer: ${seen.join(', ')}; the snippet was not run".toString())
     }
     // FutureTask.cancel(false) also "succeeds" on a task that is already running, so it cannot tell
     // the two timeout cases apart. Whoever claims `started` first decides: the EDT (the snippet
@@ -262,14 +277,24 @@ def dispatch = { String thread, Closure work ->
         work.call()
     } as Callable)
     SwingUtilities.invokeLater(task)
+    long end = System.nanoTime() + (cfg.edtTimeoutMs as long) * 1000000L
     try {
-        return task.get(cfg.edtTimeoutMs as long, TimeUnit.MILLISECONDS)
+        while (true) {
+            long left = (long) ((end - System.nanoTime()).intdiv(1000000L))
+            try {
+                return task.get(Math.max(1L, Math.min(200L, left)), TimeUnit.MILLISECONDS)
+            } catch (TimeoutException waiting) {
+                seen.addAll(openDialogs())
+                if (left <= 200L) { throw waiting }
+            }
+        }
     } catch (TimeoutException ignored) {
         boolean cancelled = started.compareAndSet(false, true)
         if (cancelled) { task.cancel(false) }
-        throw new TimeoutException(cancelled
+        String why = seen.isEmpty() ? "" : "; Cameo showed a dialog: " + seen.join(", ")
+        throw new TimeoutException((cancelled
             ? "the EDT did not start the snippet within ${cfg.edtTimeoutMs} ms; it was cancelled before it ran".toString()
-            : "the snippet is still running on the EDT after ${cfg.edtTimeoutMs} ms and cannot be stopped".toString())
+            : "the snippet is still running on the EDT after ${cfg.edtTimeoutMs} ms and cannot be stopped".toString()) + why)
     } catch (ExecutionException wrapped) {
         throw (wrapped.getCause() != null ? wrapped.getCause() : wrapped)
     }
@@ -309,12 +334,14 @@ def handler = { HttpExchange ex ->
                     } else {
                         String code = request.code.toString()
                         def reply
+                        def seen = new LinkedHashSet()
                         try {
-                            def out = dispatch(thread, { runSnippet(code) })
+                            def out = dispatch(thread, seen, { runSnippet(code) })
                             reply = [ok: true, result: out.value, ran_on: out.ranOn]
                         } catch (Throwable t) {
                             reply = failure(t.getClass().getName(), t.getMessage())
                         }
+                        if (!seen.isEmpty()) { reply.dialogs = new ArrayList(seen) }
                         respond(ex, 200, reply)
                     }
                 }

@@ -39,7 +39,7 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 ```
 
 - The files are paths on Cameo's computer. Naming one says that it is disposable: the tests write to it.
-- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the probe that still waits (P-ENV-002).
+- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the probes that still wait (P-ENV-002, P-SPC-004).
 - It stops before writing if both projects have the same `project_id`, and every write names the project it is meant for (G-023).
 - It never saves or closes a project. It removes the package it made and, after each suite, what the tests added directly under the root.
   Anything else that is new there stays, and is named. It stops deleting as soon as one undo does not restore the model.
@@ -51,7 +51,8 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
   is still open, compares the model with what it recorded and undoes a delete only if the elements are still gone. An interrupted suite
   or probe is run again. If anything is unclear it stops and changes nothing more. `summary.json` lists every loss (`connection_lost`)
   and names a package it could not remove (`left_behind`). Closing the project without saving always brings back the file as it was.
-- One test, T-GLB-001-09, is left out, because stalled connections and time limits would test the tunnel too. Run it on Cameo's computer,
+- One test, T-GLB-001-09, is left out, because stalled connections and time limits would test the tunnel too. It has passed through
+  a tunnel once (2026-12-31), but a failure there would prove nothing. Run it on Cameo's computer,
   not at the same time as the script (about 15 seconds, changes nothing, needs no token):
 
   ```powershell
@@ -93,7 +94,7 @@ You can skip elements or stop at any point. The blocks, the requirement and the 
 ## 5. The probes
 
 With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-ENV-002
-(the names of Cameo's classes). All other probes ran on 2026-12-30. Say no to P-PRJ-002, unless the project may be saved.
+(the names of Cameo's classes) and P-SPC-004 (new classifiers are not abstract). All other probes have run. Say no to P-PRJ-002, unless the project may be saved.
 
 ## Afterwards
 

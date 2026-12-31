@@ -100,7 +100,7 @@ out.shown = dpe.getPresentationElements().size(); out.layout = inSession { out.r
 
 
 # Reviewed against live evidence (review/live-evidence/README.md); P-ELM-018, P-REL-007, P-DGM-014 and P-DGM-022 in part.
-REVIEWED = ("P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-ELM-019", "P-STR-003",
+REVIEWED = ("P-DGM-049", "P-DGM-050", "P-DGM-009", "P-DGM-010", "P-DGM-011", "P-DGM-015", "P-ELM-018", "P-ELM-019", "P-STR-003",
             "P-REL-005", "P-REL-006", "P-REL-007", "P-STM-002", "P-STR-004", "P-STR-005",
             "P-ELM-015", "P-ELM-016", "P-ELM-017",
             "P-DGM-012", "P-DGM-013", "P-DGM-014", "P-DGM-016",

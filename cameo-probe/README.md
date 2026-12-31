@@ -35,8 +35,9 @@ The shim is in `shim/` (see `shim/README.md`).
 
 ### All waiting probes in one go
 
-`live_session.ps1` runs the probes that still wait for a live run and zips the evidence. Since the live run of
-2026-12-30 these are P-ENV-002, for the names added to the fake Cameo that day, and P-PRJ-002, which saves the project. Start `shim/probe_shim.groovy` in Cameo, have a disposable project ready that you have saved once by hand, then:
+`live_session.ps1` runs the probes that still wait for a live run and zips the evidence. Since
+2026-12-31 these are P-ENV-002, which compares names and runs again whenever the fake Cameo gains some, P-SPC-004, which was corrected
+after its first run, and P-PRJ-002, which saves the project. Start `shim/probe_shim.groovy` in Cameo, have a disposable project ready that you have saved once by hand, then:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\live_session.ps1
@@ -145,6 +146,8 @@ set `status="reviewed"` in the probe, re-run, and update the contract clause.
 `HttpExecutor` POSTs `{"code": "<groovy>", "thread": "edt"|"http"}` with an `X-Probe-Token`
 header and expects
 `{"ok": true, "result": "<string>"}` or `{"ok": false, "error_type": "...", "error_message": "..."}`.
+Either reply also has `"dialogs": ["<title> (<class>)"]` if Cameo asked the user something while an `edt` snippet waited or ran.
+While such a dialog is open the shim refuses `edt` snippets, and `run` stops at the first one: no repeats and no further probes.
 The shim runs the snippet inside the Cameo JVM with `project`, `application`, `primaryModel`
 and `ef` bound. It executes arbitrary code: bind 127.0.0.1 only and probe disposable projects.
 The shim is a Groovy macro, `shim/probe_shim.groovy` (contract D-005).

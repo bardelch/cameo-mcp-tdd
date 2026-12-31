@@ -4,6 +4,9 @@ import com.nomagic.magicdraw.core.Application;
 
 /** Messages go to stderr (contract A-006 allows the log or stderr). A running Cameo shows that nowhere, so a failure is also told in its window. */
 final class Log {
+    private static final long QUIET_NS = 60_000_000_000L;
+    private static Long lastDropped;
+
     private Log() {
     }
 
@@ -14,9 +17,26 @@ final class Log {
     static void say(String message, Throwable failure) {
         say(message);
         failure.printStackTrace();
+        window(message + ": " + failure + (failure.getStackTrace().length == 0 ? "" : " at " + failure.getStackTrace()[0]));
+    }
+
+    /** At most one line a minute, so that no client can fill Cameo's window. */
+    static void dropped() {
+        synchronized (Log.class) {
+            long now = System.nanoTime();
+            if (lastDropped != null && now - lastDropped < QUIET_NS) {
+                return;
+            }
+            lastDropped = now;
+        }
+        String message = "dropped a request that did not arrive completely; more within a minute are not listed";
+        say(message);
+        window(message);
+    }
+
+    private static void window(String message) {
         try {
-            Application.getInstance().getGUILog().log("Cameo MCP bridge: " + message + ": " + failure
-                    + (failure.getStackTrace().length == 0 ? "" : " at " + failure.getStackTrace()[0]));
+            Application.getInstance().getGUILog().log("Cameo MCP bridge: " + message);
         } catch (RuntimeException | LinkageError e) {
             System.err.println("[cameo-mcp] Cameo's window is not there: " + e);
         }

@@ -8,7 +8,7 @@ from pathlib import Path
 from cameo_probe.executors import ScriptedExecutor
 from cameo_probe.model import ExecResult, Probe, Step
 from cameo_probe.runner import (PRELUDE, capture_environment, run_probe,
-                                run_probe_once, write_reports)
+                                run_probe_once, run_probes, write_reports)
 
 OK = json.dumps({"ok": True})
 PHASES = ("pre", "setup", "action", "observe", "teardown")
@@ -39,6 +39,27 @@ def router(**table):
         raise AssertionError(f"no route for {code!r}")
 
     return handler
+
+
+class DialogTests(unittest.TestCase):
+    """A probe that makes Cameo ask the user something must not do it again."""
+    ASKED = ExecResult(True, value=OK, dialogs=("Question (YesNoCancelDlg)",))
+
+    def test_a_dialog_ends_the_repeats_and_makes_the_run_inconclusive(self):
+        for phase in PHASES:
+            with self.subTest(phase=phase):
+                executor = ScriptedExecutor(router(**{phase: self.ASKED}))
+                executor.is_live = True
+                report = run_probe(make_probe(), executor, repeat=5)
+                self.assertEqual((len(report.runs), report.evidence_level), (1, "INCONCLUSIVE"))
+                self.assertEqual(phase != "pre", any("// step:teardown" in c for c in executor.calls), "it still cleans up")
+                asked = [s for s in report.to_dict()["runs"][0]["steps"] if "dialogs" in s]
+                self.assertEqual([s["dialogs"] for s in asked], [["Question (YesNoCancelDlg)"]])
+
+    def test_the_probes_after_it_are_not_run(self):
+        executor = ScriptedExecutor(router(action=self.ASKED))
+        reports = run_probes([make_probe(), make_probe(id="P-TST-002")], executor, repeat=2)
+        self.assertEqual([r.probe_id for r in reports], ["P-TST-001"])
 
 
 class RunOnceTests(unittest.TestCase):

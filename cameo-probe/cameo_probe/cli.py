@@ -11,7 +11,7 @@ from .executors import HttpExecutor
 from .model import OUTCOME_LEFT_STATE, OUTCOME_PROBE_FAILURE
 from .probes.common import STATE_SNAPSHOT
 from .registry import builtin
-from .runner import capture_environment, run_probes, write_reports
+from .runner import capture_environment, dialogs, run_probes, write_reports
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -118,6 +118,12 @@ def main(argv: Optional[List[str]] = None) -> int:
                          state_check=None if args.no_state_check else STATE_SNAPSHOT)
     for report, path in zip(reports, write_reports(reports, args.out)):
         print(f"{report.probe_id:<10} {report.evidence_level:<12} {report.stability:<7} {path}")
+    asked = dialogs([run for r in reports for run in r.runs])
+    if asked:
+        print(f"STOPPED: Cameo showed a dialog during {reports[-1].probe_id}: {', '.join(asked)}\n"
+              "  Answer it in Cameo. Do not save the project before you know why it asked.")
+        if len(reports) < len(selected):
+            print(f"  not run: {', '.join(p.id for p in selected[len(reports):])}")
     failed = any(run.outcome in (OUTCOME_PROBE_FAILURE, OUTCOME_LEFT_STATE) for r in reports for run in r.runs)
     left = _cleanup(executor, remove=True)
     return 1 if failed or left else 0
