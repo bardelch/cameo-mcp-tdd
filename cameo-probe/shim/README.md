@@ -10,6 +10,8 @@ tooling**: never give it, the harness or the reference repository to implementer
 | `plugin_loader.groovy` | Development only: loads the plugin's newest build into a running Cameo. Re-running reloads it. |
 | `plugin_loader_stop.groovy` | Stops the plugin that the loader loaded. |
 | `html_samples.groovy` | Makes samples with and without HTML in the open project and asks, in a window beside Cameo, how each one is drawn (D-133). Needs neither tunnel nor token. |
+| `text_samples.groovy` | Mock-up: which views of Cameo fetch a picture that a text names (from this macro's own listener on 127.0.0.1), and what a person sees of hidden characters. Needs neither tunnel nor token. |
+| `text_scan.groovy` | Mock-up, read only: counts suspicious texts in the open project and times it, to see whether such a check is worth building. Its result holds no name or text. Needs neither tunnel nor token. |
 
 ## Run it
 
