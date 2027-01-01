@@ -1565,7 +1565,7 @@ Tests (C): T-VER-007-03 (a version 4 plugin), T-VER-007-04 (arguments and errors
 
 #### 5.7.7 Still open in Phase 5
 
-- Whether 50 s is enough for a large model: inside Cameo, reading 2,000 elements took under half a second, and so did finding them by ID (LIVE, P-THR-003, 2026-12-27, Cameo 2024x Refresh 3 HF3); the time over HTTP is still to be measured (B12).
+- Whether 50 s is enough for a large model: inside Cameo, reading 2,000 elements took under half a second, and so did finding them by ID (LIVE, P-THR-003, 2026-12-27, Cameo 2024x Refresh 3 HF3); over HTTP and a tunnel, scope and specifications of 1,858 elements took 11.9 s, about 150 elements a second (LIVE, 2027-01-01). So 50 s covers the 5,000 of 5.7.4 B2, which would take about 33 s (B12).
 - Native validation: ignored findings, read-only elements and unsaved changes have no probe yet (CL-VAL-002 B2, B3).
 - CL-VER-003 needs no probe of its own, but rests on P-REL-004; the others rest on earlier clauses.
 
@@ -2470,7 +2470,7 @@ IDs and `label` are `wrong_type` or `blank`, a required one also `missing`; `lab
 
 #### 5.13.4 Still open in release 0.7
 
-- How many specifications a live Cameo answers in the 50 s of 5.7.6 B12. Each takes a request. If a package of ordinary size does not fit, a route that reads many at once is needed.
+- How many specifications a live Cameo answers in the 50 s of 5.7.6 B12: about 7,000, by the rate of 2027-01-01 (150 a second, the largest package tried having 1,858 elements). A route that reads many at once is not needed.
 - Relation Maps and their criteria. Both need probes first.
 
 ## 6. Worked clause: CL-HSK-001 Status
