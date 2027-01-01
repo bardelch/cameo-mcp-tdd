@@ -13,7 +13,7 @@ class ReferencePassesTheServerSuite(unittest.TestCase):
 
     def test_older_servers_pass_and_skip_only_the_later_tests(self):
         latest = ["t_mcp_002_26"] + [f"t_snp_001_0{i}" for i in range(1, 7)] + [f"t_snp_002_0{i}" for i in range(1, 5)]
-        release6 = ["t_mcp_002_25", "t_req_001_01", "t_req_001_02"] + [f"t_req_002_0{i}" for i in range(1, 7)]
+        release6 = ["t_mcp_002_25", "t_req_001_01", "t_req_001_02"] + [f"t_req_002_0{i}" for i in range(1, 6)]
         release5 = ["t_mcp_002_24"] + [f"t_ver_008_0{i}" for i in range(1, 7)]
         release4 = ["t_mcp_002_23"]
         release3 = ["t_mcp_002_21", "t_mcp_002_22", "t_ver_005_03"]

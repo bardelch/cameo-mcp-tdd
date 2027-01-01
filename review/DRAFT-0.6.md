@@ -31,7 +31,11 @@ stop a table that leaves them alone; full-width formula characters are made harm
 
 ## 2 Tables: what a probe must answer
 
-P-TAB-001 and P-TAB-002 ask the first three questions, and the first half of the fourth. They are written, not run. Speed waits for their answers.
+P-TAB-001 and P-TAB-002 ran on 2027-01-01. **Question 1: yes**, inside a session and with the table closed, and P-TAB-003 read it whole with one `getCellValues`: 200 rows in
+about 0.5 s. **Never cell by cell:** each `getCellValue` builds the whole table, and 2,000 of them held Cameo up for about 20 minutes. Requirement text is the column
+`QPROP:Element:Text`; the column of the tag stays empty. **Question 2 is open:** a column's ID does not tell a derived column from a plain one, so a list of permitted columns is the safe way.
+A table is made in the root model and then moved, and accepts a column that does not exist without a word. How long one call takes for 2,000 rows is not
+measured yet, and a size limit will be needed, because nothing can stop it.
 
 1. Which calls create a generic table, add rows and columns, and read a cell; whether that works with the table closed (as for diagrams, D-108).
 2. What reading a cell runs. A column can be an expression or a query somebody stored. **If reading a table evaluates such text, the bridge reads only
@@ -43,7 +47,8 @@ A client may only name plain properties as columns, never an expression (D-058).
 
 ## 3 Matrices: what a probe must answer
 
-P-MTX-001 is written, not run. P-MTX-002 (written, not run) sets one up through the vendor's settings classes and reads its cells.
+P-MTX-001 and P-MTX-002 ran on 2027-01-01. **Questions 1 and 3: yes**, a matrix is made, set up and read while closed, and a cell gives its relationships. **Question 2: yes, its
+criteria are expressions** that Cameo evaluates. So a client would choose only from Cameo's own kinds of matrix, whose criteria are copied.
 Those classes can also store a **query expression** for rows and columns. Until a probe shows what runs it, no clause may let a client write or trigger one.
 
 1. Which kinds exist, and how a dependency matrix is created, filled and read without its window.
@@ -59,7 +64,8 @@ Report templates are written in a template language that can call methods of the
 - A client never supplies a template, a template path or template text (D-058). No probe can change that.
 - What a probe must show: whether running a template that Cameo itself installed also runs text from the open model. If it does, reports need a switch of
   their own, off by default, as model suites do (D-093), because the model may come from somebody else.
-- P-RPT-001 (written, not run) looks which tools Cameo's own templates name. It generates nothing, so it cannot open the gate by itself.
+- P-RPT-001 ran on 2027-01-01: 139 of 195 templates import a tool, 59 define macros, and single ones name Groovy, a script and a query. So **a template is code** is confirmed, and the
+  gate stays closed.
 - A report is a file, which R1 forbids. The proposal is one folder, set when Cameo is started and never by a request; without it the function is off. File names are
   made by the plugin, and nothing is overwritten.
 - It runs long. The proposal is one job at a time, with a time limit, and a route that reports its state.

@@ -130,10 +130,9 @@ final class Elements {
                     || c >= 0xD800 && c <= 0xDFFF || c == 0xFFFE || c == 0xFFFF);
         }
 
-        /** G-031: as it is stored. */
+        /** G-031 */
         String stored(String field, boolean required, boolean formatting) {
-            String given = text(field, required);
-            return given == null ? null : Stored.of(given, formatting);
+            return Stored.of(text(field, required), formatting, field);
         }
 
         String text(String field, boolean required) {

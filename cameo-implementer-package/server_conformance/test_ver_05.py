@@ -101,11 +101,11 @@ class TextCheckTests(DrawnCase):
         """B2: its links and formatting are a person's, and a request could not store them all again (G-031)."""
         self.model()
         made = self.make("Class", "c")
-        self.rename(made, documentation="<b>It  has</b> wheels .")
+        self.rename(made, documentation="<html><b>It  has</b> wheels . Four.</html>")
         plain = self.make("Class", "d")
         self.rename(plain, documentation="a < b  c")
         found = {(f["element_id"], f["rule"]): f["details"]["suggestion"] for f in self.check("text", root_id=self.pkg)["findings"]}
-        self.assertEqual(found, {(made, "double_space"): None, (made, "space_before_mark"): None, (plain, "double_space"): "a &lt; b c"})
+        self.assertEqual(found, {(made, "double_space"): None, (made, "space_before_mark"): None, (plain, "double_space"): "a < b c"})
 
     @needs_api(9)
     def test_t_ver_008_03_a_suggestion_repairs_the_text(self):

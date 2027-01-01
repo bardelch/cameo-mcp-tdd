@@ -48,7 +48,7 @@ result needs a `complete`. Snapshots of different roots are not compared either.
 ## 2 Relation Maps: what a probe must answer
 
 The vendor's public documentation (2024x) has one call for a map, `RelationshipMapUtilities.refreshMap`. Context, depth and criteria are not in it, so they can be reached only
-as tags of the map's stereotype. P-MAP-001 (written, not run) records those tags and tries the refresh. A second probe, whether a refresh runs a stored expression,
+as tags of the map's stereotype. P-MAP-001 ran on 2027-01-01: the tags can be read and written while the map is closed, but it has no shapes then, also after a refresh. A second probe, whether a refresh runs a stored expression,
 can be written only when the first has shown how one is stored.
 
 1. Which calls create a map, set its context, depth and criteria, and read its nodes and lines; whether that works with the map closed.

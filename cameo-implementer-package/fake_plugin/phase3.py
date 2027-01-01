@@ -17,7 +17,7 @@ from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEH
                                 TRANSITION_REQUEST_FIELDS, TREE_DEPTH_DEFAULT, TREE_DEPTH_MAX, TREE_REQUEST_FIELDS,
                                 TRIGGER_FIELDS, TRIGGER_KINDS, UNNAMED_TYPES)
 
-from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _optional_string, _required_string, _unmodeled, _keep_formatting, _no_page, stored
+from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _optional_string, _required_string, _unmodeled, _keep_formatting, stored
 
 PHASE3_FAULTS = (
     "protect_two_packages_only",
@@ -74,8 +74,8 @@ def validate_specification(raw: bytes, faults: frozenset, known: Dict[str, Any])
     body = _json_object(raw, SPECIFICATION_REQUEST_FIELDS)
     _optional_string(body, "name")
     _nullable_text(body, "documentation", "documentation")
-    for field in {"name", "documentation"} & set(body):
-        body[field] = stored(body[field], field != "name", faults)
+    for field in sorted({"name", "documentation"} & set(body), reverse=True):
+        body[field] = stored(body[field], field, "name" if field == "name" else "text", faults)
     if "properties" in body:
         if not isinstance(body["properties"], dict):
             raise _invalid("wrong_type", "properties")
@@ -87,9 +87,9 @@ def validate_specification(raw: bytes, faults: frozenset, known: Dict[str, Any])
         for name in sorted(set(body["properties"]) & set(known)):
             _check_property(name, body["properties"][name])
             if name == "body":
-                body["properties"][name] = stored(body["properties"][name], True, faults)
+                body["properties"][name] = stored(body["properties"][name], "properties.body", "text", faults)
             elif name in RUNNABLE_PROPERTIES:
-                _no_page(body["properties"][name], "properties." + name, faults)
+                stored(body["properties"][name], "properties." + name, "code", faults)
     return _something({k: v for k, v in body.items() if k != "properties" or v})
 
 
@@ -97,12 +97,17 @@ def _checkable(fields: Tuple[str, ...], api_version: int) -> Tuple[str, ...]:
     return fields + ((CHECK_ONLY,) if api_version >= 6 else ())            # CL-STR-004
 
 
-def validate_stereotype(raw: bytes, api_version: int = 3) -> Dict[str, Any]:
+def validate_stereotype(raw: bytes, api_version: int = 3, faults: frozenset = frozenset()) -> Dict[str, Any]:
     body = _json_object(raw, _checkable(STEREOTYPE_REQUEST_FIELDS, api_version))
     _required_string(body, "stereotype")
     _optional_string(body, "profile")
     if not isinstance(body.get("values", {}), dict):
         raise _invalid("wrong_type", "values")
+    for tag, value in sorted(body.get("values", {}).items()):
+        if isinstance(value, list):
+            body["values"][tag] = [stored(one, "values." + tag, "text", faults) for one in value]
+        else:
+            body["values"][tag] = stored(value, "values." + tag, "text", faults)
     _boolean(body, CHECK_ONLY)
     return body
 
@@ -119,7 +124,7 @@ def _check_code(body: Dict[str, Any], key: str, faults: frozenset = frozenset())
         raise _invalid("unknown", f"{key}.{unknown[0]}")
     for field in CODE_FIELDS:
         _nested_strings(value, key, (field,))
-        _no_page(value[field], f"{key}.{field}", faults)
+        stored(value[field], f"{key}.{field}", "code", faults)
 
 
 def _nested_strings(value: Dict[str, Any], prefix: str, required: Tuple[str, ...]) -> None:
@@ -150,16 +155,14 @@ def validate_transition(raw: bytes, faults: frozenset = frozenset()) -> Dict[str
                 raise _invalid("not_allowed", where + ".kind")
             wanted, other = ("signal_id", "expression") if trigger["kind"] == "signal" else ("expression", "signal_id")
             _nested_strings(trigger, where, (wanted,))
-            _no_page(trigger.get("expression"), where + ".expression", faults)
+            stored(trigger.get("expression"), where + ".expression", "code", faults)
             if "name" in trigger:
                 _nested_strings(trigger, where, ("name",))
-                trigger["name"] = stored(trigger["name"], False, faults)
+                trigger["name"] = stored(trigger["name"], where + ".name", "name", faults)
             if other in trigger:
                 raise _invalid("not_allowed", f"{where}.{other}")
     _nullable_text(body, "guard", "guard")
-    _no_page(body.get("guard"), "guard", faults)
-    if "code_is_escaped" in faults:
-        body["guard"] = stored(body.get("guard"), False)
+    stored(body.get("guard"), "guard", "code", faults)
     _check_code(body, "effect", faults)
     return _something(body)
 
@@ -327,7 +330,7 @@ class Phase3Mixin:
             raise _bad_value(tag, "unknown_literal")
 
     def apply_stereotype(self, element_id: str, raw: bytes) -> Reply:
-        body = validate_stereotype(raw, self.api_version)
+        body = validate_stereotype(raw, self.api_version, self.faults)
         with self.lock:
             self._require_project()
             element, name = self._find(element_id), body["stereotype"]
@@ -353,7 +356,6 @@ class Phase3Mixin:
             for tag in sorted(values):
                 self._check_tag(name, tag, values[tag])
                 if SYSML_TAGS.get(name, {}).get(tag) == "string":
-                    values[tag] = stored(values[tag], True, self.faults)
                     _keep_formatting(tag, self.tags.get(element_id, {}).get(name, {}).get(tag), values[tag], self.faults)
             new = name not in element["stereotypes"]
             if body.get(CHECK_ONLY) and "check_only_writes" not in self.faults:                # CL-STR-004
@@ -440,7 +442,7 @@ class Phase3Mixin:
                 signal = self.elements.get(t.get("signal_id"))
                 if t["kind"] == "signal" and (signal is None or signal["type"] != "Signal"):
                     raise _bad_value(f"triggers[{i}].signal_id", "not_found" if signal is None else "wrong_element_type")
-                default = signal["name"] if signal else t["expression"] if "trigger_names_unescaped" in self.faults else stored(t["expression"], False, self.faults)
+                default = signal["name"] if signal else t["expression"]
                 triggers.append({"kind": t["kind"], "name": t.get("name", default), "signal_id": t.get("signal_id"),
                                  "expression": t.get("expression")})
             if "triggers" in body:

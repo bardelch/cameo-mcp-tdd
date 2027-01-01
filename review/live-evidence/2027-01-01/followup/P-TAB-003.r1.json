@@ -1,0 +1,506 @@
+{
+  "clauses": [
+    "CL-TAB-001"
+  ],
+  "differing_steps": [],
+  "digest": "8ff9e0556b6efba9",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "cameo.probe.tab003": "came back",
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "getCellValues reads a whole closed table at once, in the order of its rows and columns, and takes hardly longer than one getCellValue, which builds the whole table each time (seen live on 2027-01-01: about 0.45 s a cell with 1,000 rows). A Requirement's Text comes as the plain property QPROP:Element:Text, while the column of the tag stays empty, also after waitForCellValuesLoad. The report's timings show how long each step takes. Never read many cells one by one: that holds Cameo up for minutes.",
+  "probe_id": "P-TAB-003",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "make": "ok",
+            "ok": true,
+            "rows": [
+              200,
+              200
+            ],
+            "table": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "one-cell",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "cell": [
+              "StringProperty",
+              "It shall do 0."
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "all-cells",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "columns": [
+              "_NUMBER_",
+              "QPROP:Element:name",
+              "QPROP:Element:SatisfiedBy",
+              "QPROP:Element:Text"
+            ],
+            "first": {
+              "QPROP:Element:SatisfiedBy": [
+                "ElementListProperty",
+                "Element[]"
+              ],
+              "QPROP:Element:Text": [
+                "StringProperty",
+                "It shall do 0."
+              ],
+              "QPROP:Element:name": [
+                "StringProperty",
+                "r0"
+              ],
+              "_NUMBER_": [
+                "StringProperty",
+                "1"
+              ]
+            },
+            "inOrder": true,
+            "kind": "java.util.LinkedHashMap",
+            "ok": true,
+            "signature": "public static java.util.Map<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element, java.util.Map<java.lang.String, com.nomagic.magicdraw.properties.Property>> com.nomagic.generictable.GenericTableManager.getCellValues(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram)",
+            "size": 200
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "start-waiting",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "started": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "waited",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "tag": null,
+            "wait": "came back"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "without-table",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "read": 200
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "make": "ok",
+            "ok": true,
+            "rows": [
+              200,
+              200
+            ],
+            "table": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "one-cell",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "cell": [
+              "StringProperty",
+              "It shall do 0."
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "all-cells",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "columns": [
+              "_NUMBER_",
+              "QPROP:Element:name",
+              "QPROP:Element:SatisfiedBy",
+              "QPROP:Element:Text"
+            ],
+            "first": {
+              "QPROP:Element:SatisfiedBy": [
+                "ElementListProperty",
+                "Element[]"
+              ],
+              "QPROP:Element:Text": [
+                "StringProperty",
+                "It shall do 0."
+              ],
+              "QPROP:Element:name": [
+                "StringProperty",
+                "r0"
+              ],
+              "_NUMBER_": [
+                "StringProperty",
+                "1"
+              ]
+            },
+            "inOrder": true,
+            "kind": "java.util.LinkedHashMap",
+            "ok": true,
+            "signature": "public static java.util.Map<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element, java.util.Map<java.lang.String, com.nomagic.magicdraw.properties.Property>> com.nomagic.generictable.GenericTableManager.getCellValues(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram)",
+            "size": 200
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "start-waiting",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "started": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "waited",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "tag": null,
+            "wait": "came back"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "without-table",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "read": 200
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "make": "ok",
+            "ok": true,
+            "rows": [
+              200,
+              200
+            ],
+            "table": "ok"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "one-cell",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "cell": [
+              "StringProperty",
+              "It shall do 0."
+            ],
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "all-cells",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "columns": [
+              "_NUMBER_",
+              "QPROP:Element:name",
+              "QPROP:Element:SatisfiedBy",
+              "QPROP:Element:Text"
+            ],
+            "first": {
+              "QPROP:Element:SatisfiedBy": [
+                "ElementListProperty",
+                "Element[]"
+              ],
+              "QPROP:Element:Text": [
+                "StringProperty",
+                "It shall do 0."
+              ],
+              "QPROP:Element:name": [
+                "StringProperty",
+                "r0"
+              ],
+              "_NUMBER_": [
+                "StringProperty",
+                "1"
+              ]
+            },
+            "inOrder": true,
+            "kind": "java.util.LinkedHashMap",
+            "ok": true,
+            "signature": "public static java.util.Map<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element, java.util.Map<java.lang.String, com.nomagic.magicdraw.properties.Property>> com.nomagic.generictable.GenericTableManager.getCellValues(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram)",
+            "size": 200
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "start-waiting",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "started": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "waited",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "tag": null,
+            "wait": "came back"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "without-table",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "read": 200
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab003__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1298.3,
+      1413.7,
+      1516.5
+    ],
+    "observe:all-cells": [
+      626.9,
+      640.5,
+      661.4
+    ],
+    "observe:one-cell": [
+      550.9,
+      554.3,
+      672.0
+    ],
+    "observe:start-waiting": [
+      255.5,
+      272.0,
+      365.7
+    ],
+    "observe:waited": [
+      523.5,
+      559.3,
+      581.2
+    ],
+    "observe:without-table": [
+      215.8,
+      273.2,
+      310.5
+    ],
+    "precondition:sysml-present": [
+      61.2,
+      71.4,
+      79.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      303.0,
+      326.8,
+      351.3
+    ]
+  }
+}

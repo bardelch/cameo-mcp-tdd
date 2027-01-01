@@ -1,0 +1,339 @@
+{
+  "clauses": [
+    "CL-ELM-001"
+  ],
+  "differing_steps": [],
+  "digest": "7fca2392b153259e",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "The containment tree and its tooltips draw a name as plain text, wherever HTML stands in it, and show an escaped name with its escapes. If one draws it as a web page instead, Java fetches the picture the name asks for: here from a listener on 127.0.0.1 that this snippet opens for a moment, and from nowhere else. A plain Java label shows that the listener works.",
+  "probe_id": "P-GUI-003",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "begins": {
+              "row": [
+                [
+                  "com.nomagic.magicdraw.ui.browser.NonEditableBaseElementNodeRenderer",
+                  false,
+                  null,
+                  " x"
+                ]
+              ],
+              "select": "ok",
+              "tip": null
+            },
+            "escaped": {
+              "row": [
+                [
+                  "com.nomagic.magicdraw.ui.browser.NonEditableBaseElementNodeRenderer",
+                  false,
+                  null,
+                  "R&amp;D &lt;b&gt;x&lt;/b&gt; &#039;y&#039;"
+                ]
+              ],
+              "select": "ok",
+              "tip": null
+            },
+            "fetched": [
+              "/label"
+            ],
+            "java": [
+              "17.0.19",
+              null
+            ],
+            "make": "ok",
+            "middle": {
+              "row": [
+                [
+                  "com.nomagic.magicdraw.ui.browser.NonEditableBaseElementNodeRenderer",
+                  false,
+                  null,
+                  "Pump<img src='http://LISTENER/middle'>"
+                ]
+              ],
+              "select": "ok",
+              "tip": null
+            },
+            "ok": true,
+            "plainJava": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_gui003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "begins": {
+              "row": [
+                [
+                  "com.nomagic.magicdraw.ui.browser.NonEditableBaseElementNodeRenderer",
+                  false,
+                  null,
+                  " x"
+                ]
+              ],
+              "select": "ok",
+              "tip": null
+            },
+            "escaped": {
+              "row": [
+                [
+                  "com.nomagic.magicdraw.ui.browser.NonEditableBaseElementNodeRenderer",
+                  false,
+                  null,
+                  "R&amp;D &lt;b&gt;x&lt;/b&gt; &#039;y&#039;"
+                ]
+              ],
+              "select": "ok",
+              "tip": null
+            },
+            "fetched": [
+              "/label"
+            ],
+            "java": [
+              "17.0.19",
+              null
+            ],
+            "make": "ok",
+            "middle": {
+              "row": [
+                [
+                  "com.nomagic.magicdraw.ui.browser.NonEditableBaseElementNodeRenderer",
+                  false,
+                  null,
+                  "Pump<img src='http://LISTENER/middle'>"
+                ]
+              ],
+              "select": "ok",
+              "tip": null
+            },
+            "ok": true,
+            "plainJava": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_gui003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "begins": {
+              "row": [
+                [
+                  "com.nomagic.magicdraw.ui.browser.NonEditableBaseElementNodeRenderer",
+                  false,
+                  null,
+                  " x"
+                ]
+              ],
+              "select": "ok",
+              "tip": null
+            },
+            "escaped": {
+              "row": [
+                [
+                  "com.nomagic.magicdraw.ui.browser.NonEditableBaseElementNodeRenderer",
+                  false,
+                  null,
+                  "R&amp;D &lt;b&gt;x&lt;/b&gt; &#039;y&#039;"
+                ]
+              ],
+              "select": "ok",
+              "tip": null
+            },
+            "fetched": [
+              "/label"
+            ],
+            "java": [
+              "17.0.19",
+              null
+            ],
+            "make": "ok",
+            "middle": {
+              "row": [
+                [
+                  "com.nomagic.magicdraw.ui.browser.NonEditableBaseElementNodeRenderer",
+                  false,
+                  null,
+                  "Pump<img src='http://LISTENER/middle'>"
+                ]
+              ],
+              "select": "ok",
+              "tip": null
+            },
+            "ok": true,
+            "plainJava": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_gui003__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1143.5,
+      1202.5,
+      1520.1
+    ],
+    "precondition:sysml-present": [
+      84.5,
+      101.4,
+      126.9
+    ],
+    "teardown:cleanup-probe-elements": [
+      191.9,
+      195.5,
+      227.0
+    ]
+  }
+}

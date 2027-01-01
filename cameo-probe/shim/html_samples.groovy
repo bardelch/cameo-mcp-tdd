@@ -33,7 +33,7 @@ def FORMS = [
     [1, "no HTML",                       { "R&D it's" }],
     [2, "begins with <html>",            { "<html><b>BOLD</b> <font color='red'>RED</font> R&amp;D</html>" }],
     [3, "tags, but no <html>",           { "<b>BOLD</b> <font color='red'>RED</font> R&amp;D" }],
-    [4, "escaped, as the bridge does it", { "&lt;b&gt;BOLD&lt;/b&gt; R&amp;D it&#039;s" }],
+    [4, "escaped like htmlspecialchars", { "&lt;b&gt;BOLD&lt;/b&gt; R&amp;D it&#039;s" }],
     [5, "escaped, after <html>",         { "<html>&lt;b&gt;BOLD&lt;/b&gt; R&amp;D it&#039;s</html>" }],
     [6, "a link to the sample package",  { String id -> "<html><a href=\"mdel://" + id + "\">LINK</a> to the package</html>" }]
 ]

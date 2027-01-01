@@ -57,15 +57,13 @@ class ConformanceHasTeeth(unittest.TestCase):
         self.assert_detected("any_character", "no-project", "t_glb_001_08")
         self.assert_detected("flat_character_check", "no-project", "t_glb_001_08")
 
-    def test_storing_text_that_is_html_is_caught(self):
-        for fault, test, api in (("names_unescaped", "11", 1), ("quotes_unescaped", "11", 1), ("escapes_twice", "11", 1), ("names_keep_tags", "11", 1),
-                                 ("names_unescaped", "12", 2), ("texts_unescaped", "13", 3), ("tags_keep_attributes", "13", 3), ("formatting_is_lost", "13", 3),
-                                 ("overwrites_formatting", "14", 3), ("texts_unescaped", "15", 10), ("code_may_be_html", "16", 3)):
+    def test_storing_html_and_hidden_characters_is_caught(self):
+        for fault, test, api in (("names_may_be_html", "11", 1), ("exact_html_check", "11", 1), ("flat_html_check", "11", 1), ("html_anywhere_is_refused", "11", 1),
+                                 ("texts_are_escaped", "11", 1), ("hidden_characters_pass", "11", 1), ("reversals_pass", "11", 1), ("joiners_are_refused", "11", 1),
+                                 ("names_may_be_html", "12", 2), ("texts_may_be_html", "13", 3), ("tags_keep_attributes", "13", 3), ("formatting_is_refused", "13", 3),
+                                 ("overwrites_formatting", "14", 3), ("texts_may_be_html", "15", 10), ("code_may_be_html", "16", 3)):
             with self.subTest(fault=fault, test=test):
                 self.assert_detected(fault, "sysml-project", "t_glb_001_" + test, api=api)
-        for fault in ("code_is_escaped", "trigger_names_unescaped"):
-            with self.subTest(fault=fault):
-                self.assert_detected(fault, "uml-project", "t_glb_001_17", api=3, switches=SWITCHES)
 
     def test_writing_to_another_project_is_caught(self):
         self.assert_detected("project_id_optional", "no-project", "t_glb_003_01")

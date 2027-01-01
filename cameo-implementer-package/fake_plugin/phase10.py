@@ -152,8 +152,8 @@ class Phase10Mixin:
 
     def import_requirements(self, raw: bytes) -> Reply:
         allow_write, items = validate_import(raw, self.faults)
-        kept = lambda fields: {f: stored(v, f != "name", self.faults) if f in IMPORT_VALUES else v for f, v in fields.items()}  # noqa: E731
-        items = [{**one, "values": kept(one["values"])} if "values" in one else kept(one) for one in items]
+        kept = lambda fields, where: {f: stored(v, where + f, "name" if f == "name" else "text", self.faults) if f in IMPORT_VALUES else v for f, v in fields.items()}  # noqa: E731
+        items = [{**one, "values": kept(one["values"], f"items[{i}].values.")} if "values" in one else kept(one, f"items[{i}].") for i, one in enumerate(items)]
         with self.lock:
             self._require_project()
             for item in items:

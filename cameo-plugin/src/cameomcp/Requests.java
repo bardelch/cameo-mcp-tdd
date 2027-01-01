@@ -161,7 +161,7 @@ final class Requests {
             metaclasses = list.stream().map(item -> (String) item).toList();
         }
         // A Comment has no name: this is its text (CL-ELM-001 B8).
-        return new Create((String) map.get("project_id"), type, type.equals("Comment") ? Stored.text(name) : Stored.name(name), parentId, metaclasses);
+        return new Create((String) map.get("project_id"), type, type.equals("Comment") ? Stored.formatted(name, "name") : Stored.plain(name, "name"), parentId, metaclasses);
     }
 
     static Query query(byte[] body) {
@@ -211,10 +211,10 @@ final class Requests {
         if (!composition && map.containsKey("part_name")) {
             throw ApiError.invalid("part_name", "not_allowed");
         }
-        String partName = composition ? Stored.name(required(map, "part_name")) : null;
-        String endName = Stored.name(allowed(map, "end_name", Relations.ASSOCIATIONS.contains(type)));
-        String name = Stored.name(allowed(map, "name", !type.equals(Relations.GENERALIZATION)));
-        String guard = Stored.code(allowed(map, "guard", Relations.FLOWS.contains(type)), "guard");
+        String partName = composition ? Stored.plain(required(map, "part_name"), "part_name") : null;
+        String endName = Stored.plain(allowed(map, "end_name", Relations.ASSOCIATIONS.contains(type)), "end_name");
+        String name = Stored.plain(allowed(map, "name", !type.equals(Relations.GENERALIZATION)), "name");
+        String guard = Stored.plain(allowed(map, "guard", Relations.FLOWS.contains(type)), "guard");
         return new Relate((String) map.get("project_id"), type, sourceId, targetId, partName, endName, name, guard,
                 joined(map, type));
     }
@@ -295,7 +295,7 @@ final class Requests {
 
     static Draw draw(byte[] body) {
         Map<?, ?> map = changing(body, Set.of("project_id", "type", "name", "parent_id"));
-        return new Draw((String) map.get("project_id"), required(map, "type"), Stored.name(required(map, "name")),
+        return new Draw((String) map.get("project_id"), required(map, "type"), Stored.plain(required(map, "name"), "name"),
                 required(map, "parent_id"));
     }
 

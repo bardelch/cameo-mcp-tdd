@@ -54,10 +54,6 @@ final class Imports {
         return new Request((String) map.get("project_id"), allowWrite, items);
     }
 
-    private static String stored(String field, String text) {
-        return field.equals("name") ? Stored.name(text) : Stored.text(text);
-    }
-
     private static Item existing(Object value, String where) {
         Map<?, ?> map = Tidy.object(value, where, Set.of("element_id", "values", "expected"));
         String elementId = Tidy.text(map.get("element_id"), where + ".element_id");
@@ -68,7 +64,7 @@ final class Imports {
         Map<String, String> values = new LinkedHashMap<>();
         for (String field : FIELDS) {
             if (given.containsKey(field)) {
-                values.put(field, stored(field, Tidy.text(given.get(field), where + ".values." + field)));
+                values.put(field, Stored.item(field, Tidy.text(given.get(field), where + ".values." + field), where + ".values." + field));
             }
         }
         String expectation = where + ".expected";
@@ -93,10 +89,10 @@ final class Imports {
     private static Item added(Object value, String where, List<Item> earlier) {
         Map<?, ?> map = Tidy.object(value, where, Set.of("name", "text", "id", "parent_id", "parent_item"));
         Map<String, String> values = new LinkedHashMap<>();
-        values.put("name", Stored.name(Tidy.text(Repairs.need(map, "name", where), where + ".name")));
+        values.put("name", Stored.plain(Tidy.text(Repairs.need(map, "name", where), where + ".name"), where + ".name"));
         for (String field : List.of("text", "id")) {
             if (map.get(field) != null) {
-                values.put(field, stored(field, Tidy.text(map.get(field), where + "." + field)));
+                values.put(field, Stored.item(field, Tidy.text(map.get(field), where + "." + field), where + "." + field));
             }
         }
         boolean inside = map.containsKey("parent_item");

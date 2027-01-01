@@ -217,7 +217,7 @@ class Phase9Mixin:
 
     def replace_texts(self, raw: bytes) -> Reply:
         allow_write, items = validate_texts(raw)
-        items = [{**one, "value": stored(one["value"], one["field"] != "name", self.faults)} for one in items]
+        items = [{**one, "value": stored(one["value"], f"items[{i}].value", "name" if one["field"] == "name" else "text", self.faults)} for i, one in enumerate(items)]
         with self.lock:
             self._require_project()
             for item in items:

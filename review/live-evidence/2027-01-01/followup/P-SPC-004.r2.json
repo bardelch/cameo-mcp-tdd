@@ -1,0 +1,259 @@
+{
+  "clauses": [
+    "CL-SPC-001",
+    "CL-GLB-001"
+  ],
+  "differing_steps": [],
+  "digest": "d47b85281a69ca54",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "No new classifier is abstract, whatever its type, and Cameo gives the same Project object every time while the project is open.",
+  "probe_id": "P-SPC-004",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Activity": false,
+            "Actor": false,
+            "Artifact": false,
+            "Association": false,
+            "Class": false,
+            "Component": false,
+            "DataType": false,
+            "Enumeration": false,
+            "Interaction": false,
+            "Interface": false,
+            "Node": false,
+            "PrimitiveType": false,
+            "Signal": false,
+            "StateMachine": false,
+            "Stereotype": false,
+            "UseCase": false,
+            "created": "ok",
+            "ok": true,
+            "sameProject": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_spc004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Activity": false,
+            "Actor": false,
+            "Artifact": false,
+            "Association": false,
+            "Class": false,
+            "Component": false,
+            "DataType": false,
+            "Enumeration": false,
+            "Interaction": false,
+            "Interface": false,
+            "Node": false,
+            "PrimitiveType": false,
+            "Signal": false,
+            "StateMachine": false,
+            "Stereotype": false,
+            "UseCase": false,
+            "created": "ok",
+            "ok": true,
+            "sameProject": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_spc004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "Activity": false,
+            "Actor": false,
+            "Artifact": false,
+            "Association": false,
+            "Class": false,
+            "Component": false,
+            "DataType": false,
+            "Enumeration": false,
+            "Interaction": false,
+            "Interface": false,
+            "Node": false,
+            "PrimitiveType": false,
+            "Signal": false,
+            "StateMachine": false,
+            "Stereotype": false,
+            "UseCase": false,
+            "created": "ok",
+            "ok": true,
+            "sameProject": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_spc004__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      179.1,
+      223.5,
+      263.0
+    ],
+    "precondition:sysml-present": [
+      55.7,
+      61.0,
+      64.3
+    ],
+    "teardown:cleanup-probe-elements": [
+      88.9,
+      89.5,
+      92.1
+    ]
+  }
+}

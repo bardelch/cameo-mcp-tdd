@@ -76,110 +76,113 @@ class EnvelopeAndRoutingTests(ConformanceCase):
             with self.subTest(accepted=right):
                 self.assertIn(send(right).body["error"]["code"], ("NO_ACTIVE_PROJECT", "PARENT_NOT_FOUND"))
 
-    SENT = "R&D <b>'x' \"y\"</b> &lt; <IMG SRC=x> <b class='c'>"
-    AS_NAME = "R&amp;D &lt;b&gt;&#039;x&#039; &quot;y&quot;&lt;/b&gt; &lt; &lt;IMG SRC=x&gt; &lt;b class=&#039;c&#039;&gt;"
-    AS_TEXT = "R&amp;D <b>&#039;x&#039; &quot;y&quot;</b> &lt; &lt;IMG SRC=x&gt; &lt;b class=&#039;c&#039;&gt;"
+    PLAIN = "R&D <b>'x' \"y\"</b> &lt; a < b <IMG SRC=x> List<String> <!DOCTYPE html><html>"      # holds HTML, but does not begin with it
+    PAGE = "<html><head></head><body><p>a<br><i>b</i><u>c</u></p><ul><li>d &lt; e</li></ul><ol><li>e</li></ol><table><tr><th>f</th><td>g</td></tr></table></body></html>"
+    NO_PAGES = ("<html><img src='http://x/y'></html>", "<HTML>x", " \t\r\n<Html lang='en'>", "<html><a href=\"http://x\">y</a></html>", "<html><p style='x'>y</p></html>",
+                "<html><<b>img src=x></html>", "<html><script>x</script></html>", "<html", "<html><B>x</B></html>", "<html><!-- x --></html>", "<html><br/></html>")
+    HIDDEN = ("a\u202ebc", "a\u2066b", "a\u2069", "a" + "".join(chr(0xe0000 + ord(c)) for c in "hi"))
+    SEEN = ("\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645", "\U0001f469\u200d\U0001f527", "a\u200fb")
+
+    def assert_refused(self, send, field, formatting=False):
+        """`send` stores a text, and is given one that may not be stored after the other."""
+        for reason, texts in (("html", self.NO_PAGES + (() if formatting else (self.PAGE,))), ("hidden_character", self.HIDDEN)):
+            for text in texts:
+                with self.subTest(text=text, field=field):
+                    self.assert_error(send(text), "INVALID_REQUEST", details={"field": field, "reason": reason})
 
     @needs("uml-project", "sysml-project", mutates=True)
-    def test_t_glb_001_11_names_are_escaped(self):
-        """G-031: every character that HTML gives a meaning, once; the same name can be sent again."""
+    def test_t_glb_001_11_names_are_stored_as_sent_or_refused(self):
+        """G-031, G-032"""
         pkg = self.fresh_package()
-        for sent, stored in ((self.SENT, self.AS_NAME), (self.AS_NAME, self.AS_NAME), ("<html><img src='http://x/y'>", "&lt;html&gt;&lt;img src=&#039;http://x/y&#039;&gt;"),
-                             ("&amp;lt; &copy; &#60;b&#62; &#39;", "&amp;lt; &amp;copy; &amp;#60;b&amp;#62; &amp;#39;"), ("Plain (1) - ü", "Plain (1) - ü")):
-            with self.subTest(sent=sent):
-                made = self.create_ok("Class", sent, pkg)
-                self.assertEqual(made["name"], stored)
-                self.assertEqual(self.assert_ok(self.get_element(made["id"]))["name"], stored)
-        self.assertEqual(len(self.query_all(parent_id=pkg, name=self.AS_NAME)), 2)
-        self.assertEqual(self.query_all(parent_id=pkg, name=self.SENT), [], "what one looks for is not escaped")
+        for name in (self.PLAIN, *self.SEEN):
+            with self.subTest(name=name):
+                made = self.create_ok("Class", name, pkg)
+                self.assertEqual(made["name"], name)
+                self.assertEqual([c["id"] for c in self.query_all(parent_id=pkg, name=name)], [made["id"]])
+        count = len(self.query_all(parent_id=pkg))
+        self.assert_refused(lambda text: self.post("/api/v1/elements", {"type": "Class", "name": text, "parent_id": pkg}), "name")
+        self.assert_refused(lambda text: self.post("/api/v1/elements", {"type": "Comment", "name": text, "parent_id": pkg}), "name", formatting=True)
+        self.assertEqual(len(self.query_all(parent_id=pkg)), count)
+        self.assert_ok(self.post("/api/v1/elements", {"type": "Comment", "name": self.PAGE, "parent_id": pkg}))
+        for text in (self.PAGE, self.HIDDEN[0]):
+            self.assertEqual(self.query_all(parent_id=pkg, name=text), [], "one may look for what may not be stored")
 
-    @needs("sysml-project", mutates=True, api=2)
+    @needs(api=2)
     def test_t_glb_001_12_the_names_of_diagrams_and_relationships(self):
-        pkg = self.fresh_package()
-        a, b = (self.create_ok("Class", n, pkg)["id"] for n in "ab")
-        self.assertEqual(self.assert_ok(self.post("/api/v1/diagrams", {"type": "BDD", "name": self.SENT, "parent_id": pkg}))["name"], self.AS_NAME)
-        part = self.assert_ok(self.relate(type="Composition", source_id=a, target_id=b, part_name=self.SENT))["part_property_id"]
-        self.assertEqual(self.assert_ok(self.get_element(part))["name"], self.AS_NAME)
+        self.assert_refused(lambda text: self.post("/api/v1/diagrams", {"type": "BDD", "name": text, "parent_id": "x"}), "name")
+        ends = {"source_id": "a", "target_id": "b"}
+        self.assert_refused(lambda text: self.relate(type="Composition", part_name=text, **ends), "part_name")
         if declared_api() >= 6:
-            made = self.assert_ok(self.relate(type="DirectedAssociation", source_id=a, target_id=b, end_name=self.SENT, name=self.SENT))
-            self.assertEqual(made["name"], self.AS_NAME)
-            self.assertEqual(self.assert_ok(self.get_element(made["target_end_id"]))["name"], self.AS_NAME)
+            for field in ("end_name", "name"):
+                self.assert_refused(lambda text: self.relate(type="DirectedAssociation", **{field: text}, **ends), field)
 
     @needs("uml-project", "sysml-project", mutates=True, api=3)
-    def test_t_glb_001_13_texts_keep_simple_formatting(self):
-        pkg = self.fresh_package()
-        element, note = self.create_ok("Class", "a", pkg)["id"], self.create_ok("Comment", self.SENT, pkg)["id"]
-        self.assertEqual(self.specification(note)["properties"]["body"], self.AS_TEXT)
-        whole = "<html><head></head><body><p>a<br><i>b</i><u>c</u></p><ul><li>d</li></ul><ol><li>e</li></ol><table><tr><th>f</th><td>g</td></tr></table></body></html>"
-        for sent, stored in ((self.SENT, self.AS_TEXT), (self.AS_TEXT, self.AS_TEXT), (whole, whole),
-                             ("<a href=\"http://x\">y</a><script>z</script><!-- -->", "&lt;a href=&quot;http://x&quot;&gt;y&lt;/a&gt;&lt;script&gt;z&lt;/script&gt;&lt;!-- --&gt;"),
-                             ("<<b>img src=x>", "&lt;<b>img src=x&gt;")):
-            with self.subTest(sent=sent):
-                made = self.create_ok("Class", "n", pkg)["id"]
-                self.assertEqual(self.assert_ok(self.set_spec(made, documentation=sent))["documentation"], stored)
-                self.assertEqual(self.specification(made)["documentation"], stored)
-        self.assertEqual(self.assert_ok(self.set_spec(element, name=self.SENT))["name"], self.AS_NAME)
+    def test_t_glb_001_13_texts_may_have_simple_formatting(self):
+        element, note = (self.create_ok(kind, "a", self.fresh_package())["id"] for kind in ("Class", "Comment"))
+        for text in (self.PLAIN, *self.SEEN, self.PAGE):
+            with self.subTest(text=text):
+                self.assertEqual(self.assert_ok(self.set_spec(element, documentation=text))["documentation"], text)
+                self.assertEqual(self.specification(element)["documentation"], text)
+                self.assertEqual(self.assert_ok(self.set_spec(note, properties={"body": text}))["properties"]["body"], text)
+        self.assert_refused(lambda text: self.set_spec(element, documentation=text), "documentation", formatting=True)
+        self.assert_refused(lambda text: self.set_spec(note, properties={"body": text}), "properties.body", formatting=True)
+        self.assert_refused(lambda text: self.set_spec(element, name=text), "name")
 
     @needs("uml-project", "sysml-project", mutates=True, api=3)
     def test_t_glb_001_14_formatting_is_not_lost_by_accident(self):
-        pkg = self.fresh_package()
-        element, note = self.create_ok("Class", "a", pkg)["id"], self.create_ok("Comment", "<b>c</b>", pkg)["id"]
-        self.assert_ok(self.set_spec(element, documentation="<b>c</b>"))
+        pkg, page = self.fresh_package(), "<html><b>c</b></html>"
+        element, note = self.create_ok("Class", "a", pkg)["id"], self.create_ok("Comment", page, pkg)["id"]
+        self.assert_ok(self.set_spec(element, documentation=page))
         for name, target, body in (("documentation", element, {"documentation": "plain"}), ("documentation", element, {"documentation": None}),
                                    ("body", note, {"properties": {"body": "plain"}})):
             with self.subTest(body=body):
                 self.assert_error(self.set_spec(target, **body), "INVALID_VALUE", details={"name": name, "reason": "formatted"})
-        self.assertEqual(self.specification(element)["documentation"], "<b>c</b>")
-        self.assert_ok(self.set_spec(element, documentation="<b>c</b>", name="b"))
+        self.assertEqual(self.specification(element)["documentation"], page)
+        self.assert_ok(self.set_spec(element, documentation=page, name="b"))
         if declared_api() >= 9:
-            item = {"element_id": element, "field": "documentation", "expected": "<b>c</b>", "value": "<i>it's</i>"}
-            self.assert_ok(self.post("/api/v1/texts/replace", {"items": [item], "allow_write": True}))
-            self.assertEqual(self.specification(element)["documentation"], "<i>it&#039;s</i>")
-            self.assert_ok(self.post("/api/v1/texts/replace", {"items": [{"element_id": element, "field": "name", "expected": "b", "value": self.SENT}], "allow_write": True}))
-            self.assertEqual(self.specification(element)["name"], self.AS_NAME)
+            def replace(field, expected, value):
+                return self.post("/api/v1/texts/replace", {"items": [{"element_id": element, "field": field, "expected": expected, "value": value}], "allow_write": True})
+            self.assert_refused(lambda text: replace("documentation", page, text), "items[0].value", formatting=True)
+            self.assert_refused(lambda text: replace("name", "b", text), "items[0].value")
+            self.assert_ok(replace("documentation", page, self.PLAIN))
+            self.assertEqual(self.specification(element)["documentation"], self.PLAIN)
 
     @needs("sysml-project", mutates=True, api=3)
     def test_t_glb_001_15_the_tags_of_a_requirement(self):
         pkg = self.fresh_package()
         need = self.create_ok("Requirement", "need", pkg)["id"]
         tags = lambda: self.specification(need)["stereotypes"][0]["values"]  # noqa: E731
-        self.assert_ok(self.stereotype(need, stereotype="Requirement", values={"Text": self.SENT, "Id": "R&1"}))
-        self.assertEqual(tags(), {"Text": self.AS_TEXT, "Id": "R&amp;1"})
+        apply = lambda **values: self.stereotype(need, stereotype="Requirement", values=values)  # noqa: E731
+        self.assert_refused(lambda text: apply(Text=text), "values.Text", formatting=True)
+        for text in (self.PLAIN, self.PAGE):
+            self.assert_ok(apply(Text=text, Id="R&1"))
+            self.assertEqual(tags(), {"Text": text, "Id": "R&1"})
         for text in ("plain", None):
-            self.assert_error(self.stereotype(need, stereotype="Requirement", values={"Text": text}), "INVALID_VALUE", details={"name": "Text", "reason": "formatted"})
+            self.assert_error(apply(Text=text), "INVALID_VALUE", details={"name": "Text", "reason": "formatted"})
         if declared_api() >= 10:
-            item = {"element_id": need, "values": {"name": self.SENT, "text": "a < b"}, "expected": {"name": "need", "text": self.AS_TEXT}}
-            new = {"name": self.SENT, "text": self.SENT, "id": "N&1", "parent_id": pkg}
-            made, = self.assert_ok(self.post("/api/v1/requirements/import", {"items": [item, new], "allow_write": True}))["created_ids"]
-            self.assertEqual((self.specification(need)["name"], tags()["Text"]), (self.AS_NAME, "a &lt; b"))
-            self.assertEqual((self.specification(made)["name"], self.specification(made)["stereotypes"][0]["values"]), (self.AS_NAME, {"Text": self.AS_TEXT, "Id": "N&amp;1"}))
+            send = lambda **item: self.post("/api/v1/requirements/import", {"items": [item], "allow_write": True})  # noqa: E731
+            old = {"element_id": need, "expected": {"text": self.PAGE}}
+            self.assert_refused(lambda text: send(**old, values={"text": text}), "items[0].values.text", formatting=True)
+            self.assert_refused(lambda text: send(name=text, parent_id=pkg), "items[0].name")
+            self.assert_refused(lambda text: send(name="n", text=text, parent_id=pkg), "items[0].text", formatting=True)
+            self.assert_ok(send(**old, values={"text": self.PLAIN}))
+            self.assertEqual(tags()["Text"], self.PLAIN)
 
     @needs(api=3)
-    def test_t_glb_001_16_runnable_text_is_no_web_page(self):
-        """It is stored as it is, so it must not begin like one. Checked with the rest of the body, before any switch."""
+    def test_t_glb_001_16_runnable_text(self):
+        """Checked with the rest of the body, before any switch."""
         code = lambda **more: {"language": "English", "body": "x", **more}  # noqa: E731
-        cases = [("/api/v1/transitions/no-such", "guard", {"guard": " \t\r\n<HTML>"}), ("/api/v1/transitions/no-such", "effect.body", {"effect": code(body="<html>")}),
-                 ("/api/v1/transitions/no-such", "triggers[0].expression", {"triggers": [{"kind": "change", "expression": "<html lang='en'>"}]}),
-                 ("/api/v1/states/no-such/behaviors", "entry.language", {"entry": code(language="<html>")}),
-                 ("/api/v1/elements/no-such/specification", "properties.expression", {"properties": {"expression": "<html>"}})]
+        transition, specification = "/api/v1/transitions/no-such", "/api/v1/elements/no-such/specification"
+        cases = [(transition, "guard", lambda t: {"guard": t}), (transition, "effect.body", lambda t: {"effect": code(body=t)}),
+                 (transition, "triggers[0].expression", lambda t: {"triggers": [{"kind": "change", "expression": t}]}),
+                 (transition, "triggers[0].name", lambda t: {"triggers": [{"kind": "change", "expression": "x", "name": t}]}),
+                 ("/api/v1/states/no-such/behaviors", "entry.language", lambda t: {"entry": code(language=t)}),
+                 (specification, "properties.expression", lambda t: {"properties": {"expression": t}})]
         if declared_api() >= 6:
-            cases += [("/api/v1/elements/no-such/specification", "properties.goal", {"properties": {"goal": "<html>"}}),
-                      ("/api/v1/relationships", "guard", {"type": "ControlFlow", "source_id": "a", "target_id": "b", "guard": "<html>"})]
+            cases += [(specification, "properties.goal", lambda t: {"properties": {"goal": t}}),
+                      ("/api/v1/relationships", "guard", lambda t: {"type": "ControlFlow", "source_id": "a", "target_id": "b", "guard": t})]
         for path, field, body in cases:
-            with self.subTest(path=path, field=field):
-                self.assert_error(self.post(path, body), "INVALID_REQUEST", details={"field": field, "reason": "html"})
-
-    @needs("uml-project", "sysml-project", mutates=True, api=3, on="runnable_text")
-    def test_t_glb_001_17_runnable_text_is_stored_as_it_is(self):
-        """But what a trigger is called after it is a name."""
-        machine = self.create_ok("StateMachine", "M", self.fresh_package())["id"]
-        region = self.query_all(parent_id=machine)[0]["id"]
-        a, b = (self.create_ok("State", n, region)["id"] for n in "ab")
-        go = self.assert_ok(self.relate(type="Transition", source_id=a, target_id=b))["id"]
-        made = self.assert_ok(self.post(f"/api/v1/transitions/{self.quoted(go)}", {
-            "guard": "a < b && c", "triggers": [{"kind": "change", "expression": "a < b"}, {"kind": "change", "expression": "x", "name": "a < b"}]}))
-        self.assertEqual(made["guard"], "a < b && c")
-        self.assertEqual([(t["name"], t["expression"]) for t in made["triggers"]], [("a &lt; b", "a < b"), ("a &lt; b", "x")])
+            self.assert_refused(lambda text: self.post(path, body(text)), field)
 
     def send_body(self, headers, chunks=()):
         """A request whose size is declared or not, as the headers say; the body may be missing."""

@@ -1,49 +1,40 @@
 package testplugin;
 
-/** G-031: escaped like PHP's htmlspecialchars, then only known formatting is turned back. */
+import java.util.List;
+import java.util.Locale;
+
+/** G-031 and G-032: what may be stored, which is then stored as it was sent. */
 final class Stored {
-    private static final String[] TAGS = {"html", "head", "body", "p", "b", "i", "u", "ul", "ol", "li", "table", "tr", "td", "th"};
+    private static final List<String> TAGS = List.of("html", "head", "body", "p", "b", "i", "u", "ul", "ol", "li", "table", "tr", "td", "th");
 
     private Stored() {
     }
 
-    static String of(String given, boolean formatting) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < given.length(); i++) {
-            char c = given.charAt(i);
-            String rest = given.substring(i, Math.min(given.length(), i + 9));
-            if (c == '&') {
-                out.append(rest.matches("(?s)&(amp|lt|gt|quot|#039);.*") ? "&" : "&amp;");
-            } else if (c == '<') {
-                String tag = formatting ? tag(rest) : null;
-                out.append(tag == null ? "&lt;" : tag);
-                i += tag == null ? 0 : tag.length() - 1;
-            } else {
-                out.append(c == '>' ? "&gt;" : c == '"' ? "&quot;" : c == '\'' ? "&#039;" : String.valueOf(c));
-            }
-        }
-        return out.toString();
+    static boolean page(Object text) {
+        return text instanceof String && ((String) text).replaceFirst("^\\s+", "").toLowerCase(Locale.ROOT).startsWith("<html");
     }
 
-    private static String tag(String rest) {
-        for (String tag : TAGS) {
-            for (String whole : new String[] {"<" + tag + ">", "</" + tag + ">"}) {
-                if (rest.startsWith(whole)) {
-                    return whole;
-                }
+    /** The text again, if it may be stored. What is no text is left to other checks. */
+    static String of(Object given, boolean formatting, String field) {
+        if (!(given instanceof String)) {
+            return null;
+        }
+        String text = (String) given;
+        for (int i = page(text) ? text.indexOf('<') : -1; i >= 0; i = text.indexOf('<', i + 1)) {
+            int end = text.indexOf('>', i);
+            String tag = end < 0 ? "" : text.substring(i + 1, end);
+            if (!formatting || !tag.equals("br") && !TAGS.contains(tag.startsWith("/") ? tag.substring(1) : tag)) {
+                throw ApiError.invalid("html", field);
             }
         }
-        return rest.startsWith("<br>") ? "<br>" : null;
-    }
-
-    static void code(Object text, String field) {
-        if (text instanceof String && ((String) text).replaceFirst("^[ \\t\\r\\n]+", "").toLowerCase(java.util.Locale.ROOT).startsWith("<html")) {
-            throw ApiError.invalid("html", field);
+        if (text.codePoints().anyMatch(c -> c >= 0x202A && c <= 0x202E || c >= 0x2066 && c <= 0x2069 || c >= 0xE0000 && c <= 0xE007F)) {
+            throw ApiError.invalid("hidden_character", field);
         }
+        return text;
     }
 
     static void keepFormatting(String name, Object there, Object wanted) {
-        if (there instanceof String && !there.equals(wanted) && ((String) there).matches("(?s).*<[A-Za-z/!].*")) {
+        if (page(there) && !there.equals(wanted)) {
             throw new ApiError(422, "INVALID_VALUE", "name", name, "reason", "formatted");
         }
     }

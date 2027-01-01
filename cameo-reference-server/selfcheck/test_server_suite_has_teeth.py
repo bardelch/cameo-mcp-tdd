@@ -96,7 +96,6 @@ EXPECTED = {
     "children_come_first": "t_req_002_02",
     "new_ones_lose_their_parent": "t_req_002_02",
     "table_expects_the_new_form": "t_req_002_02",
-    "tables_ignore_escapes": "t_req_002_06",
     "blank_cells_clear": "t_req_002_03",
     "a_part_of_the_table": "t_req_002_03",
     "new_duplicates_pass": "t_req_002_03",

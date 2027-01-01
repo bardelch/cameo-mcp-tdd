@@ -366,8 +366,9 @@ PROPERTIES_V6 = {
     "visibility": ("visibility", VISIBLE_TYPES),
 }
 PROPERTIES_BY_API = {3: PROPERTIES, 4: PROPERTIES, 5: PROPERTIES, 6: PROPERTIES_V6}
-# G-031: the formatting that is turned back after a text was escaped
+# G-031: the formatting that a client may store, without attributes
 STORED_TAGS = ("html", "head", "body", "p", "b", "i", "u", "ul", "ol", "li", "table", "tr", "td", "th", "br")
+HIDDEN_CHARACTERS = "\u202a-\u202e\u2066-\u2069\U000e0000-\U000e007f"                  # G-032, for a character class
 RUNNABLE_PROPERTIES = ("expression", "guard") + tuple(CONDITIONS)                            # G-025
 DETAILS_FIELDS, DETAIL_FIELDS = ("id", "type", "name", "details"), ("name", "kind", "values", "truncated")   # CL-SPC-004
 DETAIL_KINDS = ("value", "reference")

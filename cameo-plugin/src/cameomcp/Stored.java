@@ -3,47 +3,55 @@ package cameomcp;
 import java.util.regex.Pattern;
 
 /**
- * What is stored of a client's text (G-031). Java, and Cameo with it, may draw a text as a web page and then fetches the pictures it
- * names. So every character HTML gives a meaning is escaped, as PHP's htmlspecialchars does, and then only known, harmless patterns
- * are turned back. What nobody thought of stays escaped.
+ * What a client may store (G-031, G-032). Cameo draws a text that begins with {@code <html} as a web page on a diagram, and fetches the
+ * pictures it names. Any other text is plain, whatever it holds. A text is stored exactly as it was sent, or refused.
  */
 final class Stored {
-    /** Our own escapes, so that a text that was read can be written again unchanged. */
-    private static final Pattern ESCAPED = Pattern.compile("&amp;(amp|lt|gt|quot|#039);");
-    /** Without any attribute, and in lower case. */
-    private static final Pattern TAG =
-            Pattern.compile("&lt;(/?(?:html|head|body|p|b|i|u|ul|ol|li|table|tr|td|th)|br)&gt;");
-    private static final Pattern PAGE = Pattern.compile("[ \\t\\r\\n]*<html", Pattern.CASE_INSENSITIVE);
-    private static final Pattern FORMATTED = Pattern.compile("<[A-Za-z/!]");
+    private static final Pattern PAGE = Pattern.compile("\\s*<html", Pattern.CASE_INSENSITIVE);
+    /** In lower case and without any attribute, so without an address. */
+    private static final Pattern SIMPLE_TAG = Pattern.compile("</?(?:html|head|body|p|b|i|u|ul|ol|li|table|tr|td|th)>|<br>");
+    /** They reverse what a person reads, or hide text from a person but not from a program. */
+    private static final Pattern HIDDEN = Pattern.compile("[\\x{202A}-\\x{202E}\\x{2066}-\\x{2069}\\x{E0000}-\\x{E007F}]");
 
     private Stored() {
     }
 
-    /** A name: nothing but plain text. Null stays null. */
-    static String name(String text) {
+    /** A name, or text that Cameo may run. Null is fine. */
+    static String plain(String text, String field) {
+        return checked(text, field, false);
+    }
+
+    /** Documentation, a comment, or a text tag: may be a page of simple formatting. Null is fine. */
+    static String formatted(String text, String field) {
+        return checked(text, field, true);
+    }
+
+    /** The {@code field} of an item: a name, or some other text. */
+    static String item(String field, String text, String where) {
+        return checked(text, where, !field.equals("name"));
+    }
+
+    private static String checked(String text, String field, boolean formatting) {
         if (text == null) {
             return null;
         }
-        String safe = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#039;");
-        return ESCAPED.matcher(safe).replaceAll("&$1;");
-    }
-
-    /** Documentation, a comment, the text of a requirement and other tags: simple formatting is kept. Null stays null. */
-    static String text(String text) {
-        return text == null ? null : TAG.matcher(name(text)).replaceAll("<$1>");
-    }
-
-    /** Text that Cameo may run is stored as it is, or it would mean something else; but it may not be a web page. Null is fine. */
-    static String code(String text, String where) {
-        if (text != null && PAGE.matcher(text).lookingAt()) {
-            throw ApiError.invalid(where, "html");
+        // Each tag leaves a space, so that what stood around it cannot become a tag.
+        if (isPage(text) && !(formatting && SIMPLE_TAG.matcher(text).replaceAll(" ").indexOf('<') < 0)) {
+            throw ApiError.invalid(field, "html");
+        }
+        if (HIDDEN.matcher(text).find()) {
+            throw ApiError.invalid(field, "hidden_character");
         }
         return text;
     }
 
-    /** A text with formatting, perhaps with links, that a plain one would lose: it goes only through a request that names it. */
+    private static boolean isPage(String text) {
+        return PAGE.matcher(text).lookingAt();
+    }
+
+    /** What a person formatted, perhaps with links, is replaced only by a request that says what is there. */
     static void requireNotFormatted(String name, String there, String wanted) {
-        if (there != null && !there.equals(wanted) && FORMATTED.matcher(there).find()) {
+        if (there != null && !there.equals(wanted) && isPage(there)) {
             throw ApiError.invalidValue(name, "formatted");
         }
     }

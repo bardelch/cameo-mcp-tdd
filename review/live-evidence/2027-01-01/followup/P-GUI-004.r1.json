@@ -1,0 +1,298 @@
+{
+  "clauses": [
+    "CL-ELM-001",
+    "CL-DGM-002"
+  ],
+  "differing_steps": [],
+  "digest": "12677f6bc11939ef",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "On a diagram Cameo draws a name, a note and the text of a requirement as a web page if it begins with <html, in any case and also with attributes, and fetches the pictures it names as soon as the shape is there. With anything in front of it, white space included, or with other HTML, it draws plain text. The pictures are on a listener on 127.0.0.1 that this snippet opens for a moment, and nowhere else.",
+  "probe_id": "P-GUI-004",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "fetched": [
+              "name-attribute",
+              "name-html",
+              "name-spaceInside",
+              "name-upper",
+              "note-attribute",
+              "note-html",
+              "note-spaceInside",
+              "note-upper",
+              "text-attribute",
+              "text-html",
+              "text-spaceInside",
+              "text-upper"
+            ],
+            "fetchedByMaking": [
+              "name-attribute",
+              "name-html",
+              "name-spaceInside",
+              "name-upper",
+              "note-attribute",
+              "note-html",
+              "note-spaceInside",
+              "note-upper",
+              "text-attribute",
+              "text-html",
+              "text-spaceInside",
+              "text-upper"
+            ],
+            "make": "ok",
+            "neverOpened": true,
+            "ok": true,
+            "picture": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_gui004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "fetched": [
+              "name-attribute",
+              "name-html",
+              "name-spaceInside",
+              "name-upper",
+              "note-attribute",
+              "note-html",
+              "note-spaceInside",
+              "note-upper",
+              "text-attribute",
+              "text-html",
+              "text-spaceInside",
+              "text-upper"
+            ],
+            "fetchedByMaking": [
+              "name-attribute",
+              "name-html",
+              "name-spaceInside",
+              "name-upper",
+              "note-attribute",
+              "note-html",
+              "note-spaceInside",
+              "note-upper",
+              "text-attribute",
+              "text-html",
+              "text-spaceInside",
+              "text-upper"
+            ],
+            "make": "ok",
+            "neverOpened": true,
+            "ok": true,
+            "picture": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_gui004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "fetched": [
+              "name-attribute",
+              "name-html",
+              "name-spaceInside",
+              "name-upper",
+              "note-attribute",
+              "note-html",
+              "note-spaceInside",
+              "note-upper",
+              "text-attribute",
+              "text-html",
+              "text-spaceInside",
+              "text-upper"
+            ],
+            "fetchedByMaking": [
+              "name-attribute",
+              "name-html",
+              "name-spaceInside",
+              "name-upper",
+              "note-attribute",
+              "note-html",
+              "note-spaceInside",
+              "note-upper",
+              "text-attribute",
+              "text-html",
+              "text-spaceInside",
+              "text-upper"
+            ],
+            "make": "ok",
+            "neverOpened": true,
+            "ok": true,
+            "picture": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_gui004__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      2442.0,
+      2766.5,
+      2800.1
+    ],
+    "precondition:sysml-present": [
+      76.0,
+      97.4,
+      103.3
+    ],
+    "teardown:cleanup-probe-elements": [
+      205.0,
+      231.4,
+      332.3
+    ]
+  }
+}

@@ -607,7 +607,7 @@ def text(read: Read, args: Dict[str, Any], faults: FrozenSet[str]) -> Dict[str, 
             if not there or field != "name" and "reads_names_only" in faults:
                 continue
             broken, better = _judge(there, faults)
-            formatted = re.search("<[A-Za-z/!]", there) and "suggests_for_formatted" not in faults     # a person's own formatting
+            formatted = re.match(r"\s*<html", there, re.I) and "suggests_for_formatted" not in faults     # a person's own formatting
             for rule in broken:
                 judged = rule in ("repeated_word", "unbalanced") and "suggests_for_judgement" not in faults
                 report.add(rule, e, "the text may need a correction", field=field, expected=there, suggestion=None if judged or formatted else better)

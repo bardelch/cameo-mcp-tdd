@@ -1,0 +1,1008 @@
+{
+  "clauses": [
+    "CL-TAB-001"
+  ],
+  "differing_steps": [],
+  "digest": "06ed1d60e4d8ce25",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Every way a table's column can hold something Cameo evaluates has a column ID that can be told from a plain property's or tag's. Records the beginnings of the column IDs that Cameo offers, and the tags of a table's own stereotypes, where a stored expression or query would be. It evaluates none.",
+  "probe_id": "P-TAB-002",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "create": "ok",
+            "methods": [
+              "addColumnsById(Diagram,List)",
+              "addGenericTableContextConfigurator(DTContextConfigurator)",
+              "addGenericTableContextConfigurator(String,DTContextConfigurator)",
+              "addGenericTableToolbarConfigurator(DTConfigurator)",
+              "addGenericTableToolbarConfigurator(String,DTConfigurator)",
+              "addRowElement(Diagram,Element)",
+              "collapseRows(Diagram,Collection)",
+              "collapseRowsRecursively(Diagram,Collection)",
+              "createGenericTable(Project,String)",
+              "expandRows(Diagram,Collection)",
+              "expandRowsIncludingParentsRecursively(Diagram,Collection)",
+              "expandRowsRecursively(Diagram,Collection)",
+              "getCellValue(Diagram,Element,String)",
+              "getCellValues(Diagram)",
+              "getCollapsedVisibleRowsElements(Diagram)",
+              "getColumnIDByPropertyName(String)",
+              "getColumnIDByTag(String,Stereotype)",
+              "getColumnIds(Diagram)",
+              "getColumnNameById(Diagram,String)",
+              "getColumnNames(Diagram)",
+              "getExpandedVisibleRowsElements(Diagram)",
+              "getPossibleColumnIDs(Element)",
+              "getRowElements(Diagram)",
+              "getScope(Diagram)",
+              "getSelectedElements(Diagram)",
+              "getTableElementTypes(Diagram)",
+              "getVisibleColumnIds(Diagram)",
+              "getVisibleRowElements(Diagram)",
+              "refreshTable(Diagram)",
+              "registerToolbarActionsConfigurator(String,AMConfigurator)",
+              "removeRowElement(Diagram,Element)",
+              "setScope(Diagram,Collection)",
+              "setSelectedElements(Diagram,List)",
+              "setTableElementTypes(Diagram,List)",
+              "waitForCellValuesLoad(Diagram)"
+            ],
+            "offered": {
+              "Block": {
+                "QPROP": 4
+              },
+              "Requirement": {
+                "QPROP": 15
+              }
+            },
+            "ok": true,
+            "tags": {
+              "DiagramInfo": [
+                [
+                  "Author",
+                  "String",
+                  1
+                ],
+                [
+                  "Creation date",
+                  "date",
+                  1
+                ],
+                [
+                  "Last modified by",
+                  "String",
+                  1
+                ],
+                [
+                  "Modification date",
+                  "date",
+                  1
+                ],
+                [
+                  "base_Diagram",
+                  "Diagram",
+                  1
+                ],
+                [
+                  "base_Element",
+                  "Element",
+                  1
+                ]
+              ],
+              "DiagramTable": [
+                [
+                  "additionalElements",
+                  "Element",
+                  -1
+                ],
+                [
+                  "base_Diagram",
+                  "Diagram",
+                  1
+                ],
+                [
+                  "base_Element",
+                  "Element",
+                  1
+                ],
+                [
+                  "columnElements",
+                  "String",
+                  -1
+                ],
+                [
+                  "columnIds",
+                  "String",
+                  -1
+                ],
+                [
+                  "columnWidth",
+                  "Integer",
+                  -1
+                ],
+                [
+                  "customColumns",
+                  "String",
+                  -1
+                ],
+                [
+                  "defaultRowElementsOwner",
+                  "Element",
+                  1
+                ],
+                [
+                  "descriptionArea",
+                  "String",
+                  1
+                ],
+                [
+                  "displayMode",
+                  "TableDisplayMode",
+                  1
+                ],
+                [
+                  "enablePatternsBasedVerification",
+                  "boolean",
+                  1
+                ],
+                [
+                  "excludedElements",
+                  "Element",
+                  -1
+                ],
+                [
+                  "expandedRows",
+                  "String",
+                  -1
+                ],
+                [
+                  "hideColumns",
+                  "String",
+                  -1
+                ],
+                [
+                  "includeAdditionalContent",
+                  "boolean",
+                  1
+                ],
+                [
+                  "includeCustomTypesOfRowTypes",
+                  "boolean",
+                  1
+                ],
+                [
+                  "includeSubtypesOfRowTypes",
+                  "boolean",
+                  1
+                ],
+                [
+                  "legends",
+                  "Legend",
+                  -1
+                ],
+                [
+                  "limitRowHeight",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "loadPartially",
+                  "boolean",
+                  1
+                ],
+                [
+                  "options",
+                  "String",
+                  -1
+                ],
+                [
+                  "query",
+                  "StructuredExpression",
+                  1
+                ],
+                [
+                  "rowElementType",
+                  "Element",
+                  -1
+                ],
+                [
+                  "rowElements",
+                  "String",
+                  -1
+                ],
+                [
+                  "rowFilters",
+                  "String",
+                  -1
+                ],
+                [
+                  "rowsOrder",
+                  "String",
+                  1
+                ],
+                [
+                  "scope",
+                  "Element",
+                  -1
+                ],
+                [
+                  "showColumnIcons",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showDetailedColumnName",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showElementNumber",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showElementType",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showFilter",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showFullPath",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showScope",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showScopeAsRoot",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "sort",
+                  "String",
+                  -1
+                ],
+                [
+                  "wrapText",
+                  "Boolean",
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab002__",
+              "__probe_tab002_table__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "create": "ok",
+            "methods": [
+              "addColumnsById(Diagram,List)",
+              "addGenericTableContextConfigurator(DTContextConfigurator)",
+              "addGenericTableContextConfigurator(String,DTContextConfigurator)",
+              "addGenericTableToolbarConfigurator(DTConfigurator)",
+              "addGenericTableToolbarConfigurator(String,DTConfigurator)",
+              "addRowElement(Diagram,Element)",
+              "collapseRows(Diagram,Collection)",
+              "collapseRowsRecursively(Diagram,Collection)",
+              "createGenericTable(Project,String)",
+              "expandRows(Diagram,Collection)",
+              "expandRowsIncludingParentsRecursively(Diagram,Collection)",
+              "expandRowsRecursively(Diagram,Collection)",
+              "getCellValue(Diagram,Element,String)",
+              "getCellValues(Diagram)",
+              "getCollapsedVisibleRowsElements(Diagram)",
+              "getColumnIDByPropertyName(String)",
+              "getColumnIDByTag(String,Stereotype)",
+              "getColumnIds(Diagram)",
+              "getColumnNameById(Diagram,String)",
+              "getColumnNames(Diagram)",
+              "getExpandedVisibleRowsElements(Diagram)",
+              "getPossibleColumnIDs(Element)",
+              "getRowElements(Diagram)",
+              "getScope(Diagram)",
+              "getSelectedElements(Diagram)",
+              "getTableElementTypes(Diagram)",
+              "getVisibleColumnIds(Diagram)",
+              "getVisibleRowElements(Diagram)",
+              "refreshTable(Diagram)",
+              "registerToolbarActionsConfigurator(String,AMConfigurator)",
+              "removeRowElement(Diagram,Element)",
+              "setScope(Diagram,Collection)",
+              "setSelectedElements(Diagram,List)",
+              "setTableElementTypes(Diagram,List)",
+              "waitForCellValuesLoad(Diagram)"
+            ],
+            "offered": {
+              "Block": {
+                "QPROP": 4
+              },
+              "Requirement": {
+                "QPROP": 15
+              }
+            },
+            "ok": true,
+            "tags": {
+              "DiagramInfo": [
+                [
+                  "Author",
+                  "String",
+                  1
+                ],
+                [
+                  "Creation date",
+                  "date",
+                  1
+                ],
+                [
+                  "Last modified by",
+                  "String",
+                  1
+                ],
+                [
+                  "Modification date",
+                  "date",
+                  1
+                ],
+                [
+                  "base_Diagram",
+                  "Diagram",
+                  1
+                ],
+                [
+                  "base_Element",
+                  "Element",
+                  1
+                ]
+              ],
+              "DiagramTable": [
+                [
+                  "additionalElements",
+                  "Element",
+                  -1
+                ],
+                [
+                  "base_Diagram",
+                  "Diagram",
+                  1
+                ],
+                [
+                  "base_Element",
+                  "Element",
+                  1
+                ],
+                [
+                  "columnElements",
+                  "String",
+                  -1
+                ],
+                [
+                  "columnIds",
+                  "String",
+                  -1
+                ],
+                [
+                  "columnWidth",
+                  "Integer",
+                  -1
+                ],
+                [
+                  "customColumns",
+                  "String",
+                  -1
+                ],
+                [
+                  "defaultRowElementsOwner",
+                  "Element",
+                  1
+                ],
+                [
+                  "descriptionArea",
+                  "String",
+                  1
+                ],
+                [
+                  "displayMode",
+                  "TableDisplayMode",
+                  1
+                ],
+                [
+                  "enablePatternsBasedVerification",
+                  "boolean",
+                  1
+                ],
+                [
+                  "excludedElements",
+                  "Element",
+                  -1
+                ],
+                [
+                  "expandedRows",
+                  "String",
+                  -1
+                ],
+                [
+                  "hideColumns",
+                  "String",
+                  -1
+                ],
+                [
+                  "includeAdditionalContent",
+                  "boolean",
+                  1
+                ],
+                [
+                  "includeCustomTypesOfRowTypes",
+                  "boolean",
+                  1
+                ],
+                [
+                  "includeSubtypesOfRowTypes",
+                  "boolean",
+                  1
+                ],
+                [
+                  "legends",
+                  "Legend",
+                  -1
+                ],
+                [
+                  "limitRowHeight",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "loadPartially",
+                  "boolean",
+                  1
+                ],
+                [
+                  "options",
+                  "String",
+                  -1
+                ],
+                [
+                  "query",
+                  "StructuredExpression",
+                  1
+                ],
+                [
+                  "rowElementType",
+                  "Element",
+                  -1
+                ],
+                [
+                  "rowElements",
+                  "String",
+                  -1
+                ],
+                [
+                  "rowFilters",
+                  "String",
+                  -1
+                ],
+                [
+                  "rowsOrder",
+                  "String",
+                  1
+                ],
+                [
+                  "scope",
+                  "Element",
+                  -1
+                ],
+                [
+                  "showColumnIcons",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showDetailedColumnName",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showElementNumber",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showElementType",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showFilter",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showFullPath",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showScope",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showScopeAsRoot",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "sort",
+                  "String",
+                  -1
+                ],
+                [
+                  "wrapText",
+                  "Boolean",
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab002__",
+              "__probe_tab002_table__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "create": "ok",
+            "methods": [
+              "addColumnsById(Diagram,List)",
+              "addGenericTableContextConfigurator(DTContextConfigurator)",
+              "addGenericTableContextConfigurator(String,DTContextConfigurator)",
+              "addGenericTableToolbarConfigurator(DTConfigurator)",
+              "addGenericTableToolbarConfigurator(String,DTConfigurator)",
+              "addRowElement(Diagram,Element)",
+              "collapseRows(Diagram,Collection)",
+              "collapseRowsRecursively(Diagram,Collection)",
+              "createGenericTable(Project,String)",
+              "expandRows(Diagram,Collection)",
+              "expandRowsIncludingParentsRecursively(Diagram,Collection)",
+              "expandRowsRecursively(Diagram,Collection)",
+              "getCellValue(Diagram,Element,String)",
+              "getCellValues(Diagram)",
+              "getCollapsedVisibleRowsElements(Diagram)",
+              "getColumnIDByPropertyName(String)",
+              "getColumnIDByTag(String,Stereotype)",
+              "getColumnIds(Diagram)",
+              "getColumnNameById(Diagram,String)",
+              "getColumnNames(Diagram)",
+              "getExpandedVisibleRowsElements(Diagram)",
+              "getPossibleColumnIDs(Element)",
+              "getRowElements(Diagram)",
+              "getScope(Diagram)",
+              "getSelectedElements(Diagram)",
+              "getTableElementTypes(Diagram)",
+              "getVisibleColumnIds(Diagram)",
+              "getVisibleRowElements(Diagram)",
+              "refreshTable(Diagram)",
+              "registerToolbarActionsConfigurator(String,AMConfigurator)",
+              "removeRowElement(Diagram,Element)",
+              "setScope(Diagram,Collection)",
+              "setSelectedElements(Diagram,List)",
+              "setTableElementTypes(Diagram,List)",
+              "waitForCellValuesLoad(Diagram)"
+            ],
+            "offered": {
+              "Block": {
+                "QPROP": 4
+              },
+              "Requirement": {
+                "QPROP": 15
+              }
+            },
+            "ok": true,
+            "tags": {
+              "DiagramInfo": [
+                [
+                  "Author",
+                  "String",
+                  1
+                ],
+                [
+                  "Creation date",
+                  "date",
+                  1
+                ],
+                [
+                  "Last modified by",
+                  "String",
+                  1
+                ],
+                [
+                  "Modification date",
+                  "date",
+                  1
+                ],
+                [
+                  "base_Diagram",
+                  "Diagram",
+                  1
+                ],
+                [
+                  "base_Element",
+                  "Element",
+                  1
+                ]
+              ],
+              "DiagramTable": [
+                [
+                  "additionalElements",
+                  "Element",
+                  -1
+                ],
+                [
+                  "base_Diagram",
+                  "Diagram",
+                  1
+                ],
+                [
+                  "base_Element",
+                  "Element",
+                  1
+                ],
+                [
+                  "columnElements",
+                  "String",
+                  -1
+                ],
+                [
+                  "columnIds",
+                  "String",
+                  -1
+                ],
+                [
+                  "columnWidth",
+                  "Integer",
+                  -1
+                ],
+                [
+                  "customColumns",
+                  "String",
+                  -1
+                ],
+                [
+                  "defaultRowElementsOwner",
+                  "Element",
+                  1
+                ],
+                [
+                  "descriptionArea",
+                  "String",
+                  1
+                ],
+                [
+                  "displayMode",
+                  "TableDisplayMode",
+                  1
+                ],
+                [
+                  "enablePatternsBasedVerification",
+                  "boolean",
+                  1
+                ],
+                [
+                  "excludedElements",
+                  "Element",
+                  -1
+                ],
+                [
+                  "expandedRows",
+                  "String",
+                  -1
+                ],
+                [
+                  "hideColumns",
+                  "String",
+                  -1
+                ],
+                [
+                  "includeAdditionalContent",
+                  "boolean",
+                  1
+                ],
+                [
+                  "includeCustomTypesOfRowTypes",
+                  "boolean",
+                  1
+                ],
+                [
+                  "includeSubtypesOfRowTypes",
+                  "boolean",
+                  1
+                ],
+                [
+                  "legends",
+                  "Legend",
+                  -1
+                ],
+                [
+                  "limitRowHeight",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "loadPartially",
+                  "boolean",
+                  1
+                ],
+                [
+                  "options",
+                  "String",
+                  -1
+                ],
+                [
+                  "query",
+                  "StructuredExpression",
+                  1
+                ],
+                [
+                  "rowElementType",
+                  "Element",
+                  -1
+                ],
+                [
+                  "rowElements",
+                  "String",
+                  -1
+                ],
+                [
+                  "rowFilters",
+                  "String",
+                  -1
+                ],
+                [
+                  "rowsOrder",
+                  "String",
+                  1
+                ],
+                [
+                  "scope",
+                  "Element",
+                  -1
+                ],
+                [
+                  "showColumnIcons",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showDetailedColumnName",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showElementNumber",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showElementType",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showFilter",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showFullPath",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showScope",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "showScopeAsRoot",
+                  "Boolean",
+                  1
+                ],
+                [
+                  "sort",
+                  "String",
+                  -1
+                ],
+                [
+                  "wrapText",
+                  "Boolean",
+                  1
+                ]
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab002__",
+              "__probe_tab002_table__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      193.8,
+      197.5,
+      209.2
+    ],
+    "precondition:sysml-present": [
+      43.2,
+      48.1,
+      51.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      57.4,
+      60.2,
+      63.3
+    ]
+  }
+}

@@ -112,7 +112,7 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 **Left before release**
 
 - What is left, clause by clause: `FREEZE-0.1.md`.
-- Without Cameo: the blind builds. Of the decisions, only D-083, D-093 and the new D-133 are open; the owner tries the bridge with both switches off first, and D-133 stays open while its effects are watched. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5 and release 0.2; the plugin serves the later
+- Without Cameo: the blind builds. Of the decisions, only D-083, D-093, D-133 and D-134 are open; the owner tries the bridge with both switches off first, and D-133 and D-134 stay open while their effects are watched. The fake Cameo, the plugin tests and `cameo-plugin/` cover phases 1 to 5 and release 0.2; the plugin serves the later
   ones only when asked.
 - The blind build of the Java plugin, phase by phase. Phase 1 was built on 2026-12-28; its corrected copy, `cameo-plugin/`, passed
   its first live tests on 2026-12-30 and, with the correction for partitions (D-115), on 2026-12-31, loaded by a macro: tag `v0.1.0-alpha.1`. At
@@ -238,7 +238,7 @@ of 0.6, and the questions that probes must answer about tables, matrices and rep
 Snapshots come first: the reference learned the map settings by comparing the model before and after a change in the UI. The
 Relation Map diagram type, the last of the 20, arrives here. A refresh of a large map can block Cameo, so it needs a size limit.
 
-**State (2026-12-31).** Snapshots are contract 5.13, with their tests and the server's part; they need no new plugin route (`api_version` 11 of the server). `DRAFT-0.7.md` has the questions about maps and their criteria; P-MAP-001 asks the first of them and has not run.
+**State (2026-12-31).** Snapshots are contract 5.13, with their tests and the server's part; they need no new plugin route (`api_version` 11 of the server). `DRAFT-0.7.md` has the questions about maps and their criteria; P-MAP-001 answered the first of them on 2027-01-01.
 
 **Done when:** a map over the 0.6 requirements has the expected nodes and lines, and matches one made by hand in Cameo.
 

@@ -2,6 +2,7 @@ package cameomcp;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -108,8 +109,8 @@ final class Edits {
 
     static Specification specification(byte[] body) {
         Map<?, ?> map = Requests.changing(body, Set.of("project_id", "name", "documentation", "properties"));
-        String name = Stored.name(Requests.optional(map, "name"));
-        String documentation = Stored.text(nullableText(map.get("documentation"), "documentation"));
+        String name = Stored.plain(Requests.optional(map, "name"), "name");
+        String documentation = Stored.formatted(nullableText(map.get("documentation"), "documentation"), "documentation");
         SortedMap<String, Object> properties = new TreeMap<>(Model::codePointOrder);
         if (map.containsKey("properties")) {
             nestedObject(map.get("properties"), "properties", Specifications.PROPERTIES.keySet())
@@ -126,9 +127,9 @@ final class Edits {
         String where = "properties." + name;
         switch (name) {
             case "body":
-                return Stored.text(nullableText(value, where));
+                return Stored.formatted(nullableText(value, where), where);
             case "expression", "guard", "pre_condition", "post_condition", "goal", "assumption":
-                return Stored.code(nullableText(value, where), where);
+                return Stored.plain(nullableText(value, where), where);
             case "type_id", "behavior_id", "represents_id":
                 return require(value == null || value instanceof String, value, where);
             case "partition_ids", "subject_ids", "metaclasses":
@@ -179,6 +180,11 @@ final class Edits {
                 throw ApiError.invalid("values", "wrong_type");
             }
             given.forEach((key, value) -> values.put((String) key, value));
+            values.forEach((tag, value) -> (value instanceof List<?> several ? several : Collections.singletonList(value)).forEach(one -> {
+                if (one instanceof String text) {
+                    Stored.formatted(text, "values." + tag);
+                }
+            }));
         }
         return new Stereotype(projectId(map), stereotype, profile, values, Requests.flag(map, "check_only"));
     }
@@ -202,8 +208,8 @@ final class Edits {
             return null;
         }
         Map<?, ?> map = nestedObject(value, where, Set.of("language", "body"));
-        return new Code(Stored.code(nestedText(map, where, "language"), where + ".language"),
-                Stored.code(nestedText(map, where, "body"), where + ".body"));
+        return new Code(Stored.plain(nestedText(map, where, "language"), where + ".language"),
+                Stored.plain(nestedText(map, where, "body"), where + ".body"));
     }
 
     static Transition transition(byte[] body) {
@@ -218,7 +224,7 @@ final class Edits {
                 triggers.add(trigger(one, "triggers[" + triggers.size() + "]"));
             }
         }
-        String guard = Stored.code(nullableText(map.get("guard"), "guard"), "guard");
+        String guard = Stored.plain(nullableText(map.get("guard"), "guard"), "guard");
         Code effect = code(map.get("effect"), "effect");
         Set<String> sets = new java.util.HashSet<>();
         for (String field : List.of("triggers", "guard", "effect")) {
@@ -239,9 +245,9 @@ final class Edits {
         boolean signal = kind.equals("signal");
         String wanted = nestedText(map, where, signal ? "signal_id" : "expression");
         if (!signal) {
-            Stored.code(wanted, where + ".expression");
+            Stored.plain(wanted, where + ".expression");
         }
-        String name = map.containsKey("name") ? Stored.name(nestedText(map, where, "name")) : null;
+        String name = map.containsKey("name") ? Stored.plain(nestedText(map, where, "name"), where + ".name") : null;
         String other = signal ? "expression" : "signal_id";
         if (map.containsKey(other)) {
             throw ApiError.invalid(where + "." + other, "not_allowed");

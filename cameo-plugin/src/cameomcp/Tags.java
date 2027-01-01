@@ -152,8 +152,8 @@ final class Tags {
         if (type instanceof DataType) {
             switch (typeName) {
                 case "String":
-                    if (value instanceof String text) {
-                        return Stored.text(text);
+                    if (value instanceof String) {
+                        return value;
                     }
                     break;
                 case "Boolean":

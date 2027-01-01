@@ -11,6 +11,14 @@ def tag = { Object e, String t -> def l = helper.getStereotypePropertyValue(e, s
 def setTag = { Object e, String t, String v -> helper.setStereotypePropertyValue(e, st("Requirement"), t, v) }
 """
 
+TABLE = REQUIREMENTS + r"""
+def gtm = com.nomagic.generictable.GenericTableManager
+def KEY = "cameo.probe.tab003"
+def cell = { Object t, Object e, String id -> read { def q = gtm.getCellValue(t, e, id); q == null ? null : [q.getClass().getSimpleName(), q.getValue() == null ? null : String.valueOf(q.getValue()).take(60)] } }
+def again = { def pkg = find("__probe_tab003__"); def t = pkg.getOwnedElement().find { it.eClass().getName() == "Diagram" }; def l = pkg.getOwnedElement().findAll { it.eClass().getName() == "Class" }; [pkg: pkg, t: t, first: l.find { it.getName() == "r0" }, all: l] }
+def ids = { def v = [name: gtm.getColumnIDByPropertyName("name"), text: gtm.getColumnIDByTag("Text", st("Requirement")), derived: "QPROP:Element:SatisfiedBy", plainText: "QPROP:Element:Text"]; v }
+"""
+
 PROBES = (
     _probe("P-REQ-001", ("CL-REQ-003", "CL-STR-001"),
            "Cameo numbers many new requirements of one session when it closes, over any Id set in it. Ids set in a second session stay, and an Id of an "
@@ -65,6 +73,24 @@ out.create = inSession { t = gtm.createGenericTable(project, "__probe_tab002_tab
 if (t == null) { return __json(out) }
 out.tags = read { t.getAppliedStereotype().collectEntries { s -> [s.getName(), helper.getPropertiesWithDerived(s).collect { p -> [p.getName(), p.getType() == null ? null : p.getType().getName(), p.getUpper()] }.sort { String.valueOf(it) }] } }
 out.methods = read { gtm.getMethods().findAll { java.lang.reflect.Modifier.isStatic(it.getModifiers()) }.collect { it.getName() + "(" + it.getParameterTypes().collect { p -> p.getSimpleName() }.join(",") + ")" }.unique().sort() }"""),
+    _probe("P-TAB-003", ("CL-TAB-001",),
+           "getCellValues reads a whole closed table at once, in the order of its rows and columns, and takes hardly longer than one getCellValue, which builds the whole table each "
+           "time (seen live on 2027-01-01: about 0.45 s a cell with 1,000 rows). A Requirement's Text comes as the plain property QPROP:Element:Text, while the column of the tag "
+           "stays empty, also after waitForCellValuesLoad. The report's timings show how long each step takes. Never read many cells one by one: that holds Cameo up for minutes.", TABLE + r"""
+def pkg = package_("__probe_tab003__"); def t = null
+out.make = inSession { 200.times { def e = req("r" + it, pkg); setTag(e, "Text", "It shall do " + it + ".") } }
+out.table = inSession { t = gtm.createGenericTable(project, "__probe_tab003_table__"); mem.moveElement(t, pkg); gtm.setTableElementTypes(t, [st("Requirement")]); gtm.setScope(t, [pkg]); gtm.addColumnsById(t, ids().values() as List) }
+System.clearProperty(KEY); out.rows = read { [gtm.getRowElements(t).size(), gtm.getVisibleRowElements(t).size()] }""",
+           observe=(("one-cell", TABLE + "def a = again(); out.cell = cell(a.t, a.first, ids().plainText)"),
+                    ("all-cells", TABLE + r"""
+def a = again(); def v = read { gtm.getCellValues(a.t) }; out.kind = v == null ? null : v.getClass().getName()
+out.signature = gtm.getMethods().find { it.getName() == "getCellValues" }.toGenericString()
+if (v instanceof Map) { out.size = v.size(); def plainly = { q -> q == null ? null : [q.getClass().getSimpleName(), q.getValue() instanceof String ? q.getValue() : q.getValue() == null ? null : q.getValue().getClass().getSimpleName()] }
+  out.columns = v[a.first].keySet().collect { String.valueOf(it) }; out.first = v[a.first].collectEntries { k, q -> [k, plainly(q)] }; out.inOrder = v.keySet().collect { it.getName() } == (0..<v.size()).collect { "r" + it } }"""),
+                    ("start-waiting", TABLE + r"""
+def a = again(); Thread.startDaemon { try { gtm.waitForCellValuesLoad(a.t); System.setProperty(KEY, "came back") } catch (Throwable x) { System.setProperty(KEY, "threw " + x.getClass().getName()) } }; out.started = true"""),
+                    ("waited", TABLE + "def a = again(); out.wait = System.getProperty(KEY); out.tag = cell(a.t, a.first, ids().text)"),
+                    ("without-table", TABLE + "def a = again(); out.read = read { a.all.count { it.getName() != null && tag(it, 'Text') != null } }"))),
     _probe("P-MTX-001", ("CL-MTX-001",),
            "createDiagram makes a Dependency Matrix. MatrixDataHelper builds and reads one that is closed. Records which settings it has, through which calls they can be "
            "written, and which of them can hold a script or an expression.", REQUIREMENTS + r"""
@@ -158,6 +184,26 @@ try {
   for (int i = 0; i < 15 && !asked.contains("/label"); i++) { Thread.sleep(100) }
   Thread.sleep(300); out.fetched = (asked as Set).sort()
 } finally { listener.close() }"""),
+    _probe("P-GUI-004", ("CL-ELM-001", "CL-DGM-002"),
+           "On a diagram Cameo draws a name, a note and the text of a requirement as a web page if it begins with <html, in any case and also with attributes, and fetches the "
+           "pictures it names as soon as the shape is there. With anything in front of it, white space included, or with other HTML, it draws plain text. The pictures are on "
+           "a listener on 127.0.0.1 that this snippet opens for a moment, and nowhere else.", REQUIREMENTS + r"""
+def asked = Collections.synchronizedList([]); def listener = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(java.net.InetAddress.getByName("127.0.0.1"), 0), 0)
+listener.createContext("/", { x -> asked.add(x.getRequestURI().getPath().substring(1)); x.sendResponseHeaders(404, -1); x.close() } as com.sun.net.httpserver.HttpHandler); listener.start()
+def zero = new String(Character.toChars(0x200B))
+def starts = [html: "<html>", upper: "<HTML>", attribute: "<html lang='en'>", spaceInside: "<html >", spaceBefore: " <html>", lineBefore: "\n<html>", hiddenBefore: zero + "<html>", body: "<body>", doctype: "<!DOCTYPE html><html>", escaped: "&lt;html&gt;", word: "x <b>"]
+def img = { String n -> "<img src='http://127.0.0.1:" + listener.getAddress().getPort() + "/" + n + "'>" }
+try {
+  def pkg = package_("__probe_gui004__"); def d = null; int row = 0
+  out.make = inSession { d = mem.createDiagram("Requirement Diagram", pkg); def sheet = project.getDiagram(d)
+    starts.each { k, start -> def y = 40 + 120 * row++
+      pem.createShapeElement(add("Class", start + k + img("name-" + k), pkg), sheet, false, new java.awt.Point(40, y))
+      def note = ef.createCommentInstance(); note.setBody(start + k + img("note-" + k)); mem.addElement(note, pkg); pem.createShapeElement(note, sheet, false, new java.awt.Point(500, y))
+      def r = req("r-" + k, pkg); setTag(r, "Text", start + k + img("text-" + k)); pem.createShapeElement(r, sheet, false, new java.awt.Point(900, y)) } }
+  Thread.sleep(700); out.fetchedByMaking = (asked as Set).sort()
+  out.picture = read { def i = com.nomagic.magicdraw.export.image.ImageExporter.export(project.getDiagram(d), false, 50); i != null }
+  Thread.sleep(700); out.fetched = (asked as Set).sort(); out.neverOpened = read { project.getActiveDiagram() == null || project.getActiveDiagram().getDiagram() != d }
+} finally { listener.stop(0) }"""),
     _probe("P-SPC-005", ("CL-SPC-001",),
            "A text a person formatted in Cameo is stored with <html> at its beginning, and a link to an element as mdel:// with the element's ID. Looks through the comments, "
            "documentation and text tags of the open project and what it uses, and records only which tags, attributes and kinds of address occur, never a text. Writes nothing. "

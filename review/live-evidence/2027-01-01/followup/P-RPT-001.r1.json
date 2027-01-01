@@ -1,0 +1,348 @@
+{
+  "clauses": [
+    "CL-RPT-001"
+  ],
+  "differing_steps": [],
+  "digest": "112e5f32446ca072",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Cameo's report templates call tools by name, and some of those tools run scripts or queries. Records the tools in the report plugin's own jar, and how many of Cameo's templates name one that sounds like it. It reads files that came with Cameo, generates nothing and names no folder.",
+  "probe_id": "P-RPT-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "beanCalls": [
+              "getCategory",
+              "getConfigFile",
+              "getDefaultReport",
+              "getDescription",
+              "getEdition",
+              "getEnabled",
+              "getIcon",
+              "getIconFileName",
+              "getName",
+              "getPath",
+              "getPerspectiveList",
+              "getPinned",
+              "getReadOnly",
+              "getReportList",
+              "getRequiredPlugins",
+              "getSelectedReport",
+              "getTemplateFileName",
+              "getUserDefinedList"
+            ],
+            "classes": [
+              "ExportTool",
+              "ExportTool2",
+              "ExportTool3",
+              "ProfilingTool",
+              "ProjectTool",
+              "ReportFileTool",
+              "SorterTool",
+              "TemplateTool"
+            ],
+            "looked": 195,
+            "ok": true,
+            "skipped": 0,
+            "templates": 195,
+            "words": {
+              "Description": 34,
+              "ViewQuery": 1,
+              "architecturalDescription": 11,
+              "architecturaldescription": 11,
+              "dateQuery": 1,
+              "elseNameSpecificationContextDescriptionConstrained": 1,
+              "elseStereotypeMetaclassPropertiesConstraintsDescription": 1,
+              "endDescription": 1,
+              "endMacro": 1,
+              "groovy": 1,
+              "import": 139,
+              "macro": 59,
+              "macroname": 1,
+              "query": 1,
+              "script": 1
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "beanCalls": [
+              "getCategory",
+              "getConfigFile",
+              "getDefaultReport",
+              "getDescription",
+              "getEdition",
+              "getEnabled",
+              "getIcon",
+              "getIconFileName",
+              "getName",
+              "getPath",
+              "getPerspectiveList",
+              "getPinned",
+              "getReadOnly",
+              "getReportList",
+              "getRequiredPlugins",
+              "getSelectedReport",
+              "getTemplateFileName",
+              "getUserDefinedList"
+            ],
+            "classes": [
+              "ExportTool",
+              "ExportTool2",
+              "ExportTool3",
+              "ProfilingTool",
+              "ProjectTool",
+              "ReportFileTool",
+              "SorterTool",
+              "TemplateTool"
+            ],
+            "looked": 195,
+            "ok": true,
+            "skipped": 0,
+            "templates": 195,
+            "words": {
+              "Description": 34,
+              "ViewQuery": 1,
+              "architecturalDescription": 11,
+              "architecturaldescription": 11,
+              "dateQuery": 1,
+              "elseNameSpecificationContextDescriptionConstrained": 1,
+              "elseStereotypeMetaclassPropertiesConstraintsDescription": 1,
+              "endDescription": 1,
+              "endMacro": 1,
+              "groovy": 1,
+              "import": 139,
+              "macro": 59,
+              "macroname": 1,
+              "query": 1,
+              "script": 1
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "beanCalls": [
+              "getCategory",
+              "getConfigFile",
+              "getDefaultReport",
+              "getDescription",
+              "getEdition",
+              "getEnabled",
+              "getIcon",
+              "getIconFileName",
+              "getName",
+              "getPath",
+              "getPerspectiveList",
+              "getPinned",
+              "getReadOnly",
+              "getReportList",
+              "getRequiredPlugins",
+              "getSelectedReport",
+              "getTemplateFileName",
+              "getUserDefinedList"
+            ],
+            "classes": [
+              "ExportTool",
+              "ExportTool2",
+              "ExportTool3",
+              "ProfilingTool",
+              "ProjectTool",
+              "ReportFileTool",
+              "SorterTool",
+              "TemplateTool"
+            ],
+            "looked": 195,
+            "ok": true,
+            "skipped": 0,
+            "templates": 195,
+            "words": {
+              "Description": 34,
+              "ViewQuery": 1,
+              "architecturalDescription": 11,
+              "architecturaldescription": 11,
+              "dateQuery": 1,
+              "elseNameSpecificationContextDescriptionConstrained": 1,
+              "elseStereotypeMetaclassPropertiesConstraintsDescription": 1,
+              "endDescription": 1,
+              "endMacro": 1,
+              "groovy": 1,
+              "import": 139,
+              "macro": 59,
+              "macroname": 1,
+              "query": 1,
+              "script": 1
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": []
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      645.3,
+      660.7,
+      763.2
+    ],
+    "precondition:sysml-present": [
+      41.9,
+      42.8,
+      42.8
+    ],
+    "teardown:cleanup-probe-elements": [
+      54.6,
+      56.9,
+      58.2
+    ]
+  }
+}

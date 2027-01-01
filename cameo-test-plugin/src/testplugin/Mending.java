@@ -282,7 +282,7 @@ final class Mending {
                     throw ApiError.invalid("not_allowed", where + ".field");
                 }
             }
-            item.put("value", Stored.of((String) item.get("value"), !"name".equals(item.get("field"))));
+            Stored.of(item.get("value"), !"name".equals(item.get("field")), where + ".value");
             items.add(item);
         }
         once(items.stream().map(i -> List.of(i.get("element_id"), i.get("field"))).toList(), "items", ".field");

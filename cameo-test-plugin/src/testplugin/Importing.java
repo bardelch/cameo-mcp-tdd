@@ -36,7 +36,7 @@ final class Importing {
             throw ApiError.invalid("nothing_to_set", where + ".values");
         }
         List<String> fields = FIELDS.stream().filter(values::containsKey).toList();
-        fields.forEach(field -> values.put(field, Stored.of(Tidying.text(values.get(field), where + ".values." + field), !field.equals("name"))));
+        fields.forEach(field -> Stored.of(Tidying.text(values.get(field), where + ".values." + field), !field.equals("name"), where + ".values." + field));
         if (!(Tidying.need(item, "expected", where + ".") instanceof Map)) {
             throw ApiError.invalid("wrong_type", where + ".expected");
         }
@@ -59,10 +59,10 @@ final class Importing {
 
     private static Map<String, Object> added(Object given, String where, List<Map<String, Object>> earlier) {
         Map<String, Object> item = Tidying.object(given, where, "name", "text", "id", "parent_id", "parent_item");
-        item.put("name", Stored.of(Tidying.text(Tidying.need(item, "name", where + "."), where + ".name"), false));
+        Stored.of(Tidying.text(Tidying.need(item, "name", where + "."), where + ".name"), false, where + ".name");
         for (String field : List.of("text", "id")) {
             if (item.get(field) != null) {
-                item.put(field, Stored.of(Tidying.text(item.get(field), where + "." + field), true));
+                Stored.of(Tidying.text(item.get(field), where + "." + field), true, where + "." + field);
             }
         }
         if (item.containsKey("parent_id") || !item.containsKey("parent_item")) {

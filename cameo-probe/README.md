@@ -117,6 +117,7 @@ P-THR-003 creates 2,000 elements.
 
 The probes of releases 0.6 and 0.7 are in `probes/exchange.py`, also family `followup`, and need SysML: P-REQ-001, P-TAB-001, P-TAB-002, P-MTX-001, P-MTX-002, P-RPT-001, P-MAP-001.
 P-GUI-003 is there too: it makes elements with HTML in their names and looks whether Cameo draws them so. The address is its own, on 127.0.0.1.
+P-GUI-004 does the same on a diagram.
 P-SPC-005 writes nothing: it counts the HTML tags in the texts of the open project, and tells more if somebody first formats a documentation by hand
 and puts a link to another element into it.
 P-REQ-001, P-TAB-001 and P-MTX-002 call Cameo's undo. P-RPT-001 reads the template files that came with Cameo and generates no report.

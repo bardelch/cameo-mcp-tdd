@@ -61,6 +61,8 @@ def validate_create(raw: bytes, api_version: int = 1, faults: frozenset = frozen
     body = _json_object(raw, REQUEST_FIELDS, faults)
     for field in ("type", "name", "parent_id"):
         _required_string(body, field)
+        if field == "name":
+            body["name"] = stored(body["name"], "name", "text" if body["type"] == "Comment" else "name", faults)
     if "metaclasses" in body:
         if body["type"] != "Stereotype":
             raise _invalid("not_allowed", "metaclasses")
@@ -213,7 +215,7 @@ class FakeModel(Phase10Mixin, Phase9Mixin, Phase8Mixin, Phase2Mixin, Phase3Mixin
         with self.lock:                                   # B9: writes are serialized
             self._require_project()                       # B11 step 2
             kind, parent_id = body["type"], body["parent_id"]
-            name = stored(body["name"], kind == "Comment", self.faults)
+            name = body["name"]
 
             def check_type():                             # B11 step 3
                 if "accept_any_type" not in self.faults and kind not in SUPPORTED_TYPES_BY_API[self.api_version]:

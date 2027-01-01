@@ -1,0 +1,549 @@
+{
+  "clauses": [
+    "CL-MTX-001"
+  ],
+  "differing_steps": [],
+  "digest": "d482efb4915c4674",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A dependency matrix can be set up through MatrixSettings and FilterSettings: element types and scope for rows and columns, and relationship criteria copied from one of Cameo's own kinds of matrix. Its cells then show the one Satisfy there is. Records how criteria and queries are written down, and runs none of its own.",
+  "probe_id": "P-MTX-002",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "after": {
+              "columns": {
+                "query": null,
+                "scope": [
+                  "Package:__probe_mtx002__"
+                ],
+                "types": [
+                  "Stereotype:Block"
+                ],
+                "typesDefined": false
+              },
+              "criteria": [
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"name\">\n            <value>Satisfy</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <taggedValues>\n            <entry key=\"name\">\n                <value>Satisfy</value>\n            </entry>\n        </taggedValues>\n    </expression>\n</callExpressionSpecification>\n",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"pathIcon\">\n            <value>ac ed 0 5 77 20 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 </value>\n        </entry>\n        <entry key=\"name\">\n            <value>Satisfy (Implied)</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Satisfy</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"DIRECT\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"OPPOSITE\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"OPPOSITE\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"booleanExpressionSpecification\" value=\"false\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"interpretElementExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <element xsi:type=\"elementExpressionSpecification\" element=\"_18_4beta_936029d_1455261988908_585055_4182\"/>\n    </expression>\n</callExpressionSpecification>\n"
+              ],
+              "defined": true,
+              "direction": "BOTH",
+              "rows": {
+                "query": null,
+                "scope": [
+                  "Package:__probe_mtx002__"
+                ],
+                "types": [
+                  "Stereotype:Requirement"
+                ],
+                "typesDefined": false
+              }
+            },
+            "built": "ok",
+            "cells": [
+              [
+                "[Node: Requirement need, Children: 0]",
+                "[Node: Block Pump, Children: 0]",
+                "MatrixCell",
+                [
+                  "getColumnNode",
+                  "getDependencies",
+                  "getDescription",
+                  "getRowNode",
+                  "getView",
+                  "isEditable",
+                  "isUnknownEditableState"
+                ]
+              ],
+              [
+                "[Node: Requirement spare, Children: 0]",
+                "[Node: Block Pump, Children: 0]",
+                "a",
+                [
+                  "getDependencies",
+                  "getDescription",
+                  "getView",
+                  "isEditable",
+                  "isUnknownEditableState"
+                ]
+              ]
+            ],
+            "columns": [
+              "Class:Pump"
+            ],
+            "diagrams": [
+              "ok",
+              "ok"
+            ],
+            "fresh": {
+              "columns": {
+                "query": null,
+                "scope": [],
+                "types": [],
+                "typesDefined": false
+              },
+              "criteria": [],
+              "defined": false,
+              "direction": "BOTH",
+              "rows": {
+                "query": null,
+                "scope": [],
+                "types": [],
+                "typesDefined": false
+              }
+            },
+            "make": "ok",
+            "modelGrew": 5,
+            "ok": true,
+            "own": {
+              "columns": {
+                "query": null,
+                "scope": [],
+                "types": [
+                  "Stereotype:AbstractRequirement"
+                ],
+                "typesDefined": false
+              },
+              "criteria": [
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"name\">\n            <value>Satisfy</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <taggedValues>\n            <entry key=\"name\">\n                <value>Satisfy</value>\n            </entry>\n        </taggedValues>\n    </expression>\n</callExpressionSpecification>\n",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"pathIcon\">\n            <value>ac ed 0 5 77 20 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 </value>\n        </entry>\n        <entry key=\"name\">\n            <value>Satisfy (Implied)</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Satisfy</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"DIRECT\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"OPPOSITE\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"OPPOSITE\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"booleanExpressionSpecification\" value=\"false\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"interpretElementExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <element xsi:type=\"elementExpressionSpecification\" element=\"_18_4beta_936029d_1455261988908_585055_4182\"/>\n    </expression>\n</callExpressionSpecification>\n"
+              ],
+              "defined": false,
+              "direction": "ROW_TO_COLUMN",
+              "rows": {
+                "query": null,
+                "scope": [],
+                "types": [],
+                "typesDefined": false
+              }
+            },
+            "rebuild": true,
+            "rows": [
+              "Class:need",
+              "Class:spare"
+            ],
+            "set": "ok",
+            "undo": [
+              "ok",
+              true
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_mtx002__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "after": {
+              "columns": {
+                "query": null,
+                "scope": [
+                  "Package:__probe_mtx002__"
+                ],
+                "types": [
+                  "Stereotype:Block"
+                ],
+                "typesDefined": false
+              },
+              "criteria": [
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"name\">\n            <value>Satisfy</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <taggedValues>\n            <entry key=\"name\">\n                <value>Satisfy</value>\n            </entry>\n        </taggedValues>\n    </expression>\n</callExpressionSpecification>\n",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"pathIcon\">\n            <value>ac ed 0 5 77 20 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 </value>\n        </entry>\n        <entry key=\"name\">\n            <value>Satisfy (Implied)</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Satisfy</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"DIRECT\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"OPPOSITE\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"OPPOSITE\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"booleanExpressionSpecification\" value=\"false\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"interpretElementExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <element xsi:type=\"elementExpressionSpecification\" element=\"_18_4beta_936029d_1455261988908_585055_4182\"/>\n    </expression>\n</callExpressionSpecification>\n"
+              ],
+              "defined": true,
+              "direction": "BOTH",
+              "rows": {
+                "query": null,
+                "scope": [
+                  "Package:__probe_mtx002__"
+                ],
+                "types": [
+                  "Stereotype:Requirement"
+                ],
+                "typesDefined": false
+              }
+            },
+            "built": "ok",
+            "cells": [
+              [
+                "[Node: Requirement need, Children: 0]",
+                "[Node: Block Pump, Children: 0]",
+                "MatrixCell",
+                [
+                  "getColumnNode",
+                  "getDependencies",
+                  "getDescription",
+                  "getRowNode",
+                  "getView",
+                  "isEditable",
+                  "isUnknownEditableState"
+                ]
+              ],
+              [
+                "[Node: Requirement spare, Children: 0]",
+                "[Node: Block Pump, Children: 0]",
+                "a",
+                [
+                  "getDependencies",
+                  "getDescription",
+                  "getView",
+                  "isEditable",
+                  "isUnknownEditableState"
+                ]
+              ]
+            ],
+            "columns": [
+              "Class:Pump"
+            ],
+            "diagrams": [
+              "ok",
+              "ok"
+            ],
+            "fresh": {
+              "columns": {
+                "query": null,
+                "scope": [],
+                "types": [],
+                "typesDefined": false
+              },
+              "criteria": [],
+              "defined": false,
+              "direction": "BOTH",
+              "rows": {
+                "query": null,
+                "scope": [],
+                "types": [],
+                "typesDefined": false
+              }
+            },
+            "make": "ok",
+            "modelGrew": 5,
+            "ok": true,
+            "own": {
+              "columns": {
+                "query": null,
+                "scope": [],
+                "types": [
+                  "Stereotype:AbstractRequirement"
+                ],
+                "typesDefined": false
+              },
+              "criteria": [
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"name\">\n            <value>Satisfy</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <taggedValues>\n            <entry key=\"name\">\n                <value>Satisfy</value>\n            </entry>\n        </taggedValues>\n    </expression>\n</callExpressionSpecification>\n",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"pathIcon\">\n            <value>ac ed 0 5 77 20 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 </value>\n        </entry>\n        <entry key=\"name\">\n            <value>Satisfy (Implied)</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Satisfy</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"DIRECT\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"OPPOSITE\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"OPPOSITE\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"booleanExpressionSpecification\" value=\"false\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"interpretElementExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <element xsi:type=\"elementExpressionSpecification\" element=\"_18_4beta_936029d_1455261988908_585055_4182\"/>\n    </expression>\n</callExpressionSpecification>\n"
+              ],
+              "defined": false,
+              "direction": "ROW_TO_COLUMN",
+              "rows": {
+                "query": null,
+                "scope": [],
+                "types": [],
+                "typesDefined": false
+              }
+            },
+            "rebuild": true,
+            "rows": [
+              "Class:need",
+              "Class:spare"
+            ],
+            "set": "ok",
+            "undo": [
+              "ok",
+              true
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_mtx002__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "after": {
+              "columns": {
+                "query": null,
+                "scope": [
+                  "Package:__probe_mtx002__"
+                ],
+                "types": [
+                  "Stereotype:Block"
+                ],
+                "typesDefined": false
+              },
+              "criteria": [
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"name\">\n            <value>Satisfy</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <taggedValues>\n            <entry key=\"name\">\n                <value>Satisfy</value>\n            </entry>\n        </taggedValues>\n    </expression>\n</callExpressionSpecification>\n",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"pathIcon\">\n            <value>ac ed 0 5 77 20 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 </value>\n        </entry>\n        <entry key=\"name\">\n            <value>Satisfy (Implied)</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Satisfy</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"DIRECT\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"OPPOSITE\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"OPPOSITE\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"booleanExpressionSpecification\" value=\"false\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"interpretElementExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <element xsi:type=\"elementExpressionSpecification\" element=\"_18_4beta_936029d_1455261988908_585055_4182\"/>\n    </expression>\n</callExpressionSpecification>\n"
+              ],
+              "defined": true,
+              "direction": "BOTH",
+              "rows": {
+                "query": null,
+                "scope": [
+                  "Package:__probe_mtx002__"
+                ],
+                "types": [
+                  "Stereotype:Requirement"
+                ],
+                "typesDefined": false
+              }
+            },
+            "built": "ok",
+            "cells": [
+              [
+                "[Node: Requirement need, Children: 0]",
+                "[Node: Block Pump, Children: 0]",
+                "MatrixCell",
+                [
+                  "getColumnNode",
+                  "getDependencies",
+                  "getDescription",
+                  "getRowNode",
+                  "getView",
+                  "isEditable",
+                  "isUnknownEditableState"
+                ]
+              ],
+              [
+                "[Node: Requirement spare, Children: 0]",
+                "[Node: Block Pump, Children: 0]",
+                "a",
+                [
+                  "getDependencies",
+                  "getDescription",
+                  "getView",
+                  "isEditable",
+                  "isUnknownEditableState"
+                ]
+              ]
+            ],
+            "columns": [
+              "Class:Pump"
+            ],
+            "diagrams": [
+              "ok",
+              "ok"
+            ],
+            "fresh": {
+              "columns": {
+                "query": null,
+                "scope": [],
+                "types": [],
+                "typesDefined": false
+              },
+              "criteria": [],
+              "defined": false,
+              "direction": "BOTH",
+              "rows": {
+                "query": null,
+                "scope": [],
+                "types": [],
+                "typesDefined": false
+              }
+            },
+            "make": "ok",
+            "modelGrew": 5,
+            "ok": true,
+            "own": {
+              "columns": {
+                "query": null,
+                "scope": [],
+                "types": [
+                  "Stereotype:AbstractRequirement"
+                ],
+                "typesDefined": false
+              },
+              "criteria": [
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"name\">\n            <value>Satisfy</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <taggedValues>\n            <entry key=\"name\">\n                <value>Satisfy</value>\n            </entry>\n        </taggedValues>\n    </expression>\n</callExpressionSpecification>\n",
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecification xmlns=\"http://www.nomagic.com/schemas/MagicDraw/StructuredExpression/2013\">\n    <taggedValues>\n        <entry key=\"pathIcon\">\n            <value>ac ed 0 5 77 20 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 </value>\n        </entry>\n        <entry key=\"name\">\n            <value>Satisfy (Implied)</value>\n        </entry>\n    </taggedValues>\n    <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Satisfy</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"dslRelationExpressionSpecification\" stereotype=\"_11_5EAPbeta_be00301_1147873165274_736484_2128\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"DIRECT\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"DIRECT\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"lambdaExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <parameter name=\"THIS\" type=\"java.lang.Object\" ordered=\"false\" unique=\"false\" multiple=\"false\"/>\n        <body xsi:type=\"unionExpressionSpecification\">\n            <taggedValues>\n                <entry key=\"SIMPLE_UNION\">\n                    <value>true</value>\n                </entry>\n            </taggedValues>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Generalization</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" includeSubtypes=\"true\" direction=\"OPPOSITE\"/>\n            </value>\n            <value xsi:type=\"callExpressionSpecification\">\n                <taggedValues>\n                    <entry key=\"name\">\n                        <value>Part</value>\n                    </entry>\n                </taggedValues>\n                <argument xsi:type=\"lookupExpressionSpecification\" symbol=\"THIS\"/>\n                <expression xsi:type=\"propertyExpressionSpecification\" direction=\"OPPOSITE\">\n                    <property xsi:type=\"umlProperty\" metaclass=\"StructuredClassifier\" property=\"part\"/>\n                </expression>\n            </value>\n        </body>\n    </argument>\n    <argument xsi:type=\"booleanExpressionSpecification\" value=\"false\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"/>\n    <expression xsi:type=\"interpretElementExpressionSpecification\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n        <element xsi:type=\"elementExpressionSpecification\" element=\"_18_4beta_936029d_1455261988908_585055_4182\"/>\n    </expression>\n</callExpressionSpecification>\n"
+              ],
+              "defined": false,
+              "direction": "ROW_TO_COLUMN",
+              "rows": {
+                "query": null,
+                "scope": [],
+                "types": [],
+                "typesDefined": false
+              }
+            },
+            "rebuild": true,
+            "rows": [
+              "Class:need",
+              "Class:spare"
+            ],
+            "set": "ok",
+            "undo": [
+              "ok",
+              true
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_mtx002__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      265.9,
+      274.6,
+      312.2
+    ],
+    "precondition:sysml-present": [
+      43.6,
+      46.9,
+      47.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      71.9,
+      75.8,
+      76.7
+    ]
+  }
+}

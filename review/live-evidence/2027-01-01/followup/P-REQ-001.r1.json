@@ -1,0 +1,307 @@
+{
+  "clauses": [
+    "CL-REQ-003",
+    "CL-STR-001"
+  ],
+  "differing_steps": [],
+  "digest": "b00efadb437deb78",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "Cameo numbers many new requirements of one session when it closes, over any Id set in it. Ids set in a second session stay, and an Id of an older requirement can be changed in the first one. Records whether the numbers follow the order of creation, also for one inside another.",
+  "probe_id": "P-REQ-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "all": {
+              "allDifferent": true,
+              "everyOneHasAnId": true,
+              "mineKept": false,
+              "oldChanged": "OLD-1",
+              "textKept": "It shall."
+            },
+            "inOrder": true,
+            "later": [
+              "ok",
+              "SET-a",
+              "OLD-1"
+            ],
+            "make": "ok",
+            "ok": true,
+            "old": "ok",
+            "second": [
+              "ok",
+              {
+                "a": "SET-a",
+                "b": "SET-b",
+                "c": "SET-c",
+                "d": "SET-d",
+                "inB": "SET-inB"
+              }
+            ],
+            "undo": [
+              "ok",
+              "ok",
+              true,
+              "ok",
+              [
+                "old"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_req001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "all": {
+              "allDifferent": true,
+              "everyOneHasAnId": true,
+              "mineKept": false,
+              "oldChanged": "OLD-1",
+              "textKept": "It shall."
+            },
+            "inOrder": true,
+            "later": [
+              "ok",
+              "SET-a",
+              "OLD-1"
+            ],
+            "make": "ok",
+            "ok": true,
+            "old": "ok",
+            "second": [
+              "ok",
+              {
+                "a": "SET-a",
+                "b": "SET-b",
+                "c": "SET-c",
+                "d": "SET-d",
+                "inB": "SET-inB"
+              }
+            ],
+            "undo": [
+              "ok",
+              "ok",
+              true,
+              "ok",
+              [
+                "old"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_req001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "all": {
+              "allDifferent": true,
+              "everyOneHasAnId": true,
+              "mineKept": false,
+              "oldChanged": "OLD-1",
+              "textKept": "It shall."
+            },
+            "inOrder": true,
+            "later": [
+              "ok",
+              "SET-a",
+              "OLD-1"
+            ],
+            "make": "ok",
+            "ok": true,
+            "old": "ok",
+            "second": [
+              "ok",
+              {
+                "a": "SET-a",
+                "b": "SET-b",
+                "c": "SET-c",
+                "d": "SET-d",
+                "inB": "SET-inB"
+              }
+            ],
+            "undo": [
+              "ok",
+              "ok",
+              true,
+              "ok",
+              [
+                "old"
+              ]
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_req001__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      206.7,
+      223.1,
+      270.7
+    ],
+    "precondition:sysml-present": [
+      49.5,
+      50.7,
+      51.1
+    ],
+    "teardown:cleanup-probe-elements": [
+      68.1,
+      68.8,
+      76.4
+    ]
+  }
+}

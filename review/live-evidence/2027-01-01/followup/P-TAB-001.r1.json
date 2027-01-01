@@ -1,0 +1,630 @@
+{
+  "clauses": [
+    "CL-TAB-001"
+  ],
+  "differing_steps": [],
+  "digest": "01b0da4c85a7a2c7",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "GenericTableManager makes a generic table in the root model inside a session, takes element types, rows and columns, and gives cells as Property objects, all without opening the table. Records what else in the model changes, and where the table lies.",
+  "probe_id": "P-TAB-001",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addColumns": [
+              "ok",
+              [
+                "_NUMBER_",
+                "QPROP:Element:name",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Text",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Id"
+              ],
+              [
+                "_NUMBER_",
+                "QPROP:Element:name",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Text",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Id"
+              ]
+            ],
+            "added": {
+              "added": [
+                "Diagram:__probe_tab001_table__",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "gone": []
+            },
+            "cells": {
+              "name": [
+                "StringProperty",
+                "String",
+                "one"
+              ],
+              "noColumn": null,
+              "noText": null,
+              "notARow": null,
+              "text": null
+            },
+            "changed": [
+              "ok",
+              null
+            ],
+            "columnsAtFirst": [
+              [
+                "_NUMBER_",
+                "#"
+              ],
+              [
+                "QPROP:Element:name",
+                "Name"
+              ]
+            ],
+            "create": "ok",
+            "ids": {
+              "id": "QPROP:stereotypeTags:<<SysML::Requirement>>.Id",
+              "name": "QPROP:Element:name",
+              "text": "QPROP:stereotypeTags:<<SysML::Requirement>>.Text"
+            },
+            "make": "ok",
+            "moved": [
+              "ok",
+              "Package:__probe_tab001__"
+            ],
+            "noSuchColumn": [
+              "ok",
+              5
+            ],
+            "ok": true,
+            "open": true,
+            "possible": [
+              15,
+              [
+                "QPROP:Element:Derived",
+                "QPROP:Element:DerivedFrom",
+                "QPROP:Element:Id",
+                "QPROP:Element:Master",
+                "QPROP:Element:RefinedBy",
+                "QPROP:Element:SatisfiedBy",
+                "QPROP:Element:Text",
+                "QPROP:Element:TracedTo",
+                "QPROP:Element:VerifiedBy",
+                "QPROP:Element:general",
+                "QPROP:Element:name",
+                "QPROP:Element:owner",
+                "QPROP:Element:risk",
+                "QPROP:Element:source",
+                "QPROP:Element:verifyMethod"
+              ]
+            ],
+            "removeRow": [
+              "ok",
+              [
+                "Class:one",
+                "Class:inside"
+              ],
+              true
+            ],
+            "rows": [
+              "ok",
+              [
+                "Class:one",
+                "Class:two"
+              ],
+              [
+                "Class:one",
+                "Class:two"
+              ]
+            ],
+            "scope": [
+              "ok",
+              [
+                "Package:__probe_tab001__"
+              ],
+              [
+                "Class:one",
+                "Class:two",
+                "Class:inside"
+              ]
+            ],
+            "types": [
+              "ok",
+              [
+                "Stereotype:Requirement"
+              ]
+            ],
+            "where": [
+              "Diagram:__probe_tab001_table__",
+              "Model:Model",
+              [
+                "DiagramInfo",
+                "DiagramTable"
+              ]
+            ],
+            "withoutSession": [
+              "threw java.lang.IllegalStateException",
+              null
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addColumns": [
+              "ok",
+              [
+                "_NUMBER_",
+                "QPROP:Element:name",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Text",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Id"
+              ],
+              [
+                "_NUMBER_",
+                "QPROP:Element:name",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Text",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Id"
+              ]
+            ],
+            "added": {
+              "added": [
+                "Diagram:__probe_tab001_table__",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "gone": []
+            },
+            "cells": {
+              "name": [
+                "StringProperty",
+                "String",
+                "one"
+              ],
+              "noColumn": null,
+              "noText": null,
+              "notARow": null,
+              "text": null
+            },
+            "changed": [
+              "ok",
+              null
+            ],
+            "columnsAtFirst": [
+              [
+                "_NUMBER_",
+                "#"
+              ],
+              [
+                "QPROP:Element:name",
+                "Name"
+              ]
+            ],
+            "create": "ok",
+            "ids": {
+              "id": "QPROP:stereotypeTags:<<SysML::Requirement>>.Id",
+              "name": "QPROP:Element:name",
+              "text": "QPROP:stereotypeTags:<<SysML::Requirement>>.Text"
+            },
+            "make": "ok",
+            "moved": [
+              "ok",
+              "Package:__probe_tab001__"
+            ],
+            "noSuchColumn": [
+              "ok",
+              5
+            ],
+            "ok": true,
+            "open": true,
+            "possible": [
+              15,
+              [
+                "QPROP:Element:Derived",
+                "QPROP:Element:DerivedFrom",
+                "QPROP:Element:Id",
+                "QPROP:Element:Master",
+                "QPROP:Element:RefinedBy",
+                "QPROP:Element:SatisfiedBy",
+                "QPROP:Element:Text",
+                "QPROP:Element:TracedTo",
+                "QPROP:Element:VerifiedBy",
+                "QPROP:Element:general",
+                "QPROP:Element:name",
+                "QPROP:Element:owner",
+                "QPROP:Element:risk",
+                "QPROP:Element:source",
+                "QPROP:Element:verifyMethod"
+              ]
+            ],
+            "removeRow": [
+              "ok",
+              [
+                "Class:one",
+                "Class:inside"
+              ],
+              true
+            ],
+            "rows": [
+              "ok",
+              [
+                "Class:one",
+                "Class:two"
+              ],
+              [
+                "Class:one",
+                "Class:two"
+              ]
+            ],
+            "scope": [
+              "ok",
+              [
+                "Package:__probe_tab001__"
+              ],
+              [
+                "Class:one",
+                "Class:two",
+                "Class:inside"
+              ]
+            ],
+            "types": [
+              "ok",
+              [
+                "Stereotype:Requirement"
+              ]
+            ],
+            "where": [
+              "Diagram:__probe_tab001_table__",
+              "Model:Model",
+              [
+                "DiagramInfo",
+                "DiagramTable"
+              ]
+            ],
+            "withoutSession": [
+              "threw java.lang.IllegalStateException",
+              null
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab001__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "addColumns": [
+              "ok",
+              [
+                "_NUMBER_",
+                "QPROP:Element:name",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Text",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Id"
+              ],
+              [
+                "_NUMBER_",
+                "QPROP:Element:name",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Text",
+                "QPROP:stereotypeTags:<<SysML::Requirement>>.Id"
+              ]
+            ],
+            "added": {
+              "added": [
+                "Diagram:__probe_tab001_table__",
+                "BooleanTaggedValue:",
+                "ElementTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "BooleanTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:",
+                "StringTaggedValue:"
+              ],
+              "gone": []
+            },
+            "cells": {
+              "name": [
+                "StringProperty",
+                "String",
+                "one"
+              ],
+              "noColumn": null,
+              "noText": null,
+              "notARow": null,
+              "text": null
+            },
+            "changed": [
+              "ok",
+              null
+            ],
+            "columnsAtFirst": [
+              [
+                "_NUMBER_",
+                "#"
+              ],
+              [
+                "QPROP:Element:name",
+                "Name"
+              ]
+            ],
+            "create": "ok",
+            "ids": {
+              "id": "QPROP:stereotypeTags:<<SysML::Requirement>>.Id",
+              "name": "QPROP:Element:name",
+              "text": "QPROP:stereotypeTags:<<SysML::Requirement>>.Text"
+            },
+            "make": "ok",
+            "moved": [
+              "ok",
+              "Package:__probe_tab001__"
+            ],
+            "noSuchColumn": [
+              "ok",
+              5
+            ],
+            "ok": true,
+            "open": true,
+            "possible": [
+              15,
+              [
+                "QPROP:Element:Derived",
+                "QPROP:Element:DerivedFrom",
+                "QPROP:Element:Id",
+                "QPROP:Element:Master",
+                "QPROP:Element:RefinedBy",
+                "QPROP:Element:SatisfiedBy",
+                "QPROP:Element:Text",
+                "QPROP:Element:TracedTo",
+                "QPROP:Element:VerifiedBy",
+                "QPROP:Element:general",
+                "QPROP:Element:name",
+                "QPROP:Element:owner",
+                "QPROP:Element:risk",
+                "QPROP:Element:source",
+                "QPROP:Element:verifyMethod"
+              ]
+            ],
+            "removeRow": [
+              "ok",
+              [
+                "Class:one",
+                "Class:inside"
+              ],
+              true
+            ],
+            "rows": [
+              "ok",
+              [
+                "Class:one",
+                "Class:two"
+              ],
+              [
+                "Class:one",
+                "Class:two"
+              ]
+            ],
+            "scope": [
+              "ok",
+              [
+                "Package:__probe_tab001__"
+              ],
+              [
+                "Class:one",
+                "Class:two",
+                "Class:inside"
+              ]
+            ],
+            "types": [
+              "ok",
+              [
+                "Stereotype:Requirement"
+              ]
+            ],
+            "where": [
+              "Diagram:__probe_tab001_table__",
+              "Model:Model",
+              [
+                "DiagramInfo",
+                "DiagramTable"
+              ]
+            ],
+            "withoutSession": [
+              "threw java.lang.IllegalStateException",
+              null
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab001__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      1304.2,
+      1317.0,
+      1730.5
+    ],
+    "precondition:sysml-present": [
+      48.9,
+      51.4,
+      51.4
+    ],
+    "teardown:cleanup-probe-elements": [
+      86.5,
+      90.3,
+      99.2
+    ]
+  }
+}

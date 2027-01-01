@@ -7,7 +7,7 @@ import re
 import uuid
 from typing import Any, Dict, Iterable, Tuple
 
-from contract_constants import ERROR_STATUS, QUERY_LIMIT_MAX, STORED_TAGS
+from contract_constants import ERROR_STATUS, HIDDEN_CHARACTERS, QUERY_LIMIT_MAX, STORED_TAGS
 
 
 def _new_id() -> str:
@@ -51,34 +51,39 @@ def _storable(value: Any) -> bool:
     return not isinstance(value, str) or not _NOT_XML.search(value)
 
 
-STORED_FAULTS = ("names_unescaped", "texts_unescaped", "quotes_unescaped", "escapes_twice", "tags_keep_attributes", "names_keep_tags",
-                 "formatting_is_lost", "code_may_be_html", "code_is_escaped", "overwrites_formatting", "trigger_names_unescaped")
+STORED_FAULTS = ("names_may_be_html", "texts_may_be_html", "code_may_be_html", "exact_html_check", "flat_html_check", "tags_keep_attributes",
+                 "formatting_is_refused", "html_anywhere_is_refused", "texts_are_escaped", "overwrites_formatting", "hidden_characters_pass",
+                 "reversals_pass", "joiners_are_refused")
 
 
-def stored(text: Any, formatting: bool, faults: frozenset = frozenset()) -> Any:
-    """G-031: what is stored of a client's text. Everything is escaped, then only known patterns are turned back. None stays None."""
-    if text is None or ("texts_unescaped" if formatting else "names_unescaped") in faults:
+def _is_page(text: Any, faults: frozenset = frozenset()) -> bool:
+    """G-031: what Cameo draws as a web page on a diagram, and the same after white space."""
+    start = "<html" if "flat_html_check" in faults else r"[ \t\r\n\f\v]*<html"
+    return isinstance(text, str) and bool(re.match(start, text, 0 if "exact_html_check" in faults else re.IGNORECASE))
+
+
+def stored(text: Any, field: str, kind: str, faults: frozenset = frozenset()) -> Any:
+    """G-031 and G-032: the text as it was sent, or an error. `kind` is name, text or code. None stays None."""
+    if not isinstance(text, str):
         return text
-    safe = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    if "quotes_unescaped" not in faults:
-        safe = safe.replace('"', "&quot;").replace("'", "&#039;")
-    if "escapes_twice" not in faults:
-        safe = re.sub("&amp;(amp|lt|gt|quot|#039);", r"&\1;", safe)
-    if (formatting or "names_keep_tags" in faults) and "formatting_is_lost" not in faults:
-        more = "(?: .*?)?" if "tags_keep_attributes" in faults else ""
-        safe = re.sub(f"&lt;(/?(?:{'|'.join(t for t in STORED_TAGS if t != 'br')}){more}|br)&gt;", r"<\1>", safe)
-    return safe
-
-
-def _no_page(text: Any, field: str, faults: frozenset = frozenset()) -> None:
-    """G-031: text that Cameo may run is stored as it is, but not if Java would draw it as a web page."""
-    if isinstance(text, str) and re.match("[ \t\r\n]*<html", text, re.IGNORECASE) and "code_may_be_html" not in faults:
-        raise _invalid("html", field)
+    if f"{kind}s_may_be_html".replace("codes", "code") not in faults and (_is_page(text, faults) or "html_anywhere_is_refused" in faults and "<" in text):
+        names = "|".join(t for t in STORED_TAGS if t != "br")
+        more = "(?: [^<>]*)?" if "tags_keep_attributes" in faults else ""
+        if kind != "text" or "formatting_is_refused" in faults or "<" in re.sub(f"</?(?:{names}){more}>|<br>", " ", text):
+            raise _invalid("html", field)
+    hidden = HIDDEN_CHARACTERS
+    if "reversals_pass" in faults:
+        hidden = hidden[6:]
+    if "joiners_are_refused" in faults:
+        hidden += "\u200b-\u200f"
+    if re.search(f"[{hidden}]", text) and "hidden_characters_pass" not in faults:
+        raise _invalid("hidden_character", field)
+    return text.replace("&", "&amp;") if "texts_are_escaped" in faults and kind != "code" else text
 
 
 def _keep_formatting(name: str, there: Any, wanted: Any, faults: frozenset) -> None:
     """G-031: a formatted text is replaced only by a request that says what is there."""
-    if isinstance(there, str) and there != wanted and re.search("<[A-Za-z/!]", there) and "overwrites_formatting" not in faults:
+    if _is_page(there) and there != wanted and "overwrites_formatting" not in faults:
         raise ApiError("INVALID_VALUE", f"{name}: formatted", {"name": name, "reason": "formatted"})
 
 

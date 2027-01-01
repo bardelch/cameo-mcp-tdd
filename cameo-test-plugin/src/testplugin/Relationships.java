@@ -63,7 +63,7 @@ final class Relationships {
             if (request.body.containsKey(field) && !Linking.takes(type, field)) {
                 throw ApiError.invalid("not_allowed", field);
             }
-            Stored.code(field.equals("guard") ? request.text(field, false) : request.stored(field, false, false), field);
+            request.stored(field, false, false);
         }
         if (Structure.ON) {
             Structure.fields(request, type);
