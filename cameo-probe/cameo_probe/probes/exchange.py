@@ -150,10 +150,10 @@ try {
   def label0 = new javax.swing.JLabel("<html>" + img("label")); draw(label0); out.plainJava = label0.getClientProperty("html") != null
   def pkg = package_("__probe_gui003__"); def made = [:]
   out.make = inSession { made.begins = add("Class", "<html>" + img("begins") + "x", pkg); made.middle = add("Class", "Pump" + img("middle"), pkg); made.escaped = add("Class", "R&amp;D &lt;b&gt;x&lt;/b&gt; &#039;y&#039;", pkg) }
-  def t = application.getMainFrame().getBrowser().getContainmentTree(); def tree = t.getTree()
+  def t = application.getMainFrame().getBrowser().getContainmentTree(); def browserTree = t.getTree()
   made.each { which, e ->
-    out[which] = [select: attempt { t.openNode(e, true) }, row: read { def path = tree.getSelectionPath(); def c = tree.getCellRenderer().getTreeCellRendererComponent(tree, path.getLastPathComponent(), true, false, true, tree.getRowForPath(path), false); def l = parts(c); draw(c); l },
-      tip: read { def path = tree.getSelectionPath(); def box = tree.getPathBounds(path); def text = tree.getToolTipText(new java.awt.event.MouseEvent(tree, java.awt.event.MouseEvent.MOUSE_MOVED, 0L, 0, (int) (box.x + box.width / 2), (int) (box.y + box.height / 2), 0, false))
+    out[which] = [select: attempt { t.openNode(e, true) }, row: read { def at = browserTree.getSelectionPath(); def c = browserTree.getCellRenderer().getTreeCellRendererComponent(browserTree, at.getLastPathComponent(), true, false, true, browserTree.getRowForPath(at), false); def l = parts(c); draw(c); l },
+      tip: read { def at = browserTree.getSelectionPath(); def box = browserTree.getPathBounds(at); def text = browserTree.getToolTipText(new java.awt.event.MouseEvent(browserTree, java.awt.event.MouseEvent.MOUSE_MOVED, 0L, 0, (int) (box.x + box.width / 2), (int) (box.y + box.height / 2), 0, false))
         if (text != null) { def tip = new javax.swing.JToolTip(); tip.setTipText(text.replace("/" + which + "'", "/" + which + "-tip'")); draw(tip) }; hidden(text) }] }
   for (int i = 0; i < 15 && !asked.contains("/label"); i++) { Thread.sleep(100) }
   Thread.sleep(300); out.fetched = (asked as Set).sort()
@@ -168,7 +168,7 @@ def text = { String kind, String s -> if (s == null || s.isEmpty()) { return }; 
   (s =~ /<(\/?[A-Za-z][A-Za-z0-9]{0,15})([^<>]{0,500})>/).each { m -> tags[m[1]]++; (m[2] =~ /([A-Za-z-]{1,30})\s*=/).each { a -> attributes[m[1] + " " + a[1]]++ } }
   (s =~ /(?i)(href|src)\s*=\s*(["']?)([A-Za-z][A-Za-z0-9+.-]{0,15}:(?:\/\/)?)/).each { m -> addresses[m[1].toLowerCase() + " " + m[2] + m[3]]++ } }
 def comment = com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment; def tagged = null
-try { tagged = Class.forName("com.nomagic.uml2.ext.magicdraw.mdprofiles.StringTaggedValue", true, comment.getClassLoader()) } catch (Throwable x) { out.noTaggedValues = x.getClass().getSimpleName() }
+try { tagged = Class.forName("com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue", true, comment.getClassLoader()) } catch (Throwable x) { out.noTaggedValues = x.getClass().getSimpleName() }
 out.walk = attempt { def todo = new ArrayDeque([primaryModel]); while (!todo.isEmpty() && seen.elements < 60000) { def e = todo.pop(); seen.elements++
   if (comment.isInstance(e)) { text("comment", e.getBody()) } else if (named.isInstance(e)) { text("name", e.getName()) }; if (tagged != null && tagged.isInstance(e)) { e.getValue().each { text("tag", String.valueOf(it)) } }
   todo.addAll(e.getOwnedElement()) } }

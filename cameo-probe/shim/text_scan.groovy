@@ -40,7 +40,7 @@ def RULES = [
 def NAMES_ONLY = ["a < that the name rule refuses", "a line end or tab"] as Set
 def KINDS = ["name", "comment", "tag"]
 def tagged = null
-try { tagged = Class.forName("com.nomagic.uml2.ext.magicdraw.mdprofiles.StringTaggedValue", true, Comment.getClassLoader()) } catch (Throwable ignored) { }
+try { tagged = Class.forName("com.nomagic.uml2.ext.magicdraw.classes.mdkernel.StringTaggedValue", true, Comment.getClassLoader()) } catch (Throwable ignored) { }
 
 def texts = [:].withDefault { 0 }   // "own name" -> how many
 def hits = [:].withDefault { 0 }    // "own name <rule>" -> how many
