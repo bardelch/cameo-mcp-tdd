@@ -116,6 +116,7 @@ edit the project while they run. P-GUI-002 opens a diagram of its own, closes it
 P-THR-003 creates 2,000 elements.
 
 The probes of releases 0.6 and 0.7 are in `probes/exchange.py`, also family `followup`, and need SysML: P-REQ-001, P-TAB-001, P-TAB-002, P-MTX-001, P-MTX-002, P-RPT-001, P-MAP-001.
+P-GUI-003 is there too: it makes an element whose name is a web page and looks whether Cameo draws it so. The address is its own, on 127.0.0.1.
 P-REQ-001, P-TAB-001 and P-MTX-002 call Cameo's undo. P-RPT-001 reads the template files that came with Cameo and generates no report.
 
 P-ENV-002 compares Cameo's Java names, signatures and checked exceptions with the ones the implementers' fake Cameo assumes

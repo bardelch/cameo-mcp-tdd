@@ -94,6 +94,9 @@ final class Elements {
             if (changing) {
                 text("project_id", true);
                 unknown.remove("project_id");
+                if (html(parsed, 0)) {
+                    throw ApiError.invalid("html");
+                }
             }
             if (!unknown.isEmpty()) {
                 throw ApiError.invalid("unknown", unknown.first());
@@ -128,6 +131,18 @@ final class Elements {
             }
             return !(value instanceof String) || ((String) value).codePoints().noneMatch(c -> c < 0x20 && "\t\n\r".indexOf(c) < 0
                     || c >= 0xD800 && c <= 0xDFFF || c == 0xFFFE || c == 0xFFFF);
+        }
+
+        /** G-031 */
+        private static boolean html(Object value, int depth) {
+            if (value instanceof Map) {
+                return ((Map<?, ?>) value).entrySet().stream()
+                        .anyMatch(e -> (depth != 2 || !"expected".equals(e.getKey())) && html(e.getValue(), depth + 1));
+            }
+            if (value instanceof List) {
+                return ((List<?>) value).stream().anyMatch(one -> html(one, depth + 1));
+            }
+            return value instanceof String && ((String) value).replaceFirst("^[ \\t\\r\\n]+", "").toLowerCase(java.util.Locale.ROOT).startsWith("<html");
         }
 
         String text(String field, boolean required) {

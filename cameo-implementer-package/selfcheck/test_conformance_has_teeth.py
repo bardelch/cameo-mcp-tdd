@@ -57,6 +57,14 @@ class ConformanceHasTeeth(unittest.TestCase):
         self.assert_detected("any_character", "no-project", "t_glb_001_08")
         self.assert_detected("flat_character_check", "no-project", "t_glb_001_08")
 
+    def test_storing_a_web_page_is_caught(self):
+        for fault in ("any_html", "flat_html_check", "exact_html_check"):
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "no-project", "t_glb_001_11")
+        for fault in ("expected_cannot_be_html", "expected_anywhere_may_be_html"):
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "no-project", "t_glb_001_12", api=9)
+
     def test_writing_to_another_project_is_caught(self):
         self.assert_detected("project_id_optional", "no-project", "t_glb_003_01")
         self.assert_detected("any_project", "uml-project", "t_glb_003_02")

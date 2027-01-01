@@ -44,6 +44,7 @@ FAULTS = (
     "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     "any_content_type", "any_host", "host_by_prefix", "no_token_needed", "status_without_token", "token_by_prefix", "token_after_routing", "any_size", "declared_size_only", "any_character", "flat_character_check",
+    "any_html", "flat_html_check", "exact_html_check", "expected_cannot_be_html", "expected_anywhere_may_be_html",
     "any_number_at_once", "busy_after_waiting", "stalled_clients_stay", "stalled_headers_stay",
     "any_project", "project_id_optional", "any_project_for_previews", "project_id_changes",
     "preview_token_optional", "preview_token_ignored", "preview_token_counts_only", "preview_token_from_shown",

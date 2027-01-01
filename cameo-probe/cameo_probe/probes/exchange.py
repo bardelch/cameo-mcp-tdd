@@ -135,4 +135,24 @@ out.loaded = read { project.getDiagram(d).isLoaded() }
 out.refresh = [attempt { com.nomagic.magicdraw.visualization.relationshipmap.RelationshipMapUtilities.refreshMap(d) }, read { project.getDiagram(d).isLoaded() }, sm.isSessionCreated(project)]
 out.shapes = read { project.getDiagram(d).getPresentationElements().collect { it.getClass().getSimpleName() }.countBy { it } }
 out.tagsKept = tags() == first; out.modelGrew = tree(pkg).size() - model.size()"""),
+    _probe("P-GUI-003", ("CL-ELM-001",),
+           "The containment tree draws a name that begins with <html> as plain text. If it draws it as a web page instead, Java fetches the picture the name asks for: here "
+           "from a listener on 127.0.0.1 that this snippet opens for a moment, and from nowhere else. A plain Java label shows that the listener works.", REQUIREMENTS + r"""
+out.java = [System.getProperty("java.version"), System.getProperty("swing.html.object")]
+def asked = Collections.synchronizedList([]); def listener = new java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1"))
+def waiting = Thread.startDaemon { try { while (true) { def s = listener.accept(); s.setSoTimeout(1000); asked.add(new BufferedReader(new InputStreamReader(s.getInputStream())).readLine().split(" ")[1]); s.close() } } catch (Exception e) { } }
+def page = { String which -> "<html><img src='http://127.0.0.1:" + listener.getLocalPort() + "/" + which + "'>__probe_gui003__" }
+try {
+  def pkg = package_("__probe_gui003__"); def e = null
+  def label0 = new javax.swing.JLabel(page("label"))
+  def draw = { Object c -> c.setSize(c.getPreferredSize()); def g = new java.awt.image.BufferedImage(600, 200, 2).createGraphics(); c.paint(g); g.dispose() }
+  draw(label0); out.plainJava = label0.getClientProperty("html") != null
+  out.make = inSession { e = add("Class", page("name"), pkg) }
+  def t = application.getMainFrame().getBrowser().getContainmentTree()
+  out.select = attempt { t.openNode(e, true) }
+  out.renderer = read { def tree = t.getTree(); def path = tree.getSelectionPath(); def c = tree.getCellRenderer().getTreeCellRendererComponent(tree, path.getLastPathComponent(), true, false, true, tree.getRowForPath(path), false)
+    def found = []; def look; look = { x -> if (x instanceof javax.swing.JComponent) { found.add([x.getClass().getName(), x.getClientProperty("html") != null, x.getClientProperty("html.disable")]) }; if (x instanceof java.awt.Container) { x.getComponents().each { look(it) } } }; look(c); draw(c); found }
+  for (int i = 0; i < 15 && !(asked.contains("/name") && asked.contains("/label")); i++) { Thread.sleep(100) }
+  out.fetched = (asked as Set).sort()
+} finally { listener.close() }"""),
 )

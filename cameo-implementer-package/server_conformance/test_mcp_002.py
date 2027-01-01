@@ -398,7 +398,8 @@ class ToolSurfaceTests(ServerCase):
         entry = call("cameo_set_state_behaviors", id=on, entry={"language": "English", "body": "pump on"})
         self.assertEqual(call("cameo_get_state_behaviors", id=on), entry)
         tree = call("cameo_get_containment_tree", root_id=machine, depth=20)
-        self.assertEqual([i["name"] for i in tree["items"]], ["M", "M region", "Off", "On", "Off to On"])
+        listed = [i["name"] for i in tree["items"] if i["type"] in ("StateMachine", "Region", "State", "Transition")]
+        self.assertEqual(listed, ["M", "M region", "Off", "On", "Off to On"], "behaviors and events may be listed too (D-064)")
         self.assert_tool_error(client.call_tool("cameo_save_project", {"allow_write": True, **call.meant}), "PROJECT_NOT_SAVABLE", {"reason": "no_file"})
 
     # ---- version 4 servers (contract 5.6.8)

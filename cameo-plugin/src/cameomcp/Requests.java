@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 /** Request validation, in the order each clause gives. */
 final class Requests {
@@ -50,10 +51,15 @@ final class Requests {
     record Path(String projectId, String relationshipId, String sourceShapeId, String targetShapeId) {
     }
 
+    private static final Pattern HTML = Pattern.compile("[ \\t\\r\\n]*<html", Pattern.CASE_INSENSITIVE);
+
     /** The body of a request that may change something: it must name its project, before anything else (G-023). */
     static Map<?, ?> changing(byte[] body, Set<String> fields) {
         Map<?, ?> map = object(body);
         required(map, "project_id");
+        if (holdsHtml(map, 0)) {
+            throw ApiError.invalid("html");
+        }
         requireKnown(map, fields);
         return map;
     }
@@ -108,6 +114,20 @@ final class Requests {
         }
         return !(value instanceof String text) || text.codePoints().allMatch(c -> c == '\t' || c == '\n' || c == '\r'
                 || c >= 0x20 && c < 0xD800 || c >= 0xE000 && c < 0xFFFE || c >= 0x10000);
+    }
+
+    /**
+     * G-031: Java draws a text that begins like this as a web page, and fetches the pictures it names. What an item expects to
+     * be there is not stored, and may be such a text: {@code items[n].expected}, or a field of it.
+     */
+    private static boolean holdsHtml(Object value, int depth) {
+        if (value instanceof Map<?, ?> map) {
+            return map.entrySet().stream().anyMatch(e -> !(depth == 2 && e.getKey().equals("expected")) && holdsHtml(e.getValue(), depth + 1));
+        }
+        if (value instanceof List<?> list) {
+            return list.stream().anyMatch(one -> holdsHtml(one, depth + 1));
+        }
+        return value instanceof String text && HTML.matcher(text).lookingAt();
     }
 
     static boolean isBlank(String text) {

@@ -51,6 +51,18 @@ def _storable(value: Any) -> bool:
     return not isinstance(value, str) or not _NOT_XML.search(value)
 
 
+_HTML = re.compile("[ \t\r\n]*<html", re.IGNORECASE)
+
+def _holds_html(value: Any, faults: frozenset, depth: int = 0) -> bool:
+    """G-031: a text that Java would draw as a web page. What an item expects to be there, items[n].expected, is not stored."""
+    if isinstance(value, dict):
+        return any(_holds_html(v, faults, depth + 1) for k, v in value.items()
+                   if k != "expected" or depth != 2 and "expected_anywhere_may_be_html" not in faults or "expected_cannot_be_html" in faults)
+    if isinstance(value, list):
+        return "flat_html_check" not in faults and any(_holds_html(v, faults, depth + 1) for v in value)
+    return isinstance(value, str) and (value.startswith("<html>") if "exact_html_check" in faults else bool(_HTML.match(value)))
+
+
 def _any_object(raw: bytes, faults: frozenset = frozenset()) -> Dict[str, Any]:
     """A JSON object, with only characters that Cameo can save."""
     try:
@@ -70,6 +82,8 @@ def _take_project_id(raw: bytes, faults: frozenset = frozenset()) -> Tuple[Any, 
     body = _any_object(raw, faults)
     if "project_id" in body or "project_id_optional" not in faults:
         _required_string(body, "project_id")
+    if "any_html" not in faults and _holds_html(body, faults):
+        raise _invalid("html")
     return body.pop("project_id", None), json.dumps(body).encode("utf-8")
 
 

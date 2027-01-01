@@ -76,6 +76,35 @@ class EnvelopeAndRoutingTests(ConformanceCase):
             with self.subTest(accepted=right):
                 self.assertIn(send(right).body["error"]["code"], ("NO_ACTIVE_PROJECT", "PARENT_NOT_FOUND"))
 
+    @needs()
+    def test_t_glb_001_11_no_text_that_java_draws_as_a_web_page(self):
+        """G-031: such a text in a model makes Java fetch the pictures it names. A request that only reads may look for one."""
+        def send(**body):
+            return self.post("/api/v1/elements", {"project_id": self.project_id(), "type": "Class", "name": "a", "parent_id": "no-such-parent", **body})
+
+        for wrong in ("<html>", "<HTML>x", "<hTmL lang='en'>x", " \t\r\n<html>x", "<html"):
+            with self.subTest(refused=wrong):
+                self.assert_error(send(name=wrong), "INVALID_REQUEST", details={"reason": "html"})
+        self.assert_error(send(metaclasses=["Class", "<html>"]), "INVALID_REQUEST", details={"reason": "html"})
+        self.assert_error(send(name="<html>", zzz=1), "INVALID_REQUEST", details={"reason": "html"})
+        self.assert_error(send(name="<html>", project_id=" "), "INVALID_REQUEST", details={"field": "project_id", "reason": "blank"})
+        for right in ("html", "<b>a</b>", "a <html>", "< html>", "&lt;html>", "<ht ml>"):
+            with self.subTest(accepted=right):
+                self.assertIn(send(name=right).body["error"]["code"], ("NO_ACTIVE_PROJECT", "PARENT_NOT_FOUND"))
+        self.assertIn(self.post("/api/v1/elements/query", {"parent_id": "<html>"}).body["error"]["code"], ("NO_ACTIVE_PROJECT", "PARENT_NOT_FOUND", "ELEMENT_NOT_FOUND"))
+
+    @needs(api=9)
+    def test_t_glb_001_12_such_a_text_can_be_replaced(self):
+        """G-031: what an item expects to be there is not stored."""
+        item = {"element_id": "no-such", "field": "documentation", "expected": "<html>old", "value": "new"}
+        reply = self.post("/api/v1/texts/replace", {"items": [item]})
+        self.assertIn(reply.body["error"]["code"], ("NO_ACTIVE_PROJECT", "ELEMENT_NOT_FOUND"))
+        for body in ({"items": [{**item, "value": "<html>new"}]}, {"items": [item], "expected": "<html>"}):
+            with self.subTest(body=body):
+                self.assert_error(self.post("/api/v1/texts/replace", body), "INVALID_REQUEST", details={"reason": "html"})
+        self.assert_error(self.post("/api/v1/elements/no-such/stereotypes", {"stereotype": "Mine", "values": {"expected": "<html>"}}),
+                          "INVALID_REQUEST", details={"reason": "html"})
+
     def send_body(self, headers, chunks=()):
         """A request whose size is declared or not, as the headers say; the body may be missing."""
         connection = http.client.HTTPConnection(urlsplit(target_url()).netloc, timeout=15)

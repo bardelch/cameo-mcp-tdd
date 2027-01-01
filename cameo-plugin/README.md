@@ -87,7 +87,8 @@ set `CAMEO_PLUGIN_CLASS=cameomcp.BridgePlugin` and `CAMEO_PLUGIN_CLASSPATH` to t
 See [LIVE-TEST.md](LIVE-TEST.md).
 
 `python -m unittest discover -s selfcheck -t . -v` checks, in the fake Cameo, that `live_remote.py` puts everything right when the tunnel
-breaks at any kind of request. It takes about two minutes.
+breaks at any kind of request, that a failure writes only few and plain lines into Cameo's window, and that the plugin and the Python server work
+together (`test_with_server.py`). It takes about three minutes.
 
 ## Known limits
 
