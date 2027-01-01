@@ -116,7 +116,7 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
         "P-ENV-002": "CL-ELM-001",
         # Release 0.6, written 2026-12-31.
         "P-REQ-001": "CL-REQ-003", "P-TAB-001": "CL-TAB-001", "P-TAB-002": "CL-TAB-001", "P-MTX-001": "CL-MTX-001", "P-RPT-001": "CL-RPT-001",
-        "P-MTX-002": "CL-MTX-001", "P-MAP-001": "CL-MAP-001", "P-GUI-003": "CL-ELM-001",
+        "P-MTX-002": "CL-MTX-001", "P-MAP-001": "CL-MAP-001", "P-GUI-003": "CL-ELM-001", "P-SPC-005": "CL-SPC-001",
     }
 
     def test_phase_one_probes_exist_and_name_their_clause(self):

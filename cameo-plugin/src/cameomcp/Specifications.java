@@ -335,6 +335,12 @@ final class Specifications {
             requireOneLanguage(property, holder != null ? holder.getSpecification()
                     : property.equals("guard") ? ((ActivityEdge) element).getGuard() : null);
         }
+        if (request.documented()) {
+            Stored.requireNotFormatted("documentation", CoreHelper.getComment(element), request.documentation());
+        }
+        if (ready.containsKey("body")) {
+            Stored.requireNotFormatted("body", ((Comment) element).getBody(), (String) ready.get("body"));
+        }
         requireEditable(model, element);
         for (Constraint condition : conditions) {
             requireEditable(model, condition);

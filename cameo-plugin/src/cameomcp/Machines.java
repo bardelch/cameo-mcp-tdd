@@ -181,7 +181,7 @@ final class Machines {
         for (int i = 0; i < wanted.size(); i++) {
             Edits.Trigger one = wanted.get(i);
             Signal signal = signals.get(i);
-            String name = one.name() != null ? one.name() : signal != null ? Model.name(signal) : one.expression();
+            String name = one.name() != null ? one.name() : signal != null ? Model.name(signal) : Stored.name(one.expression());
             Event event = event(model, one, signal);
             event.setName(name);
             manager.addElement(event, home);

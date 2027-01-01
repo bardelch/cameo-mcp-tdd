@@ -201,5 +201,5 @@ plan of an import; the plugin only carries out what the plan names.
 Blind build 3 (`review/blind-builds/2026-12-28-phase1-plugin/`), corrected for the contract changes that build led to: the `Host` check
 (G-020), a Comment's text and null names (CL-ELM-001 B8), a counted `deleted_count` (CL-ELM-003 B7), and direct calls
 instead of reflection (CL-ELM-003 B12), so that a call Cameo does not have fails when compiling. Later came a size limit (G-021),
-refused characters (G-022), the project each write is meant for (G-023), the token that ties a delete to its preview (CL-ELM-003 B14)
+refused characters (G-022), escaped text (G-031), the project each write is meant for (G-023), the token that ties a delete to its preview (CL-ELM-003 B14)
 and limits on requests at once and on stalled clients (G-024).

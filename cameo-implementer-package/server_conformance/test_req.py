@@ -127,6 +127,16 @@ class PlanTests(TableCase):
             {"element_id": "r4", "values": {"id": "R-3"}, "expected": {"id": "R-4"}}, {"name": "New", "text": None, "id": None, "parent_id": "r1"}]))
 
     @needs_api(10)
+    def test_t_req_002_06_a_text_as_the_plugin_stores_it_is_no_change(self):
+        """B3, G-031: otherwise the same table would change the same rows for ever. What a person typed in Cameo is not escaped."""
+        self.table(("r1", "R&amp;1", "Pump &lt;big&gt;", "It&#039;s &lt; 5 &quot;kg&quot;"), ("r2", "R&2", "a < b", "<b>x</b> & y"))
+        rows = [{"id": "R&1", "name": "Pump <big>", "text": "It's < 5 \"kg\""}, {"id": "R&amp;2", "name": "a &lt; b", "text": "<b>x</b> & y"}]
+        self.assert_same(rows, 2, format="json")
+        rows[0]["text"] = "It's < 6"
+        self.assertEqual(self.plan(rows, format="json")["items"], [
+            {"element_id": "r1", "values": {"text": "It's < 6"}, "expected": {"text": "It&#039;s &lt; 5 &quot;kg&quot;"}}])
+
+    @needs_api(10)
     def test_t_req_002_03_every_problem_empties_the_plan(self):
         self.table(("r1", "R-1", "Speed", "one"), ("r2", "R-2", "Range", None, "r1"), ("r3", "R-2", "Lamps", None, "g"), ("r4", None, None, None))
         good = "N-1,Good,x,"

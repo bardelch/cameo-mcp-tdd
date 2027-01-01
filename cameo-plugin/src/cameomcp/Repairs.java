@@ -114,7 +114,8 @@ final class Repairs {
             if (!(need(one, "expected", where) instanceof String expected)) {
                 throw ApiError.invalid(where + ".expected", "wrong_type");
             }
-            return new Text(elementId, field, expected, Tidy.text(need(one, "value", where), where + ".value"));
+            String given = Tidy.text(need(one, "value", where), where + ".value");
+            return new Text(elementId, field, expected, field.equals("name") ? Stored.name(given) : Stored.text(given));
         }, one -> List.of(one.elementId(), one.field()), ".field");
         return new Texts((String) map.get("project_id"), allowWrite, items);
     }

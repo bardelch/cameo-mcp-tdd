@@ -136,23 +136,41 @@ out.refresh = [attempt { com.nomagic.magicdraw.visualization.relationshipmap.Rel
 out.shapes = read { project.getDiagram(d).getPresentationElements().collect { it.getClass().getSimpleName() }.countBy { it } }
 out.tagsKept = tags() == first; out.modelGrew = tree(pkg).size() - model.size()"""),
     _probe("P-GUI-003", ("CL-ELM-001",),
-           "The containment tree draws a name that begins with <html> as plain text. If it draws it as a web page instead, Java fetches the picture the name asks for: here "
-           "from a listener on 127.0.0.1 that this snippet opens for a moment, and from nowhere else. A plain Java label shows that the listener works.", REQUIREMENTS + r"""
+           "The containment tree and its tooltips draw a name as plain text, wherever HTML stands in it, and show an escaped name with its escapes. If one draws it as a web "
+           "page instead, Java fetches the picture the name asks for: here from a listener on 127.0.0.1 that this snippet opens for a moment, and from nowhere else. A plain "
+           "Java label shows that the listener works.", REQUIREMENTS + r"""
 out.java = [System.getProperty("java.version"), System.getProperty("swing.html.object")]
 def asked = Collections.synchronizedList([]); def listener = new java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1"))
 def waiting = Thread.startDaemon { try { while (true) { def s = listener.accept(); s.setSoTimeout(1000); asked.add(new BufferedReader(new InputStreamReader(s.getInputStream())).readLine().split(" ")[1]); s.close() } } catch (Exception e) { } }
-def page = { String which -> "<html><img src='http://127.0.0.1:" + listener.getLocalPort() + "/" + which + "'>__probe_gui003__" }
+def img = { String which -> "<img src='http://127.0.0.1:" + listener.getLocalPort() + "/" + which + "'>" }
+def hidden = { String t -> t == null ? null : t.replaceAll("127.0.0.1:[0-9]+", "LISTENER").take(300) }
+def draw = { Object c -> c.setSize(c.getPreferredSize()); def g = new java.awt.image.BufferedImage(600, 200, 2).createGraphics(); c.paint(g); g.dispose() }
+def parts; parts = { Object x -> def l = []; if (x instanceof javax.swing.JComponent) { l.add([x.getClass().getName(), x.getClientProperty("html") != null, x.getClientProperty("html.disable"), x instanceof javax.swing.JLabel ? hidden(x.getText()) : null]) }; if (x instanceof java.awt.Container) { x.getComponents().each { l.addAll(parts(it)) } }; l }
 try {
-  def pkg = package_("__probe_gui003__"); def e = null
-  def label0 = new javax.swing.JLabel(page("label"))
-  def draw = { Object c -> c.setSize(c.getPreferredSize()); def g = new java.awt.image.BufferedImage(600, 200, 2).createGraphics(); c.paint(g); g.dispose() }
-  draw(label0); out.plainJava = label0.getClientProperty("html") != null
-  out.make = inSession { e = add("Class", page("name"), pkg) }
-  def t = application.getMainFrame().getBrowser().getContainmentTree()
-  out.select = attempt { t.openNode(e, true) }
-  out.renderer = read { def tree = t.getTree(); def path = tree.getSelectionPath(); def c = tree.getCellRenderer().getTreeCellRendererComponent(tree, path.getLastPathComponent(), true, false, true, tree.getRowForPath(path), false)
-    def found = []; def look; look = { x -> if (x instanceof javax.swing.JComponent) { found.add([x.getClass().getName(), x.getClientProperty("html") != null, x.getClientProperty("html.disable")]) }; if (x instanceof java.awt.Container) { x.getComponents().each { look(it) } } }; look(c); draw(c); found }
-  for (int i = 0; i < 15 && !(asked.contains("/name") && asked.contains("/label")); i++) { Thread.sleep(100) }
-  out.fetched = (asked as Set).sort()
+  def label0 = new javax.swing.JLabel("<html>" + img("label")); draw(label0); out.plainJava = label0.getClientProperty("html") != null
+  def pkg = package_("__probe_gui003__"); def made = [:]
+  out.make = inSession { made.begins = add("Class", "<html>" + img("begins") + "x", pkg); made.middle = add("Class", "Pump" + img("middle"), pkg); made.escaped = add("Class", "R&amp;D &lt;b&gt;x&lt;/b&gt; &#039;y&#039;", pkg) }
+  def t = application.getMainFrame().getBrowser().getContainmentTree(); def tree = t.getTree()
+  made.each { which, e ->
+    out[which] = [select: attempt { t.openNode(e, true) }, row: read { def path = tree.getSelectionPath(); def c = tree.getCellRenderer().getTreeCellRendererComponent(tree, path.getLastPathComponent(), true, false, true, tree.getRowForPath(path), false); def l = parts(c); draw(c); l },
+      tip: read { def path = tree.getSelectionPath(); def box = tree.getPathBounds(path); def text = tree.getToolTipText(new java.awt.event.MouseEvent(tree, java.awt.event.MouseEvent.MOUSE_MOVED, 0L, 0, (int) (box.x + box.width / 2), (int) (box.y + box.height / 2), 0, false))
+        if (text != null) { def tip = new javax.swing.JToolTip(); tip.setTipText(text.replace("/" + which + "'", "/" + which + "-tip'")); draw(tip) }; hidden(text) }] }
+  for (int i = 0; i < 15 && !asked.contains("/label"); i++) { Thread.sleep(100) }
+  Thread.sleep(300); out.fetched = (asked as Set).sort()
 } finally { listener.close() }"""),
+    _probe("P-SPC-005", ("CL-SPC-001",),
+           "A text a person formatted in Cameo is stored with <html> at its beginning, and a link to an element as mdel:// with the element's ID. Looks through the comments, "
+           "documentation and text tags of the open project and what it uses, and records only which tags, attributes and kinds of address occur, never a text. Writes nothing. "
+           "For a good answer somebody first formats a documentation by hand and puts a link to another element into it.", REQUIREMENTS + r"""
+def seen = [elements: 0, texts: 0, marked: 0, beginsWithHtml: 0]; def tags = [:].withDefault { 0 }; def attributes = [:].withDefault { 0 }; def addresses = [:].withDefault { 0 }; def where = [:].withDefault { 0 }
+def text = { String kind, String s -> if (s == null || s.isEmpty()) { return }; seen.texts++
+  if (!(s =~ /<[A-Za-z\/!]/).find()) { return }; seen.marked++; where[kind]++; if (s.trim().toLowerCase().startsWith("<html")) { seen.beginsWithHtml++ }
+  (s =~ /<(\/?[A-Za-z][A-Za-z0-9]{0,15})([^<>]{0,500})>/).each { m -> tags[m[1]]++; (m[2] =~ /([A-Za-z-]{1,30})\s*=/).each { a -> attributes[m[1] + " " + a[1]]++ } }
+  (s =~ /(?i)(href|src)\s*=\s*(["']?)([A-Za-z][A-Za-z0-9+.-]{0,15}:(?:\/\/)?)/).each { m -> addresses[m[1].toLowerCase() + " " + m[2] + m[3]]++ } }
+def comment = com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Comment; def tagged = null
+try { tagged = Class.forName("com.nomagic.uml2.ext.magicdraw.mdprofiles.StringTaggedValue", true, comment.getClassLoader()) } catch (Throwable x) { out.noTaggedValues = x.getClass().getSimpleName() }
+out.walk = attempt { def todo = new ArrayDeque([primaryModel]); while (!todo.isEmpty() && seen.elements < 60000) { def e = todo.pop(); seen.elements++
+  if (comment.isInstance(e)) { text("comment", e.getBody()) } else if (named.isInstance(e)) { text("name", e.getName()) }; if (tagged != null && tagged.isInstance(e)) { e.getValue().each { text("tag", String.valueOf(it)) } }
+  todo.addAll(e.getOwnedElement()) } }
+out.seen = seen; out.where = where.sort(); out.tags = tags.sort(); out.attributes = attributes.sort(); out.addresses = addresses.sort()"""),
 )

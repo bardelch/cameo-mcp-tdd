@@ -56,8 +56,8 @@ class TransitionTests(MachineCase):
         kinds = {e["kind"]: e for e in after["elements"] if e["id"] not in old}
         self.assertEqual({k: (kinds[k]["name"], kinds[k]["owner"]) for k in ("Constraint", "OpaqueBehavior", "SignalEvent", "ChangeEvent", "TimeEvent")}, {
             "Constraint": ("Open to Open guard", made), "OpaqueBehavior": ("Open to Open effect", made),
-            **{k: (n, self.id_of("Handmade", cameo.root_id)) for k, n in (("SignalEvent", "Knock"), ("ChangeEvent", "b > 0"), ("TimeEvent", "at 12:30"))}})
-        self.assertEqual([e["name"] for e in after["elements"] if e["kind"] == "Trigger" and e["owner"] == made], ["Knock", "b > 0", "at 12:30"])
+            **{k: (n, self.id_of("Handmade", cameo.root_id)) for k, n in (("SignalEvent", "Knock"), ("ChangeEvent", "b &gt; 0"), ("TimeEvent", "at 12:30"))}})
+        self.assertEqual([e["name"] for e in after["elements"] if e["kind"] == "Trigger" and e["owner"] == made], ["Knock", "b &gt; 0", "at 12:30"])  # G-031
         self.assertIs(kinds["TimeEvent"]["relative"], False, "CL-STM-001 B7: at a time of day")
         after_a_while = self.assert_ok(self.relate(ids["Open"], ids["Open"]))["id"]
         self.assert_ok(self.transition(after_a_while, triggers=[{"kind": "time", "expression": "after 5 s"}]))

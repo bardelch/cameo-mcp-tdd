@@ -9,6 +9,7 @@ tooling**: never give it, the harness or the reference repository to implementer
 | `probe_shim_stop.groovy` | Stops it and forgets the token. |
 | `plugin_loader.groovy` | Development only: loads the plugin's newest build into a running Cameo. Re-running reloads it. |
 | `plugin_loader_stop.groovy` | Stops the plugin that the loader loaded. |
+| `html_samples.groovy` | Makes samples with and without HTML in the open project and asks, in a window beside Cameo, how each one is drawn (D-133). Needs neither tunnel nor token. |
 
 ## Run it
 

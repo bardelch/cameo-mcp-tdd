@@ -94,9 +94,6 @@ final class Elements {
             if (changing) {
                 text("project_id", true);
                 unknown.remove("project_id");
-                if (html(parsed, 0)) {
-                    throw ApiError.invalid("html");
-                }
             }
             if (!unknown.isEmpty()) {
                 throw ApiError.invalid("unknown", unknown.first());
@@ -133,16 +130,10 @@ final class Elements {
                     || c >= 0xD800 && c <= 0xDFFF || c == 0xFFFE || c == 0xFFFF);
         }
 
-        /** G-031 */
-        private static boolean html(Object value, int depth) {
-            if (value instanceof Map) {
-                return ((Map<?, ?>) value).entrySet().stream()
-                        .anyMatch(e -> (depth != 2 || !"expected".equals(e.getKey())) && html(e.getValue(), depth + 1));
-            }
-            if (value instanceof List) {
-                return ((List<?>) value).stream().anyMatch(one -> html(one, depth + 1));
-            }
-            return value instanceof String && ((String) value).replaceFirst("^[ \\t\\r\\n]+", "").toLowerCase(java.util.Locale.ROOT).startsWith("<html");
+        /** G-031: as it is stored. */
+        String stored(String field, boolean required, boolean formatting) {
+            String given = text(field, required);
+            return given == null ? null : Stored.of(given, formatting);
         }
 
         String text(String field, boolean required) {
@@ -365,7 +356,7 @@ final class Elements {
     Object create(byte[] raw) throws Exception {
         Request request = Request.changing(raw, "type", "name", "parent_id", "metaclasses");
         String type = request.text("type", true);
-        String name = request.text("name", true);
+        String name = request.stored("name", true, type.equals("Comment"));
         String parentId = request.text("parent_id", true);
         if (request.body.containsKey("metaclasses")) {
             if (!type.equals("Stereotype")) {

@@ -25,15 +25,15 @@ ASSUMED or OBSERVED left), READY (only LIVE or DECISION, and every statement tes
 
 ## Decisions of 0.1 that are still Proposed
 
-Three, all about security: **D-083**, **D-093** and, since 2027-01-01, **D-133** (no text that Java draws as a web page; P-GUI-003 shows how much it
-matters). The other twelve were accepted on 2026-12-31. The first two keep text that Cameo might run
+Three, all about security: **D-083**, **D-093** and, since 2027-01-01, **D-133** (text is stored escaped, quotes included; kept Proposed to
+watch its effects, and P-GUI-003 and P-SPC-005 show how much it matters). The other twelve were accepted on 2026-12-31. The first two keep text that Cameo might run
 switched off. The owner first tries how much that limits the work. Accepting one changes nothing; changing one costs a clause, its tests and a new live run.
 
 ## Live runs that are missing
 
 Done on 2026-12-31, with the build of `88b5142`: version 8, with the corrections of CD-070 and CD-071; version 5, in both projects, with the
 deletes and with no project open; slow connections (T-GLB-001-09), through a tunnel. The commit that gets the tag `v0.1.0` must pass these again.
-Since then every request needs a token (G-029), the bridge can be loaded read only (G-030), and some texts are refused (G-031). None of these has run live.
+Since then every request needs a token (G-029), the bridge can be loaded read only (G-030), and text is stored escaped (G-031). None of these has run live.
 
 1. The 6 tests that need Cameo started with `-Dcameo.mcp.allow.runnable_text=true`. Where Cameo's folder cannot be changed, they must wait.
 2. The 4 tests that need a validation suite made by hand. They need no switch.

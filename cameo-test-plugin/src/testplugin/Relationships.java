@@ -58,18 +58,18 @@ final class Relationships {
         if (!composition && request.body.containsKey("part_name")) {
             throw ApiError.invalid("not_allowed", "part_name");
         }
-        String partName = composition ? request.text("part_name", true) : null;
+        String partName = composition ? request.stored("part_name", true, false) : null;
         for (String field : List.of("end_name", "name", "guard")) {
             if (request.body.containsKey(field) && !Linking.takes(type, field)) {
                 throw ApiError.invalid("not_allowed", field);
             }
-            request.text(field, false);
+            Stored.code(field.equals("guard") ? request.text(field, false) : request.stored(field, false, false), field);
         }
         if (Structure.ON) {
             Structure.fields(request, type);
         }
-        String endName = request.text("end_name", false);
-        String name = request.text("name", false);
+        String endName = request.stored("end_name", false, false);
+        String name = request.stored("name", false, false);
         String guard = request.text("guard", false);
         Project project = request.project();
         editing.require("runnable_text", guard != null);

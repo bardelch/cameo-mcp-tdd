@@ -17,7 +17,7 @@ from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEH
                                 TRANSITION_REQUEST_FIELDS, TREE_DEPTH_DEFAULT, TREE_DEPTH_MAX, TREE_REQUEST_FIELDS,
                                 TRIGGER_FIELDS, TRIGGER_KINDS, UNNAMED_TYPES)
 
-from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _optional_string, _required_string, _unmodeled
+from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _optional_string, _required_string, _unmodeled, _keep_formatting, _no_page, stored
 
 PHASE3_FAULTS = (
     "protect_two_packages_only",
@@ -74,6 +74,8 @@ def validate_specification(raw: bytes, faults: frozenset, known: Dict[str, Any])
     body = _json_object(raw, SPECIFICATION_REQUEST_FIELDS)
     _optional_string(body, "name")
     _nullable_text(body, "documentation", "documentation")
+    for field in {"name", "documentation"} & set(body):
+        body[field] = stored(body[field], field != "name", faults)
     if "properties" in body:
         if not isinstance(body["properties"], dict):
             raise _invalid("wrong_type", "properties")
@@ -84,6 +86,10 @@ def validate_specification(raw: bytes, faults: frozenset, known: Dict[str, Any])
                 raise _invalid("unknown", "properties." + name)
         for name in sorted(set(body["properties"]) & set(known)):
             _check_property(name, body["properties"][name])
+            if name == "body":
+                body["properties"][name] = stored(body["properties"][name], True, faults)
+            elif name in RUNNABLE_PROPERTIES:
+                _no_page(body["properties"][name], "properties." + name, faults)
     return _something({k: v for k, v in body.items() if k != "properties" or v})
 
 
@@ -101,7 +107,7 @@ def validate_stereotype(raw: bytes, api_version: int = 3) -> Dict[str, Any]:
     return body
 
 
-def _check_code(body: Dict[str, Any], key: str) -> None:
+def _check_code(body: Dict[str, Any], key: str, faults: frozenset = frozenset()) -> None:
     """An opaque behaviour: null, or {language, body}, both non-blank."""
     value = body.get(key)
     if value is None:
@@ -111,7 +117,9 @@ def _check_code(body: Dict[str, Any], key: str) -> None:
     unknown = sorted(set(value) - set(CODE_FIELDS))
     if unknown:
         raise _invalid("unknown", f"{key}.{unknown[0]}")
-    _nested_strings(value, key, CODE_FIELDS)
+    for field in CODE_FIELDS:
+        _nested_strings(value, key, (field,))
+        _no_page(value[field], f"{key}.{field}", faults)
 
 
 def _nested_strings(value: Dict[str, Any], prefix: str, required: Tuple[str, ...]) -> None:
@@ -125,7 +133,7 @@ def _nested_strings(value: Dict[str, Any], prefix: str, required: Tuple[str, ...
             raise _invalid("blank", where)
 
 
-def validate_transition(raw: bytes) -> Dict[str, Any]:
+def validate_transition(raw: bytes, faults: frozenset = frozenset()) -> Dict[str, Any]:
     body = _json_object(raw, TRANSITION_REQUEST_FIELDS)
     if "triggers" in body:
         if not isinstance(body["triggers"], list):
@@ -141,18 +149,25 @@ def validate_transition(raw: bytes) -> Dict[str, Any]:
             if trigger["kind"] not in TRIGGER_KINDS:
                 raise _invalid("not_allowed", where + ".kind")
             wanted, other = ("signal_id", "expression") if trigger["kind"] == "signal" else ("expression", "signal_id")
-            _nested_strings(trigger, where, (wanted,) + (("name",) if "name" in trigger else ()))
+            _nested_strings(trigger, where, (wanted,))
+            _no_page(trigger.get("expression"), where + ".expression", faults)
+            if "name" in trigger:
+                _nested_strings(trigger, where, ("name",))
+                trigger["name"] = stored(trigger["name"], False, faults)
             if other in trigger:
                 raise _invalid("not_allowed", f"{where}.{other}")
     _nullable_text(body, "guard", "guard")
-    _check_code(body, "effect")
+    _no_page(body.get("guard"), "guard", faults)
+    if "code_is_escaped" in faults:
+        body["guard"] = stored(body.get("guard"), False)
+    _check_code(body, "effect", faults)
     return _something(body)
 
 
-def validate_behaviors(raw: bytes) -> Dict[str, Any]:
+def validate_behaviors(raw: bytes, faults: frozenset = frozenset()) -> Dict[str, Any]:
     body = _json_object(raw, BEHAVIOR_SLOTS)
     for slot in BEHAVIOR_SLOTS:
-        _check_code(body, slot)
+        _check_code(body, slot, faults)
     return _something(body)
 
 
@@ -270,6 +285,10 @@ class Phase3Mixin:
             if {"lower", "upper"} & set(wanted) and "lower_above_upper" not in self.faults:
                 if after["upper"] != "*" and after["lower"] > after["upper"]:
                     raise _bad_value("lower", "above_upper")
+            if "documentation" in body:
+                _keep_formatting("documentation", self.documentation.get(element_id), body["documentation"], self.faults)
+            if "body" in wanted:
+                _keep_formatting("body", self.properties.get(element_id, {}).get("body"), wanted["body"], self.faults)
             # Everything is checked: write.
             if "name" in body:
                 if "rename_follows" in self.faults:
@@ -333,6 +352,9 @@ class Phase3Mixin:
             values = body.get("values", {})
             for tag in sorted(values):
                 self._check_tag(name, tag, values[tag])
+                if SYSML_TAGS.get(name, {}).get(tag) == "string":
+                    values[tag] = stored(values[tag], True, self.faults)
+                    _keep_formatting(tag, self.tags.get(element_id, {}).get(name, {}).get(tag), values[tag], self.faults)
             new = name not in element["stereotypes"]
             if body.get(CHECK_ONLY) and "check_only_writes" not in self.faults:                # CL-STR-004
                 return self._checked(element_id, new or bool(values))
@@ -403,7 +425,7 @@ class Phase3Mixin:
             return _ok(self._transition(element_id))
 
     def set_transition(self, element_id: str, raw: bytes) -> Reply:
-        body = validate_transition(raw)
+        body = validate_transition(raw, self.faults)
         with self.lock:
             self._require_project()
             plain = lambda t: t["kind"] == "signal" or t["kind"] == "time" and (    # noqa: E731
@@ -418,7 +440,7 @@ class Phase3Mixin:
                 signal = self.elements.get(t.get("signal_id"))
                 if t["kind"] == "signal" and (signal is None or signal["type"] != "Signal"):
                     raise _bad_value(f"triggers[{i}].signal_id", "not_found" if signal is None else "wrong_element_type")
-                default = signal["name"] if signal else t["expression"]
+                default = signal["name"] if signal else t["expression"] if "trigger_names_unescaped" in self.faults else stored(t["expression"], False, self.faults)
                 triggers.append({"kind": t["kind"], "name": t.get("name", default), "signal_id": t.get("signal_id"),
                                  "expression": t.get("expression")})
             if "triggers" in body:
@@ -447,7 +469,7 @@ class Phase3Mixin:
             return self._behaviors_reply(element_id)
 
     def set_behaviors(self, element_id: str, raw: bytes) -> Reply:
-        body = validate_behaviors(raw)
+        body = validate_behaviors(raw, self.faults)
         with self.lock:
             self._require_project()
             self._require_switch(RUNNABLE_TEXT, any(body.get(slot) is not None for slot in BEHAVIOR_SLOTS))

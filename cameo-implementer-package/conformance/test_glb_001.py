@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from contract_constants import REQUEST_ARRIVES_S, REQUESTS_MAX, TOKEN_HEADER
 
 from . import client
-from .base import ConformanceCase, needs, target_url
+from .base import ConformanceCase, declared_api, needs, target_url
 
 
 MAX_BODY = 1_048_576
@@ -76,34 +76,110 @@ class EnvelopeAndRoutingTests(ConformanceCase):
             with self.subTest(accepted=right):
                 self.assertIn(send(right).body["error"]["code"], ("NO_ACTIVE_PROJECT", "PARENT_NOT_FOUND"))
 
-    @needs()
-    def test_t_glb_001_11_no_text_that_java_draws_as_a_web_page(self):
-        """G-031: such a text in a model makes Java fetch the pictures it names. A request that only reads may look for one."""
-        def send(**body):
-            return self.post("/api/v1/elements", {"project_id": self.project_id(), "type": "Class", "name": "a", "parent_id": "no-such-parent", **body})
+    SENT = "R&D <b>'x' \"y\"</b> &lt; <IMG SRC=x> <b class='c'>"
+    AS_NAME = "R&amp;D &lt;b&gt;&#039;x&#039; &quot;y&quot;&lt;/b&gt; &lt; &lt;IMG SRC=x&gt; &lt;b class=&#039;c&#039;&gt;"
+    AS_TEXT = "R&amp;D <b>&#039;x&#039; &quot;y&quot;</b> &lt; &lt;IMG SRC=x&gt; &lt;b class=&#039;c&#039;&gt;"
 
-        for wrong in ("<html>", "<HTML>x", "<hTmL lang='en'>x", " \t\r\n<html>x", "<html"):
-            with self.subTest(refused=wrong):
-                self.assert_error(send(name=wrong), "INVALID_REQUEST", details={"reason": "html"})
-        self.assert_error(send(metaclasses=["Class", "<html>"]), "INVALID_REQUEST", details={"reason": "html"})
-        self.assert_error(send(name="<html>", zzz=1), "INVALID_REQUEST", details={"reason": "html"})
-        self.assert_error(send(name="<html>", project_id=" "), "INVALID_REQUEST", details={"field": "project_id", "reason": "blank"})
-        for right in ("html", "<b>a</b>", "a <html>", "< html>", "&lt;html>", "<ht ml>"):
-            with self.subTest(accepted=right):
-                self.assertIn(send(name=right).body["error"]["code"], ("NO_ACTIVE_PROJECT", "PARENT_NOT_FOUND"))
-        self.assertIn(self.post("/api/v1/elements/query", {"parent_id": "<html>"}).body["error"]["code"], ("NO_ACTIVE_PROJECT", "PARENT_NOT_FOUND", "ELEMENT_NOT_FOUND"))
+    @needs("uml-project", "sysml-project", mutates=True)
+    def test_t_glb_001_11_names_are_escaped(self):
+        """G-031: every character that HTML gives a meaning, once; the same name can be sent again."""
+        pkg = self.fresh_package()
+        for sent, stored in ((self.SENT, self.AS_NAME), (self.AS_NAME, self.AS_NAME), ("<html><img src='http://x/y'>", "&lt;html&gt;&lt;img src=&#039;http://x/y&#039;&gt;"),
+                             ("&amp;lt; &copy; &#60;b&#62; &#39;", "&amp;lt; &amp;copy; &amp;#60;b&amp;#62; &amp;#39;"), ("Plain (1) - ü", "Plain (1) - ü")):
+            with self.subTest(sent=sent):
+                made = self.create_ok("Class", sent, pkg)
+                self.assertEqual(made["name"], stored)
+                self.assertEqual(self.assert_ok(self.get_element(made["id"]))["name"], stored)
+        self.assertEqual(len(self.query_all(parent_id=pkg, name=self.AS_NAME)), 2)
+        self.assertEqual(self.query_all(parent_id=pkg, name=self.SENT), [], "what one looks for is not escaped")
 
-    @needs(api=9)
-    def test_t_glb_001_12_such_a_text_can_be_replaced(self):
-        """G-031: what an item expects to be there is not stored."""
-        item = {"element_id": "no-such", "field": "documentation", "expected": "<html>old", "value": "new"}
-        reply = self.post("/api/v1/texts/replace", {"items": [item]})
-        self.assertIn(reply.body["error"]["code"], ("NO_ACTIVE_PROJECT", "ELEMENT_NOT_FOUND"))
-        for body in ({"items": [{**item, "value": "<html>new"}]}, {"items": [item], "expected": "<html>"}):
+    @needs("sysml-project", mutates=True, api=2)
+    def test_t_glb_001_12_the_names_of_diagrams_and_relationships(self):
+        pkg = self.fresh_package()
+        a, b = (self.create_ok("Class", n, pkg)["id"] for n in "ab")
+        self.assertEqual(self.assert_ok(self.post("/api/v1/diagrams", {"type": "BDD", "name": self.SENT, "parent_id": pkg}))["name"], self.AS_NAME)
+        part = self.assert_ok(self.relate(type="Composition", source_id=a, target_id=b, part_name=self.SENT))["part_property_id"]
+        self.assertEqual(self.assert_ok(self.get_element(part))["name"], self.AS_NAME)
+        if declared_api() >= 6:
+            made = self.assert_ok(self.relate(type="DirectedAssociation", source_id=a, target_id=b, end_name=self.SENT, name=self.SENT))
+            self.assertEqual(made["name"], self.AS_NAME)
+            self.assertEqual(self.assert_ok(self.get_element(made["target_end_id"]))["name"], self.AS_NAME)
+
+    @needs("uml-project", "sysml-project", mutates=True, api=3)
+    def test_t_glb_001_13_texts_keep_simple_formatting(self):
+        pkg = self.fresh_package()
+        element, note = self.create_ok("Class", "a", pkg)["id"], self.create_ok("Comment", self.SENT, pkg)["id"]
+        self.assertEqual(self.specification(note)["properties"]["body"], self.AS_TEXT)
+        whole = "<html><head></head><body><p>a<br><i>b</i><u>c</u></p><ul><li>d</li></ul><ol><li>e</li></ol><table><tr><th>f</th><td>g</td></tr></table></body></html>"
+        for sent, stored in ((self.SENT, self.AS_TEXT), (self.AS_TEXT, self.AS_TEXT), (whole, whole),
+                             ("<a href=\"http://x\">y</a><script>z</script><!-- -->", "&lt;a href=&quot;http://x&quot;&gt;y&lt;/a&gt;&lt;script&gt;z&lt;/script&gt;&lt;!-- --&gt;"),
+                             ("<<b>img src=x>", "&lt;<b>img src=x&gt;")):
+            with self.subTest(sent=sent):
+                made = self.create_ok("Class", "n", pkg)["id"]
+                self.assertEqual(self.assert_ok(self.set_spec(made, documentation=sent))["documentation"], stored)
+                self.assertEqual(self.specification(made)["documentation"], stored)
+        self.assertEqual(self.assert_ok(self.set_spec(element, name=self.SENT))["name"], self.AS_NAME)
+
+    @needs("uml-project", "sysml-project", mutates=True, api=3)
+    def test_t_glb_001_14_formatting_is_not_lost_by_accident(self):
+        pkg = self.fresh_package()
+        element, note = self.create_ok("Class", "a", pkg)["id"], self.create_ok("Comment", "<b>c</b>", pkg)["id"]
+        self.assert_ok(self.set_spec(element, documentation="<b>c</b>"))
+        for name, target, body in (("documentation", element, {"documentation": "plain"}), ("documentation", element, {"documentation": None}),
+                                   ("body", note, {"properties": {"body": "plain"}})):
             with self.subTest(body=body):
-                self.assert_error(self.post("/api/v1/texts/replace", body), "INVALID_REQUEST", details={"reason": "html"})
-        self.assert_error(self.post("/api/v1/elements/no-such/stereotypes", {"stereotype": "Mine", "values": {"expected": "<html>"}}),
-                          "INVALID_REQUEST", details={"reason": "html"})
+                self.assert_error(self.set_spec(target, **body), "INVALID_VALUE", details={"name": name, "reason": "formatted"})
+        self.assertEqual(self.specification(element)["documentation"], "<b>c</b>")
+        self.assert_ok(self.set_spec(element, documentation="<b>c</b>", name="b"))
+        if declared_api() >= 9:
+            item = {"element_id": element, "field": "documentation", "expected": "<b>c</b>", "value": "<i>it's</i>"}
+            self.assert_ok(self.post("/api/v1/texts/replace", {"items": [item], "allow_write": True}))
+            self.assertEqual(self.specification(element)["documentation"], "<i>it&#039;s</i>")
+            self.assert_ok(self.post("/api/v1/texts/replace", {"items": [{"element_id": element, "field": "name", "expected": "b", "value": self.SENT}], "allow_write": True}))
+            self.assertEqual(self.specification(element)["name"], self.AS_NAME)
+
+    @needs("sysml-project", mutates=True, api=3)
+    def test_t_glb_001_15_the_tags_of_a_requirement(self):
+        pkg = self.fresh_package()
+        need = self.create_ok("Requirement", "need", pkg)["id"]
+        tags = lambda: self.specification(need)["stereotypes"][0]["values"]  # noqa: E731
+        self.assert_ok(self.stereotype(need, stereotype="Requirement", values={"Text": self.SENT, "Id": "R&1"}))
+        self.assertEqual(tags(), {"Text": self.AS_TEXT, "Id": "R&amp;1"})
+        for text in ("plain", None):
+            self.assert_error(self.stereotype(need, stereotype="Requirement", values={"Text": text}), "INVALID_VALUE", details={"name": "Text", "reason": "formatted"})
+        if declared_api() >= 10:
+            item = {"element_id": need, "values": {"name": self.SENT, "text": "a < b"}, "expected": {"name": "need", "text": self.AS_TEXT}}
+            new = {"name": self.SENT, "text": self.SENT, "id": "N&1", "parent_id": pkg}
+            made, = self.assert_ok(self.post("/api/v1/requirements/import", {"items": [item, new], "allow_write": True}))["created_ids"]
+            self.assertEqual((self.specification(need)["name"], tags()["Text"]), (self.AS_NAME, "a &lt; b"))
+            self.assertEqual((self.specification(made)["name"], self.specification(made)["stereotypes"][0]["values"]), (self.AS_NAME, {"Text": self.AS_TEXT, "Id": "N&amp;1"}))
+
+    @needs(api=3)
+    def test_t_glb_001_16_runnable_text_is_no_web_page(self):
+        """It is stored as it is, so it must not begin like one. Checked with the rest of the body, before any switch."""
+        code = lambda **more: {"language": "English", "body": "x", **more}  # noqa: E731
+        cases = [("/api/v1/transitions/no-such", "guard", {"guard": " \t\r\n<HTML>"}), ("/api/v1/transitions/no-such", "effect.body", {"effect": code(body="<html>")}),
+                 ("/api/v1/transitions/no-such", "triggers[0].expression", {"triggers": [{"kind": "change", "expression": "<html lang='en'>"}]}),
+                 ("/api/v1/states/no-such/behaviors", "entry.language", {"entry": code(language="<html>")}),
+                 ("/api/v1/elements/no-such/specification", "properties.expression", {"properties": {"expression": "<html>"}})]
+        if declared_api() >= 6:
+            cases += [("/api/v1/elements/no-such/specification", "properties.goal", {"properties": {"goal": "<html>"}}),
+                      ("/api/v1/relationships", "guard", {"type": "ControlFlow", "source_id": "a", "target_id": "b", "guard": "<html>"})]
+        for path, field, body in cases:
+            with self.subTest(path=path, field=field):
+                self.assert_error(self.post(path, body), "INVALID_REQUEST", details={"field": field, "reason": "html"})
+
+    @needs("uml-project", "sysml-project", mutates=True, api=3, on="runnable_text")
+    def test_t_glb_001_17_runnable_text_is_stored_as_it_is(self):
+        """But what a trigger is called after it is a name."""
+        machine = self.create_ok("StateMachine", "M", self.fresh_package())["id"]
+        region = self.query_all(parent_id=machine)[0]["id"]
+        a, b = (self.create_ok("State", n, region)["id"] for n in "ab")
+        go = self.assert_ok(self.relate(type="Transition", source_id=a, target_id=b))["id"]
+        made = self.assert_ok(self.post(f"/api/v1/transitions/{self.quoted(go)}", {
+            "guard": "a < b && c", "triggers": [{"kind": "change", "expression": "a < b"}, {"kind": "change", "expression": "x", "name": "a < b"}]}))
+        self.assertEqual(made["guard"], "a < b && c")
+        self.assertEqual([(t["name"], t["expression"]) for t in made["triggers"]], [("a &lt; b", "a < b"), ("a &lt; b", "x")])
 
     def send_body(self, headers, chunks=()):
         """A request whose size is declared or not, as the headers say; the body may be missing."""

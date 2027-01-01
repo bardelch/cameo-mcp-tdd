@@ -21,7 +21,16 @@ FAULTS = (
     "tables_match_by_name", "blank_cells_clear", "line_ends_are_changes", "table_ids_untrimmed", "a_part_of_the_table", "old_duplicates_block",
     "new_duplicates_pass", "table_parents_unchecked", "children_come_first", "circles_pass", "plans_on_half_a_scope",
     "unknown_columns_pass", "quotes_are_guessed", "new_ones_lose_their_parent", "table_expects_the_new_form", "tables_of_any_size",
+    "tables_ignore_escapes",
 )
+
+
+ESCAPES = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"}
+
+
+def stored(text: str) -> str:
+    """How the plugin stores a text (G-031), but for the formatting it turns back: both sides of a comparison go through here."""
+    return re.sub("&amp;(amp|lt|gt|quot|#039);", r"&\1;", "".join(ESCAPES.get(c, c) for c in text))
 
 
 class Problem(NamedTuple):
@@ -200,8 +209,12 @@ class _Plan:
             return text if "table_ids_untrimmed" in self.faults else text.strip()
         return text if "line_ends_are_changes" in self.faults else text.replace("\r\n", "\n").replace("\r", "\n")
 
+    def _same_form(self, column: str, text: str) -> str:
+        """Equal for a text and for what the plugin made of it."""
+        return self._form(column, text) if "tables_ignore_escapes" in self.faults else stored(self._form(column, text))
+
     def _number(self, text: Optional[str]) -> Optional[str]:
-        return self._form("id", text) if _filled(text) else None
+        return self._same_form("id", text) if _filled(text) else None
 
     def _report(self, row: _Row, column: Optional[str], problem: str) -> None:
         self.problems.append(Problem(row.number, column, problem))
@@ -246,7 +259,7 @@ class _Plan:
             if wanted is None:
                 if "blank_cells_clear" not in self.faults:
                     self._report(row, column, "value_missing")
-            elif now is None or self._form(column, now) != wanted:
+            elif now is None or self._same_form(column, now) != self._same_form(column, wanted):
                 row.values[column] = wanted
                 raw = row.there[column] or None
                 row.expected[column] = self._form(column, raw) if raw and "table_expects_the_new_form" in self.faults else raw

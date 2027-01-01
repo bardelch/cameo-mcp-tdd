@@ -7,7 +7,7 @@ import re
 import uuid
 from typing import Any, Dict, Iterable, Tuple
 
-from contract_constants import ERROR_STATUS, QUERY_LIMIT_MAX
+from contract_constants import ERROR_STATUS, QUERY_LIMIT_MAX, STORED_TAGS
 
 
 def _new_id() -> str:
@@ -51,16 +51,35 @@ def _storable(value: Any) -> bool:
     return not isinstance(value, str) or not _NOT_XML.search(value)
 
 
-_HTML = re.compile("[ \t\r\n]*<html", re.IGNORECASE)
+STORED_FAULTS = ("names_unescaped", "texts_unescaped", "quotes_unescaped", "escapes_twice", "tags_keep_attributes", "names_keep_tags",
+                 "formatting_is_lost", "code_may_be_html", "code_is_escaped", "overwrites_formatting", "trigger_names_unescaped")
 
-def _holds_html(value: Any, faults: frozenset, depth: int = 0) -> bool:
-    """G-031: a text that Java would draw as a web page. What an item expects to be there, items[n].expected, is not stored."""
-    if isinstance(value, dict):
-        return any(_holds_html(v, faults, depth + 1) for k, v in value.items()
-                   if k != "expected" or depth != 2 and "expected_anywhere_may_be_html" not in faults or "expected_cannot_be_html" in faults)
-    if isinstance(value, list):
-        return "flat_html_check" not in faults and any(_holds_html(v, faults, depth + 1) for v in value)
-    return isinstance(value, str) and (value.startswith("<html>") if "exact_html_check" in faults else bool(_HTML.match(value)))
+
+def stored(text: Any, formatting: bool, faults: frozenset = frozenset()) -> Any:
+    """G-031: what is stored of a client's text. Everything is escaped, then only known patterns are turned back. None stays None."""
+    if text is None or ("texts_unescaped" if formatting else "names_unescaped") in faults:
+        return text
+    safe = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    if "quotes_unescaped" not in faults:
+        safe = safe.replace('"', "&quot;").replace("'", "&#039;")
+    if "escapes_twice" not in faults:
+        safe = re.sub("&amp;(amp|lt|gt|quot|#039);", r"&\1;", safe)
+    if (formatting or "names_keep_tags" in faults) and "formatting_is_lost" not in faults:
+        more = "(?: .*?)?" if "tags_keep_attributes" in faults else ""
+        safe = re.sub(f"&lt;(/?(?:{'|'.join(t for t in STORED_TAGS if t != 'br')}){more}|br)&gt;", r"<\1>", safe)
+    return safe
+
+
+def _no_page(text: Any, field: str, faults: frozenset = frozenset()) -> None:
+    """G-031: text that Cameo may run is stored as it is, but not if Java would draw it as a web page."""
+    if isinstance(text, str) and re.match("[ \t\r\n]*<html", text, re.IGNORECASE) and "code_may_be_html" not in faults:
+        raise _invalid("html", field)
+
+
+def _keep_formatting(name: str, there: Any, wanted: Any, faults: frozenset) -> None:
+    """G-031: a formatted text is replaced only by a request that says what is there."""
+    if isinstance(there, str) and there != wanted and re.search("<[A-Za-z/!]", there) and "overwrites_formatting" not in faults:
+        raise ApiError("INVALID_VALUE", f"{name}: formatted", {"name": name, "reason": "formatted"})
 
 
 def _any_object(raw: bytes, faults: frozenset = frozenset()) -> Dict[str, Any]:
@@ -82,8 +101,6 @@ def _take_project_id(raw: bytes, faults: frozenset = frozenset()) -> Tuple[Any, 
     body = _any_object(raw, faults)
     if "project_id" in body or "project_id_optional" not in faults:
         _required_string(body, "project_id")
-    if "any_html" not in faults and _holds_html(body, faults):
-        raise _invalid("html")
     return body.pop("project_id", None), json.dumps(body).encode("utf-8")
 
 

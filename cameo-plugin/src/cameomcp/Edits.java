@@ -108,8 +108,8 @@ final class Edits {
 
     static Specification specification(byte[] body) {
         Map<?, ?> map = Requests.changing(body, Set.of("project_id", "name", "documentation", "properties"));
-        String name = Requests.optional(map, "name");
-        String documentation = nullableText(map.get("documentation"), "documentation");
+        String name = Stored.name(Requests.optional(map, "name"));
+        String documentation = Stored.text(nullableText(map.get("documentation"), "documentation"));
         SortedMap<String, Object> properties = new TreeMap<>(Model::codePointOrder);
         if (map.containsKey("properties")) {
             nestedObject(map.get("properties"), "properties", Specifications.PROPERTIES.keySet())
@@ -125,8 +125,10 @@ final class Edits {
     private static Object property(String name, Object value) {
         String where = "properties." + name;
         switch (name) {
-            case "body", "expression", "guard", "pre_condition", "post_condition", "goal", "assumption":
-                return nullableText(value, where);
+            case "body":
+                return Stored.text(nullableText(value, where));
+            case "expression", "guard", "pre_condition", "post_condition", "goal", "assumption":
+                return Stored.code(nullableText(value, where), where);
             case "type_id", "behavior_id", "represents_id":
                 return require(value == null || value instanceof String, value, where);
             case "partition_ids", "subject_ids", "metaclasses":
@@ -200,7 +202,8 @@ final class Edits {
             return null;
         }
         Map<?, ?> map = nestedObject(value, where, Set.of("language", "body"));
-        return new Code(nestedText(map, where, "language"), nestedText(map, where, "body"));
+        return new Code(Stored.code(nestedText(map, where, "language"), where + ".language"),
+                Stored.code(nestedText(map, where, "body"), where + ".body"));
     }
 
     static Transition transition(byte[] body) {
@@ -215,7 +218,7 @@ final class Edits {
                 triggers.add(trigger(one, "triggers[" + triggers.size() + "]"));
             }
         }
-        String guard = nullableText(map.get("guard"), "guard");
+        String guard = Stored.code(nullableText(map.get("guard"), "guard"), "guard");
         Code effect = code(map.get("effect"), "effect");
         Set<String> sets = new java.util.HashSet<>();
         for (String field : List.of("triggers", "guard", "effect")) {
@@ -235,7 +238,10 @@ final class Edits {
         }
         boolean signal = kind.equals("signal");
         String wanted = nestedText(map, where, signal ? "signal_id" : "expression");
-        String name = map.containsKey("name") ? nestedText(map, where, "name") : null;
+        if (!signal) {
+            Stored.code(wanted, where + ".expression");
+        }
+        String name = map.containsKey("name") ? Stored.name(nestedText(map, where, "name")) : null;
         String other = signal ? "expression" : "signal_id";
         if (map.containsKey(other)) {
             throw ApiError.invalid(where + "." + other, "not_allowed");

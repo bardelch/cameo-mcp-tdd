@@ -23,7 +23,7 @@ from contract_constants import (TEST_TOKEN, TOKEN_HEADER, API_VERSION, API_VERSI
                                 NEW_ELEMENT_TYPES_V8, SUPPORTED_TYPES_BY_API, SWITCHES, SWITCHES_BY_API, SYSML_TYPES, names_project)
 
 from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
-                     _optional_string, _required_string, _take_project_id, _unmodeled)
+                     _optional_string, _required_string, _take_project_id, _unmodeled, STORED_FAULTS, stored)
 from .phase2 import PHASE2_FAULTS, PHASE2_ROUTES, Phase2Mixin
 from .phase3 import PHASE3_FAULTS, PHASE3_ROUTES, SWITCH_FAULTS, Phase3Mixin
 from .phase4 import PHASE4_FAULTS, PHASE4_ROUTES, Phase4Mixin
@@ -44,13 +44,12 @@ FAULTS = (
     "get_omits_stereotypes", "type_filter_follows_subtyping", "child_count_zero", "query_trailing_empty_page",
     "preview_commits", "preview_allows_root", "truthy_allow_write", "delete_keeps_children",
     "any_content_type", "any_host", "host_by_prefix", "no_token_needed", "status_without_token", "token_by_prefix", "token_after_routing", "any_size", "declared_size_only", "any_character", "flat_character_check",
-    "any_html", "flat_html_check", "exact_html_check", "expected_cannot_be_html", "expected_anywhere_may_be_html",
     "any_number_at_once", "busy_after_waiting", "stalled_clients_stay", "stalled_headers_stay",
     "any_project", "project_id_optional", "any_project_for_previews", "project_id_changes",
     "preview_token_optional", "preview_token_ignored", "preview_token_counts_only", "preview_token_from_shown",
     # v0.5
     "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
-) + PHASE2_FAULTS + PHASE3_FAULTS + SWITCH_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS + PHASE6_FAULTS + PHASE7_FAULTS + PHASE8_FAULTS + PHASE9_FAULTS + PHASE10_FAULTS
+) + STORED_FAULTS + PHASE2_FAULTS + PHASE3_FAULTS + SWITCH_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS + PHASE6_FAULTS + PHASE7_FAULTS + PHASE8_FAULTS + PHASE9_FAULTS + PHASE10_FAULTS
 
 # Only used by the type_filter_follows_subtyping fault.
 _CLASS_SUBTYPES = {"Block", "ConstraintBlock", "InterfaceBlock", "Requirement"}
@@ -213,7 +212,8 @@ class FakeModel(Phase10Mixin, Phase9Mixin, Phase8Mixin, Phase2Mixin, Phase3Mixin
         body = validate_create(raw, self.api_version, self.faults)                       # B10, and B11 step 1
         with self.lock:                                   # B9: writes are serialized
             self._require_project()                       # B11 step 2
-            kind, name, parent_id = body["type"], body["name"], body["parent_id"]
+            kind, parent_id = body["type"], body["parent_id"]
+            name = stored(body["name"], kind == "Comment", self.faults)
 
             def check_type():                             # B11 step 3
                 if "accept_any_type" not in self.faults and kind not in SUPPORTED_TYPES_BY_API[self.api_version]:
@@ -252,11 +252,11 @@ class FakeModel(Phase10Mixin, Phase9Mixin, Phase8Mixin, Phase2Mixin, Phase3Mixin
                                {"type": kind, "parent_type": parent["type"]})
             if "reject_duplicate_names" in self.faults and any(self.elements[c]["name"] == name for c in parent["children"]):
                 raise ApiError("INVALID_REQUEST", "duplicate name", {"field": "name", "reason": "duplicate"})  # fault only: B5 allows duplicates
-            stored = name.strip() if "trim_names" in self.faults else name   # 7.2: stored exactly as given
+            kept_name = name.strip() if "trim_names" in self.faults else name   # 7.2: stored exactly as given
             new_id = _new_id()
             self.elements[new_id] = {
                 "type": CANONICAL_TYPE.get(kind, kind),   # B4, D-012
-                "name": stored, "parent_id": parent_id,
+                "name": kept_name, "parent_id": parent_id,
                 "stereotypes": [kind] if kind in SYSML_TYPES and self.sysml else [],
                 "children": [],
             }
@@ -266,7 +266,7 @@ class FakeModel(Phase10Mixin, Phase9Mixin, Phase8Mixin, Phase2Mixin, Phase3Mixin
             if kind == "Comment" and "comment_text_as_name" not in self.faults:    # B8 (D-070): its text, for it has no name
                 self.elements[new_id]["name"] = None
                 if "comment_text_lost" not in self.faults:
-                    self.properties[new_id] = {"body": stored}
+                    self.properties[new_id] = {"body": kept_name}
             if body.get("metaclasses"):
                 self.properties[new_id] = {"metaclasses": sorted(set(body["metaclasses"]))}
             if kind == "StateMachine" and "no_default_region" not in self.faults:
@@ -277,7 +277,7 @@ class FakeModel(Phase10Mixin, Phase9Mixin, Phase8Mixin, Phase2Mixin, Phase3Mixin
                 elif "fixed_region_name" in self.faults:
                     region_name = "Region"
                 else:
-                    region_name = DEFAULT_REGION_NAME.format(machine=stored)
+                    region_name = DEFAULT_REGION_NAME.format(machine=kept_name)
                 self.elements[region_id] = {"type": "Region", "name": region_name, "parent_id": new_id,
                                             "stereotypes": [], "children": []}
                 self.elements[new_id]["children"].append(region_id)

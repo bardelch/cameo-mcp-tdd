@@ -42,7 +42,7 @@ FAULTS = (
     "limit_reached_is_truncated", "no_check_limit", "unverified_replies",
     # version 9
     "blank_names_are_hidden", "distance_from_the_middle", "outer_shapes_are_in_the_way", "touching_labels_overlap", "colons_are_marks",
-    "words_across_marks", "suggests_for_judgement", "reads_names_only", "plans_everything", "plans_other_kinds", "plan_is_cut_silently",
+    "words_across_marks", "suggests_for_judgement", "suggests_for_formatted", "reads_names_only", "plans_everything", "plans_other_kinds", "plan_is_cut_silently",
 )
 Read = Callable[[str, str, Optional[str], Any], Dict[str, Any]]
 
@@ -607,9 +607,10 @@ def text(read: Read, args: Dict[str, Any], faults: FrozenSet[str]) -> Dict[str, 
             if not there or field != "name" and "reads_names_only" in faults:
                 continue
             broken, better = _judge(there, faults)
+            formatted = re.search("<[A-Za-z/!]", there) and "suggests_for_formatted" not in faults     # a person's own formatting
             for rule in broken:
                 judged = rule in ("repeated_word", "unbalanced") and "suggests_for_judgement" not in faults
-                report.add(rule, e, "the text may need a correction", field=field, expected=there, suggestion=None if judged else better)
+                report.add(rule, e, "the text may need a correction", field=field, expected=there, suggestion=None if judged or formatted else better)
     return report.result(checked, scope.complete, scope.root)
 
 

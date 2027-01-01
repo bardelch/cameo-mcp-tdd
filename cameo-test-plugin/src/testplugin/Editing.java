@@ -353,6 +353,9 @@ final class Editing {
         boolean fits;
         if (name.equals("body") || name.equals("expression") || name.equals("guard") || CONDITIONS.containsKey(name)) {
             nullableText(value, field);
+            if (!name.equals("body")) {
+                Stored.code(value, field);
+            }
             return;
         } else if (name.startsWith("is_")) {
             fits = value instanceof Boolean;
@@ -416,8 +419,9 @@ final class Editing {
 
     Object setSpecification(String id, byte[] raw) throws Exception {
         Elements.Request request = Elements.Request.changing(raw, "name", "documentation", "properties");
-        request.text("name", false);
+        request.body.computeIfPresent("name", (k, v) -> request.stored("name", false, false));
         nullableText(request.body.get("documentation"), "documentation");
+        request.body.computeIfPresent("documentation", (k, v) -> Stored.of((String) v, true));
         if (request.body.containsKey("properties")) {
             if (!(request.body.get("properties") instanceof Map)) {
                 throw ApiError.invalid("wrong_type", "properties");
@@ -427,6 +431,7 @@ final class Editing {
         Map<String, Object> wanted = new TreeMap<>();
         ((Map<?, ?>) request.body.getOrDefault("properties", Map.of())).forEach((k, v) -> wanted.put((String) k, v));
         wanted.forEach(Editing::checkProperty);
+        wanted.computeIfPresent("body", (k, v) -> Stored.of((String) v, true));
         if (wanted.isEmpty()) {
             request.body.remove("properties");
         }
@@ -436,6 +441,12 @@ final class Editing {
         return Writes.turn(project, () -> {
             Element e = target(project, id);
             Map<String, Object> resolved = checkSpecification(project, e, request.body, wanted);
+            if (request.body.containsKey("documentation")) {
+                Stored.keepFormatting("documentation", CoreHelper.getComment(e), request.body.get("documentation"));
+            }
+            if (wanted.containsKey("body")) {
+                Stored.keepFormatting("body", ((Comment) e).getBody(), wanted.get("body"));
+            }
             requireEditable(e);
             for (String name : wanted.keySet()) {
                 Constraint held = CONDITIONS.containsKey(name) ? condition(e, name) : null;
@@ -647,7 +658,10 @@ final class Editing {
             }
             return found;
         }
-        if (kind.equals("String") && value instanceof String || kind.equals("Boolean") && value instanceof Boolean) {
+        if (kind.equals("String") && value instanceof String) {
+            return Stored.of((String) value, true);
+        }
+        if (kind.equals("Boolean") && value instanceof Boolean) {
             return value;
         }
         if (kind.equals("Integer") && value instanceof BigInteger && ((BigInteger) value).bitLength() < 32) {
@@ -729,6 +743,10 @@ final class Editing {
                         : converted(project, known, value);
                 values.put(tag, List.of().equals(ready) ? null : ready);
             });
+            if (StereotypesHelper.getStereotypes(e).contains(s)) {
+                values.forEach((tag, value) -> Stored.keepFormatting(tag,
+                        StereotypesHelper.getStereotypePropertyValue(e, s, tag).stream().findFirst().orElse(null), value));
+            }
             requireEditable(e);
             boolean add = !StereotypesHelper.getStereotypes(e).contains(s);
             if (add && values.containsKey("Id") && !Faults.on("str_id_in_the_first_session")) {
@@ -917,7 +935,9 @@ final class Editing {
         }
         onlyFields((Map<?, ?>) value, field, "language", "body");
         requiredText((Map<?, ?>) value, field, "language");
+        Stored.code(((Map<?, ?>) value).get("language"), field + ".language");
         requiredText((Map<?, ?>) value, field, "body");
+        Stored.code(((Map<?, ?>) value).get("body"), field + ".body");
     }
 
     private static boolean checkTriggers(Object list) {
@@ -938,6 +958,7 @@ final class Editing {
                 throw ApiError.invalid("not_allowed", where + ".kind");
             }
             requiredText(trigger, where, kind.equals("signal") ? "signal_id" : "expression");
+            Stored.code(trigger.get("expression"), where + ".expression");
             if (trigger.containsKey("name")) {
                 requiredText(trigger, where, "name");
             }
@@ -954,6 +975,7 @@ final class Editing {
         Elements.Request request = Elements.Request.changing(raw, "triggers", "guard", "effect");
         boolean runnable = request.body.containsKey("triggers") && checkTriggers(request.body.get("triggers"));
         nullableText(request.body.get("guard"), "guard");
+        Stored.code(request.body.get("guard"), "guard");
         checkCode(request.body.get("effect"), "effect");
         Project project = request.projectAfter(() -> nothingLeft(request));
         Map<String, Object> body = request.body;
@@ -1015,7 +1037,8 @@ final class Editing {
                 Map<?, ?> wanted = (Map<?, ?>) triggers.get(i);
                 Signal signal = signals.get(i);
                 String expression = (String) wanted.get("expression");
-                String name = wanted.containsKey("name") ? (String) wanted.get("name") : signal != null ? signal.getName() : expression;
+                String name = signal != null && !wanted.containsKey("name") ? signal.getName()
+                        : Stored.of(wanted.containsKey("name") ? (String) wanted.get("name") : expression, false);
                 Event event;
                 if (signal != null) {
                     SignalEvent made = made(factory.createSignalEventInstance(), name);

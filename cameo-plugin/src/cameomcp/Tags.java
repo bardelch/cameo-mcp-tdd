@@ -152,8 +152,8 @@ final class Tags {
         if (type instanceof DataType) {
             switch (typeName) {
                 case "String":
-                    if (value instanceof String) {
-                        return value;
+                    if (value instanceof String text) {
+                        return Stored.text(text);
                     }
                     break;
                 case "Boolean":
@@ -217,6 +217,9 @@ final class Tags {
         }
         SortedMap<String, Object> values = new TreeMap<>(request.values());
         resolve(model, stereotype, values);
+        if (Model.stereotypes(element).contains(stereotype)) {
+            values.forEach((name, value) -> Stored.requireNotFormatted(name, text(element, stereotype, name), value instanceof String one ? one : null));
+        }
         Specifications.requireEditable(model, element);
 
         boolean isNew = !Model.stereotypes(element).contains(stereotype);

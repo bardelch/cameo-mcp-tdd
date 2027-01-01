@@ -30,7 +30,7 @@ final class Diagrams {
     Object create(byte[] raw) throws Exception {
         Elements.Request request = Elements.Request.changing(raw, "type", "name", "parent_id");
         String type = request.text("type", true);
-        String name = request.text("name", true);
+        String name = request.stored("name", true, false);
         String parentId = request.text("parent_id", true);
         Project project = request.project();
         Structure.Kind kind = Structure.kind(type);

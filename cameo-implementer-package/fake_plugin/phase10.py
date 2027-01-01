@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from contract_constants import IMPORT_CHANGE_FIELDS, IMPORT_FIELDS, IMPORT_NEW_FIELDS, IMPORT_PARENTS, IMPORT_VALUES
 
-from .common import ApiError, _boolean, _invalid, _json_object, _ok
+from .common import ApiError, _boolean, _invalid, _json_object, _ok, stored
 from .phase4 import _need, _object
 from .phase9 import Reply, _changed, _list, _strings
 
@@ -152,6 +152,8 @@ class Phase10Mixin:
 
     def import_requirements(self, raw: bytes) -> Reply:
         allow_write, items = validate_import(raw, self.faults)
+        kept = lambda fields: {f: stored(v, f != "name", self.faults) if f in IMPORT_VALUES else v for f, v in fields.items()}  # noqa: E731
+        items = [{**one, "values": kept(one["values"])} if "values" in one else kept(one) for one in items]
         with self.lock:
             self._require_project()
             for item in items:

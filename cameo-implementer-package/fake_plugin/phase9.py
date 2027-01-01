@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from contract_constants import BATCH_FIELDS, BATCH_ITEM_FIELDS, ITEMS_MAX, REPLACE_FIELDS, REPLACE_ITEM_FIELDS, TEXT_FIELDS
 
-from .common import ApiError, _boolean, _invalid, _json_object, _ok, _optional_string, _required_string
+from .common import ApiError, _boolean, _invalid, _json_object, _ok, _optional_string, _required_string, stored
 from .phase3 import UNNAMED_TYPES
 from .phase4 import SETTINGS, _array, _need, _object, _named
 
@@ -217,6 +217,7 @@ class Phase9Mixin:
 
     def replace_texts(self, raw: bytes) -> Reply:
         allow_write, items = validate_texts(raw)
+        items = [{**one, "value": stored(one["value"], one["field"] != "name", self.faults)} for one in items]
         with self.lock:
             self._require_project()
             for item in items:

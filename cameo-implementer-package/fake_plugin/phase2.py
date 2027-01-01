@@ -16,8 +16,8 @@ from contract_constants import (ASSOCIATION_NAME, ASSOCIATION_TYPES, COORDINATE_
                                 RELATIONSHIP_FIELDS_BY_API, RELATIONSHIP_QUERY_FIELDS, RELATIONSHIP_REQUEST_FIELDS_BY_API,
                                 RELATIONSHIP_TYPES_BY_API, RELATED_ENDS, ENDS_V6, FLOW_TYPES, RUNNABLE_TEXT, SHAPE_REQUEST_FIELDS_BY_API, SIZE_MAX)
 
-from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _ok,
-                     _optional_string, _required_string, _unmodeled)
+from .common import (ApiError, _check_paging, _decode_cursor, _encode_cursor, _invalid, _json_object, _new_id, _no_page, _ok,
+                     _optional_string, _required_string, _unmodeled, stored)
 from .phase7 import _nullable_string, validate_new_ends
 
 PHASE2_FAULTS = (
@@ -47,9 +47,10 @@ def validate_relationship(raw: bytes, api_version: int = 2, faults: frozenset = 
         if field in body and not allowed:
             raise _invalid("not_allowed", field)
         _optional_string(body, field)
+    _no_page(body.get("guard"), "guard", faults)
     if api_version >= 7:
         validate_new_ends(body, faults)
-    return body
+    return {k: stored(v, False, faults) if k in ("name", "part_name", "end_name") else v for k, v in body.items()}
 
 
 def validate_relationship_query(raw: bytes) -> Dict[str, Any]:
@@ -286,6 +287,7 @@ class Phase2Mixin:
 
     def create_diagram(self, raw: bytes) -> Reply:
         body = validate_diagram(raw)
+        body["name"] = stored(body["name"], False, self.faults)
         with self.lock:
             self._require_project()
             kind, parent_id = body["type"], body["parent_id"]

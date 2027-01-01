@@ -366,6 +366,8 @@ PROPERTIES_V6 = {
     "visibility": ("visibility", VISIBLE_TYPES),
 }
 PROPERTIES_BY_API = {3: PROPERTIES, 4: PROPERTIES, 5: PROPERTIES, 6: PROPERTIES_V6}
+# G-031: the formatting that is turned back after a text was escaped
+STORED_TAGS = ("html", "head", "body", "p", "b", "i", "u", "ul", "ol", "li", "table", "tr", "td", "th", "br")
 RUNNABLE_PROPERTIES = ("expression", "guard") + tuple(CONDITIONS)                            # G-025
 DETAILS_FIELDS, DETAIL_FIELDS = ("id", "type", "name", "details"), ("name", "kind", "values", "truncated")   # CL-SPC-004
 DETAIL_KINDS = ("value", "reference")
