@@ -111,6 +111,24 @@ out.made = fillUp("a", 200)""",
            observe=(("read-200", SIZES + 'out.rows = readAll(["a"])'), ("make-500", SIZES + 'out.made = fillUp("b", 300)'), ("read-500", SIZES + 'out.rows = readAll(["a", "b"])'),
                     ("make-1000", SIZES + 'out.made = fillUp("c", 500)'), ("read-1000", SIZES + 'out.rows = readAll(["a", "b", "c"])'),
                     ("make-1500", SIZES + 'out.made = fillUp("d", 500)'), ("make-2000", SIZES + 'out.made = fillUp("d", 500)'), ("read-2000", SIZES + 'out.rows = readAll(["a", "b", "c", "d"])'))),
+    _probe("P-TAB-006", ("CL-TAB-001", "CL-TAB-002", "CL-TAB-003"),
+           "The steps of CL-TAB-001 B1 make a small table, also next to one of the same name, and its set-up is stored in the tags of DiagramTable: columnIds in the order of the "
+           "columns (nothing at first), scope and rowElementType. No tag says that somebody added rows by hand, or that there is a query. The class loader of Application, which "
+           "a plugin sees, finds GenericTableManager. Records which jar that lies in, and of which class an owner's cell and an empty one are.", REQUIREMENTS + r"""
+def gtm = com.nomagic.generictable.GenericTableManager
+def pkg = package_("__probe_tab006__"); def one = null; out.make = inSession { one = req("one", pkg) }
+def place = { Class c -> def l = c.getProtectionDomain().getCodeSource()?.getLocation(); l == null ? null : String.valueOf(l).split("/").reverse().take(3).reverse().join("/") }
+out.jar = place(gtm); out.loader = gtm.getClassLoader().is(com.nomagic.magicdraw.core.Application.getClassLoader())
+out.pluginSees = attempt { com.nomagic.magicdraw.core.Application.getClassLoader().loadClass("com.nomagic.generictable.GenericTableManager") }
+def held = { Object t -> read { def s = t.getAppliedStereotype().find { it.getName() == "DiagramTable" }
+  ["columnIds", "scope", "rowElementType", "rowElements", "additionalElements", "rowFilters", "customColumns", "query"].collectEntries { n -> [n, helper.getStereotypePropertyValue(t, s, n).take(6).collect { named.isInstance(it) ? label(it) : String.valueOf(it) }] } } }
+def table = null
+def build = { String temporary, List columns -> inSession { table = gtm.createGenericTable(project, temporary); mem.moveElement(table, pkg); table.setName("__probe_tab006_table__")
+  gtm.setTableElementTypes(table, [st("Requirement")]); gtm.setScope(table, [pkg]); if (columns) { gtm.addColumnsById(table, columns) } } }
+out.plain = [build("__probe_tab006_a__", []), table == null ? null : held(table)]
+table = null; out.full = [build("__probe_tab006_b__", ["QPROP:Element:Text", "QPROP:Element:Id", "QPROP:Element:owner"]), table == null ? null : held(table)]
+if (table != null) { out.cells = read { gtm.getCellValues(table).values().collect { row -> row.collectEntries { k, q -> [k, q == null ? null : [q.getClass().getSimpleName(), q.getValue() == null ? null : q.getValue().getClass().getSimpleName()]] } } } }
+out.owners = read { pkg.getOwnedElement().collect { label(it) } }; out.leftInRoot = read { primaryModel.getOwnedElement().count { named.isInstance(it) && it.getName().startsWith("__probe_tab006_") && !it.is(pkg) } }"""),
     _probe("P-MTX-001", ("CL-MTX-001",),
            "createDiagram makes a Dependency Matrix. MatrixDataHelper builds and reads one that is closed. Records which settings it has, through which calls they can be "
            "written, and which of them can hold a script or an expression.", REQUIREMENTS + r"""

@@ -44,6 +44,8 @@ PHASE9_CALLS = [
     ("cameo_replace_texts", {"items": [{"element_id": "e", "field": "name", "expected": "a", "value": "b"}]}),
 ]
 PHASE10_CALLS = [("cameo_import_requirements", {"items": [{"name": "Safety", "parent_id": "p"}]})]
+PHASE12_CALLS = [("cameo_create_table", {"name": "t", "parent_id": "p", "types": ["Block"], "scope_ids": ["p"], "columns": ["owner"]}),
+                 ("cameo_get_table", {"table_id": "t"}), ("cameo_get_table_rows", {"table_id": "t"})]
 # The checks run in the server and send many requests (5.7.6), so the one-request tests leave them out.
 CHECK_CALLS = [
     ("cameo_check_requirements", {"root_id": "r"}), ("cameo_check_traceability", {"root_id": "r"}),
@@ -65,7 +67,8 @@ LATER_CALLS = ((PHASE2_CALLS if server_api() >= 2 else []) + (PHASE3_CALLS if se
                + (PHASE7_CALLS if server_api() >= 7 else [])
                + (PHASE8_CALLS if server_api() >= 8 else [])
                + (PHASE9_CALLS if server_api() >= 9 else [])
-               + (PHASE10_CALLS if server_api() >= 10 else []))   # after Phase 1
+               + (PHASE10_CALLS if server_api() >= 10 else [])
+               + (PHASE12_CALLS if server_api() >= 12 else []))   # after Phase 1
 
 
 class ToolSurfaceTests(ServerCase):
@@ -626,3 +629,16 @@ class ToolSurfaceTests(ServerCase):
                          [("documentation", None, "Why."), ("tag", "Text", "It shall move.")])
         self.assertIs(call("cameo_delete_snapshot", snapshot_id=before)["deleted"], True)
         self.assertEqual(call("cameo_list_snapshots")["snapshots"], [])
+
+    @needs_api(12)
+    def test_t_mcp_002_27_tables_through_the_tools(self):
+        _, client = self._fake_client("sysml-project")
+        call = self.caller(client)
+        pkg = call("cameo_create_element", type="Package", name="mcp-r6t", parent_id=call("cameo_get_project")["root_model_id"])["id"]
+        speed = call("cameo_create_element", type="Requirement", name="Speed", parent_id=pkg)["id"]
+        table = call("cameo_create_table", name="Overview", parent_id=pkg, types=["Requirement"], scope_ids=[pkg], columns=["text"])
+        self.assertEqual(call("cameo_get_table", table_id=table["id"]), table)
+        call("cameo_apply_stereotype", id=speed, stereotype="Requirement", values={"Text": "It shall move."})
+        rows = call("cameo_get_table_rows", table_id=table["id"])
+        self.assertEqual((rows["columns"], rows["rows"]), (table["columns"], [{"element_id": speed, "cells": ["1", "Speed", "It shall move."]}]))
+        self.assert_tool_error(client.call_tool("cameo_get_table", {"table_id": pkg}), "DIAGRAM_NOT_FOUND", {"id": pkg})

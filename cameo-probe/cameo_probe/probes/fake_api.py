@@ -3,6 +3,13 @@
 Made from the fake's sources by `python -m tests.test_fake_api`; do not edit by hand."""
 FAKE_API = """\
 type com.nomagic.ci.persistence.IProject interface -
+type com.nomagic.generictable.GenericTableManager class -
+method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram createGenericTable(com.nomagic.magicdraw.core.Project,java.lang.String) -
+method static void setTableElementTypes(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram,java.util.List) -
+method static void setScope(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram,java.util.Collection) -
+method static void addColumnsById(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram,java.util.List) -
+method static java.util.Map<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element, java.util.Map<java.lang.String, com.nomagic.magicdraw.properties.Property>> getCellValues(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram) -
+method static com.nomagic.magicdraw.properties.Property getCellValue(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram,com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,java.lang.String) -
 type com.nomagic.magicdraw.annotation.Annotation class -
 constant DEBUG
 constant INFO
@@ -57,11 +64,11 @@ method static com.nomagic.magicdraw.openapi.uml.PresentationElementsManager getI
 method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,boolean) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement createShapeElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,boolean,java.awt.Point) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
-method com.nomagic.magicdraw.uml.symbols.shapes.SwimlaneView createSwimlane(java.util.List<? java.lang.extends com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition>,java.util.List<? java.lang.extends com.nomagic.uml2.ext.magicdraw.activities.mdintermediateactivities.ActivityPartition>,com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method com.nomagic.magicdraw.uml.symbols.shapes.SwimlaneView createSwimlane(java.util.List,java.util.List,com.nomagic.magicdraw.uml.symbols.DiagramPresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method com.nomagic.magicdraw.uml.symbols.paths.PathElement createPathElement(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.uml.symbols.PresentationElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void reshapeShapeElement(com.nomagic.magicdraw.uml.symbols.shapes.ShapeElement,java.awt.Rectangle) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void movePresentationElement(com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.uml.symbols.PresentationElement,java.awt.Point) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
-method void changePathBreakPoints(com.nomagic.magicdraw.uml.symbols.paths.PathElement,java.util.List<java.awt.Point>) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
+method void changePathBreakPoints(com.nomagic.magicdraw.uml.symbols.paths.PathElement,java.util.List) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method void resetLabelPositions(com.nomagic.magicdraw.uml.symbols.paths.PathElement) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method com.nomagic.magicdraw.properties.PropertyManager getPropertyManager(com.nomagic.magicdraw.uml.symbols.PresentationElement) -
 method void setPresentationElementProperties(com.nomagic.magicdraw.uml.symbols.PresentationElement,com.nomagic.magicdraw.properties.PropertyManager) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
@@ -123,7 +130,7 @@ method com.nomagic.magicdraw.uml.symbols.PresentationElement getParent() -
 method java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement> getPresentationElements() -
 method java.awt.Rectangle getBounds() -
 method java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement> getSelected() -
-method void setSelected(java.util.List<com.nomagic.magicdraw.uml.symbols.PresentationElement>) -
+method void setSelected(java.util.List) -
 method boolean isEditable() -
 type com.nomagic.magicdraw.uml.symbols.layout.Layouting class -
 method static boolean layout(com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement) -
@@ -170,7 +177,7 @@ method static java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Ele
 method static boolean canApplyStereotype(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class getMetaClassByName(com.nomagic.magicdraw.core.Project,java.lang.String) -
 method static java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class> getBaseClasses(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
-method static void setBaseClasses(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype,java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class>) -
+method static void setBaseClasses(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype,java.util.Collection) -
 method static java.util.Set<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property> getPropertiesWithDerived(com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype) -
 method static java.util.List<java.lang.Object> getStereotypePropertyValue(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype,java.lang.String) -
 method static void setStereotypePropertyValue(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype,java.lang.String,java.lang.Object) -

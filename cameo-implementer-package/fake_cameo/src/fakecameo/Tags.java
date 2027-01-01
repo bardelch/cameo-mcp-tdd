@@ -46,7 +46,7 @@ public final class Tags {
     }
 
     /** The stereotype, and then what it specializes, nearest first. */
-    private static List<FakeElement> line(FakeElement stereotype) {
+    static List<FakeElement> line(FakeElement stereotype) {
         Set<FakeElement> all = new LinkedHashSet<>(List.of(stereotype));
         for (List<FakeElement> next = List.of(stereotype); !next.isEmpty();) {
             List<FakeElement> above = new ArrayList<>();

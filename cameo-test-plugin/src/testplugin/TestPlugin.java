@@ -263,6 +263,12 @@ public final class TestPlugin extends Plugin {
                 return Mending.batch(segments[4], body);
             case "/api/v1/requirements/import":
                 return Importing.run(body);
+            case "/api/v1/tables":
+                return Tabling.create(body);
+            case "/api/v1/tables/{id}":
+                return read(() -> Tabling.describe(Elements.openProject(), segments[4]));
+            case "/api/v1/tables/{id}/rows":
+                return Tabling.rows(segments[4]);
             case "/api/v1/texts/replace":
                 return Mending.replace(body);
             case "/api/v1/ui":
@@ -370,6 +376,9 @@ public final class TestPlugin extends Plugin {
         }
         if (API >= 10) {
             routes.addAll(Arrays.asList(Importing.ROUTES));
+        }
+        if (API >= 12) {
+            routes.addAll(Arrays.asList(Tabling.ROUTES));
         }
         return routes;
     }

@@ -99,7 +99,7 @@ final class Tags {
         if (found.size() > 1) {
             throw ApiError.ambiguousStereotype(name, Specifications.sorted(profiles));
         }
-        if (Model.isProtected(found.get(0))) {
+        if (Model.isRefused(found.get(0))) {
             throw ApiError.protectedStereotype(name, null);
         }
         return found.get(0);

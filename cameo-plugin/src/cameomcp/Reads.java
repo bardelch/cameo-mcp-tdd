@@ -214,6 +214,10 @@ final class Reads {
         });
     }
 
+    Map<String, Object> table(String id) {
+        return retrying(() -> Tables.describe(Model.open(), id));
+    }
+
     /** CL-ELM-004. */
     Map<String, Object> search(Search.Query asked) {
         return retrying(() -> Search.run(Model.open(), asked, cursors));

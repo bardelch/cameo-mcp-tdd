@@ -694,7 +694,7 @@ final class Editing {
             profiles.sort(null);
             throw new ApiError(409, "AMBIGUOUS_STEREOTYPE", "stereotype", name, "profiles", profiles);
         }
-        if (Elements.isProtected(found.get(0))) {
+        if (Elements.isRefused(found.get(0))) {
             throw new ApiError(422, "PROTECTED_STEREOTYPE", "stereotype", name, "id", null);
         }
         return found.get(0);

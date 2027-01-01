@@ -2,8 +2,8 @@
 
 Not for the builder of a blind build (contract 2.4): it is a finished implementation of the contract.
 
-Serves the HTTP routes of api_version 1 on `127.0.0.1` from inside Cameo. There is no authentication: it is for local
-development only.
+Serves the HTTP routes of api_version 1 on `127.0.0.1` from inside Cameo, and only to programs that have its token (see below). It is for
+local development.
 
 **It has only run in the fake Cameo. Nothing here shows that it works in a real one.** Try it first on a disposable
 project, with a copy of anything you care about.
@@ -80,7 +80,7 @@ Close Cameo and delete `plugins\cameo.mcp.bridge`.
 
 From `cameo-implementer-package/`, after `py -m fake_cameo build --out FAKE` and a build of this plugin against the jar in FAKE:
 set `CAMEO_PLUGIN_CLASS=cameomcp.BridgePlugin` and `CAMEO_PLUGIN_CLASSPATH` to this plugin's jar, and run
-`py -m unittest discover -s plugin_conformance -t . -v`. All 37 tests of api_version 1 pass; the later ones are skipped.
+`py -m unittest discover -s plugin_conformance -t . -v`. All 38 tests of api_version 1 pass; the later ones are skipped.
 
 ## Test in a live Cameo
 
@@ -195,6 +195,12 @@ plan of an import; the plugin only carries out what the plan names.
 
 - It creates and changes, all or nothing. It never deletes, moves or clears anything.
 - An import is one undo step, or two if new requirements bring their own Ids, because Cameo numbers new ones itself.
+
+## Tables (version 12)
+
+- It makes tables only of requirements and blocks, with columns from a short list, and always within a scope you name.
+- It reads a table only if nothing in its set-up could run somebody else's script: no query, filter or custom column, and no derived
+  property that came with the model. Otherwise it says why not. This has only run in the fake Cameo so far.
 
 ## Where it comes from
 

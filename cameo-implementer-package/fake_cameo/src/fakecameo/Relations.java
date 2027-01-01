@@ -248,7 +248,7 @@ final class Relations {
         return held;
     }
 
-    private static FakeElement part(Class<? extends Element> type, String name, FakeElement owner, String role) {
+    static FakeElement part(Class<? extends Element> type, String name, FakeElement owner, String role) {
         FakeElement made = add(type, name, owner);
         owner.link(role, made);
         return made;

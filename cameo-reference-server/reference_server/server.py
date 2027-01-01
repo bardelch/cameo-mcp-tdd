@@ -24,8 +24,8 @@ from . import checks, snapshots, tables
 
 PROTOCOL_VERSION = "2025-06-18"   # CL-MCP-001 T2
 # The server's own version (CL-MCP-003 T2). A real server is one or the other; the reference can be either, so
-# that the suite is proven for both: CAMEO_REFSERVER_API=1 to 11.
-CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 11)
+# that the suite is proven for both: CAMEO_REFSERVER_API=1 to 12.
+CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 12)
 ROUTES = (("GET", "/api/v1/status"), ("GET", "/api/v1/capabilities"), ("GET", "/api/v1/project"),
           ("POST", "/api/v1/elements"), ("GET", "/api/v1/elements/{id}"), ("POST", "/api/v1/elements/query"),
           ("POST", "/api/v1/elements/{id}/delete"))
@@ -136,6 +136,12 @@ PHASE9_TOOLS: Dict[str, Any] = {                                              # 
 PHASE10_TOOLS: Dict[str, Any] = {                                             # CL-MCP-002 5.12.4
     "cameo_import_requirements": ({"items": OBJS, "allow_write": BOOL}, ("items",), ("POST", "/api/v1/requirements/import"), "write"),
 }
+PHASE12_TOOLS: Dict[str, Any] = {                                             # CL-MCP-002 5.14.4
+    "cameo_create_table": ({"name": STR, "parent_id": STR, "types": ARR, "scope_ids": ARR, "columns": ARR},
+                           ("name", "parent_id", "types", "scope_ids"), ("POST", "/api/v1/tables"), "write"),
+    "cameo_get_table": ({"table_id": STR}, ("table_id",), ("GET", "/api/v1/tables/{id}"), "read"),
+    "cameo_get_table_rows": ({"table_id": STR}, ("table_id",), ("GET", "/api/v1/tables/{id}/rows"), "read"),
+}
 _TREE, _SPEC, _RELATED = ("POST", checks.TREE), ("GET", checks.SPEC), ("POST", checks.RELATED)
 # These run here, over many reads. The third entry is every later route they need.
 CHECK_TOOLS: Dict[str, Any] = {
@@ -173,7 +179,8 @@ LATER_TOOLS = {**(PHASE2_TOOLS if CLIENT_API_VERSION >= 2 else {}), **(PHASE3_TO
                **(PHASE7_TOOLS if CLIENT_API_VERSION >= 7 else {}),
                **(PHASE8_TOOLS if CLIENT_API_VERSION >= 8 else {}),
                **(PHASE9_TOOLS if CLIENT_API_VERSION >= 9 else {}),
-               **(PHASE10_TOOLS if CLIENT_API_VERSION >= 10 else {})}
+               **(PHASE10_TOOLS if CLIENT_API_VERSION >= 10 else {}),
+               **(PHASE12_TOOLS if CLIENT_API_VERSION >= 12 else {})}
 TOOLS.update(LATER_TOOLS)
 for _name, (_props, _required, _route, _kind) in list(TOOLS.items()):   # G-023: what may change something names its project
     if _route[0] == "POST" and not _route[1].endswith(("/query", "/tree")):
@@ -407,7 +414,7 @@ class Bridge:
             raise _invalid(unknown[0], "unknown")
         path, body = template, None
         if "{id}" in template:                                           # B4 (2), B3
-            key = "id" if "id" in props else "diagram_id"
+            key = next(k for k in ("id", "diagram_id", "table_id") if k in props)
             if key not in args:
                 raise _invalid(key, "missing")
             if not isinstance(args[key], str):

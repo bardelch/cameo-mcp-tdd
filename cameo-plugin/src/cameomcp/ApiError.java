@@ -175,6 +175,11 @@ final class ApiError extends RuntimeException {
     }
 
     /** What is there instead is not told: the client reads it again (G-028). */
+    static ApiError notReadable(List<String> reasons) {
+        return new ApiError(422, "NOT_READABLE", "Reading this could make Cameo run what is stored in the model, or hold it up",
+                Json.object("reasons", reasons));
+    }
+
     static ApiError valueChanged(int index, String name) {
         return new ApiError(409, "VALUE_CHANGED", "Something else is there now; nothing was changed",
                 Json.object("index", index, "name", name));

@@ -13,9 +13,9 @@ Python 3.10+ and a JDK 17 or later (`CAMEO_JAVA_HOME`, `JAVA_HOME` or the path).
 py -m unittest discover -s selfcheck -t . -v
 ```
 
-- The plugin passes every layer-J test, including the black-box suite in all three scenarios, at versions 1 to 8.
-- 270 deliberate mistakes (`-Dtestplugin.faults`, listed in `selfcheck/test_layer_j.py`) are each caught by the test
+- The plugin passes every layer-J test, including the black-box suite in all three scenarios, at versions 1 to 10 and 12.
+- 314 deliberate mistakes (`-Dtestplugin.faults`, listed in `selfcheck/test_layer_j.py`) are each caught by the test
   meant for them, and writing on the request threads is also caught by T-ELM-001-07.
 
-It takes well over a quarter of an hour. The selfcheck finds the implementer package next to this folder, or at
+It takes well over an hour in one go; each version has tests of its own, so several can run at the same time. The selfcheck finds the implementer package next to this folder, or at
 `CAMEO_IMPLEMENTER_PACKAGE`.

@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** Reading the open model the way the contract describes it. Nothing here changes anything. */
 final class Model {
@@ -208,36 +209,50 @@ final class Model {
 
     // G-019: stereotypes that can make Cameo run the text of an element.
 
-    private static boolean liesInProtectedPlace(Classifier stereotype) {
+    /** Every package of the first two, at any depth, and the one stereotype of the third. */
+    private static final List<List<String>> PROTECTED_PACKAGES = List.of(List.of("UML Standard Profile", "Validation Profile"),
+            List.of("UML Standard Profile", "MagicDraw Profile", "DSL Customization"));
+    private static final List<String> RULE = List.of("UML Standard Profile", "MagicDraw Profile", "rule");
+    static final List<String> DIAGRAM_TABLE = List.of("UML Standard Profile", "MagicDraw Profile", "DiagramTable");
+    static final List<String> DERIVED_PROPERTY =
+            List.of("UML Standard Profile", "MagicDraw Profile", "DSL Customization", "derivedPropertySpecification");
+    /** Their tags say how a diagram is set up, which may be a query (D-138). */
+    private static final List<List<String>> SET_UPS = List.of(DIAGRAM_TABLE, List.of("UML Standard Profile", "MagicDraw Profile", "RelationMap"),
+            List.of("UML Standard Profile", "Dependency Matrix Profile", "DependencyMatrix"));
+
+    /** The names of what it lies in, from the outside in, and then its own. */
+    private static List<String> place(Element element) {
         List<String> path = new ArrayList<>();
-        for (Element e = stereotype; e != null; e = e.getOwner()) {
+        for (Element e = element; e != null; e = e.getOwner()) {
             path.add(name(e));
         }
         Collections.reverse(path);
-        List<String> packages = path.subList(0, path.size() - 1);
-        return Collections.indexOfSubList(packages, List.of("UML Standard Profile", "Validation Profile")) >= 0
-                || Collections.indexOfSubList(packages,
-                        List.of("UML Standard Profile", "MagicDraw Profile", "DSL Customization")) >= 0
-                || Collections.indexOfSubList(path, List.of("UML Standard Profile", "MagicDraw Profile", "rule")) >= 0;
+        return path;
+    }
+
+    private static boolean endsWith(List<String> path, List<String> end) {
+        return path.size() >= end.size() && path.subList(path.size() - end.size(), path.size()).equals(end);
+    }
+
+    /** Whether this holds for the stereotype or for one that it specializes, directly or not. */
+    private static boolean anyAbove(Classifier stereotype, Predicate<List<String>> holds, Set<Object> seen) {
+        return seen.add(stereotype) && (holds.test(place(stereotype))
+                || stereotype.getGeneral().stream().anyMatch(general -> anyAbove(general, holds, seen)));
     }
 
     static boolean isProtected(Classifier stereotype) {
-        return isProtected(stereotype, new HashSet<>());
+        return anyAbove(stereotype, path -> endsWith(path, RULE) || PROTECTED_PACKAGES.stream()
+                .anyMatch(packages -> Collections.indexOfSubList(path.subList(0, path.size() - 1), packages) >= 0), new HashSet<>());
     }
 
-    private static boolean isProtected(Classifier stereotype, Set<Object> seen) {
-        if (!seen.add(stereotype)) {
-            return false;
-        }
-        if (liesInProtectedPlace(stereotype)) {
-            return true;
-        }
-        for (Classifier general : stereotype.getGeneral()) {
-            if (isProtected(general, seen)) {
-                return true;
-            }
-        }
-        return false;
+    /** It is the stereotype at this place, or specializes it. */
+    static boolean isPlacedAs(Classifier stereotype, List<String> place) {
+        return anyAbove(stereotype, path -> endsWith(path, place), new HashSet<>());
+    }
+
+    /** The bridge neither applies it nor sets its tags. An element that has one of the set-ups can still be changed otherwise. */
+    static boolean isRefused(Classifier stereotype) {
+        return isProtected(stereotype) || SET_UPS.stream().anyMatch(place -> isPlacedAs(stereotype, place));
     }
 
     /** Refuses a change at or below an element that has a protected stereotype. */

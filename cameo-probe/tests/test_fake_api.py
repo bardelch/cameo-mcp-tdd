@@ -10,7 +10,7 @@ from cameo_probe.probes.fake_api import FAKE_API
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCES = os.path.join(HERE, "..", "..", "cameo-implementer-package", "fake_cameo", "src")
 TYPE = re.compile(r"public (?:(?:final|abstract) )*(interface|class|enum) (\w+)(?:<\w+>)?(?: extends ([\w., ]+?)(?:<\w+>)?)?(?: implements ([\w., ]+?))? \{")
-METHOD = re.compile(r"^    (?:public )?((?:(?:static|abstract) )*)(?!public|private)([\w.<>]+) (\w+)\(([^)]*)\)(?: throws ([\w., ]+))?(?: \{|;)$", re.M)
+METHOD = re.compile(r"^    (?:public )?((?:(?:static|abstract) )*)(?!public|private)([\w.<>]+(?:, [\w.<>]+)*) (\w+)\(([^)]*)\)(?: throws ([\w., ]+))?(?: \{|;)$", re.M)
 PRIMITIVE = ("void", "boolean", "int")
 
 
@@ -29,7 +29,7 @@ def read_api(folder):
         imports = {i.rsplit(".", 1)[1]: i for i in re.findall(r"^import ([\w.]+);", text, re.M)}
 
         def full(name):
-            if "." in name or name in PRIMITIVE:
+            if "." in name or name in PRIMITIVE or name == "extends":
                 return name
             local = f"{package}.{name}"
             return imports.get(name) or (local if local in known else f"java.lang.{name}")
@@ -42,6 +42,8 @@ def read_api(folder):
         lines.append(f"type {package}.{name} {kind} {','.join(full(s.strip()) for s in supers.split(',') if s.strip()) or '-'}")
         lines += [f"constant {c}" for c in re.findall(r"^    public static final \w+ ([A-Z]+) =", text, re.M)]
         for modifiers, returns, method, parameters, throws in METHOD.findall(text):
+            while "<" in parameters:                     # the probe compares without type arguments, as getParameterTypes gives them
+                parameters = re.sub(r"<[^<>]*>", "", parameters)
             types = ",".join(full_type(p.strip().rsplit(" ", 1)[0]) for p in parameters.split(",") if p.strip())
             thrown = ",".join(full(t.strip()) for t in throws.split(",") if t.strip()) or "-"
             static = "static " if "static" in modifiers else ""

@@ -52,7 +52,7 @@ Remove-Item Env:CAMEO_SERVER_CMD
 ```
 
 The suite expects a version 1 server (seven tools). For a server with the Phase 2 tools (contract
-5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8), `"4"` for the Phase 4a tools too (5.6.8), `"5"` for the Phase 5 tools and checks (5.7), `"6"` for the tools of release 0.2 (5.8), `"7"` for those of release 0.3 (5.9), `"8"` for those of release 0.4 (5.10), `"9"` for those of release 0.5 (5.11), `"10"` for those of release 0.6 (5.12), or `"11"` for the snapshots of release 0.7 (5.13), and remove it afterwards.
+5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8), `"4"` for the Phase 4a tools too (5.6.8), `"5"` for the Phase 5 tools and checks (5.7), `"6"` for the tools of release 0.2 (5.8), `"7"` for those of release 0.3 (5.9), `"8"` for those of release 0.4 (5.10), `"9"` for those of release 0.5 (5.11), `"10"` for those of release 0.6 (5.12), `"11"` for the snapshots of release 0.7 (5.13), or `"12"` for the tables of release 0.6 (5.14), and remove it afterwards.
 
 `-S` also hides `site-packages`, so Python finds your package only in the current folder or on
 `PYTHONPATH`: set `$env:PYTHONPATH` to the folder that holds it.
@@ -105,7 +105,7 @@ Remove-Item Env:CAMEO_CONFORMANCE_TOKEN, Env:CAMEO_CONFORMANCE_URL, Env:CAMEO_CO
 ```
 
 The suite checks api_version 1 unless you also set `$env:CAMEO_CONFORMANCE_API = "2"`; then the
-Phase 2 tests run too, and with `"3"` the Phase 3 tests, with `"4"` the Phase 4a tests, with `"5"` the Phase 5 tests, with `"6"` those of release 0.2, with `"7"` those of release 0.3, with `"8"` those of release 0.4, with `"9"` those of release 0.5, and with `"10"` those of release 0.6. The layer-J tests and the fake Cameo reach version 10. **T-PRJ-002-02 saves the open project** if it
+Phase 2 tests run too, and with `"3"` the Phase 3 tests, with `"4"` the Phase 4a tests, with `"5"` the Phase 5 tests, with `"6"` those of release 0.2, with `"7"` those of release 0.3, with `"8"` those of release 0.4, with `"9"` those of release 0.5, with `"10"` those of release 0.6, and with `"12"` its tables. The layer-J tests and the fake Cameo reach version 12; there is no version 11 of a plugin. **T-PRJ-002-02 saves the open project** if it
 has a file, so use a disposable one. Remove that variable afterwards as well.
 
 Run it once per scenario: tests that need another scenario are skipped, never faked.

@@ -450,12 +450,26 @@ final class Elements {
                 || !Faults.on("specializing_is_free") && stereotype.getGeneral().stream().anyMatch(Elements::isProtected);
     }
 
+    static final String TABLE = "UML Standard Profile::MagicDraw Profile::DiagramTable";
+    static final String DERIVED = "UML Standard Profile::MagicDraw Profile::DSL Customization::derivedPropertySpecification";
+
+    static boolean specializes(Classifier stereotype, String qualifiedName) {
+        return stereotype.getGeneral().stream().anyMatch(g -> g.getQualifiedName().equals(qualifiedName) || specializes(g, qualifiedName));
+    }
+
+    /** D-138: refused like a protected one, but what has it stays editable. */
+    static boolean isRefused(Classifier stereotype) {
+        List<String> tables = List.of(TABLE, "UML Standard Profile::MagicDraw Profile::RelationMap", "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix");
+        return isProtected(stereotype) || !Faults.on("set_up_is_a_tag") && tables.contains(stereotype.getQualifiedName())
+                || !Faults.on("own_set_up_is_a_tag") && tables.stream().anyMatch(t -> specializes(stereotype, t));
+    }
+
     /** G-019: goes by where the stereotype and what it specializes are, not by its name. */
     static void refuseProtected(Element element) {
         for (Element e = element; e != null; e = e.getOwner()) {
             for (String name : new TreeSet<>(stereotypes(e))) {
                 boolean held = StereotypesHelper.getStereotypes(e).stream().anyMatch(s -> s.getName().equals(name)
-                        && isProtected(s));
+                        && (isProtected(s) || Faults.on("tables_are_read_only") && isRefused(s)));
                 if (held) {
                     throw new ApiError(422, "PROTECTED_STEREOTYPE", "stereotype", name, "id", e.getID());
                 }

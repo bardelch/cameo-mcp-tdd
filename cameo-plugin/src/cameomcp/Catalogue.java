@@ -85,7 +85,7 @@ final class Catalogue {
         Tags.settable(stereotype).forEach((name, tag) -> tags.add(describe(model, name, tag)));
         return Json.object("id", stereotype.getID(), "name", Model.name(stereotype), "profile", Model.profileName(stereotype),
                 "metaclasses", Specifications.sorted(StereotypesHelper.getBaseClasses(stereotype).stream().map(Model::name).toList()),
-                "protected", Model.isProtected(stereotype), "tags", tags);
+                "protected", Model.isRefused(stereotype), "tags", tags);
     }
 
     /** The kinds are those that CL-STR-001 B5 can set. */

@@ -247,7 +247,7 @@ final class Finding {
         one.put("name", s.getName());
         one.put("profile", Editing.profileOf(s));
         one.put("metaclasses", StereotypesHelper.getBaseClasses(s).stream().map(NamedElement::getName).sorted().toList());
-        one.put("protected", Faults.on("cat_protected_by_name") ? s.getName().startsWith("validation") : Elements.isProtected(s));
+        one.put("protected", Faults.on("cat_protected_by_name") ? s.getName().startsWith("validation") : Elements.isRefused(s));
         List<Map<String, Object>> tags = new ArrayList<>();
         Editing.tags(s).forEach((name, tag) -> tags.add(describe(name, tag)));
         one.put("tags", tags);

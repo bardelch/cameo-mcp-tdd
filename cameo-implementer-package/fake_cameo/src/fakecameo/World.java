@@ -129,7 +129,7 @@ public final class World {
             }
             Validation.plantOwn(validation);
             FakeElement magic = attach(Profile.class, "MagicDraw Profile", standard);              // P-VAL-005
-            attach(Package.class, "DSL Customization", magic);
+            FakeElement customization = attach(Package.class, "DSL Customization", magic);
             FakeElement rule = attach(Stereotype.class, "rule", magic);
             for (String name : new String[] {"searchRule", "adornmentRule"}) {
                 Relations.generalize(attach(Stereotype.class, name, magic), rule);
@@ -139,11 +139,12 @@ public final class World {
             for (String name : new String[] {"Boolean", "Integer", "Real", "String"}) {
                 attach(PrimitiveType.class, name, primitives);
             }
-            Set<String> metaclasses = new TreeSet<>(List.of("InformationFlow", "InstanceSpecification", "NamedElement"));
+            Set<String> metaclasses = new TreeSet<>(List.of("Element", "InformationFlow", "InstanceSpecification", "NamedElement"));
             PARENT_RULES.keySet().forEach(pair -> metaclasses.addAll(List.of(pair.split(" "))));
             for (String name : metaclasses) {                                                     // P-STR-002
                 attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, name, metamodel);
             }
+            Tables.plantStereotypes(standard, magic, customization);
             if (sysml) {                                                                          // P-ELM-004
                 for (String name : new String[] {"Requirements", "SysML", "ViewsViewpoints"}) {
                     attach(Package.class, "MD Customization for " + name, root);                  // P-ENV-002
@@ -186,7 +187,9 @@ public final class World {
         tag("AbstractRequirement", "Id", primitive("String"));
         tag("AbstractRequirement", "Text", primitive("String"));
         for (String computed : new String[] {"Derived", "DerivedFrom", "Master", "RefinedBy", "SatisfiedBy", "TracedTo", "VerifiedBy"}) {
-            tag("AbstractRequirement", computed, metaclass("NamedElement")).values.put("derived", true);
+            FakeElement tag = tag("AbstractRequirement", computed, metaclass("NamedElement"));
+            tag.values.put("derived", true);
+            tag.stereotypes.add(find("derivedPropertySpecification", "MagicDraw Profile"));       // 47 of them in Cameo's own profiles
         }
         tag("ValueType", "quantityKind", metaclass("InstanceSpecification"));
         tag("ValueType", "unit", metaclass("InstanceSpecification"));
@@ -854,8 +857,8 @@ public final class World {
     /** P-REL-001: an end of an Association moves to the element at the other side. */
     private static void movePart(FakeElement e, FakeElement p) {
         mustBeOurs(p, "moving an element to a parent");
-        if (!e.owner.kind.equals("Association") || !e.owner.linked("memberEnd").contains(e) || !List.of("Class", "Interface", "DataType", "Signal", "Component").contains(p.kind)) {
-            throw notModeled("moving anything but an end of an Association to a classifier that can hold it");
+        if (!(e.kind.equals("Diagram") && PACKAGES.contains(p.kind)) && (!e.owner.kind.equals("Association") || !e.owner.linked("memberEnd").contains(e) || !List.of("Class", "Interface", "DataType", "Signal", "Component").contains(p.kind))) {
+            throw notModeled("moving anything but a diagram to a package, or an end of an Association to a classifier that can hold it");
         }
         FakeElement from = e.owner;
         int at = from.children.indexOf(e);
@@ -1039,6 +1042,28 @@ public final class World {
             Canvas.startle(made);
             return (Diagram) e.self;
         }
+    }
+
+    /** P-TAB-001: in the root model, whatever lies there already, and with the texts that every new diagram has. */
+    static FakeElement newTable(String name) {
+        FakeElement home = root;
+        FakeElement e = plantTable(name, home);
+        did(() -> {
+            home.children.remove(e);
+            e.owner = null;
+        });
+        Canvas.startle(DRAWINGS.get(e));
+        return e;
+    }
+
+    static FakeElement plantTable(String name, FakeElement owner) {
+        FakeElement e = plant(Diagram.class, name, owner);
+        for (int i = 0; i < 4; i++) {
+            plant(StringTaggedValue.class, "", e);
+        }
+        e.stereotypes.add(find("DiagramTable", "MagicDraw Profile"));
+        DRAWINGS.put(e, View.diagram(newId(), e, Tables.TYPE));
+        return e;
     }
 
     static View viewOf(PresentationElement of) {
@@ -1646,6 +1671,7 @@ public final class World {
             state.put("held", held);
             state.put("fail_pending", failAt > 0);
             state.put("scripts", Validation.scripts());
+            state.put("table_calls", Tables.calls());
             state.put("not_modeled", new ArrayList<>(NOT_MODELED));
             List<Object> sessions = new ArrayList<>();
             for (Session s : SESSIONS) {

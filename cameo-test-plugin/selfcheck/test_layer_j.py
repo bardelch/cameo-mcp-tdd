@@ -335,12 +335,26 @@ FAULTS_10 = {
     "imp_compares_too_early": IMP + "07_what_the_user_changed_while_it_waited",
 }
 
+TAB = "test_tables.TableTests.test_t_tab_00"
+FAULTS_12 = {
+    **{f: TAB + "1_05_one_session_or_nothing" for f in ("tab_a_session_for_each", "tab_trusts_cameo", "tab_ignores_the_rest", "tab_keeps_what_went_wrong")},
+    **{f: TAB + "1_06_where_one_may_lie" for f in ("tab_ignores_protection", "tab_ignores_read_only")},
+    **{f: TAB + "2_03_what_a_person_set_up" for f in ("tab_only_cameos_stereotype", "tab_builds_it_to_look")},
+    **{f: TAB + "3_03_what_is_not_read" for f in (
+        "tab_misses_queries", "tab_misses_smart_packages", "tab_misses_filters", "tab_misses_custom_columns", "tab_misses_scripts", "tab_trusts_used_projects",
+        "tab_misses_rows_by_hand", "tab_reads_the_whole_project", "tab_gives_one_reason", "tab_reads_first")},
+    **{f: TAB + "3_04_one_call_for_all_cells" for f in ("tab_mistrusts_cameo", "tab_any_script_will_do", "tab_reads_in_a_session", "tab_asks_for_each_row")},
+    **{f: TAB + "3_05_every_kind_of_cell" for f in ("tab_everything_is_text", "tab_nothing_is_a_list", "tab_joins_texts", "tab_hides_the_unknown")},
+    **{f: TAB + "3_06_how_large_it_may_be" for f in ("tab_counts_twice", "tab_counts_only_the_top")},
+    **{f: GLB + "test_t_glb_002_07_how_a_table_is_set_up" for f in ("set_up_is_a_tag", "own_set_up_is_a_tag", "tables_are_read_only")},
+}
+
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_release_04", "test_release_05", "test_release_06", "test_p_suite"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_release_04", "test_release_05", "test_release_06", "test_tables", "test_glb_002", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
@@ -397,12 +411,51 @@ class LayerJTests(unittest.TestCase):
         self.assertEqual(result.skipped, [])
         self.assertEqual(len(result.passed), 4 + 4)
 
-    def test_every_mistake_is_caught(self):
-        for api, fault, test in [(1, *f) for f in FAULTS.items()] + [(2, *f) for f in FAULTS_2.items()] + [(3, *f) for f in FAULTS_3.items()] + [(4, *f) for f in FAULTS_4.items()] + [(5, *f) for f in FAULTS_5.items()] + [(6, *f) for f in FAULTS_6.items()] + [(7, *f) for f in FAULTS_7.items()] + [(8, *f) for f in FAULTS_8.items()] + [(9, *f) for f in FAULTS_9.items()] + [(10, *f) for f in FAULTS_10.items()]:
+    def test_the_test_plugin_passes_the_tests_of_version_12(self):
+        result = run_layer_j("test_tables", "test_glb_002", "test_p_suite", api=12)
+        self.assertEqual(problems(result), "", "\n" + problems(result))
+        self.assertEqual(result.skipped, [])
+        self.assertEqual(len(result.passed), 7 + 2 + 4)
+
+    def mistakes_are_caught(self, api, faults):
+        for fault, test in faults.items():
             with self.subTest(fault=fault, api=api):
                 result = run_layer_j(test, faults=fault, api=api)
                 self.assertTrue(result.failures, f"not caught by {test}; errors: {problems(result)}")
                 self.assertEqual(result.errors, [], problems(result))
+
+    def test_every_mistake_is_caught_at_version_1(self):
+        self.mistakes_are_caught(1, FAULTS)
+
+    def test_every_mistake_is_caught_at_version_2(self):
+        self.mistakes_are_caught(2, FAULTS_2)
+
+    def test_every_mistake_is_caught_at_version_3(self):
+        self.mistakes_are_caught(3, FAULTS_3)
+
+    def test_every_mistake_is_caught_at_version_4(self):
+        self.mistakes_are_caught(4, FAULTS_4)
+
+    def test_every_mistake_is_caught_at_version_5(self):
+        self.mistakes_are_caught(5, FAULTS_5)
+
+    def test_every_mistake_is_caught_at_version_6(self):
+        self.mistakes_are_caught(6, FAULTS_6)
+
+    def test_every_mistake_is_caught_at_version_7(self):
+        self.mistakes_are_caught(7, FAULTS_7)
+
+    def test_every_mistake_is_caught_at_version_8(self):
+        self.mistakes_are_caught(8, FAULTS_8)
+
+    def test_every_mistake_is_caught_at_version_9(self):
+        self.mistakes_are_caught(9, FAULTS_9)
+
+    def test_every_mistake_is_caught_at_version_10(self):
+        self.mistakes_are_caught(10, FAULTS_10)
+
+    def test_every_mistake_is_caught_at_version_12(self):
+        self.mistakes_are_caught(12, FAULTS_12)
 
     def test_writes_that_do_not_take_turns_are_caught(self):
         """A plugin that writes on its request threads: the second create meets the first one's session."""
