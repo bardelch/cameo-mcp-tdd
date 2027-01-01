@@ -43,7 +43,8 @@ A client may only name plain properties as columns, never an expression (D-058).
 
 ## 3 Matrices: what a probe must answer
 
-P-MTX-001 is written, not run. The vendor documents how to build and read a matrix, but no call that sets one up, so making one may turn out impossible.
+P-MTX-001 is written, not run. P-MTX-002 (written, not run) sets one up through the vendor's settings classes and reads its cells.
+Those classes can also store a **query expression** for rows and columns. Until a probe shows what runs it, no clause may let a client write or trigger one.
 
 1. Which kinds exist, and how a dependency matrix is created, filled and read without its window.
 2. Whether its criteria may hold script or an expression. If so, a client chooses only from relationship types of this contract.

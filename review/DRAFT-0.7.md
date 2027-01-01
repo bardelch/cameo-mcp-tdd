@@ -47,6 +47,10 @@ result needs a `complete`. Snapshots of different roots are not compared either.
 
 ## 2 Relation Maps: what a probe must answer
 
+The vendor's public documentation (2024x) has one call for a map, `RelationshipMapUtilities.refreshMap`. Context, depth and criteria are not in it, so they can be reached only
+as tags of the map's stereotype. P-MAP-001 (written, not run) records those tags and tries the refresh. A second probe, whether a refresh runs a stored expression,
+can be written only when the first has shown how one is stored.
+
 1. Which calls create a map, set its context, depth and criteria, and read its nodes and lines; whether that works with the map closed.
 2. Whether a map saves its nodes, or builds them each time it is opened.
 3. What a refresh changes in the model, how long it takes with 500 elements, and whether it can be stopped. Without a way to stop it, the depth and the number of elements get a hard limit before it starts.

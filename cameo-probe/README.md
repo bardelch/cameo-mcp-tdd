@@ -115,8 +115,8 @@ Several call Cameo's undo, each time right after a session of their own (P-DGM-0
 edit the project while they run. P-GUI-002 opens a diagram of its own, closes it and reopens the one you had.
 P-THR-003 creates 2,000 elements.
 
-The probes of release 0.6 are in `probes/exchange.py`, also family `followup`, and need SysML: P-REQ-001, P-TAB-001, P-TAB-002, P-MTX-001, P-RPT-001.
-P-REQ-001 and P-TAB-001 call Cameo's undo. P-RPT-001 reads the template files that came with Cameo and generates no report.
+The probes of releases 0.6 and 0.7 are in `probes/exchange.py`, also family `followup`, and need SysML: P-REQ-001, P-TAB-001, P-TAB-002, P-MTX-001, P-MTX-002, P-RPT-001, P-MAP-001.
+P-REQ-001, P-TAB-001 and P-MTX-002 call Cameo's undo. P-RPT-001 reads the template files that came with Cameo and generates no report.
 
 P-ENV-002 compares Cameo's Java names, signatures and checked exceptions with the ones the implementers' fake Cameo assumes
 (`probes/fake_api.py`, made from the fake's sources by `python -m tests.test_fake_api`), and tries a Region under the root

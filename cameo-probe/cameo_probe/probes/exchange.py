@@ -1,4 +1,4 @@
-"""Release 0.6, written 2026-12-31 without Cameo: requirements made in one go, tables, matrices and reports.
+"""Releases 0.6 and 0.7, written 2026-12-31 without Cameo: requirements made in one go, tables, matrices, reports and Relation Maps.
 
 The method names come from the vendor's public 2024x API documentation, not from a run; a wrong one shows as "threw ...".
 Nothing here fills a table from a script, and no report is generated. See review/DRAFT-0.6.md for the questions.
@@ -103,4 +103,36 @@ beans.take(200).each { b ->
   texts.each { t -> def m = (String.valueOf(t) =~ /[$#]!?\{?([A-Za-z]+)/); while (m.find()) { if (m.group(1) =~ suspect) { used.add(m.group(1)) } } }
   used.each { counts[it] = (counts[it] ?: 0) + 1 } }
 out.looked = looked; out.skipped = skipped; out.words = counts"""),
+    _probe("P-MTX-002", ("CL-MTX-001",),
+           "A dependency matrix can be set up through MatrixSettings and FilterSettings: element types and scope for rows and columns, and relationship criteria copied "
+           "from one of Cameo's own kinds of matrix. Its cells then show the one Satisfy there is. Records how criteria and queries are written down, and runs none of its own.", REQUIREMENTS + r"""
+def pkg = package_("__probe_mtx002__"); def r = [:]; def own = null; def x = null
+out.make = inSession { r.need = req("need", pkg); r.spare = req("spare", pkg); r.pump = makeBlock("Pump", pkg); def a = ef.createAbstractionInstance(); a.getClient().add(r.pump); a.getSupplier().add(r.need); mem.addElement(a, pkg); helper.addStereotype(a, st("Satisfy")) }
+out.diagrams = [inSession { own = mem.createDiagram("Satisfy Requirement Matrix", pkg) }, inSession { x = mem.createDiagram("Dependency Matrix", pkg) }]
+def PM = com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager; def H = com.nomagic.magicdraw.dependencymatrix.configuration.MatrixDataHelper
+def settings = { Object d -> read { def p = PM.newInstance(d); def f = { Object w -> [types: w.getElementTypes().collect { label(it) }, typesDefined: w.isElementTypesDefined(), scope: w.getScopeRoots().collect { label(it) }, query: w.getQueryExpression()] }
+  [criteria: p.getMatrixSettings().getDependencyCriteria(), direction: String.valueOf(p.getMatrixSettings().getDirection()), rows: f(p.getRowSettings()), columns: f(p.getColumnSettings()), defined: p.isMainCriteriaDefined()] } }
+out.own = own == null ? null : settings(own); if (x == null) { return __json(out) }
+out.fresh = settings(x); def model = tree(pkg).size()
+out.set = inSession { def p = PM.newInstance(x); p.getRowSettings().setElementTypes([st("Requirement")]); p.getRowSettings().setScope([pkg]); p.getColumnSettings().setElementTypes([st("Block")]); p.getColumnSettings().setScope([pkg])
+  if (own != null) { p.getMatrixSettings().setDependencyCriteria(new ArrayList(PM.newInstance(own).getMatrixSettings().getDependencyCriteria())) } }
+out.after = settings(x); out.rebuild = read { H.isRebuildNeeded(x) }; def data = null; out.built = attempt { data = H.buildMatrix(x) }
+if (data != null) { out.rows = read { data.getRowElements().collect { label(it) }.sort() }; out.columns = read { data.getColumnElements().collect { label(it) }.sort() }
+  out.cells = read { def l = []; data.getRowNodes().each { a -> data.getColumnNodes().each { b -> def v = data.getValue(a, b); if (v != null) { l.add([String.valueOf(a), String.valueOf(b), v.getClass().getSimpleName(), v.getClass().getMethods().findAll { it.getName() =~ /^(get|is|has)/ && it.getParameterCount() == 0 && it.getDeclaringClass() != Object }.collect { it.getName() }.unique().sort()]) } } }; l.take(6) } }
+out.modelGrew = tree(pkg).size() - model; out.undo = [undo(), settings(x) == out.fresh]"""),
+    _probe("P-MAP-001", ("CL-MAP-001",),
+           "createDiagram makes a Relation Map, whose settings are tags of its own stereotype. The public call refreshMap works on a closed map and changes nothing in the "
+           "model. Records which tags there are, their types and first values, and which of them could hold an expression.", REQUIREMENTS + r"""
+out.types = read { project.getDiagrams().collect { it.getDiagramType().getType() }.unique().sort() }
+def pkg = package_("__probe_map001__"); def r = [:]; def d = null
+out.make = inSession { r.need = req("need", pkg); r.inside = req("inside", r.need); r.pump = makeBlock("Pump", pkg); def a = ef.createAbstractionInstance(); a.getClient().add(r.pump); a.getSupplier().add(r.need); mem.addElement(a, pkg); helper.addStereotype(a, st("Satisfy")) }
+def model = tree(pkg)
+["Relation Map Diagram", "Relation Map", "Relationship Map"].each { n -> if (d == null) { out[n] = [inSession { d = mem.createDiagram(n, pkg) }, label(d)] } }
+if (d == null) { return __json(out) }
+def tags = { read { d.getAppliedStereotype().collectEntries { s -> [s.getName(), helper.getPropertiesWithDerived(s).collect { p -> [p.getName(), p.getType() == null ? null : p.getType().getName(), p.getUpper(), helper.getStereotypePropertyValue(d, s, p.getName()).collect { v -> v instanceof com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element ? label(v) : String.valueOf(v).take(200) }] }.sort { String.valueOf(it) }] } } }
+out.tags = tags(); def first = out.tags
+out.loaded = read { project.getDiagram(d).isLoaded() }
+out.refresh = [attempt { com.nomagic.magicdraw.visualization.relationshipmap.RelationshipMapUtilities.refreshMap(d) }, read { project.getDiagram(d).isLoaded() }, sm.isSessionCreated(project)]
+out.shapes = read { project.getDiagram(d).getPresentationElements().collect { it.getClass().getSimpleName() }.countBy { it } }
+out.tagsKept = tags() == first; out.modelGrew = tree(pkg).size() - model.size()"""),
 )
