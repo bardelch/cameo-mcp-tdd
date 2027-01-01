@@ -19,6 +19,16 @@ def again = { def pkg = find("__probe_tab003__"); def t = pkg.getOwnedElement().
 def ids = { def v = [name: gtm.getColumnIDByPropertyName("name"), text: gtm.getColumnIDByTag("Text", st("Requirement")), derived: "QPROP:Element:SatisfiedBy", plainText: "QPROP:Element:Text"]; v }
 """
 
+SIZES = REQUIREMENTS + r"""
+def gtm = com.nomagic.generictable.GenericTableManager
+def SLOW = "cameo.probe.tab004"
+def part = { String n -> find("__probe_tab004__").getOwnedElement().find { named.isInstance(it) && it.getName() == n } }
+def fillUp = { String n, int count -> System.getProperty(SLOW) != null ? "not tried" : inSession { def p = part(n); count.times { def e = req("r" + it, p); setTag(e, "Text", "It shall do " + it + ".") } } }
+def readAll = { List names -> if (System.getProperty(SLOW) != null) { return "not tried" }
+  def t = find("__probe_tab004__").getOwnedElement().find { it.eClass().getName() == "Diagram" }; def set = inSession { gtm.setScope(t, names.collect { part(it) }) }
+  long start = System.nanoTime(); def n = read { gtm.getCellValues(t).size() }; if (System.nanoTime() - start > 5000000000L) { System.setProperty(SLOW, "yes") }; [set, n] }
+"""
+
 PROBES = (
     _probe("P-REQ-001", ("CL-REQ-003", "CL-STR-001"),
            "Cameo numbers many new requirements of one session when it closes, over any Id set in it. Ids set in a second session stay, and an Id of an "
@@ -91,6 +101,16 @@ if (v instanceof Map) { out.size = v.size(); def plainly = { q -> q == null ? nu
 def a = again(); Thread.startDaemon { try { gtm.waitForCellValuesLoad(a.t); System.setProperty(KEY, "came back") } catch (Throwable x) { System.setProperty(KEY, "threw " + x.getClass().getName()) } }; out.started = true"""),
                     ("waited", TABLE + "def a = again(); out.wait = System.getProperty(KEY); out.tag = cell(a.t, a.first, ids().text)"),
                     ("without-table", TABLE + "def a = again(); out.read = read { a.all.count { it.getName() != null && tag(it, 'Text') != null } }"))),
+    _probe("P-TAB-004", ("CL-TAB-001",),
+           "One getCellValues of a closed table grows evenly with its rows. Done with 200, 500, 1,000 and 2,000 requirements and four columns; the report's timings show how long "
+           "each read takes. After a read of more than 5 seconds the larger ones are not tried, because nothing can stop a read.", SIZES + r"""
+def pkg = package_("__probe_tab004__"); def t = null; System.clearProperty(SLOW)
+inSession { ["a", "b", "c", "d"].each { add("Package", it, pkg) }; t = gtm.createGenericTable(project, "__probe_tab004_table__"); mem.moveElement(t, pkg)
+  gtm.setTableElementTypes(t, [st("Requirement")]); gtm.addColumnsById(t, ["QPROP:Element:name", "QPROP:Element:Text", "QPROP:Element:Id"]) }
+out.made = fillUp("a", 200)""",
+           observe=(("read-200", SIZES + 'out.rows = readAll(["a"])'), ("make-500", SIZES + 'out.made = fillUp("b", 300)'), ("read-500", SIZES + 'out.rows = readAll(["a", "b"])'),
+                    ("make-1000", SIZES + 'out.made = fillUp("c", 500)'), ("read-1000", SIZES + 'out.rows = readAll(["a", "b", "c"])'),
+                    ("make-1500", SIZES + 'out.made = fillUp("d", 500)'), ("make-2000", SIZES + 'out.made = fillUp("d", 500)'), ("read-2000", SIZES + 'out.rows = readAll(["a", "b", "c", "d"])'))),
     _probe("P-MTX-001", ("CL-MTX-001",),
            "createDiagram makes a Dependency Matrix. MatrixDataHelper builds and reads one that is closed. Records which settings it has, through which calls they can be "
            "written, and which of them can hold a script or an expression.", REQUIREMENTS + r"""

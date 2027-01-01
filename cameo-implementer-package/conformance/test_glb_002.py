@@ -1,5 +1,5 @@
 """G-019: a client cannot make Cameo run text it supplies, by way of validation rules or customizations."""
-from contract_constants import PROTECTED_EXAMPLES, RUNNABLE_TEXT
+from contract_constants import PROTECTED_EXAMPLES, REFUSED_EXAMPLES, RUNNABLE_TEXT
 
 from .base import ConformanceCase, declared_suite, declared_switches, needs
 
@@ -26,6 +26,17 @@ class ProtectedStereotypeTests(ConformanceCase):
                     before = self.specification(element_id)
                     self.refused(self.stereotype(element_id, stereotype=name), name, None)
                     self.assertEqual(self.specification(element_id), before)
+
+    @needs(*OPEN, mutates=True, api=3)
+    def test_t_glb_002_06_how_a_table_is_set_up_is_not_a_tag_to_set(self):
+        """D-138. It fits only a diagram, and is refused all the same, with or without values."""
+        pkg = self.fresh_package("tables")
+        before = self.specification(pkg)
+        for name in sorted(set(REFUSED_EXAMPLES) - set(PROTECTED_EXAMPLES)):
+            for values in ({}, {"query": "x"}):
+                with self.subTest(name=name, values=values):
+                    self.refused(self.stereotype(pkg, stereotype=name, values=values), name, None)
+        self.assertEqual(self.specification(pkg), before)
 
     @needs(*OPEN, mutates=True)
     def test_t_glb_002_02_nothing_can_be_created_in_a_suite(self):

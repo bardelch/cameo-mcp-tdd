@@ -235,6 +235,9 @@ of 0.6, and the questions that probes must answer about tables, matrices and rep
 Matrix criteria are expressions, so a client chooses among Cameo's own kinds. A report template is code, so the gate for reports stays closed. Two questions
 need a live Cameo before the clauses on tables: how many rows one read can take, since nothing can stop it, and whether reading a derived column runs a stored expression.
 
+**Tables (2027-01-01).** Written as contract 5.14 (`api_version` 12), with black-box tests and the stand-in. Both questions have a cautious answer until a probe
+settles them: a scope of more than 2,000 elements is not read, and neither is a table with a column whose script is stored in the project (D-135 to D-138, Proposed).
+
 **Done when:** requirements imported from CSV appear in a table and a matrix, export unchanged, and one report is generated.
 
 ## 0.7 Relation Maps

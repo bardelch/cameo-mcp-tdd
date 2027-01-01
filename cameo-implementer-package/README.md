@@ -40,7 +40,7 @@ Every request needs a token (contract G-029). The fake prints the one it expects
 saving (contract 5.5). `--api 4` adds Phase 4a: editing diagrams, images, display settings and the UI
 state (contract 5.6). `--api 5` adds Phase 5: traces, activity flows and native validation (contract
 5.7); its rule checks are part of your server, not of the plugin. `--api 6` adds release 0.2: search, more relationships and more properties
-(contract 5.8). `--api 7` adds release 0.3: more kinds of diagram, shapes inside shapes, connectors and item flows (contract 5.9). `--api 8` adds release 0.4: activity, state machine, use case and sequence diagrams, and swimlanes (contract 5.10). `--api 9` adds release 0.5: labels of lines, many settings at once, and replacing texts (contract 5.11). `--api 10` adds release 0.6: importing requirements (contract 5.12).
+(contract 5.8). `--api 7` adds release 0.3: more kinds of diagram, shapes inside shapes, connectors and item flows (contract 5.9). `--api 8` adds release 0.4: activity, state machine, use case and sequence diagrams, and swimlanes (contract 5.10). `--api 9` adds release 0.5: labels of lines, many settings at once, and replacing texts (contract 5.11). `--api 10` adds release 0.6: importing requirements (contract 5.12). `--api 12` adds its second part: tables (contract 5.14); there is no version 11 of a plugin.
 Build the phases in order.
 
 ## Check your Python MCP server against the contract

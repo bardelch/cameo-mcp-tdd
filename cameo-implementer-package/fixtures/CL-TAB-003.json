@@ -1,0 +1,107 @@
+{
+  "clause": "CL-TAB-003",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <REQ>, <TABLE> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-TAB-003-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Pump",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<REQ>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Requirement",
+              "name": "Start",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<TABLE>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/tables",
+            "body": {
+              "project_id": "<PROJECT>",
+              "name": "Overview",
+              "parent_id": "<PKG>",
+              "types": [
+                "Requirement"
+              ],
+              "scope_ids": [
+                "<PKG>"
+              ],
+              "columns": [
+                "id",
+                "text"
+              ]
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/tables/<TABLE>/rows",
+        "body": null
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<TABLE>",
+            "columns": [
+              "_NUMBER_",
+              "QPROP:Element:name",
+              "QPROP:Element:Id",
+              "QPROP:Element:Text"
+            ],
+            "row_count": 1,
+            "rows": [
+              {
+                "element_id": "<REQ>",
+                "cells": [
+                  "1",
+                  "Start",
+                  "1",
+                  null
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

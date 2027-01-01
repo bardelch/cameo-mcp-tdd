@@ -12,6 +12,7 @@ from fake_plugin.phase7 import PHASE7_FAULTS
 from fake_plugin.phase8 import PHASE8_FAULTS
 from fake_plugin.phase9 import PHASE9_FAULTS
 from fake_plugin.phase10 import PHASE10_FAULTS
+from fake_plugin.phase12 import PHASE12_FAULTS
 
 from .helpers import SWITCHES, run_suite
 
@@ -200,6 +201,7 @@ class ConformanceHasTeeth(unittest.TestCase):
         "guard_left_behind": ("uml-project", "t_stm_001_06"),
         "apply_protected_stereotype": ("uml-project", "t_glb_002_01"),
         "protect_two_packages_only": ("uml-project", "t_glb_002_01"),
+        "apply_table_stereotype": ("uml-project", "t_glb_002_06"),
         "edit_rules": ("uml-project", "t_glb_002_04"),
     }
 
@@ -432,6 +434,22 @@ class ConformanceHasTeeth(unittest.TestCase):
             with self.subTest(fault=fault):
                 self.assert_detected(fault, "sysml-project", test, api=10)
         self.assert_detected("import_without_sysml", "uml-project", "t_req_003_03", api=10)
+
+    PHASE12 = {
+        "table_in_the_root": "t_tab_001_01", "table_drops_columns": "t_tab_001_01", "table_sorts_columns": "t_tab_001_01",
+        "table_one_scope": "t_tab_001_01", "table_one_type": "t_tab_001_01", "table_not_listed": "t_tab_001_01",
+        "table_any_parent": "t_tab_001_02", "table_any_scope": "t_tab_001_02", "table_checks_scope_first": "t_tab_001_02",
+        "table_text_of_blocks": "t_tab_001_03", "table_repeats_columns": "t_tab_001_03", "table_any_diagram": "t_tab_002_01",
+        "table_ignores_scope": "t_tab_003_01", "table_rows_flat": "t_tab_003_01", "table_empty_is_text": "t_tab_003_01",
+        "table_owner_as_name": "t_tab_003_01", "table_stays_as_made": "t_tab_003_02",
+    }
+
+    def test_phase_12_faults_are_caught(self):
+        self.assertEqual(set(self.PHASE12) | {"table_without_sysml"}, set(PHASE12_FAULTS))
+        for fault, test in self.PHASE12.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "sysml-project", test, api=12)
+        self.assert_detected("table_without_sysml", "uml-project", "t_tab_001_04", api=12)
 
     @unittest.skipIf(non_loopback_ip() is None, "no non-loopback interface in this environment")
     def test_binding_all_interfaces_is_caught(self):

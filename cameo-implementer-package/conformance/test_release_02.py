@@ -1,7 +1,7 @@
 """Release 0.2 (api_version 6, contract 5.8): search, five more relationships, more properties, details, profiles, and
 checking without writing."""
 from contract_constants import (CHECK_ONLY_FIELDS, CONDITIONS, DETAIL_FIELDS, DETAIL_KINDS, DETAIL_TEXT_MAX, DETAIL_VALUES_MAX,
-                                DETAILS_FIELDS, NEW_TYPES_V6, PROFILE_FIELDS, PROPERTIES_V6, PROTECTED_EXAMPLES,
+                                DETAILS_FIELDS, NEW_TYPES_V6, PROFILE_FIELDS, PROPERTIES_V6, REFUSED_EXAMPLES,
                                 QUERY_ITEM_FIELDS, RELATIONSHIP_FIELDS_BY_API, RUNNABLE_TEXT, STEREOTYPE_ITEM_FIELDS, SYSML_TYPES,
                                 TAG_FIELDS, TAG_KINDS, VISIBILITIES)
 
@@ -378,8 +378,8 @@ class LookingTests(ConformanceCase):
     @needs(*ANY, api=6)
     def test_t_str_003_02_protected_stereotypes_say_so(self):
         """G-019: what the bridge refuses to apply."""
-        found = {s["name"]: s for s in self.listed() if s["name"] in PROTECTED_EXAMPLES}
-        self.assertIn("validationRule", found)
+        found = {s["name"]: s for s in self.listed() if s["name"] in REFUSED_EXAMPLES}
+        self.assertLessEqual({"validationRule", "DiagramTable", "RelationMap", "DependencyMatrix"}, set(found))
         self.assertEqual([n for n, s in found.items() if s["protected"] is not True], [])
 
     @needs(SYSML, api=6)

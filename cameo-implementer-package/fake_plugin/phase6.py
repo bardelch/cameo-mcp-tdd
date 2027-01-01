@@ -11,7 +11,7 @@ import json
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from contract_constants import (ASSOCIATION_NAME, ASSOCIATION_TYPES, BASE_METACLASS, CONDITIONS, DETAIL_TEXT_MAX, ENDS_V6,
-                                PROFILE_QUERY_FIELDS, PROTECTED_EXAMPLES, QUERY_LIMIT_DEFAULT, RELATED_NAME, SEARCH_FIELDS,
+                                PROFILE_QUERY_FIELDS, REFUSED_EXAMPLES, QUERY_LIMIT_DEFAULT, RELATED_NAME, SEARCH_FIELDS,
                                 SEARCH_SCAN_MAX, STEREOTYPE_QUERY_FIELDS, SYSML_TAGS, SYSML_TYPES, USE_CASE_TYPES)
 
 from .common import ApiError, _boolean, _check_paging, _invalid, _json_object, _ok, _optional_string
@@ -206,7 +206,7 @@ class Phase6Mixin:
         """Each with the ID of its profile as `in`."""
         hide = "hides_protection" in self.faults
         found = [{"id": f"{STANDARD}-{n}", "name": n, "profile": "UML Standard Profile", "metaclasses": ["Constraint"],
-                  "protected": not hide, "tags": [], "in": STANDARD} for n in PROTECTED_EXAMPLES]
+                  "protected": not hide, "tags": [], "in": STANDARD} for n in REFUSED_EXAMPLES]
         kinds = {"string": "text", "boolean": "boolean"}
         for name in SYSML_TYPES if self.sysml else ():
             tags = [{"name": t, "kind": kinds.get(k, "choice") if isinstance(k, str) else "choice",

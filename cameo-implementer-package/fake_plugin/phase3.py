@@ -10,7 +10,7 @@ import json
 import re
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES, PROTECTED_BY_RULE, PROTECTED_EXAMPLES,
+from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEHAVIOR_SLOTS, CODE_FIELDS, PARENT_RULES, PROTECTED_BY_RULE, REFUSED_EXAMPLES, PROTECTED_EXAMPLES,
                                 PACKAGE_VISIBILITIES, PLAIN_TIME_RE, PROFILE_REQUEST_FIELDS, PROPERTIES_BY_API, PROPERTIES_V8, QUERY_LIMIT_DEFAULT, QUERY_LIMIT_MAX,
                                 REFERENCE_TYPES, RUNNABLE_PROPERTIES, RUNNABLE_TEXT, VISIBILITIES, CHECK_ONLY, SAVE_PROJECT, SAVE_REQUEST_FIELDS, SPECIFICATION_REQUEST_FIELDS,
                                 STEREOTYPE_REQUEST_FIELDS, SYSML_TAGS, SYSML_TYPES, TRANSITION_NAME,
@@ -20,7 +20,7 @@ from contract_constants import (AGGREGATIONS, BASE_METACLASS, BEHAVIOR_NAME, BEH
 from .common import ApiError, _boolean, _integer, _invalid, _json_object, _ok, _optional_string, _required_string, _unmodeled, _keep_formatting, stored
 
 PHASE3_FAULTS = (
-    "protect_two_packages_only",
+    "protect_two_packages_only", "apply_table_stereotype",
     "ignore_unknown_property", "partial_specification", "rename_follows", "lower_above_upper", "any_reference",
     "omit_unset_properties", "apply_wrong_stereotype", "cameo_decides_the_fit", "ignore_unknown_tag", "stereotype_keeps_type",
     "transition_across_regions", "unnamed_transition", "triggers_append", "behaviors_clear_unspecified",
@@ -337,8 +337,9 @@ class Phase3Mixin:
             if any(e["type"] == "Stereotype" and e["name"] == name for e in self.elements.values()):
                 raise _unmodeled("CL-STR-001 B3")                          # a stereotype defined in the model
             self._refuse_protected(element_id)                             # G-019
-            if name in PROTECTED_EXAMPLES and "profile" not in body:
-                missed = "protect_two_packages_only" in self.faults and name in PROTECTED_BY_RULE
+            if name in REFUSED_EXAMPLES and "profile" not in body:
+                missed = ("protect_two_packages_only" in self.faults and name in PROTECTED_BY_RULE
+                          or "apply_table_stereotype" in self.faults and name not in PROTECTED_EXAMPLES)
                 if "apply_protected_stereotype" not in self.faults and not missed:
                     raise ApiError("PROTECTED_STEREOTYPE", "it could make Cameo run text from the model",
                                    {"stereotype": name, "id": None})

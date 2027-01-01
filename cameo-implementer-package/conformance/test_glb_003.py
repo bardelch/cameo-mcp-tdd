@@ -29,6 +29,7 @@ BODIES = {
     "/api/v1/diagrams/{id}/display/batch": {"items": [{"presentation_id": NO, "values": {"SHOW_NAME": True}}]},
     "/api/v1/texts/replace": {"items": [{"element_id": NO, "field": "name", "expected": "Never", "value": "Ever"}], "allow_write": True},
     "/api/v1/requirements/import": {"items": [{"name": NO, "parent_id": NO}], "allow_write": True},
+    "/api/v1/tables": {"name": "Never", "parent_id": NO, "types": ["Block"], "scope_ids": [NO]},
     "/api/v1/diagrams/{id}/paths/route": {"paths": [{"id": NO, "points": []}]},
     "/api/v1/diagrams/{id}/remove": {"ids": [NO]},
     "/api/v1/diagrams/{id}/layout": {},
