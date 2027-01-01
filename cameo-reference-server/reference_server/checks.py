@@ -11,6 +11,7 @@ import re
 from collections import deque
 from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Optional, Set, Tuple
 
+PROJECT = "/api/v1/project"
 TREE, QUERY = "/api/v1/elements/tree", "/api/v1/elements/query"
 ELEMENT, SPEC = "/api/v1/elements/{id}", "/api/v1/elements/{id}/specification"
 RELATED, DIAGRAM = "/api/v1/relationships/query", "/api/v1/diagrams/{id}"
@@ -134,6 +135,7 @@ _RELATION = {"id": str, "type": str, "source_id": str, "target_id": str}
 _SHAPE = {"id": str, "element_id": NULLABLE, **{f: (int, float) for f in ("x", "y", "width", "height")}}
 # template -> (what data holds, list field -> what its items hold)
 SHAPES: Dict[str, Any] = {
+    PROJECT: ({"project_id": str}, {}),
     TREE: ({"truncated": bool}, {"items": {**_COUNTED, "depth": int}}),
     QUERY: ({"next_cursor": NULLABLE}, {"items": _COUNTED}),
     ELEMENT: (_ITEM, {}),

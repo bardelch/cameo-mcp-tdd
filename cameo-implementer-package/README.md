@@ -52,7 +52,7 @@ Remove-Item Env:CAMEO_SERVER_CMD
 ```
 
 The suite expects a version 1 server (seven tools). For a server with the Phase 2 tools (contract
-5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8), `"4"` for the Phase 4a tools too (5.6.8), `"5"` for the Phase 5 tools and checks (5.7), `"6"` for the tools of release 0.2 (5.8), `"7"` for those of release 0.3 (5.9), `"8"` for those of release 0.4 (5.10), `"9"` for those of release 0.5 (5.11), or `"10"` for those of release 0.6 (5.12), and remove it afterwards.
+5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8), `"4"` for the Phase 4a tools too (5.6.8), `"5"` for the Phase 5 tools and checks (5.7), `"6"` for the tools of release 0.2 (5.8), `"7"` for those of release 0.3 (5.9), `"8"` for those of release 0.4 (5.10), `"9"` for those of release 0.5 (5.11), `"10"` for those of release 0.6 (5.12), or `"11"` for the snapshots of release 0.7 (5.13), and remove it afterwards.
 
 `-S` also hides `site-packages`, so Python finds your package only in the current folder or on
 `PYTHONPATH`: set `$env:PYTHONPATH` to the folder that holds it.

@@ -231,6 +231,8 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 | CL-REQ-001 | Export requirements | 0.6 | As CL-VER-008 | DRAFT (tests written, 5.12) |
 | CL-REQ-002 | Plan an import of requirements | 0.6 | As CL-VER-008 | DRAFT (tests written, 5.12) |
 | CL-REQ-003 | Import requirements, guarded | 0.6 | Guarded write that names what it replaces | DRAFT (tests written, 5.12) |
+| CL-SNP-001 | Make, list and delete snapshots | 0.7 | Runs in the server, over reads | DRAFT (tests written, 5.13) |
+| CL-SNP-002 | Compare snapshots | 0.7 | As CL-SNP-001 | DRAFT (tests written, 5.13) |
 
 Calibration note for CL-VER-001: the reference describes this check only as testing requirement IDs, non-blank text and basic measurability. A contract for a heuristic tool must contain the rule table itself (each rule, its input, its threshold and its finding code). Otherwise the implementer invents the heuristic. Section 5.7.5 has these tables.
 
@@ -561,6 +563,8 @@ Tests compare `structuredContent` and the parsed text, and never the text's form
 | PLUGIN\_OUT\_OF\_SYNC | The plugin answers a catalogue route with ROUTE\_NOT\_FOUND, METHOD\_NOT\_ALLOWED, or a 404 that is not a G-001 envelope | `{"method": "...", "path": "<template from 5.2.1>"}` |
 | PLUGIN\_INCOMPATIBLE | CL-MCP-003 B2 | `{"plugin_api_version": n or null, "missing_routes": [...]}` |
 | PLUGIN\_PROTOCOL\_ERROR | Any other reply that is not a G-001 envelope | `{"http_status": n}`, null when the reply is not HTTP |
+| SNAPSHOT\_LIMIT | A server from version 11 on: ten snapshots are kept already (CL-SNP-001 B3) | `{"limit": 10}` |
+| SNAPSHOT\_NOT\_FOUND | A server from version 11 on: it keeps no snapshot with this ID | `{"id": "..."}` |
 
 What counts as a G-001 envelope is decided by the body alone, whatever the HTTP status and any extra keys: `ok` true with an object `data`, or `ok` false with an `error` that has string `code`, string `message` and object `details`. An unexpected fault in the server itself is INTERNAL\_ERROR with empty `details`.
 
@@ -2374,6 +2378,91 @@ Tests (C): T-MCP-002-25 (the exit scenario through the tools), and the tests of 
 - Whether Cameo gives new numbers to many requirements made in one session in the order they were made. P-STR-003 made one. Until a live run shows it, nobody should rely on that order.
 - No plugin for version 10 has run in a live Cameo yet.
 
+### 5.13 Release 0.7 clauses: snapshots
+
+A snapshot is what the bridge can read of one element and everything under it. Comparing two shows what a person or a tool changed. Relation Maps, the larger part of release 0.7, are not written yet, because probes must first show what Cameo runs when it opens or refreshes one (5.1, Security gate).
+
+- **Only in memory.** (DECISION, D-129) Snapshots live in the server's process and are gone when it ends. The server never writes one to a file, a temporary one included. So no copy of a model stays on a disk without the user knowing.
+- **Nothing is restored.** No tool turns a snapshot back into a model. Undo does that, in Cameo.
+- **Text is data.** The rules on text from a model (G-022, CL-MCP-001 B9) hold for what a comparison shows.
+
+**Exit scenario (T-MCP-002-26).** Take a snapshot of a package, change an element, add one and delete one. The comparison with the present names exactly these three.
+
+**Versioning.** (DECISION) A version 11 server adds these four tools. They need no new route: a plugin of version 10 has every route such a server knows, and a plugin from version 3 on has the ones the four tools need. Relation Maps will add routes to version 11 before it is released.
+
+#### 5.13.1 CL-SNP-001 Make, list and delete snapshots
+
+**T2 Interface.** `cameo_create_snapshot` with `root_id`, and `label`, a text of the client's own. Its result describes the snapshot:
+
+| Field | Meaning |
+| --- | --- |
+| snapshot\_id | Made by the server; an ID never comes back while the server runs, not even after a deletion |
+| label | As given, or null |
+| project\_id | The project it was made in (CL-PRJ-001) |
+| root\_id, root\_name | The element |
+| made\_at | When it was complete, in UTC, as `2026-12-31T17:05:00Z` |
+| element\_count | How many elements it holds |
+
+`cameo_list_snapshots` gives `limit` (10) and `snapshots`, these descriptions, oldest first. `cameo_delete_snapshot` with `snapshot_id` gives `snapshot_id` and `deleted`, true.
+
+**T3 Behavior.** (DECISION)
+
+- **B1 All or nothing.** (D-132) A snapshot holds the whole scope of 5.7.4 B2 with the specification of every element (CL-SPC-001), or it is not made. More than 5,000 elements: INVALID\_REQUEST with `details` `{"field": "root_id", "reason": "too_large"}`. The time of 5.7.6 B12 runs out: TIMEOUT, as there, also when something had been read. So no comparison ever takes what was not read for something that is not there.
+- **B2 One project.** (D-131) The server reads `project_id` before the first and after the last element. If they differ: PROJECT\_CHANGED with empty `details`, and nothing is kept.
+- **B3 Ten at most.** (D-130) With ten kept, another is refused with SNAPSHOT\_LIMIT before the model is read. The server never drops one by itself.
+- **B4 Not one moment.** As 5.7.6 B11: the model can change while it is read.
+
+#### 5.13.2 CL-SNP-002 Compare snapshots
+
+**T2 Interface.** `cameo_diff_snapshots` with `before_id`, and `after_id`; without the second it compares with the model as it is now. Result: `before` and `after`, described as above, for the present with `snapshot_id` and `label` null; `added_count`, `removed_count` and `changed_count`; and `added`, `removed` and `changed`, each at most the first 500 of what is counted. An element: `id`, `type`, `name`, `parent_id`, for a removed one as they were before; a changed one also has `changes`:
+
+| Field | Meaning |
+| --- | --- |
+| field | `name`, `type`, `parent_id`, `documentation`, `property`, `stereotype` or `tag` |
+| stereotype | For the last two: the profile's name, `::` and the stereotype's name, or the latter alone if no profile is known; else null |
+| name | The name of the property or tag; else null |
+| before, after | The values. For `stereotype`, whether it is applied; for anything that was or is not there, null |
+| cut | Whether one of the two was cut (B5) |
+
+**T3 Behavior.** (DECISION)
+
+- **B1 The same element.** Elements are matched by ID, never by name (D-047). Added and changed ones are listed in the depth-first order of `after`, removed ones in that of `before`. Values are compared exactly, `true` and 1 being different.
+- **B2 The present.** It is read as in 5.13.1 B1 and B2, with the same errors, and not kept. If the open project is not the one of the snapshot: PROJECT\_CHANGED, before anything else is read. Two kept snapshots are compared without reading the model.
+- **B3 What can be compared.** (D-131) Two snapshots of one project and one root. Otherwise INVALID\_REQUEST for `after_id`, with the reason `other_project` or else `other_root`. Element IDs do not tell projects apart (G-023), so two versions of a project file cannot be compared either.
+- **B4 Order of changes.** By `field` in the order of the table, then `stereotype`, then `name`. A stereotype that was added or removed is listed, and so is each of its tags that had or has a value.
+- **B5 Long values.** A text above 500 characters is cut to the first 500. Any other value whose JSON is longer is given as the first 500 characters of that JSON. `cut` is then true, and the two may look the same.
+- **B6 What it does not see.** What diagrams show, the order of the elements in a package, relationships as ends of an element (they are elements themselves), and whatever CL-SPC-001 does not read.
+
+#### 5.13.3 The MCP server at version 11
+
+(DECISION) 5.4.6, CL-MCP-002 B10 and 5.7.6 apply with version 11: `client_api_version` is 11, a `min_client_api_version` above 11 is incompatible, and `missing_routes` in status covers the forty-five routes of version 10. A version 11 server has the fifty-six tools of version 10 and these four, all of kind check.
+
+| Tool | Properties (required in bold) | Needs |
+| --- | --- | --- |
+| cameo\_create\_snapshot | **root\_id**, label | GET /api/v1/project, POST /api/v1/elements/tree, GET /api/v1/elements/{id}/specification |
+| cameo\_list\_snapshots | | The same |
+| cameo\_diff\_snapshots | **before\_id**, after\_id | The same |
+| cameo\_delete\_snapshot | **snapshot\_id** | The same |
+
+IDs and `label` are `wrong_type` or `blank`, a required one also `missing`; `label` is `out_of_range` above 200 characters; `after_id` is `not_allowed` if it equals `before_id`. An ID that no kept snapshot has is SNAPSHOT\_NOT\_FOUND, `before_id` first. After the compatibility check, listing, deleting and comparing two kept ones send no request.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-SNP-001-01 | C | Description, list, deletion, IDs that never come back, the eleventh, only reading | T2, B3 |
+| T-SNP-001-02, -03 | C | Too many elements, and too little time: nothing is kept | B1 |
+| T-SNP-001-04 | C | Another project while it reads, and replies that fail | B2 |
+| T-SNP-001-05 | C | Nothing is written to the usual folders | D-129 |
+| T-SNP-001-06 | C | Arguments | 5.13.3 |
+| T-SNP-002-01 | C | Every kind of change, both ways, and the present not kept | CL-SNP-002 B1, B2, B4 |
+| T-SNP-002-02, -03 | C | Long values, long lists | CL-SNP-002 T2, B5 |
+| T-SNP-002-04 | C | What cannot be compared | CL-SNP-002 B2, B3 |
+| T-MCP-002-26 | C | The exit scenario | 5.13 |
+
+#### 5.13.4 Still open in release 0.7
+
+- How many specifications a live Cameo answers in the 50 s of 5.7.6 B12. Each takes a request. If a package of ordinary size does not fit, a route that reads many at once is needed.
+- Relation Maps and their criteria. Both need probes first.
+
 ## 6. Worked clause: CL-HSK-001 Status
 
 **T1 Intent.** Let a client learn, cheaply and without touching the model, whether the plugin is alive and whether it matches the client.
@@ -2714,6 +2803,7 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | Release 0.5 works end to end | 5.11 exit scenario | T-PH9-001, T-MCP-002-24 | P-DGM-047, -048 |
 | Requirements out and in as a table | CL-REQ-001 to -003 | T-REQ-001-01, -02, T-REQ-002-01 to -05, T-REQ-003-01 to -08 | P-STR-003; F-REQ-003-a, -b |
 | Requirements exchange works end to end | 5.12 exit scenario | T-PH10-001, T-MCP-002-25 | P-STR-003 |
+| See what changed in a part of the model | CL-SNP-001, CL-SNP-002 | T-SNP-001-01 to T-SNP-002-04, T-MCP-002-26 | None needed |
 
 ## 10. Decisions log
 
@@ -2849,6 +2939,10 @@ Decisions about security are gathered by topic in section 14.
 | D-126 | In CSV, a cell that a spreadsheet would take for a formula gets a `'` in front, always; an import takes it away (CL-REQ-001 B3) | Proposed |
 | D-127 | An import is planned first. A row means a requirement by its element ID or its Id, never by its name, and one mistake in the table empties the plan (CL-REQ-002 B2, B5) | Proposed |
 | D-128 | An import is one request, all or nothing, with a second session only for the Ids of new ones; new ones may lie only in a Model, Package, Profile or requirement (CL-REQ-003 B4, B5) | Proposed |
+| D-129 | Snapshots live only in the server's memory and are gone when it ends (5.13) | Decided (2026-12-31) |
+| D-130 | At most ten snapshots. An eleventh is refused, and none is dropped silently (CL-SNP-001 B3) | Decided (2026-12-31) |
+| D-131 | A snapshot holds one project, and snapshots of different projects are not compared, nor are those of different roots (CL-SNP-001 B2, CL-SNP-002 B3) | Decided (2026-12-31) |
+| D-132 | A snapshot of a part of its scope is not made: too many elements or too little time is an error (CL-SNP-001 B1) | Proposed |
 
 ## 11. Contract defect log (blind builds)
 
@@ -2958,11 +3052,11 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 | Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `10`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
 | Fixtures | Implementer | 90 request and response pairs for 52 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
 | Fault injection | Implementer | 245 deliberate defects in the fake, each breaking one rule | All 245 caught by the intended test |
-| Server conformance suite | Implementer | 94 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on, one from version 8 on, six from version 9 on (five of them CL-VER) and eight from version 10 on (seven of them CL-REQ): CL-MCP-001 (15), CL-MCP-002 (25), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 10; at versions 1 to 9 only the later tests are skipped |
+| Server conformance suite | Implementer | 105 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on, one from version 8 on, six from version 9 on (five of them CL-VER), eight from version 10 on (seven of them CL-REQ) and eleven from version 11 on (ten of them CL-SNP): CL-MCP-001 (15), CL-MCP-002 (26), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 11; at versions 1 to 10 only the later tests are skipped |
 | Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for all phases of 0.1 and for 0.2 to 0.6 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines, saving, pictures, lines, layout, display settings, what the user has selected, traces, flows and validation. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 156 types and 330 methods. The 328 methods it had for version 8 all exist in the real Cameo (P-ENV-002, 2026-12-31, Cameo 2024x Refresh 3 HF3); P-DGM-047 called the two added for version 9. Version 10 needed none |
 | Plugin conformance suite | Implementer | 169 layer-J test methods. For api_version 10 (`CAMEO_CONFORMANCE_API=10`, 4): CL-REQ-003. For api_version 9 (`CAMEO_CONFORMANCE_API=9`, 9): CL-LBL-001 (2), CL-LBL-002 (2), CL-DSP-003 (2) and CL-TXT-001 (3). For api_version 8 (`CAMEO_CONFORMANCE_API=8`, 11): CL-DGM-013 (2), CL-DGM-014 (5), CL-DGM-015 (3) and CL-SPC-005 (1). For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 20): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (3), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (4), CL-STR-002 (1), CL-STM-001 (6), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (37): CL-GLB-001 (1), G-019 (1), G-023 (2), G-029 (3), G-030 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (7), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
 | Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2 to 0.6, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 283 deliberate mistakes, each caught by the intended test |
-| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 98 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
+| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 115 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
 | Probe harness | Authors | 119 probes: P-REQ-001, P-TAB-001, -002, P-MTX-001, P-RPT-001, P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 74 follow-up probes at the end of section 8 | 111 probes reviewed against live evidence, some in part, most of those completed by a later probe; P-PRJ-002 awaits a live run, and P-SPC-004 a second one; 106 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
@@ -3041,6 +3135,7 @@ watched both on its way in and when something would run it.
 | D-125 | An import of requirements never deletes, moves or clears anything, so a short or damaged table cannot empty a model | 5.12 | Proposed |
 | D-127 | An import is planned first, and one mistake in the table empties the plan | CL-REQ-002 B5 | Proposed |
 | D-128 | An import that fails halfway leaves nothing | CL-REQ-003 B4 | Proposed |
+| D-131, D-132 | A comparison never calls something added or removed because it was not read, or because another project is open | 5.13 | D-131 Decided, D-132 Proposed |
 
 ### 14.6 Text that misleads the client
 
@@ -3052,6 +3147,7 @@ Names, documentation and other text of a model from somebody else can hold instr
 | D-123 | A model that is not trusted can be read without letting a misled client change it | G-030 | Decided |
 | D-126 | A model cannot plant a formula in the user's spreadsheet through an export | CL-REQ-001 B3 | Proposed |
 | D-125 | A client that was misled cannot read or overwrite the user's files through an export or import | 5.12 | Proposed |
+| D-129 | No copy of a model is left on a disk by a snapshot | 5.13 | Decided |
 
 The authors' plugin also tells the person at Cameo, in Cameo's window and in fixed words. No text from a request or a model appears there. It is a feature of
 that plugin, not a rule for every one:

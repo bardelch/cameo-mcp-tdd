@@ -7,7 +7,7 @@ from contract_constants import ROUTES_BY_API, ROUTES_V1, STATUS_COMPATIBILITY_FI
 
 from .base import ServerCase, as_routes, free_port, needs_api, server_api
 from .stub_plugin import error, raw, template_of
-from .test_mcp_002 import CHECK_CALLS, LATER_CALLS
+from .test_mcp_002 import CHECK_CALLS, HELD_TOOLS, LATER_CALLS
 
 API = server_api()
 TOOLS = TOOLS_BY_API[API]
@@ -116,7 +116,7 @@ class GuardTests(ServerCase):
                    raw(404, b"<html>Not Found</html>")]
         for reply in replies:
             for tool, (_, _, routes, _) in TOOLS.items():
-                if tool == "cameo_status":
+                if tool == "cameo_status" or tool in HELD_TOOLS:
                     continue
                 method, path = routes[0]
                 if path == CAPS:
@@ -289,6 +289,8 @@ class GuardTests(ServerCase):
                 reply = client.call_tool(tool, args)
                 if ("GET", "/api/v1/diagrams/{id}") in TOOLS[tool][2]:
                     self.assert_tool_error(reply, "PLUGIN_INCOMPATIBLE", self.refusal(tool, API, [("GET", "/api/v1/diagrams/{id}")]))
+                elif tool in HELD_TOOLS[1:]:
+                    self.assert_tool_error(reply, "SNAPSHOT_NOT_FOUND", {"id": "s"})
                 else:
                     self.assert_tool_ok(reply)
         drop(stub, "POST", "/api/v1/elements/{id}/delete")              # now a Phase 1 route is missing too

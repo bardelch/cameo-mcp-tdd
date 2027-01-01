@@ -20,12 +20,12 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote
 
-from . import checks, tables
+from . import checks, snapshots, tables
 
 PROTOCOL_VERSION = "2025-06-18"   # CL-MCP-001 T2
 # The server's own version (CL-MCP-003 T2). A real server is one or the other; the reference can be either, so
-# that the suite is proven for both: CAMEO_REFSERVER_API=1|2|3|4|5|6|7|8.
-CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 10)
+# that the suite is proven for both: CAMEO_REFSERVER_API=1 to 11.
+CLIENT_API_VERSION = int(os.environ.get("CAMEO_REFSERVER_API", "") or 11)
 ROUTES = (("GET", "/api/v1/status"), ("GET", "/api/v1/capabilities"), ("GET", "/api/v1/project"),
           ("POST", "/api/v1/elements"), ("GET", "/api/v1/elements/{id}"), ("POST", "/api/v1/elements/query"),
           ("POST", "/api/v1/elements/{id}/delete"))
@@ -159,6 +159,12 @@ CHECK_TOOLS.update({                                                          # 
     "cameo_plan_requirements_import": ({"root_id": STR, "data": {"type": ["string", "array"]}, "format": STR}, ("root_id", "data"),
                                        (_TREE, _SPEC), "check"),
 } if CLIENT_API_VERSION >= 10 else {})
+CHECK_TOOLS.update({                                                          # CL-MCP-002 5.13.3
+    "cameo_create_snapshot": ({"root_id": STR, "label": STR}, ("root_id",), (ROUTES[2], _TREE, _SPEC), "check"),
+    "cameo_list_snapshots": ({}, (), (ROUTES[2], _TREE, _SPEC), "check"),
+    "cameo_diff_snapshots": ({"before_id": STR, "after_id": STR}, ("before_id",), (ROUTES[2], _TREE, _SPEC), "check"),
+    "cameo_delete_snapshot": ({"snapshot_id": STR}, ("snapshot_id",), (ROUTES[2], _TREE, _SPEC), "check"),
+} if CLIENT_API_VERSION >= 11 else {})
 NEEDED_TYPES = {"cameo_check_traceability": ("Satisfy", "Verify"), "cameo_check_activity": ("ControlFlow", "ObjectFlow")}
 LATER_TOOLS = {**(PHASE2_TOOLS if CLIENT_API_VERSION >= 2 else {}), **(PHASE3_TOOLS if CLIENT_API_VERSION >= 3 else {}),
                **(PHASE4_TOOLS if CLIENT_API_VERSION >= 4 else {}),
@@ -198,7 +204,7 @@ FAULTS = (
     "unchecked_types",
     # G-029
     "no_instructions", "no_token_sent", "token_in_the_log", "token_required_at_start",
-) + checks.FAULTS + tables.FAULTS
+) + checks.FAULTS + tables.FAULTS + snapshots.FAULTS
 
 
 class ToolError(Exception):
@@ -246,6 +252,7 @@ class Bridge:
     def __init__(self, port: int, read_s: float, write_s: float, check_s: float, faults: frozenset, token: Optional[str] = None) -> None:
         self.token = token
         self.port, self.read_s, self.write_s, self.check_s, self.faults = port, read_s, write_s, check_s, faults
+        self.snapshots = snapshots.Store(faults)
         self.compat: Optional[Dict[str, Any]] = None   # held check result (CL-MCP-003 B1)
 
     def _exchange(self, method: str, path: str, body: Any, timeout_s: float) -> Tuple[int, bytes]:
@@ -422,7 +429,10 @@ class Bridge:
     def run_check(self, name: str, args: Dict[str, Any]) -> Dict[str, Any]:   # 5.7.6 B11, B12
         ends = time.monotonic() + self.check_s
         try:
-            checks.validate(name, args, CHECK_TOOLS[name][0])
+            if name in snapshots.TOOLS:
+                snapshots.validate(name, args, CHECK_TOOLS[name][0], self.faults)
+            else:
+                checks.validate(name, args, CHECK_TOOLS[name][0])
             if name in tables.TOOLS:
                 tables.validate(name, args, self.faults)
         except checks.BadArgument as exc:
@@ -445,9 +455,15 @@ class Bridge:
                 checks.verify(template, body, data)
             return data
         try:
+            if name in snapshots.TOOLS:
+                return self.snapshots.run(name, read, args)
             return (checks.CHECKS.get(name) or tables.TOOLS[name])(read, args, self.faults)
         except checks.NotApplicable as exc:
             raise ToolError("NOT_APPLICABLE", f"a {exc.type} is not an {exc.name}", {"type": exc.type, "name": exc.name})
+        except snapshots.Refused as exc:
+            raise ToolError(exc.code, "this cannot be done with the snapshots there are", exc.details)
+        except checks.BadArgument as exc:                                # what only the model or a kept snapshot shows
+            raise _invalid(exc.field, exc.reason)
         except checks.BadReply:
             raise ToolError("PLUGIN_PROTOCOL_ERROR", "a reply lacks what its clause promises", {"http_status": 200})
         except checks.OutOfTime:                                         # before the check had read anything

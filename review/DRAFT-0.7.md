@@ -1,10 +1,10 @@
 # Draft of release 0.7: snapshots and Relation Maps
 
-Written on 2026-12-31 without Cameo. Authors only. Nothing of it is in the contract yet; the decisions get their numbers there.
+Written on 2026-12-31 without Cameo. Authors only. Part 1 is in the contract since the same day (5.13); the owner accepted its three main rules (D-129 to D-131).
 
 | Part | State | Needs Cameo before the clause is written |
 | --- | --- | --- |
-| 1 Snapshots | Rules below | No. They only use reads that the contract already has |
+| 1 Snapshots | Contract 5.13 | No. They only use reads that the contract already has |
 | 2 Relation Maps | Questions | Yes |
 | 3 Criteria | Closed by the security gate until a probe has run | Yes |
 
@@ -21,6 +21,9 @@ They run in the Python server, over reads. So there is no new plugin route, and 
 | `cameo_delete_snapshot` | `snapshot_id` | Whether it was there |
 
 The reference also has `get_snapshot`. It is left out: the reads of the contract give the same for the model as it is, and a comparison gives what differs.
+
+What changed from the rules below: a scope that cannot be read whole gives no snapshot at all, instead of one marked incomplete (S4), so no
+result needs a `complete`. Snapshots of different roots are not compared either.
 
 ### Rules
 

@@ -104,6 +104,23 @@ EXPECTED = {
     "quotes_are_guessed": "t_req_002_04",
     "plans_on_half_a_scope": "t_req_002_05",
     "tables_of_any_size": "t_req_002_05",
+    "snapshots_drop_the_oldest": "t_snp_001_01",
+    "snapshot_ids_come_back": "t_snp_001_01",
+    "snapshots_of_a_part": "t_snp_001_02",
+    "snapshots_of_what_was_reached": "t_snp_001_03",
+    "snapshots_trust_the_project": "t_snp_001_04",
+    "snapshots_on_disk": "t_snp_001_05",
+    "snapshot_labels_of_any_length": "t_snp_001_06",
+    "diffs_match_names": "t_snp_002_01",
+    "diffs_miss_moves": "t_snp_002_01",
+    "diffs_miss_tags": "t_snp_002_01",
+    "diffs_mix_profiles": "t_snp_002_01",
+    "diffs_keep_the_present": "t_snp_002_01",
+    "diffs_show_long_values": "t_snp_002_02",
+    "diffs_cut_silently": "t_snp_002_02",
+    "diffs_count_what_they_list": "t_snp_002_03",
+    "diffs_of_other_roots": "t_snp_002_04",
+    "diffs_of_other_projects": "t_snp_002_04",
 }
 
 

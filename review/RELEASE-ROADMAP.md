@@ -238,7 +238,7 @@ of 0.6, and the questions that probes must answer about tables, matrices and rep
 Snapshots come first: the reference learned the map settings by comparing the model before and after a change in the UI. The
 Relation Map diagram type, the last of the 20, arrives here. A refresh of a large map can block Cameo, so it needs a size limit.
 
-**State (2026-12-31).** `DRAFT-0.7.md` has the rules for snapshots, which need no new plugin route, and the questions about maps and their criteria.
+**State (2026-12-31).** Snapshots are contract 5.13, with their tests and the server's part; they need no new plugin route (`api_version` 11 of the server). `DRAFT-0.7.md` has the questions about maps and their criteria, for which no probe is written yet.
 
 **Done when:** a map over the 0.6 requirements has the expected nodes and lines, and matches one made by hand in Cameo.
 

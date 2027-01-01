@@ -411,6 +411,7 @@ ROUTE_TABLES[7] = ROUTE_TABLES[6] + PHASE7_ROUTES
 ROUTE_TABLES[8] = ROUTE_TABLES[7] + PHASE8_ROUTES
 ROUTE_TABLES[9] = ROUTE_TABLES[8] + PHASE9_ROUTES
 ROUTE_TABLES[10] = ROUTE_TABLES[9] + PHASE10_ROUTES
+ROUTE_TABLES[11] = ROUTE_TABLES[10]                                  # 5.13: only the MCP server is new
 
 
 def _segments(raw_path: str, faults: frozenset) -> List[str]:

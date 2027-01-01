@@ -3,7 +3,7 @@
 Server:  CAMEO_SERVER_CMD   the command that starts the implementer's server, e.g.
                             "python -m cameo_mcp_server". Each test starts its own server
                             process with CAMEO_BRIDGE_* set, and its own plugin on a free port.
-API:     CAMEO_SERVER_API   the server's own API version: 1 (default, Phase 1) | 2 (adds Phase 2) | 3 (adds Phase 3) | 4 (adds Phase 4a) | 5 (adds Phase 5) | 6 (adds release 0.2) | 7 (adds release 0.3) | 8 (adds release 0.4).
+API:     CAMEO_SERVER_API   the server's own API version: 1 (default, Phase 1) | 2 (adds Phase 2) | 3 (adds Phase 3) | 4 (adds Phase 4a) | 5 (adds Phase 5) | 6 (adds release 0.2) | 7 (adds release 0.3) | 8 (adds release 0.4) | 9 (adds release 0.5) | 10 (adds release 0.6) | 11 (adds the snapshots of 0.7).
 """
 import json
 import os

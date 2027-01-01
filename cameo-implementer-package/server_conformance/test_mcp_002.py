@@ -54,6 +54,10 @@ CHECK_CALLS += [("cameo_check_labels", {"diagram_id": "d"}), ("cameo_check_text"
                 ("cameo_plan_display", {"diagram_id": "d", "preset": "line_names_shown"})] if server_api() >= 9 else []
 CHECK_CALLS += [("cameo_export_requirements", {"root_id": "r"}),
                 ("cameo_plan_requirements_import", {"root_id": "r", "data": "name,text\r\n"})] if server_api() >= 10 else []
+CHECK_CALLS += [("cameo_create_snapshot", {"root_id": "r"}), ("cameo_list_snapshots", {}), ("cameo_diff_snapshots", {"before_id": "s"}),
+                ("cameo_delete_snapshot", {"snapshot_id": "s"})] if server_api() >= 11 else []
+# These look at what the server holds before they read the model, if they read it at all (5.13).
+HELD_TOOLS = ("cameo_list_snapshots", "cameo_diff_snapshots", "cameo_delete_snapshot")
 LATER_CALLS = ((PHASE2_CALLS if server_api() >= 2 else []) + (PHASE3_CALLS if server_api() >= 3 else [])
                + (PHASE4_CALLS if server_api() >= 4 else [])
                + (PHASE5_CALLS if server_api() >= 5 else [])
@@ -599,3 +603,25 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual((again["items"], again["problems"], again["same_count"]), ([], [], 3))
         self.assert_tool_error(client.call_tool("cameo_import_requirements", {"items": plan["items"], "allow_write": True, **call.meant}),
                                "VALUE_CHANGED", {"index": 0, "name": "text"})
+
+    @needs_api(11)
+    def test_t_mcp_002_26_snapshots_through_the_tools(self):
+        _, client = self._fake_client("sysml-project")
+        call = self.caller(client)
+        pkg = call("cameo_create_element", type="Package", name="mcp-r7", parent_id=call("cameo_get_project")["root_model_id"])["id"]
+        speed = call("cameo_create_element", type="Requirement", name="Speed", parent_id=pkg)["id"]
+        old = call("cameo_create_element", type="Block", name="Old", parent_id=pkg)["id"]
+        before = call("cameo_create_snapshot", root_id=pkg, label="before")["snapshot_id"]
+        same = call("cameo_diff_snapshots", before_id=before)
+        self.assertEqual((same["added"], same["removed"], same["changed"]), ([], [], []))
+        call("cameo_set_specification", id=speed, documentation="Why.")
+        call("cameo_apply_stereotype", id=speed, stereotype="Requirement", values={"Text": "It shall move."})
+        token = call("cameo_delete_element", id=old)["preview_token"]
+        call("cameo_delete_element", id=old, allow_write=True, preview_token=token)
+        new = call("cameo_create_element", type="Block", name="New", parent_id=pkg)["id"]
+        diff = call("cameo_diff_snapshots", before_id=before)
+        self.assertEqual(([e["id"] for e in diff["added"]], [e["id"] for e in diff["removed"]], [e["id"] for e in diff["changed"]]), ([new], [old], [speed]))
+        self.assertEqual([(c["field"], c["name"], c["after"]) for c in diff["changed"][0]["changes"]],
+                         [("documentation", None, "Why."), ("tag", "Text", "It shall move.")])
+        self.assertIs(call("cameo_delete_snapshot", snapshot_id=before)["deleted"], True)
+        self.assertEqual(call("cameo_list_snapshots")["snapshots"], [])
