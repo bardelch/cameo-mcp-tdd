@@ -123,7 +123,12 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
   it: 10 tests that need a switch, 4 that need a suite made by hand, and the slow connections of T-GLB-001-09, which the message of the tag does not name. Until 1.0 the plugin is tested live only as loaded by the
   macro; an installation in Cameo's `plugins` folder comes with 1.0 (user's decision, 2026-12-30). `review/make_handoff.py` makes the folder for a build,
   with `review/handoff/BRIEF.md`. The person who installs the result needs Cameo's libraries.
-- With a live Cameo: P-PRJ-002, on a disposable project; then the plugin against the whole suite.
+- With a live Cameo, in this order (list of 2027-01-01, none of it done yet):
+  1. T-GLB-001-09, slow connections, on the computer that runs Cameo: `cameo-probe/live_session.ps1 -Limits`. About 15 seconds.
+  2. A validation suite made by hand, for the 4 tests that need one.
+  3. The owner's trial with the switches off, which settles D-083, D-093 and D-097.
+  4. Cameo started with runnable text switched on, for 8 tests. The macro loader can only make the plugin stricter, so this is a setting of Cameo's start.
+  5. Saving: 2 tests and P-PRJ-002, on a disposable project. This needs the owner's word each time, because it really saves.
 
 **Done when:** all 42 clauses are FROZEN and the end-to-end scenario of every phase passes on a live Cameo.
 
@@ -207,7 +212,7 @@ Cameo's `resetLabelPositions` puts a line's labels back, and an undo restores th
 The authors' plugin passes the black-box and layer-J tests in the fake Cameo. Four routes: read labels, reset them, set many display settings
 at once, replace texts. The server reports hidden or stray labels and untidy texts, and plans display presets. By decision D-119 nothing is ever
 removed by itself, so the two prune tools become a report. D-116 to D-121 are accepted.
-P-DGM-050 has run and confirmed what 0.5 assumed; it also drew a Dependency for the first time. Left: the live run at version 9.
+P-DGM-050 has run and confirmed what 0.5 assumed; it also drew a Dependency for the first time. The live run at version 9 passed on 2027-01-01 (`v0.1.0-alpha.2`).
 
 **Done when:** for each tool, a diagram with one seeded defect is reported, repaired, and then reported clean.
 
@@ -223,8 +228,12 @@ Order: requirements exchange, tables, matrices, reports. Imports and reports are
 parity: the reference only previews or refuses it.
 
 **State (2026-12-31).** The requirements exchange is written as contract 5.12 (`api_version` 10) with its tests, the fake plugin, the server's export and
-plan, and the plugin's import; all pass in the fake Cameo. It needs a live run. D-125 to D-128 are accepted. `DRAFT-0.6.md` has the security rules for the rest
+plan, and the plugin's import; all pass in the fake Cameo, and the import passed live at version 10 on 2027-01-01 (`v0.1.0-alpha.2`). D-125 to D-128 are accepted. `DRAFT-0.6.md` has the security rules for the rest
 of 0.6, and the questions that probes must answer about tables, matrices and reports.
+
+**Probed (2027-01-01).** Tables and matrices can be made, set up and read while closed, so both can be built. A table is read in one call, never cell by cell.
+Matrix criteria are expressions, so a client chooses among Cameo's own kinds. A report template is code, so the gate for reports stays closed. Two questions
+need a live Cameo before the clauses on tables: how many rows one read can take, since nothing can stop it, and whether reading a derived column runs a stored expression.
 
 **Done when:** requirements imported from CSV appear in a table and a matrix, export unchanged, and one report is generated.
 
