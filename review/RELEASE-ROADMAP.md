@@ -63,7 +63,7 @@ reading, not by running it. The last column names the decision in the contract.
 | Running code | `execute_macro` runs any script inside Cameo | Never, not even as an option | D-058 Decided |
 | Closing a stuck session | Cancels any open session, whoever opened it | Only one the bridge opened | D-059 Decided |
 | State machine tools | Send Groovy macros | Plugin routes of their own | D-036 Decided |
-| Label and shape repairs (0.5) | Write unless `dry_run` is true | Report first, write only when told to | D-116 Proposed |
+| Label and shape repairs (0.5) | Write unless `dry_run` is true | Report first, write only when told to | D-116 |
 | Who may use the bridge | Any program on the computer | Only one that has the token shown in Cameo's window | D-122 Decided |
 | A model that must not change | No such setting | The bridge can be loaded read only | D-123 Decided |
 
@@ -140,7 +140,7 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 asked for). Direction needs no property of its own: it is a tag of FlowProperty, which 0.1 can set. The "check only" option is `check_only`.
 Its probes ran live on 2026-12-30 and bear the clauses out.
 It passed live as part of the runs at versions 7 and 8.
-Left: decisions D-094 to D-101, which are Proposed.
+Its decisions (D-094 to D-101) are accepted, except D-097: the owner first tries the bridge with that switch off.
 
 **Done when:** a use case model with includes, extends and conditions is built, found again by search, and read back.
 
@@ -164,7 +164,7 @@ that Cameo makes for a behavior diagram under an owner that does not fit.
 Its probes ran live on 2026-12-30 and corrected two rules on flows. The plugin serves version 7 since; its first live run (2026-12-31)
 showed two faults (CD-070, CD-071), corrected and confirmed by the run at version 8.
 A drawing may only say what the model says, so the bridge accepts only owners for which Cameo makes no Class by itself, and never lets a drawing
-change who owns an element. Decisions D-102 to D-107, D-109 and D-110 are Proposed. Left for later: connector ends deeper than one part and an item flow's
+change who owns an element. Decisions D-102 to D-107, D-109 and D-110 are accepted. Left for later: connector ends deeper than one part and an item flow's
 item property, for which D-109 says what a later release must do itself, and creating Nodes, Artifacts and InstanceSpecifications.
 
 **Done when:** a block's inside is drawn with parts, ports, a connector and an item flow, and read back; a requirement diagram
@@ -185,7 +185,7 @@ shows its satisfy and derive lines.
 **State (2026-12-30).** Contract 5.10, its black-box and server tests and live probes P-DGM-035 to -042 have run, and the clauses follow what they showed. **Since 2026-12-31** the fake Cameo,
 the layer-J tests and the plugin reach `api_version` 8, after four more probes (-043 to -046). It passed live at version 8 on 2026-12-31. A node goes into a lane,
 a state into a state and a use case into its subject only where the model already has it there; lanes are drawn on an empty diagram; nothing is drawn into
-a state with several regions. Decisions D-111 to D-114 are Proposed. Left for later: messages, and Communication, Interaction Overview, Timing and Content diagrams.
+a state with several regions. Decisions D-111 to D-114 are accepted. Left for later: messages, and Communication, Interaction Overview, Timing and Content diagrams.
 
 **Done when:** the 0.1 activity and state machine examples are drawn, laid out, exported and read back.
 
@@ -204,7 +204,7 @@ Cameo's `resetLabelPositions` puts a line's labels back, and an undo restores th
 **State (2026-12-31).** Contract 5.11, its black-box tests, the fake plugin and the server's checks are written, and pass (`api_version` 9).
 The authors' plugin passes the black-box and layer-J tests in the fake Cameo. Four routes: read labels, reset them, set many display settings
 at once, replace texts. The server reports hidden or stray labels and untidy texts, and plans display presets. By decision D-119 nothing is ever
-removed by itself, so the two prune tools become a report. D-116 to D-121 are Proposed.
+removed by itself, so the two prune tools become a report. D-116 to D-121 are accepted.
 P-DGM-050 has run and confirmed what 0.5 assumed; it also drew a Dependency for the first time. Left: the live run at version 9.
 
 **Done when:** for each tool, a diagram with one seeded defect is reported, repaired, and then reported clean.
@@ -221,7 +221,7 @@ Order: requirements exchange, tables, matrices, reports. Imports and reports are
 parity: the reference only previews or refuses it.
 
 **State (2026-12-31).** The requirements exchange is written as contract 5.12 (`api_version` 10) with its tests, the fake plugin, the server's export and
-plan, and the plugin's import; all pass in the fake Cameo. It needs a live run. D-125 to D-128 are Proposed. `DRAFT-0.6.md` has the security rules for the rest
+plan, and the plugin's import; all pass in the fake Cameo. It needs a live run. D-125 to D-128 are accepted. `DRAFT-0.6.md` has the security rules for the rest
 of 0.6, and the questions that probes must answer about tables, matrices and reports.
 
 **Done when:** requirements imported from CSV appear in a table and a matrix, export unchanged, and one report is generated.

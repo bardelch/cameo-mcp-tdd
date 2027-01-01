@@ -2906,45 +2906,45 @@ Decisions about security are gathered by topic in section 14.
 | D-091 | An integer display setting takes 0 to 2147483647; anything else is `out_of_range` (CL-DSP-002 B4) | Decided |
 | D-092 | If closing a session that must not be cancelled fails and leaves it open, the plugin closes it once more and undoes it; it cancels only if that fails too, because a cancel does not restore a drawing (G-006) | Decided, although nobody has seen Cameo do this |
 | D-093 | **Security.** A validation suite that is not one of Cameo's own runs only when whoever starts Cameo has switched `model_suites` on, because its rules can hold scripts and the model may come from somebody else (CL-VAL-002 B5, G-025) | Proposed. P-VAL-006: `isStandardSystemProfile` tells them apart |
-| D-094 | A search needs a filter, looks at no more than 20,000 elements for one page, and leaves out used projects unless asked, so that it can neither hold up Cameo nor drown the answer in Cameo's own profiles (CL-ELM-004 B2, B5) | Proposed. P-STR-006: 20,000 elements took about 0.3 s |
-| D-095 | An Association owns both its ends; a DirectedAssociation gives the source a reference property, and so cannot start at a UseCase or an Actor (CL-REL-005 B1, B2) | Proposed. P-REL-012: Cameo keeps them so |
-| D-096 | A UseCase cannot include itself, directly or over others; an Extend makes no extension point (CL-REL-006 B2, B3) | Proposed |
+| D-094 | A search needs a filter, looks at no more than 20,000 elements for one page, and leaves out used projects unless asked, so that it can neither hold up Cameo nor drown the answer in Cameo's own profiles (CL-ELM-004 B2, B5) | Decided (2027-01-01). P-STR-006: 20,000 elements took about 0.3 s |
+| D-095 | An Association owns both its ends; a DirectedAssociation gives the source a reference property, and so cannot start at a UseCase or an Actor (CL-REL-005 B1, B2) | Decided (2027-01-01). P-REL-012: Cameo keeps them so |
+| D-096 | A UseCase cannot include itself, directly or over others; an Extend makes no extension point (CL-REL-006 B2, B3) | Decided (2027-01-01) |
 | D-097 | **Security.** Guards on flows and the conditions of a UseCase are runnable text, and need the switch `runnable_text`: they are stored as the same kind of thing as texts that need it, and nobody has tried what the simulation does with them (G-025) | Proposed |
-| D-098 | A UseCase's conditions are owned Constraints with Cameo's names; clearing one empties it and never deletes it, because deleting is guarded (CL-SPC-003 B3, B4) | Proposed. P-SPC-003: Cameo keeps them so |
-| D-099 | `check_only` exists only for applying stereotypes and profiles, where it replaces the reference's separate preview; it writes nothing and is no promise (CL-STR-004) | Proposed |
-| D-100 | `protected` and `package` visibility are refused for what lies directly in a package, as in UML (CL-SPC-003 B2) | Proposed |
-| D-101 | The details of an element are read only, have no fixed list of names, and are cut to 100 values of 2,000 characters (CL-SPC-004) | Proposed |
-| D-102 | A drawing may only say what the model says: a shape lies inside another only where the model has the one in the other, and nothing on a diagram changes who owns an element (5.9, CL-DGM-011 B2, B7, CL-DGM-012 B1) | Proposed. P-DGM-028: Cameo changes the owner unless told not to |
-| D-103 | A structure diagram goes only where Cameo does not make up an owner for it, and the plugin checks that nothing but the diagram was added (CL-DGM-010 B2, B3) | Proposed. P-DGM-026: Cameo makes up a Class for three of them |
-| D-104 | A part or port may be shown once in each place, because two parts of one type have the same inner parts; everything else stays at once per diagram (CL-DGM-011 B3, D-034) | Proposed |
-| D-105 | When a path's end could be several shapes the bridge refuses and lists them, rather than choosing one (CL-DGM-011 B6) | Proposed |
-| D-106 | A connector joins only what its context has, itself or in one part; anything else is refused although Cameo would store it (CL-REL-008 B2) | Proposed. P-REL-013: Cameo does store it |
-| D-107 | A flow must say what flows, and one on a connector must run between that connector's ends (CL-REL-009 B2, B4) | Proposed |
+| D-098 | A UseCase's conditions are owned Constraints with Cameo's names; clearing one empties it and never deletes it, because deleting is guarded (CL-SPC-003 B3, B4) | Decided (2027-01-01). P-SPC-003: Cameo keeps them so |
+| D-099 | `check_only` exists only for applying stereotypes and profiles, where it replaces the reference's separate preview; it writes nothing and is no promise (CL-STR-004) | Decided (2027-01-01) |
+| D-100 | `protected` and `package` visibility are refused for what lies directly in a package, as in UML (CL-SPC-003 B2) | Decided (2027-01-01) |
+| D-101 | The details of an element are read only, have no fixed list of names, and are cut to 100 values of 2,000 characters (CL-SPC-004) | Decided (2027-01-01) |
+| D-102 | A drawing may only say what the model says: a shape lies inside another only where the model has the one in the other, and nothing on a diagram changes who owns an element (5.9, CL-DGM-011 B2, B7, CL-DGM-012 B1) | Decided (2027-01-01). P-DGM-028: Cameo changes the owner unless told not to |
+| D-103 | A structure diagram goes only where Cameo does not make up an owner for it, and the plugin checks that nothing but the diagram was added (CL-DGM-010 B2, B3) | Decided (2027-01-01). P-DGM-026: Cameo makes up a Class for three of them |
+| D-104 | A part or port may be shown once in each place, because two parts of one type have the same inner parts; everything else stays at once per diagram (CL-DGM-011 B3, D-034) | Decided (2027-01-01) |
+| D-105 | When a path's end could be several shapes the bridge refuses and lists them, rather than choosing one (CL-DGM-011 B6) | Decided (2027-01-01) |
+| D-106 | A connector joins only what its context has, itself or in one part; anything else is refused although Cameo would store it (CL-REL-008 B2) | Decided (2027-01-01). P-REL-013: Cameo does store it |
+| D-107 | A flow must say what flows, and one on a connector must run between that connector's ends (CL-REL-009 B2, B4) | Decided (2027-01-01) |
 | D-108 | A diagram is loaded on the EDT only, also for a read, which waits at most 8 s for it (CL-DGM-004 B5, G-005) | Decided (P-DGM-024, P-DGM-030) |
-| D-109 | Connector ends deeper than one part and an ItemFlow's `itemProperty` stay out of 0.3, because Cameo checks neither and leaves dangling ends. A later release must write `NestedConnectorEnd` with its `propertyPath`, and check the property, itself (CL-REL-008 B6, CL-REL-009 B8) | Proposed |
-| D-110 | A flow over a connector is drawn as a line of its own, and outlives its connector and what it conveys (CL-REL-009 B5, B7) | Proposed: P-REL-014 showed that the first draft was wrong |
-| D-111 | A behavior diagram goes only into an Activity, StateMachine or Interaction that exists; the bridge never lets Cameo make one up (CL-DGM-013 B2) | Proposed |
-| D-112 | Lanes are drawn on an empty diagram, all at once, and stay one thing. A node lies in a lane only if the model has it in that partition, and nowhere else within one. Every write to a drawing also compares partitions and subjects (CL-DGM-014 B4, B5, CL-DGM-015 B1, B4) | Proposed; Cameo does as feared (P-DGM-036, -040, -042) |
-| D-113 | Nothing is drawn into a state or machine with more than one region, because its place would decide the region (CL-DGM-014 B2) | Proposed; P-DGM-037 bears it out, P-DGM-041 shows a way for later |
-| D-114 | Messages stay out of 0.4, because Cameo's call for drawing one also writes the model and wants the diagram open (CL-ELM-005 B2) | Proposed; P-DGM-039 shows that it need not be open |
+| D-109 | Connector ends deeper than one part and an ItemFlow's `itemProperty` stay out of 0.3, because Cameo checks neither and leaves dangling ends. A later release must write `NestedConnectorEnd` with its `propertyPath`, and check the property, itself (CL-REL-008 B6, CL-REL-009 B8) | Decided (2027-01-01) |
+| D-110 | A flow over a connector is drawn as a line of its own, and outlives its connector and what it conveys (CL-REL-009 B5, B7) | Decided (2027-01-01): P-REL-014 showed that the first draft was wrong. To be looked at again if a probe finds how Cameo shows a flow on the connector itself |
+| D-111 | A behavior diagram goes only into an Activity, StateMachine or Interaction that exists; the bridge never lets Cameo make one up (CL-DGM-013 B2) | Decided (2027-01-01) |
+| D-112 | Lanes are drawn on an empty diagram, all at once, and stay one thing. A node lies in a lane only if the model has it in that partition, and nowhere else within one. Every write to a drawing also compares partitions and subjects (CL-DGM-014 B4, B5, CL-DGM-015 B1, B4) | Decided (2027-01-01); Cameo does as feared (P-DGM-036, -040, -042) |
+| D-113 | Nothing is drawn into a state or machine with more than one region, because its place would decide the region (CL-DGM-014 B2) | Decided (2027-01-01); P-DGM-037 bears it out, P-DGM-041 shows a way for later |
+| D-114 | Messages stay out of 0.4, because Cameo's call for drawing one also writes the model and wants the diagram open (CL-ELM-005 B2) | Decided (2027-01-01); P-DGM-039 shows that it need not be open |
 | D-115 | A delete that takes an element the preview did not list is undone, at every version (CL-ELM-003 B15) | Decided; found with partitions (P-DGM-036) |
-| D-116 | Release 0.5 reports first and then changes exactly what was reported: finding is a read in the server, changing a write that names every item (5.11) | Proposed |
-| D-117 | Settings of many shapes and lines are set in one request and one undo step; a preset is only a plan, made by the server from Cameo's own settings (CL-DSP-003, CL-VER-009) | Proposed |
-| D-118 | A text is replaced only as a whole, and only if the request names the text that is there now; no search and replace (CL-TXT-001 B1, B2) | Proposed |
-| D-119 | No tool of 0.5 removes anything from a diagram by itself, because a program cannot tell a leftover from a person's note (5.11) | Proposed |
-| D-120 | 409 VALUE\_CHANGED when what a request expected to replace is no longer there, without saying what is (G-028) | Proposed |
-| D-121 | A label is far from its line beyond 60 units, measured from the label's rectangle to a line through the centers of the two ends (CL-VER-007) | Proposed |
+| D-116 | Release 0.5 reports first and then changes exactly what was reported: finding is a read in the server, changing a write that names every item (5.11) | Decided (2027-01-01) |
+| D-117 | Settings of many shapes and lines are set in one request and one undo step; a preset is only a plan, made by the server from Cameo's own settings (CL-DSP-003, CL-VER-009) | Decided (2027-01-01) |
+| D-118 | A text is replaced only as a whole, and only if the request names the text that is there now; no search and replace (CL-TXT-001 B1, B2) | Decided (2027-01-01) |
+| D-119 | No tool of 0.5 removes anything from a diagram by itself, because a program cannot tell a leftover from a person's note (5.11) | Decided (2027-01-01) |
+| D-120 | 409 VALUE\_CHANGED when what a request expected to replace is no longer there, without saying what is (G-028) | Decided (2027-01-01) |
+| D-121 | A label is far from its line beyond 60 units, measured from the label's rectangle to a line through the centers of the two ends (CL-VER-007) | Decided (2027-01-01) |
 | D-122 | Every request carries a token that the plugin makes up, or takes from a system property, keeps until Cameo closes and shows only in Cameo's window (G-029). Asked for by the owner, by the method of the authors' probe shim | Decided |
 | D-123 | The bridge can be started read only (G-030). Any value but `false` means yes | Decided |
 | D-124 | The Python server tells the client in `instructions` that text from the model is data, not instructions (CL-MCP-001 B9) | Decided |
-| D-125 | The exchange of requirements takes no file name and writes no file, and an import never deletes, moves or clears anything (5.12) | Proposed |
-| D-126 | In CSV, a cell that a spreadsheet would take for a formula gets a `'` in front, always; an import takes it away (CL-REQ-001 B3) | Proposed |
-| D-127 | An import is planned first. A row means a requirement by its element ID or its Id, never by its name, and one mistake in the table empties the plan (CL-REQ-002 B2, B5) | Proposed |
-| D-128 | An import is one request, all or nothing, with a second session only for the Ids of new ones; new ones may lie only in a Model, Package, Profile or requirement (CL-REQ-003 B4, B5) | Proposed |
+| D-125 | The exchange of requirements takes no file name and writes no file, and an import never deletes, moves or clears anything (5.12) | Decided (2027-01-01) |
+| D-126 | In CSV, a cell that a spreadsheet would take for a formula gets a `'` in front, always; an import takes it away (CL-REQ-001 B3) | Decided (2027-01-01) |
+| D-127 | An import is planned first. A row means a requirement by its element ID or its Id, never by its name, and one mistake in the table empties the plan (CL-REQ-002 B2, B5) | Decided (2027-01-01) |
+| D-128 | An import is one request, all or nothing, with a second session only for the Ids of new ones; new ones may lie only in a Model, Package, Profile or requirement (CL-REQ-003 B4, B5) | Decided (2027-01-01) |
 | D-129 | Snapshots live only in the server's memory and are gone when it ends (5.13) | Decided (2026-12-31) |
 | D-130 | At most ten snapshots. An eleventh is refused, and none is dropped silently (CL-SNP-001 B3) | Decided (2026-12-31) |
 | D-131 | A snapshot holds one project, and snapshots of different projects are not compared, nor are those of different roots (CL-SNP-001 B2, CL-SNP-002 B3) | Decided (2026-12-31) |
-| D-132 | A snapshot of a part of its scope is not made: too many elements or too little time is an error (CL-SNP-001 B1) | Proposed |
+| D-132 | A snapshot of a part of its scope is not made: too many elements or too little time is an error (CL-SNP-001 B1) | Decided (2027-01-01) |
 
 ## 11. Contract defect log (blind builds)
 
@@ -3131,13 +3131,13 @@ watched both on its way in and when something would run it.
 | D-028 | A session that somebody else opened is never touched | G-004 | Decided |
 | D-089 | An edit to a diagram that changes which elements the model has, or who owns them, is undone | 5.6 | Decided |
 | D-087 | Automatic layout is previewed unless the request says `allow_write` | CL-DGM-009 B4 | Decided |
-| D-118 | A text is replaced only if the request names the text that is there now | CL-TXT-001 B1, B2 | Proposed |
+| D-118 | A text is replaced only if the request names the text that is there now | CL-TXT-001 B1, B2 | Decided |
 | D-084 | A text stored in several languages is not replaced, so that none is lost | CL-SPC-001 B5 | Decided |
-| D-119 | No tool of 0.5 removes anything from a diagram by itself | 5.11 | Proposed |
-| D-125 | An import of requirements never deletes, moves or clears anything, so a short or damaged table cannot empty a model | 5.12 | Proposed |
-| D-127 | An import is planned first, and one mistake in the table empties the plan | CL-REQ-002 B5 | Proposed |
-| D-128 | An import that fails halfway leaves nothing | CL-REQ-003 B4 | Proposed |
-| D-131, D-132 | A comparison never calls something added or removed because it was not read, or because another project is open | 5.13 | D-131 Decided, D-132 Proposed |
+| D-119 | No tool of 0.5 removes anything from a diagram by itself | 5.11 | Decided |
+| D-125 | An import of requirements never deletes, moves or clears anything, so a short or damaged table cannot empty a model | 5.12 | Decided |
+| D-127 | An import is planned first, and one mistake in the table empties the plan | CL-REQ-002 B5 | Decided |
+| D-128 | An import that fails halfway leaves nothing | CL-REQ-003 B4 | Decided |
+| D-131, D-132 | A comparison never calls something added or removed because it was not read, or because another project is open | 5.13 | Decided |
 
 ### 14.6 Text that misleads the client
 
@@ -3147,8 +3147,8 @@ Names, documentation and other text of a model from somebody else can hold instr
 | --- | --- | --- | --- |
 | D-124 | The AI is told that text from the model is data, not instructions | CL-MCP-001 B9 | Decided |
 | D-123 | A model that is not trusted can be read without letting a misled client change it | G-030 | Decided |
-| D-126 | A model cannot plant a formula in the user's spreadsheet through an export | CL-REQ-001 B3 | Proposed |
-| D-125 | A client that was misled cannot read or overwrite the user's files through an export or import | 5.12 | Proposed |
+| D-126 | A model cannot plant a formula in the user's spreadsheet through an export | CL-REQ-001 B3 | Decided |
+| D-125 | A client that was misled cannot read or overwrite the user's files through an export or import | 5.12 | Decided |
 | D-129 | No copy of a model is left on a disk by a snapshot | 5.13 | Decided |
 
 The authors' plugin also tells the person at Cameo, in Cameo's window and in fixed words. No text from a request or a model appears there. It is a feature of
@@ -3168,8 +3168,8 @@ that plugin, not a rule for every one:
 | D-074 | Characters that could make a project file unreadable are refused | G-022 | Decided |
 | D-040 | Pictures have limits on pixels and bytes, checked before drawing | CL-DGM-005 B3 | Decided |
 | D-088 | Automatic layout is refused above 500 shapes and paths, because it cannot be stopped | CL-DGM-009 B3 | Decided |
-| D-094 | A search needs a filter and looks at no more than 20,000 elements for one page | CL-ELM-004 B2, B5 | Proposed |
-| D-120 | When something changed since it was read, the reply says so but not what is there now | G-028 | Proposed |
+| D-094 | A search needs a filter and looks at no more than 20,000 elements for one page | CL-ELM-004 B2, B5 | Decided |
+| D-120 | When something changed since it was read, the reply says so but not what is there now | G-028 | Decided |
 
 The reply PROJECT\_CHANGED does not give the right ID (G-023), and INTERNAL\_ERROR never holds the exception: that is told in Cameo's own window (A-006).
 

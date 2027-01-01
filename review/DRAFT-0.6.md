@@ -66,7 +66,7 @@ Report templates are written in a template language that can call methods of the
 
 ## Decisions to take
 
-The first four are D-125 to D-127 in the contract, Proposed. The last is for part 4.
+The first four are D-125 to D-127 in the contract, accepted on 2027-01-01. The last is for part 4.
 
 | Proposal | Safer because | Costs |
 | --- | --- | --- |
