@@ -91,6 +91,8 @@ breaks at any kind of request, that a failure writes only few and plain lines in
 together (`test_with_server.py`). `test_rehearsal.py` runs the whole of `live_remote.py` at the newest version, as on the day of a live session: with
 a SysML project and its deletes, with a UML project, and with none. All of it takes several minutes.
 
+`python3 review/full_check.py`, from the top folder, runs the self-checks of all packages and this plugin at every version.
+
 ## Known limits
 
 - A write runs even while a dialog is open in Cameo. Whether to refuse it is decided after the live test.

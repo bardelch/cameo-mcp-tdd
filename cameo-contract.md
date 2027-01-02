@@ -3365,6 +3365,8 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the clauses still marked Outline.
 
+The authors run all of it with `review/full_check.py`, which explains itself at its top; each package's README says how to run its own part.
+
 ## 14. Security decisions
 
 This section gathers what the contract decides about security, so that it can be reviewed in one place. It adds no rule. The rules, with their
