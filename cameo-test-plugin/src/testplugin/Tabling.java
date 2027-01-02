@@ -139,7 +139,7 @@ final class Tabling {
             ModelElementsManager.getInstance().moveElement(table, parent);
         }
         table.setName(name);
-        GenericTableManager.setTableElementTypes(table, kinds);
+        GenericTableManager.setTableElementTypes(table, new ArrayList<>(kinds));
         GenericTableManager.setScope(table, scope);
         if (!columns.isEmpty()) {
             GenericTableManager.addColumnsById(table, columns.stream().map(COLUMNS::get).toList());

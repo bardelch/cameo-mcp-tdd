@@ -1,6 +1,7 @@
 package com.nomagic.generictable;
 
 import com.nomagic.magicdraw.core.Project;
+import com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException;
 import com.nomagic.magicdraw.properties.Property;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
@@ -15,15 +16,15 @@ public final class GenericTableManager {
     }
 
     /** Puts the table into the root model. Needs a session. */
-    public static Diagram createGenericTable(Project project, String name) {
+    public static Diagram createGenericTable(Project project, String name) throws ReadOnlyElementException {
         return Tables.create(name);
     }
 
-    public static void setTableElementTypes(Diagram table, List<? extends Element> types) {
+    public static void setTableElementTypes(Diagram table, List<Object> types) {
         Tables.setTypes(table, types);
     }
 
-    public static void setScope(Diagram table, Collection<? extends Element> scope) {
+    public static void setScope(Diagram table, Collection<Element> scope) {
         Tables.setScope(table, scope);
     }
 

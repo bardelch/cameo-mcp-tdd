@@ -4,7 +4,7 @@ Made from the fake's sources by `python -m tests.test_fake_api`; do not edit by 
 FAKE_API = """\
 type com.nomagic.ci.persistence.IProject interface -
 type com.nomagic.generictable.GenericTableManager class -
-method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram createGenericTable(com.nomagic.magicdraw.core.Project,java.lang.String) -
+method static com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram createGenericTable(com.nomagic.magicdraw.core.Project,java.lang.String) com.nomagic.magicdraw.openapi.uml.ReadOnlyElementException
 method static void setTableElementTypes(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram,java.util.List) -
 method static void setScope(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram,java.util.Collection) -
 method static void addColumnsById(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram,java.util.List) -

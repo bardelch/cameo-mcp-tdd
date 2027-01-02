@@ -157,7 +157,7 @@ final class Tables {
                 ModelElementsManager.getInstance().moveElement(table, parent);        // it refuses a second one of the same name there
             }
             table.setName(request.name());
-            GenericTableManager.setTableElementTypes(table, types);
+            GenericTableManager.setTableElementTypes(table, new ArrayList<>(types));
             GenericTableManager.setScope(table, scope);
             if (!columns.isEmpty()) {
                 GenericTableManager.addColumnsById(table, columns);

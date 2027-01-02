@@ -325,7 +325,8 @@ because it runs behavior text stored in the model (D-058, D-061).
 - Every clause is FROZEN after a blind build of both sides.
 - The plugin installed in Cameo's `plugins` folder loads when Cameo starts and passes the live test. Until then only the macro loader has been used,
   so `plugin.xml` and the start of Cameo are untested. Tables and matrices are plugins of Cameo's own (seen on 2027-01-02), so
-  `plugin.xml` must name them as required plugins. Their ids are not known yet.
+  `plugin.xml` must name them as required plugins. They lie in
+  the folders `com.nomagic.magicdraw.dependencymatrix` and `com.nomagic.magicdraw.diagramtable`; whether those are their ids is to be looked up.
 
 ## Changes to earlier decisions
 

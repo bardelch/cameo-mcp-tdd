@@ -113,10 +113,10 @@ public final class Tables {
         }
     }
 
-    public static void setTypes(Diagram table, List<? extends Element> types) {
+    public static void setTypes(Diagram table, List<Object> types) {
         synchronized (World.LOCK) {
             FakeElement e = changing("setTableElementTypes", table);
-            write(e, "rowElementType", kept("types", types));
+            write(e, "rowElementType", kept("types", types.stream().map(Element.class::cast).toList()));
         }
     }
 
