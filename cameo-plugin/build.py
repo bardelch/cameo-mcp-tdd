@@ -17,6 +17,8 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 FOLDER = "cameo.mcp.bridge"
 JAR = "cameo-mcp-bridge.jar"
+# Tables and matrices are plugins of Cameo's own: their classes lie in its plugins folder, not in lib.
+IN_PLUGINS = ("com/nomagic/generictable/GenericTableManager.class", "com/nomagic/magicdraw/dependencymatrix/persistence/PersistenceManager.class")
 with open(os.path.join(HERE, "src", "cameomcp", "Api.java"), encoding="utf-8") as source:
     VERSION = re.search(r'PLUGIN_VERSION = "([^"]+)"', source.read()).group(1)      # the one that status reports
 
@@ -48,6 +50,35 @@ def files(folder, suffix):
     return sorted(os.path.join(d, f) for d, _, names in os.walk(folder) for f in names if f.endswith(suffix))
 
 
+def of_cameos_plugins(lib):
+    """The jars of Cameo's own plugins that the bridge needs, each with the others of its folder."""
+    plugins = os.path.join(os.path.dirname(lib), "plugins")
+    found, missing = [], list(IN_PLUGINS)
+    for jar in files(plugins, ".jar"):
+        if os.path.relpath(jar, plugins).split(os.sep)[0] == FOLDER:
+            continue                                    # an installed bridge
+        try:
+            with zipfile.ZipFile(jar) as content:
+                here = set(content.namelist()).intersection(missing)
+        except (OSError, zipfile.BadZipFile):
+            continue
+        if here:
+            missing = [name for name in missing if name not in here]
+            print("found in Cameo's plugins:", os.path.relpath(jar, plugins))
+            found += [jar, *files(os.path.dirname(jar), ".jar")]
+    if missing:
+        sys.exit(f"Cameo's classes for tables or matrices are in no jar of {lib} or {plugins}: {', '.join(missing)}")
+    return list(dict.fromkeys(found))
+
+
+def holds(jar, name):
+    try:
+        with zipfile.ZipFile(jar) as content:
+            return name in content.namelist()
+    except (OSError, zipfile.BadZipFile):
+        return False
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build the Cameo MCP bridge plugin")
     parser.add_argument("--cameo", required=True, help="Cameo's lib folder, or one jar to compile against")
@@ -58,6 +89,8 @@ def main():
     classpath = files(cameo, ".jar") if os.path.isdir(cameo) else [cameo]
     if not classpath or not os.path.isfile(classpath[0]):
         sys.exit(f"no jar found at {cameo}")
+    if os.path.isdir(cameo) and not all(any(holds(jar, name) for jar in classpath) for name in IN_PLUGINS):
+        classpath += of_cameos_plugins(cameo)
 
     target = os.path.join(os.path.abspath(args.out), FOLDER)
     with tempfile.TemporaryDirectory() as work:

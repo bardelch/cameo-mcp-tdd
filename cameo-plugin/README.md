@@ -16,6 +16,8 @@ Needs Python 3.10 or newer and a JDK 17 or later (`CAMEO_JAVA_HOME`, `JAVA_HOME`
 py build.py --cameo "C:\path\to\Cameo\lib"
 ```
 
+The classes for tables and matrices lie in Cameo's `plugins` folder; `build.py` looks there by itself and says which jars it took.
+
 This makes `dist\cameo.mcp.bridge\` with `cameo-mcp-bridge.jar` and `plugin.xml`.
 
 Build against the Cameo you will install into. A jar built against the fake's jar is for tests only.

@@ -75,7 +75,18 @@ Path copy = Files.createTempFile("cameo-dev-plugin-", ".jar")
 copy.toFile().deleteOnExit()
 Files.write(copy, bytes)
 def base = Class.forName("com.nomagic.magicdraw.plugins.Plugin", false, com.nomagic.magicdraw.core.Application.class.getClassLoader())
-def loader = new URLClassLoader([copy.toUri().toURL()] as URL[], base.getClassLoader())
+// Cameo's tables and matrices are plugins of its own, which its core cannot see. This macro can, so it lends the bridge those two, and nothing else.
+ClassLoader macros = this.class.getClassLoader()
+ClassLoader seen = new ClassLoader(base.getClassLoader()) {
+    protected Class findClass(String name) throws ClassNotFoundException {
+        if (name.startsWith("com.nomagic.generictable.") || name.startsWith("com.nomagic.magicdraw.dependencymatrix.")) { return macros.loadClass(name) }
+        throw new ClassNotFoundException(name)
+    }
+}
+def loader = new URLClassLoader([copy.toUri().toURL()] as URL[], seen)
+["com.nomagic.generictable.GenericTableManager", "com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager"].each { String name ->
+    try { Class.forName(name, false, loader) } catch (Throwable t) { say("Cameo's " + name + " was not found, so tables or matrices will not work: " + t) }
+}
 def fresh = [loader: loader, copy: copy]
 def plugin
 try {

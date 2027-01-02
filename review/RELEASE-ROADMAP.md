@@ -324,7 +324,8 @@ because it runs behavior text stored in the model (D-058, D-061).
 - One acceptance model built with each bridge gives the same elements, relationships and diagrams.
 - Every clause is FROZEN after a blind build of both sides.
 - The plugin installed in Cameo's `plugins` folder loads when Cameo starts and passes the live test. Until then only the macro loader has been used,
-  so `plugin.xml` and the start of Cameo are untested.
+  so `plugin.xml` and the start of Cameo are untested. Tables and matrices are plugins of Cameo's own (seen on 2027-01-02), so
+  `plugin.xml` must name them as required plugins. Their ids are not known yet.
 
 ## Changes to earlier decisions
 
