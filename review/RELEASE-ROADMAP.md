@@ -15,10 +15,13 @@ These numbers are releases of the bridge. The contract document has its own vers
 **Tags** (user's decision, 2026-12-30)
 
 - `contract-vX.Y-draft` marks a version of the contract document.
-- `vX.Y.0-alpha.N` marks a preview of release X.Y. N counts up with each tag; it does not stand for a phase. The plugin's status reports the same
+- `vX.Y.0-alpha.N` marks a preview of release X.Y, the newest release it has parts of (user's decision, 2027-01-01). N counts up within X.Y. The tag's
+  message names what is missing. The two tags before that, `v0.1.0-alpha.1` and `-alpha.2`, keep their names, although the second has everything up to
+  0.5 and the import of 0.6. The next one is `v0.6.0-alpha.1`. The plugin's status reports the same
   version, and the tag's message says which `api_version`s were tested live.
 - An alpha needs a passing live run of the plugin on exactly the tagged commit. Before 1.0 the macro loader is enough.
-- `vX.Y.0` needs every phase of release X.Y to pass live, and its clauses FROZEN. `v1.0.0` also needs the plugin installed in the `plugins` folder.
+- `vX.Y.0` needs every phase of every release up to X.Y to pass live, and their clauses FROZEN. Earlier releases need no final tag of their own, so the
+  first one may be `v0.6.0`. `v1.0.0` also needs the plugin installed in the `plugins` folder.
 - Every tag carries a message, and no jars or zips. A pushed tag never moves; a correction gets the next number.
 
 ## The map

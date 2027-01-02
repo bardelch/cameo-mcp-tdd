@@ -7,6 +7,7 @@ The JDK comes from CAMEO_JAVA_HOME, else JAVA_HOME, else the path. It must be 17
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,10 +17,12 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 FOLDER = "cameo.mcp.bridge"
 JAR = "cameo-mcp-bridge.jar"
+with open(os.path.join(HERE, "src", "cameomcp", "Api.java"), encoding="utf-8") as source:
+    VERSION = re.search(r'PLUGIN_VERSION = "([^"]+)"', source.read()).group(1)      # the one that status reports
 
 # After the vendor's page "Plugin descriptor"; no live Cameo has loaded it yet (contract A-006).
 PLUGIN_XML = f"""<?xml version="1.0" encoding="UTF-8"?>
-<plugin id="{FOLDER}" name="Cameo MCP Bridge" version="0.1.0" provider-name="cameo-mcp"
+<plugin id="{FOLDER}" name="Cameo MCP Bridge" version="{VERSION}" provider-name="cameo-mcp"
         class="cameomcp.BridgePlugin" ownClassloader="true">
     <requires>
         <api version="1.0"/>

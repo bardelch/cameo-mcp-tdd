@@ -32,7 +32,7 @@ switched off. The owner first tries how much that limits the work. Accepting one
 ## Live runs that are missing
 
 Done on 2026-12-31, with the build of `88b5142`: version 8, with the corrections of CD-070 and CD-071; version 5, in both projects, with the
-deletes and with no project open; slow connections (T-GLB-001-09), through a tunnel. The commit that gets the tag `v0.1.0` must pass these again.
+deletes and with no project open; slow connections (T-GLB-001-09), through a tunnel. The commit that gets the first final tag must pass these again.
 Since then every request needs a token (G-029), the bridge can be loaded read only (G-030), and some texts are refused (G-031, G-032). None of these has run live.
 
 1. The 6 tests that need Cameo started with `-Dcameo.mcp.allow.runnable_text=true`. Where Cameo's folder cannot be changed, they must wait.
@@ -52,4 +52,4 @@ Since then every request needs a token (G-029), the bridge can be loaded read on
 1. Settle the last two decisions, so that a blind build does not have to be repeated.
 2. One live session: runs 1, 2 and 4, and 3 if saving is allowed.
 3. Blind builds of both sides. New defects are corrected, and only the clauses they touch are built again.
-4. Freeze, and tag `v0.1.0` on exactly the commit that passed live.
+4. Freeze. A final tag goes on exactly the commit that passed live; it may cover later releases too (`RELEASE-ROADMAP.md`, Tags).
