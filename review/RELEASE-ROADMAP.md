@@ -35,17 +35,17 @@ These numbers are releases of the bridge. The contract document has its own vers
 | 0.3 Structure diagrams | 10 diagram types, shapes inside shapes, connectors, item flows | 1 | 62 | 0.2 | The plugin's part and its tests |
 | 0.4 Behavior diagrams | 8 diagram types, swimlanes, regions, lifelines | 2 | 64 | 0.3 | Many probes: containers, messages |
 | 0.5 Clean-up | Label presets, repairs, text proofing | 11 | 75 | 0.3, 0.4 | Diagrams with real defects |
-| 0.6 Data in and out | Matrices, tables, requirements CSV and JSON, reports | 21 | 96 | 0.2 | Tables, matrices and report templates |
-| 0.7 Relation Maps | Relation Maps, criteria, snapshots | 25 | 121 | 0.2 | Almost all of it; can freeze Cameo on large maps |
-| 0.8 Methodology (optional) | OOSEM packs, recipes, review packets, PPT and PDF | 10 | 131 | 0.3, 0.4 | One end-to-end run |
-| 0.9 Optional products | One report of which products are present; 5 tools matched, 20 left out | 25 | 156 | 0.1 | A check with and without a product |
+| 0.6 Data in and out | Matrices, tables, requirements CSV and JSON | 16 | 91 | 0.2 | Tables and matrices |
+| 0.7 Relation Maps | Relation Maps, criteria, snapshots | 25 | 116 | 0.2 | Almost all of it; can freeze Cameo on large maps |
+| 0.8 Methodology (optional) | OOSEM packs, recipes, review packets, PPT and PDF | 10 | 126 | 0.3, 0.4 | One end-to-end run |
+| 0.9 Reports and optional products | Documents from report templates (5 tools); one reply on which products are present, 5 tools matched, 20 left out | 30 | 156 | 0.1 | Report templates; a check with and without a product |
 | 1.0 Clone | Five special tools, `execute_macro` left out, a parity check, everything frozen | 6 | 162 | All but 0.8 | A full acceptance run |
 
 After 0.2, the diagram work (0.3 to 0.5) and the data work (0.6, 0.7) do not depend on each other and can swap places.
 
-Of the 162 tools, 131 are matched by 1.0, 10 more if 0.8 is built, and 21 are left out: `execute_macro` (D-058) and 20 of 0.9.
+Of the 162 tools, 131 are matched by 1.0 if the reports of 0.9 are built, 10 more if 0.8 is built, and 21 are left out: `execute_macro` (D-058) and 20 of 0.9.
 
-**Security gate.** Report templates (0.6), Relation Map criteria (0.7) and simulations (0.9) may be able to run code. A probe
+**Security gate.** Relation Map criteria (0.7), and report templates and simulations (0.9) may be able to run code. A probe
 settles that before their clauses are written; whatever can run code is not accepted from a client (D-058, G-019).
 
 ## Intended differences from the reference
@@ -224,10 +224,9 @@ P-DGM-050 has run and confirmed what 0.5 assumed; it also drew a Dependency for 
 **Covers:** `list_matrices`, `get_matrix`, `create_matrix`, `verify_matrix_consistency`, `list_matrix_kinds`,
 `list_generic_tables`, `get_generic_table`, `list_generic_table_columns`, `create_generic_table`, `export_requirements`,
 `export_requirements_preview`, `preview_requirements_import`, `import_requirements_preview`, `apply_requirements_import`,
-`get_requirements_capabilities`, `get_import_export_capabilities`, `list_report_templates`, `generate_report`,
-`generate_report_preview`, `get_report_job`, `get_report_capabilities`.
+`get_requirements_capabilities`, `get_import_export_capabilities`.
 
-Order: requirements exchange, tables, matrices, reports. Imports and reports are guarded (G-007). ReqIF import is not part of
+Order: requirements exchange, tables, matrices. Imports are guarded (G-007). Reports moved to 0.9 (D-142). ReqIF import is not part of
 parity: the reference only previews or refuses it.
 
 **State (2026-12-31).** The requirements exchange is written as contract 5.12 (`api_version` 10) with its tests, the fake plugin, the server's export and
@@ -243,9 +242,9 @@ settles them: a scope of more than 2,000 elements is not read, and neither is a 
 
 In the same version: **matrices** (Blocks against the Requirements they satisfy; D-139, D-140) and a **read-only check for texts that mislead** (D-141), all Proposed.
 The server has them too (67 tools). The authors' plugin and test plugin pass everything in the fake Cameo. `FREEZE-0.6.md` lists what stands between 0.2 to 0.6 and a final release. Nothing of version 12 has run live. It waits for
-P-TAB-004, P-TAB-006 and P-MTX-003, and then a live run of the plugin at version 12. Reports stay closed.
+P-TAB-004, P-TAB-006 and P-MTX-003, and then a live run of the plugin at version 12.
 
-**Done when:** requirements imported from CSV appear in a table and a matrix, export unchanged, and one report is generated.
+**Done when:** requirements imported from CSV appear in a table and a matrix, and export unchanged.
 
 ## 0.7 Relation Maps
 
@@ -276,7 +275,19 @@ All of it is Python over earlier tools, with no new plugin route. Making PPT and
 
 **Done when:** one OOSEM recipe runs on an empty package, passes its own validation, and gives a review packet with its diagrams.
 
-## 0.9 Optional products
+## 0.9 Reports and optional products
+
+### Reports
+
+**Covers:** `list_report_templates`, `generate_report`, `generate_report_preview`, `get_report_job`, `get_report_capabilities`.
+
+Moved here from 0.6 (D-142), because a report template is code (P-RPT-001) and nothing else waits for reports. The gate stays closed until a probe has
+shown whether even Cameo's own templates run text from the open model. The proposed rules are in part 4 of `DRAFT-0.6.md`: only Cameo's own templates, and
+files only in one folder that is set when Cameo starts. 1.0 needs reports built, or a decision to leave them out.
+
+**Done when:** one report is generated from one of Cameo's own templates, and nothing stored in the model has run.
+
+### Optional products
 
 **Covers:** `get_simulation_capabilities`, `list_simulation_configurations`, `run_simulation_preview`, `run_simulation`,
 `get_simulation_result`, `terminate_simulation`, `get_teamwork_capabilities`, `get_teamwork_project`,
@@ -318,4 +329,4 @@ because it runs behavior text stored in the model (D-058, D-061).
 
 D-062 replaces the part of D-031 after phase 5. Phase 4b became 0.5, phase 6 became 0.6 and phase 7 became 0.7. Of what was
 "not planned", proofing went to 0.5, snapshots and generic criteria to 0.7, methodology to 0.8, and the preview tools to 0.2 and
-0.4. The optional products stay on hold, except for the report of 0.9.
+0.4. The optional products stay on hold, except for the reply of 0.9 on which products are present. D-142 moved reports from 0.6 to 0.9.

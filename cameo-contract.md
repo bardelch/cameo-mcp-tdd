@@ -282,13 +282,13 @@ The bridge is built in releases, 0.1 to 1.0 (D-062). Release 0.1 is built in pha
 | 0.3 Structure diagrams | Internal Block, Requirement, Parametric, Package, Class and other structure diagrams; shapes inside shapes; connectors and item flows | 0.2 |
 | 0.4 Behavior diagrams | Activity, State Machine, Use Case, Sequence and other behavior diagrams; swimlanes, regions, lifelines | 0.3 |
 | 0.5 Clean-up | Label presets, repairs and text proofing, each reporting before it changes anything | 0.3, 0.4 |
-| 0.6 Data in and out | Requirements exchange, tables, matrices and reports | 0.2 |
+| 0.6 Data in and out | Requirements exchange, tables and matrices | 0.2 |
 | 0.7 Relation Maps | Native Relation Maps, their criteria, and snapshots | 0.2 |
 | 0.8 Methodology (optional) | Recipes and review packets, as logic over earlier tools. 1.0 does not wait for it | 0.3, 0.4 |
-| 0.9 Optional products | One report of which optional products are present (G-009). Their functions are built only when a product is available and wanted | 0.1 |
+| 0.9 Reports and optional products | Documents from report templates (D-142). One reply on which optional products are present (G-009). Their functions are built only when a product is available and wanted | 0.1 |
 | 1.0 Complete | Whatever is useful in the reference can be done, with a recorded reason for each thing left out; every clause FROZEN | All but 0.8 |
 
-**Security gate.** Before a clause of 0.6 on report templates, of 0.7 on criteria, or of 0.9 on simulation is written, a probe must show whether Cameo runs code from it. If it does, the bridge does not accept that content from a client (D-058, G-019). Macros are never built.
+**Security gate.** Before a clause of 0.7 on criteria, or of 0.9 on report templates or simulation is written, a probe must show whether Cameo runs code from it. If it does, the bridge does not accept that content from a client (D-058, G-019). Macros are never built.
 
 ### 5.2 Phase 1 clauses: capabilities, read, delete
 
@@ -3025,7 +3025,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-TAB-006 | Whether the steps of CL-TAB-001 B1 store columns, scope and types in the tags that CL-TAB-002 reads, also next to a table of the same name; which jar and class loader `GenericTableManager` has; the Java classes of an element's cell and of an empty one | CL-TAB-001, CL-TAB-002, CL-TAB-003 | 0.6 | Written, not run |
 | P-MTX-003 | Whether a "Satisfy Requirement Matrix" with Blocks in its rows and only the direct criterion shows each Satisfy in one cell; what `getDependencies` holds; where the implied criterion's element lies; how long building takes for 50 rows and 50 columns | CL-MTX-001, CL-MTX-003 | 0.6 | Written, not run |
 | P-MTX-001 | How a dependency matrix is made, set up and read while closed; which settings could hold a script | Matrices of 0.6, no clause yet | 0.6 | Reviewed (2027-01-01) |
-| P-RPT-001 | Which tools Cameo's own report templates call that sound as if they ran scripts or queries | Reports of 0.6, no clause yet | 0.6 | Reviewed (2027-01-01): a template is code |
+| P-RPT-001 | Which tools Cameo's own report templates call that sound as if they ran scripts or queries | Reports of 0.9, no clause yet | 0.9 | Reviewed (2027-01-01): a template is code |
 | P-MTX-002 | Whether a matrix can be set up and filled through the vendor's settings classes; how its criteria and queries are written down | Matrices of 0.6, no clause yet | 0.6 | Reviewed (2027-01-01) |
 | P-MAP-001 | How a Relation Map is made and refreshed while closed, and which of its settings could hold an expression | Relation Maps of 0.7, no clause yet | 0.7 | Reviewed (2027-01-01) in part: a closed map shows no shapes |
 | P-MAP-002 | Whether a closed map takes and keeps a context, depth, scope and Cameo's own direct criterion through its tags | Relation Maps of 0.7, no clause yet | 0.7 | Written, not run |
@@ -3242,6 +3242,7 @@ Decisions about security are gathered by topic in section 14.
 | D-139 | **Security.** A client chooses a kind of matrix and never sends a criterion. The plugin keeps only Cameo's direct criterion in a matrix it makes, and reads a matrix only if its criteria hold nothing but a list of harmless kinds of expression (CL-MTX-001 B1, B2, CL-MTX-003 B2) | Proposed |
 | D-140 | A matrix with more than 500 elements under its scopes is not read (CL-MTX-003 B3) | Proposed |
 | D-141 | **Security.** A read-only check lists texts in a model that could mislead a person or an AI, and shows what it finds in ASCII only (CL-VER-010) | Proposed |
+| D-142 | **Security.** Reports move from release 0.6 to 0.9, because a report template is code (P-RPT-001). Nothing else waits for them. This changes the part of D-062 about reports | Decided (2027-01-01) |
 
 ## 11. Contract defect log (blind builds)
 
@@ -3421,6 +3422,7 @@ watched both on its way in and when something would run it.
 | D-135, D-136 | Reading a table runs nothing that somebody stored in the model, and a client cannot put an expression into one | CL-TAB-001, CL-TAB-003 B1 | Proposed |
 | D-139 | The same for a matrix, whose criteria are expressions: a list of what may run, and Cameo's own only | CL-MTX-001 B1, B2, CL-MTX-003 B2 | Proposed |
 | D-141 | A read-only check lists what could mislead a reader, in ASCII | CL-VER-010 | Proposed |
+| D-142 | Reports wait until 0.9, because a report template is code and nobody has settled how to run one safely | 5.1, Security gate | Decided (2027-01-01) |
 
 ### 14.5 Changes nobody meant
 

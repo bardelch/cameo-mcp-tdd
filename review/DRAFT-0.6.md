@@ -8,7 +8,7 @@ wait for probes.
 | 1 Requirements as CSV or JSON | Contract 5.12 | No. Every call it uses is LIVE already (names, tags, `Id` in a second session) |
 | 2 Tables | Questions | Yes |
 | 3 Matrices | Questions | Yes |
-| 4 Reports | Closed by the security gate until a probe has run | Yes |
+| 4 Reports | Moved to release 0.9 (D-142). Closed by the security gate until a probe has run | Yes |
 
 ## Rules for all four parts
 

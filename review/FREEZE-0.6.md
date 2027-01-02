@@ -49,4 +49,4 @@ effects are watched.
 4. Blind builds of both sides up to version 12. None covers 0.2 to 0.6 so far: the plugin was built blind for version 1, the server for versions 1 and 5.
 5. Freeze.
 
-Reports are part of 0.6 in the roadmap and have no clause: a report template is code (P-RPT-001). Either they move to a later release, or the final 0.6 waits for them.
+Reports are no longer part of 0.6. They moved to 0.9 (D-142), because a report template is code (P-RPT-001).
