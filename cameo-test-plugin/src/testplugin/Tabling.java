@@ -34,7 +34,7 @@ final class Tabling {
 
     // ---- CL-TAB-001
 
-    private static List<String> names(Elements.Request request, String field, int low, int high, Set<String> allowed) {
+    static List<String> names(Elements.Request request, String field, int low, int high, Set<String> allowed) {
         Object given = request.body.get(field);
         if (given == null && !request.body.containsKey(field)) {
             if (low == 0) {
@@ -99,13 +99,7 @@ final class Tabling {
         if (!parent.isEditable() && !Faults.on("tab_ignores_read_only")) {
             throw new ApiError(422, "ELEMENT_READ_ONLY", "id", parentId);
         }
-        List<Element> scope = new ArrayList<>();
-        for (String id : scopeIds) {
-            scope.add(Elements.find(project, id));
-            if (scope.contains(null)) {
-                throw new ApiError(422, "INVALID_VALUE", "name", "scope_ids[" + (scope.size() - 1) + "]", "reason", "not_found");
-            }
-        }
+        List<Element> scope = scope(project, scopeIds, "scope_ids");
         return Writes.turn(project, () -> {
             Set<String> expected = Tidying.model(project);
             Diagram table = Writes.session(project, () -> { }, () -> make(project, name, parent, kinds, scope, columns), null);
@@ -126,6 +120,17 @@ final class Tabling {
             }
             return made;
         });
+    }
+
+    static List<Element> scope(Project project, List<String> ids, String field) {
+        List<Element> scope = new ArrayList<>();
+        for (String id : ids) {
+            scope.add(Elements.find(project, id));
+            if (scope.contains(null)) {
+                throw new ApiError(422, "INVALID_VALUE", "name", field + "[" + (scope.size() - 1) + "]", "reason", "not_found");
+            }
+        }
+        return scope;
     }
 
     private static Diagram make(Project project, String name, Element parent, List<Stereotype> kinds, List<Element> scope, List<String> columns) throws Exception {

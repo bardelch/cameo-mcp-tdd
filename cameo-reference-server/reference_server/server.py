@@ -20,7 +20,7 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote
 
-from . import checks, snapshots, tables
+from . import checks, misleading, snapshots, tables
 
 PROTOCOL_VERSION = "2025-06-18"   # CL-MCP-001 T2
 # The server's own version (CL-MCP-003 T2). A real server is one or the other; the reference can be either, so
@@ -136,11 +136,15 @@ PHASE9_TOOLS: Dict[str, Any] = {                                              # 
 PHASE10_TOOLS: Dict[str, Any] = {                                             # CL-MCP-002 5.12.4
     "cameo_import_requirements": ({"items": OBJS, "allow_write": BOOL}, ("items",), ("POST", "/api/v1/requirements/import"), "write"),
 }
-PHASE12_TOOLS: Dict[str, Any] = {                                             # CL-MCP-002 5.14.4
+PHASE12_TOOLS: Dict[str, Any] = {                                             # CL-MCP-002 5.14.7
     "cameo_create_table": ({"name": STR, "parent_id": STR, "types": ARR, "scope_ids": ARR, "columns": ARR},
                            ("name", "parent_id", "types", "scope_ids"), ("POST", "/api/v1/tables"), "write"),
     "cameo_get_table": ({"table_id": STR}, ("table_id",), ("GET", "/api/v1/tables/{id}"), "read"),
     "cameo_get_table_rows": ({"table_id": STR}, ("table_id",), ("GET", "/api/v1/tables/{id}/rows"), "read"),
+    "cameo_create_matrix": ({"name": STR, "parent_id": STR, "kind": STR, "row_scope_ids": ARR, "column_scope_ids": ARR},
+                            ("name", "parent_id", "kind", "row_scope_ids", "column_scope_ids"), ("POST", "/api/v1/matrices"), "write"),
+    "cameo_get_matrix": ({"matrix_id": STR}, ("matrix_id",), ("GET", "/api/v1/matrices/{id}"), "read"),
+    "cameo_get_matrix_cells": ({"matrix_id": STR}, ("matrix_id",), ("GET", "/api/v1/matrices/{id}/cells"), "read"),
 }
 _TREE, _SPEC, _RELATED = ("POST", checks.TREE), ("GET", checks.SPEC), ("POST", checks.RELATED)
 # These run here, over many reads. The third entry is every later route they need.
@@ -171,6 +175,9 @@ CHECK_TOOLS.update({                                                          # 
     "cameo_diff_snapshots": ({"before_id": STR, "after_id": STR}, ("before_id",), (ROUTES[2], _TREE, _SPEC), "check"),
     "cameo_delete_snapshot": ({"snapshot_id": STR}, ("snapshot_id",), (ROUTES[2], _TREE, _SPEC), "check"),
 } if CLIENT_API_VERSION >= 11 else {})
+CHECK_TOOLS.update({                                                          # CL-MCP-002 5.15
+    "cameo_check_misleading_text": ({"root_id": STR}, ("root_id",), (_TREE, _SPEC), "check"),
+} if CLIENT_API_VERSION >= 12 else {})
 NEEDED_TYPES = {"cameo_check_traceability": ("Satisfy", "Verify"), "cameo_check_activity": ("ControlFlow", "ObjectFlow")}
 LATER_TOOLS = {**(PHASE2_TOOLS if CLIENT_API_VERSION >= 2 else {}), **(PHASE3_TOOLS if CLIENT_API_VERSION >= 3 else {}),
                **(PHASE4_TOOLS if CLIENT_API_VERSION >= 4 else {}),
@@ -211,7 +218,7 @@ FAULTS = (
     "unchecked_types",
     # G-029
     "no_instructions", "no_token_sent", "token_in_the_log", "token_required_at_start",
-) + checks.FAULTS + tables.FAULTS + snapshots.FAULTS
+) + checks.FAULTS + tables.FAULTS + snapshots.FAULTS + misleading.FAULTS
 
 
 class ToolError(Exception):
@@ -414,7 +421,7 @@ class Bridge:
             raise _invalid(unknown[0], "unknown")
         path, body = template, None
         if "{id}" in template:                                           # B4 (2), B3
-            key = next(k for k in ("id", "diagram_id", "table_id") if k in props)
+            key = next(k for k in ("id", "diagram_id", "table_id", "matrix_id") if k in props)
             if key not in args:
                 raise _invalid(key, "missing")
             if not isinstance(args[key], str):
@@ -464,6 +471,8 @@ class Bridge:
         try:
             if name in snapshots.TOOLS:
                 return self.snapshots.run(name, read, args)
+            if name == "cameo_check_misleading_text":
+                return misleading.misleading(read, args, self.faults)
             return (checks.CHECKS.get(name) or tables.TOOLS[name])(read, args, self.faults)
         except checks.NotApplicable as exc:
             raise ToolError("NOT_APPLICABLE", f"a {exc.type} is not an {exc.name}", {"type": exc.type, "name": exc.name})

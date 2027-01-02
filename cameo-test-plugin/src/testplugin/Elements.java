@@ -451,6 +451,7 @@ final class Elements {
     }
 
     static final String TABLE = "UML Standard Profile::MagicDraw Profile::DiagramTable";
+    static final String MATRIX = "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix";
     static final String DERIVED = "UML Standard Profile::MagicDraw Profile::DSL Customization::derivedPropertySpecification";
 
     static boolean specializes(Classifier stereotype, String qualifiedName) {
@@ -459,7 +460,8 @@ final class Elements {
 
     /** D-138: refused like a protected one, but what has it stays editable. */
     static boolean isRefused(Classifier stereotype) {
-        List<String> tables = List.of(TABLE, "UML Standard Profile::MagicDraw Profile::RelationMap", "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix");
+        List<String> tables = List.of(TABLE, "UML Standard Profile::MagicDraw Profile::RelationMap", MATRIX,
+                "UML Standard Profile::Dependency Matrix Profile::MatrixFilter");
         return isProtected(stereotype) || !Faults.on("set_up_is_a_tag") && tables.contains(stereotype.getQualifiedName())
                 || !Faults.on("own_set_up_is_a_tag") && tables.stream().anyMatch(t -> specializes(stereotype, t));
     }

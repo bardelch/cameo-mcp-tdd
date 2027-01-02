@@ -1,0 +1,195 @@
+{
+  "clause": "CL-MTX-001",
+  "provenance": "Produced by fake_plugin from the DECISION-level contract; illustrative until replaced by live captures (contract section 2.1).",
+  "placeholders": "<PROJECT>, <ROOT>, <PKG>, <A>, <B>, <REQ>, <TABLE>, <MATRIX> are IDs created by the 'given' steps; <NEW:n> is an ID first seen in the response; <CURSOR> is an opaque cursor; <PREVIEW> is a preview_token.",
+  "notes": "error.message is omitted on purpose: messages are informative and never asserted (D-006).",
+  "fixtures": [
+    {
+      "id": "F-MTX-001-a",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Pump",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<REQ>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Requirement",
+              "name": "Start",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<SATISFY>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Satisfy",
+              "source_id": "<A>",
+              "target_id": "<REQ>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/matrices",
+        "body": {
+          "project_id": "<PROJECT>",
+          "name": "Coverage",
+          "parent_id": "<PKG>",
+          "kind": "satisfy",
+          "row_scope_ids": [
+            "<PKG>"
+          ],
+          "column_scope_ids": [
+            "<PKG>"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ok": true,
+          "data": {
+            "id": "<NEW:1>",
+            "name": "Coverage",
+            "parent_id": "<PKG>",
+            "type": "Satisfy Requirement Matrix",
+            "row_types": [
+              "Block"
+            ],
+            "column_types": [
+              "Requirement"
+            ],
+            "row_scope_ids": [
+              "<PKG>"
+            ],
+            "column_scope_ids": [
+              "<PKG>"
+            ],
+            "readable": true,
+            "reasons": []
+          }
+        }
+      }
+    },
+    {
+      "id": "F-MTX-001-b",
+      "scenario": "sysml-project",
+      "given": [
+        {
+          "as": "<PKG>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Package",
+              "name": "Pkg",
+              "parent_id": "<ROOT>"
+            }
+          }
+        },
+        {
+          "as": "<A>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Block",
+              "name": "Pump",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<REQ>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/elements",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Requirement",
+              "name": "Start",
+              "parent_id": "<PKG>"
+            }
+          }
+        },
+        {
+          "as": "<SATISFY>",
+          "request": {
+            "method": "POST",
+            "path": "/api/v1/relationships",
+            "body": {
+              "project_id": "<PROJECT>",
+              "type": "Satisfy",
+              "source_id": "<A>",
+              "target_id": "<REQ>"
+            }
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/matrices",
+        "body": {
+          "project_id": "<PROJECT>",
+          "name": "Coverage",
+          "parent_id": "<PKG>",
+          "kind": "allocate",
+          "row_scope_ids": [
+            "<PKG>"
+          ],
+          "column_scope_ids": [
+            "<PKG>"
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "ok": false,
+          "error": {
+            "code": "INVALID_REQUEST",
+            "details": {
+              "field": "kind",
+              "reason": "not_allowed"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -122,6 +122,19 @@ EXPECTED = {
     "diffs_count_what_they_list": "t_snp_002_03",
     "diffs_of_other_roots": "t_snp_002_04",
     "diffs_of_other_projects": "t_snp_002_04",
+    "misleading_names_only": "t_ver_010_03",
+    "misleading_skips_tags": "t_ver_010_03",
+    "misleading_skips_lists": "t_ver_010_05",
+    "misleading_shows_it_raw": "t_ver_010_01",
+    "misleading_lists_everything": "t_ver_010_04",
+    "misleading_repeats": "t_ver_010_04",
+    "misleading_any_zero_width": "t_ver_010_02",
+    "misleading_any_greek": "t_ver_010_01",
+    "misleading_mixes_across_words": "t_ver_010_02",
+    "misleading_any_address": "t_ver_010_02",
+    "misleading_any_html": "t_ver_010_02",
+    "misleading_hidden_is_a_warning": "t_ver_010_01",
+    "misleading_misses_tag_characters": "t_ver_010_01",
 }
 
 
@@ -129,13 +142,23 @@ class ServerSuiteHasTeeth(unittest.TestCase):
     def test_every_fault_has_an_expected_catcher(self):
         self.assertEqual(set(EXPECTED), set(FAULTS))
 
-    def test_each_fault_is_caught_by_its_test(self):
-        for fault, test in EXPECTED.items():
+    def each_is_caught(self, part):
+        """A third of them, so that the three tests can run at the same time."""
+        for fault, test in list(EXPECTED.items())[part::3]:
             with self.subTest(fault=fault):
                 result = run_suite(faults=(fault,), only=test)
                 failing = [t.id() for t, _ in result.failures + result.errors]
                 self.assertTrue(any(test in f for f in failing),
                                 f"fault {fault!r} was not caught by {test}")
+
+    def test_each_fault_is_caught_by_its_test_1(self):
+        self.each_is_caught(0)
+
+    def test_each_fault_is_caught_by_its_test_2(self):
+        self.each_is_caught(1)
+
+    def test_each_fault_is_caught_by_its_test_3(self):
+        self.each_is_caught(2)
 
     def test_a_launch_command_without_dash_s_is_caught(self):
         # A-005: without -S, a site-wide sitecustomize.py can print to stdout before the server runs.

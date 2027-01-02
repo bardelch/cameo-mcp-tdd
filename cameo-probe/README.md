@@ -116,7 +116,7 @@ edit the project while they run. P-GUI-002 opens a diagram of its own, closes it
 P-THR-003 creates 2,000 elements.
 
 The probes of releases 0.6 and 0.7 are in `probes/exchange.py`, also family `followup`, and need SysML: P-REQ-001, P-TAB-001, P-TAB-002, P-MTX-001, P-MTX-002, P-RPT-001, P-MAP-001.
-P-TAB-003 and P-TAB-004 (up to 2,000 requirements; it stops when one read takes more than 5 seconds) and P-TAB-006 (one requirement, two small tables) are there too.
+P-TAB-003 and P-TAB-004 (up to 2,000 requirements; it stops when one read takes more than 5 seconds) and P-TAB-006 (one requirement, two small tables) are there too, and P-MTX-003 (one matrix, up to 50 blocks and 50 requirements).
 P-GUI-003 is there too: it makes elements with HTML in their names and looks whether Cameo draws them so. The address is its own, on 127.0.0.1.
 P-GUI-004 does the same on a diagram.
 P-SPC-005 writes nothing: it counts the HTML tags in the texts of the open project, and tells more if somebody first formats a documentation by hand

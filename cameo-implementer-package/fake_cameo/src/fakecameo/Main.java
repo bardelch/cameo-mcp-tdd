@@ -258,6 +258,15 @@ public final class Main {
             case "table":                                // a package "Tabled" with a table that a person set up; see Tables.plant
                 SwingUtilities.invokeAndWait(() -> Tables.plant(java.util.List.of(command).subList(1, command.length)));
                 break;
+            case "matrix":                               // a package "Crossed" with a matrix that a person set up; see Matrices.plant
+                SwingUtilities.invokeAndWait(() -> Matrices.plant(java.util.List.of(command).subList(1, command.length)));
+                break;
+            case "fail-matrix":                          // the next time this is set, such as rowScope, its first item is lost; "direct": the next new one has no direct criterion
+                if (!java.util.List.of("rowElementType", "columnElementType", "rowScope", "columnScope", "dependencyCriteria", "direct").contains(command[1])) {
+                    throw new IllegalArgumentException("fail-matrix with a tag of MatrixFilter or DependencyMatrix, or direct");
+                }
+                Matrices.failNext(command[1]);
+                break;
             case "fail-table":                           // the next time the "types", the "scope" or the "columns" of a table are set, the last one is lost
                 if (!java.util.List.of("types", "scope", "columns").contains(command[1])) {
                     throw new IllegalArgumentException("fail-table types, scope or columns");

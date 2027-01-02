@@ -269,6 +269,12 @@ public final class TestPlugin extends Plugin {
                 return read(() -> Tabling.describe(Elements.openProject(), segments[4]));
             case "/api/v1/tables/{id}/rows":
                 return Tabling.rows(segments[4]);
+            case "/api/v1/matrices":
+                return Crossing.create(body);
+            case "/api/v1/matrices/{id}":
+                return Crossing.look(segments[4]);
+            case "/api/v1/matrices/{id}/cells":
+                return Crossing.cells(segments[4]);
             case "/api/v1/texts/replace":
                 return Mending.replace(body);
             case "/api/v1/ui":
@@ -379,6 +385,7 @@ public final class TestPlugin extends Plugin {
         }
         if (API >= 12) {
             routes.addAll(Arrays.asList(Tabling.ROUTES));
+            routes.addAll(Arrays.asList(Crossing.ROUTES));
         }
         return routes;
     }

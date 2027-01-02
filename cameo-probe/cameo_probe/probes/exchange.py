@@ -184,6 +184,37 @@ out.after = settings(x); out.rebuild = read { H.isRebuildNeeded(x) }; def data =
 if (data != null) { out.rows = read { data.getRowElements().collect { label(it) }.sort() }; out.columns = read { data.getColumnElements().collect { label(it) }.sort() }
   out.cells = read { def l = []; data.getRowNodes().each { a -> data.getColumnNodes().each { b -> def v = data.getValue(a, b); if (v != null) { l.add([String.valueOf(a), String.valueOf(b), v.getClass().getSimpleName(), v.getClass().getMethods().findAll { it.getName() =~ /^(get|is|has)/ && it.getParameterCount() == 0 && it.getDeclaringClass() != Object }.collect { it.getName() }.unique().sort()]) } } }; l.take(6) } }
 out.modelGrew = tree(pkg).size() - model; out.undo = [undo(), settings(x) == out.fresh]"""),
+    _probe("P-MTX-003", ("CL-MTX-001", "CL-MTX-003"),
+           "A Satisfy Requirement Matrix with Blocks in its rows, and only Cameo's direct criterion, shows each Satisfy in one cell, and the entry's cause is that relationship. "
+           "The element that the implied criterion runs lies in a standard profile of Cameo's. Records where MatrixFilter lies, which jar the classes come from, which nodes are "
+           "no elements, and how long building takes with 5, 20 and 50 rows and columns; it stops after one that takes more than 5 seconds. Evaluates only Cameo's own criteria.", REQUIREMENTS + r"""
+def pkg = package_("__probe_mtx003__"); def r = [:]; def d = null
+def PM = com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager; def H = com.nomagic.magicdraw.dependencymatrix.configuration.MatrixDataHelper
+def satisfy = { Object from, Object to -> def a = ef.createAbstractionInstance(); a.getClient().add(from); a.getSupplier().add(to); mem.addElement(a, pkg); helper.addStereotype(a, st("Satisfy")); a }
+out.make = inSession { r.need = req("need", pkg); r.pump = makeBlock("Pump", pkg); r.seal = makeBlock("Seal", r.pump); r.one = satisfy(r.seal, r.need); r.two = satisfy(r.seal, r.need) }
+def model = tree(pkg).size()
+out.create = inSession { d = mem.createDiagram("Satisfy Requirement Matrix", pkg); d.setName("__probe_mtx003_matrix__") }
+if (d == null) { return __json(out) }
+def PU = com.nomagic.magicdraw.core.ProjectUtilities
+def all = read { new ArrayList(new PM(d).getMatrixSettings().getDependencyCriteria()) }
+if (!(all instanceof List)) { out.criteria = all; return __json(out) }
+out.runs = all.collect { String c -> (c =~ /elementExpressionSpecification" element="([^"]+)"/).collect { m -> read { def e = project.getElementByID(m[1]); e == null ? "not there" : [e.eClass().getName(), e.getQualifiedName(), PU.isStandardSystemProfile(PU.getProject(e)), PU.getProject(e).getName()] } } }
+out.stereotypes = read { d.getAppliedStereotype().collect { it.getQualifiedName() }.sort() }
+out.set = inSession { def p = new PM(d); p.getMatrixSettings().setDependencyCriteria(all.findAll { !it.contains("interpretElement") }); p.getRowSettings().setElementTypes([st("Block")]); p.getRowSettings().setScope([pkg])
+  p.getColumnSettings().setElementTypes([st("Requirement")]); p.getColumnSettings().setScope([pkg]) }
+out.left = read { def p = new PM(d); [p.getMatrixSettings().getDependencyCriteria().size(), p.getRowSettings().getQueryExpression(), p.getRowSettings().getPropertyFilter(), p.getRowSettings().isScopeDefined(), p.getMatrixSettings().isWholeModelTakenAsScope()] }
+def build = { long t = System.currentTimeMillis(); def data = H.buildMatrix(d); [data, System.currentTimeMillis() - t] }
+def nodes = { Object l -> l.collect { n -> [n.isReal(), n.getElement() == null ? null : label(n.getElement())] } }
+out.small = read { def b = build(); def data = b[0]; [rows: nodes(data.getRowNodes()), columns: nodes(data.getColumnNodes()), cells: data.getRowNodes().collectMany { a -> data.getColumnNodes().collectMany { c ->
+  def v = data.getValue(a, c); v.getDependencies().collect { e -> [String.valueOf(a.getElement()?.getName()), String.valueOf(c.getElement()?.getName()), e.getCause().collect { it.is(r.one) ? "first" : it.is(r.two) ? "second" : label(it) }] } } }] }
+out.modelGrew = tree(pkg).size() - model
+def place = { Class c -> def l = c.getProtectionDomain().getCodeSource()?.getLocation(); l == null ? null : String.valueOf(l).split("/").reverse().take(3).reverse().join("/") }
+out.jars = read { [place(PM), place(H)] }
+out.took = [:]; int have = 2
+for (int n : [5, 20, 50]) {
+  out["more" + n] = inSession { for (int i = have; i < n; i++) { satisfy(makeBlock("B" + i, pkg), req("r" + i, pkg)) } }; have = n
+  def b = read { def x = build(); [x[1], x[0].getRowNodes().size(), x[0].getColumnNodes().size()] }; out.took[n] = b
+  if (!(b instanceof List) || b[0] > 5000) { break } }"""),
     _probe("P-MAP-001", ("CL-MAP-001",),
            "createDiagram makes a Relation Map, whose settings are tags of its own stereotype. The public call refreshMap works on a closed map and changes nothing in the "
            "model. Records which tags there are, their types and first values, and which of them could hold an expression.", REQUIREMENTS + r"""

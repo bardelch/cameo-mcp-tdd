@@ -49,7 +49,7 @@ final class Tables {
         String name = Requests.required(map, "name");
         String parentId = Requests.required(map, "parent_id");
         List<String> types = choices(map, "types", 1, TYPES.size(), TYPES);
-        List<String> scopeIds = choices(map, "scope_ids", 1, MOST_SCOPES, null);
+        List<String> scopeIds = scopeIds(map, "scope_ids");
         List<String> fitting = COLUMNS.keySet().stream()
                 .filter(column -> types.contains("Requirement") || !OF_REQUIREMENTS.contains(column)).toList();
         List<String> columns = map.containsKey("columns") ? choices(map, "columns", 0, COLUMNS.size(), fitting) : List.of();
@@ -85,37 +85,64 @@ final class Tables {
         return items;
     }
 
+    static List<String> scopeIds(Map<?, ?> map, String field) {
+        return choices(map, field, 1, MOST_SCOPES, null);
+    }
+
+    // What tables and matrices ask of the place, the types and the scope (CL-TAB-001 B5, CL-MTX-001 B5).
+
+    static Element parent(Model model, String id) {
+        Element parent = model.find(id);
+        if (parent == null) {
+            throw ApiError.parentNotFound(id);
+        }
+        model.requireUnprotected(parent);
+        return parent;
+    }
+
+    static Stereotype sysml(Model model, String name) {
+        Stereotype stereotype = model.sysmlStereotype(name);
+        if (stereotype == null) {
+            throw ApiError.profileMissing(name);
+        }
+        return stereotype;
+    }
+
+    static void requireRoom(Model model, Element parent, String what) {
+        if (!PARENTS.contains(model.type(parent))) {
+            throw ApiError.invalidParent(what, model.type(parent));
+        }
+        if (!parent.isEditable()) {
+            throw ApiError.readOnly(parent.getID());
+        }
+    }
+
+    static List<Element> scope(Model model, List<String> ids, String field) {
+        List<Element> scope = new ArrayList<>();
+        for (String id : ids) {
+            Element element = model.find(id);
+            if (element == null) {
+                throw ApiError.invalidValue(field + "[" + scope.size() + "]", "not_found");
+            }
+            scope.add(element);
+        }
+        return scope;
+    }
+
+    /** What is in a smart package comes from a stored expression. */
+    static boolean isSmartAny(List<Element> scope) {
+        return scope.stream().anyMatch(one -> Model.stereotypeNames(one).contains("SmartPackage"));
+    }
+
     // Making one (CL-TAB-001).
 
     static Map<String, Object> create(Request request) {
         Model model = Model.open(request.projectId());
-        Element parent = model.find(request.parentId());
-        if (parent == null) {
-            throw ApiError.parentNotFound(request.parentId());
-        }
-        model.requireUnprotected(parent);
+        Element parent = parent(model, request.parentId());
         List<Stereotype> types = new ArrayList<>();
-        for (String type : request.types()) {
-            Stereotype stereotype = model.sysmlStereotype(type);
-            if (stereotype == null) {
-                throw ApiError.profileMissing(type);
-            }
-            types.add(stereotype);
-        }
-        if (!PARENTS.contains(model.type(parent))) {
-            throw ApiError.invalidParent("Table", model.type(parent));
-        }
-        if (!parent.isEditable()) {
-            throw ApiError.readOnly(request.parentId());
-        }
-        List<Element> scope = new ArrayList<>();
-        for (String id : request.scopeIds()) {
-            Element element = model.find(id);
-            if (element == null) {
-                throw ApiError.invalidValue("scope_ids[" + scope.size() + "]", "not_found");
-            }
-            scope.add(element);
-        }
+        request.types().forEach(type -> types.add(sysml(model, type)));
+        requireRoom(model, parent, "Table");
+        List<Element> scope = scope(model, request.scopeIds(), "scope_ids");
         List<String> columns = request.columns().stream().map(column -> (String) COLUMNS.get(column)).toList();
 
         Map<String, String> owners = Tidying.owners(model);
@@ -185,7 +212,7 @@ final class Tables {
         List<String> reasons() {
             List<String> reasons = new ArrayList<>();
             List<Element> scope = elements("scope");
-            if (!held("query").isEmpty() || scope.stream().anyMatch(one -> Model.stereotypeNames(one).contains("SmartPackage"))) {
+            if (!held("query").isEmpty() || isSmartAny(scope)) {
                 reasons.add("query");
             }
             if (!held("rowFilters").isEmpty()) {
@@ -221,7 +248,7 @@ final class Tables {
         return names;
     }
 
-    private static boolean isSmall(Model model, List<Element> scope, int most) {
+    static boolean isSmall(Model model, List<Element> scope, int most) {
         Set<String> seen = new HashSet<>();
         List<Element> next = new ArrayList<>(scope);
         while (!next.isEmpty()) {

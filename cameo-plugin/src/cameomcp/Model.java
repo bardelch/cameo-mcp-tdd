@@ -214,11 +214,12 @@ final class Model {
             List.of("UML Standard Profile", "MagicDraw Profile", "DSL Customization"));
     private static final List<String> RULE = List.of("UML Standard Profile", "MagicDraw Profile", "rule");
     static final List<String> DIAGRAM_TABLE = List.of("UML Standard Profile", "MagicDraw Profile", "DiagramTable");
+    static final List<String> DEPENDENCY_MATRIX = List.of("UML Standard Profile", "Dependency Matrix Profile", "DependencyMatrix");
     static final List<String> DERIVED_PROPERTY =
             List.of("UML Standard Profile", "MagicDraw Profile", "DSL Customization", "derivedPropertySpecification");
     /** Their tags say how a diagram is set up, which may be a query (D-138). */
     private static final List<List<String>> SET_UPS = List.of(DIAGRAM_TABLE, List.of("UML Standard Profile", "MagicDraw Profile", "RelationMap"),
-            List.of("UML Standard Profile", "Dependency Matrix Profile", "DependencyMatrix"));
+            DEPENDENCY_MATRIX, List.of("UML Standard Profile", "Dependency Matrix Profile", "MatrixFilter"));
 
     /** The names of what it lies in, from the outside in, and then its own. */
     private static List<String> place(Element element) {

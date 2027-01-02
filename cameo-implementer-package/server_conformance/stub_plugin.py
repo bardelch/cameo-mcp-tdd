@@ -91,8 +91,13 @@ PHASE9_REPLIES = {
 
 PHASE10_REPLIES = {"/api/v1/requirements/import": {"preview": True, "created_count": 1, "changed_count": 0, "created_ids": [], "undo_steps": 0}}
 TABLE = {"id": "t-1", "name": "T", "parent_id": "p", "types": ["Block"], "scope_ids": ["p"], "columns": ["_NUMBER_"], "readable": True, "reasons": []}
+MATRIX = {"id": "m-1", "name": "M", "parent_id": "p", "type": "Satisfy Requirement Matrix", "row_types": ["Block"], "column_types": ["Requirement"],
+          "row_scope_ids": ["p"], "column_scope_ids": ["p"], "readable": True, "reasons": []}
 PHASE12_REPLIES = {"/api/v1/tables": TABLE, "/api/v1/tables/{id}": TABLE,
-                   "/api/v1/tables/{id}/rows": {"id": "t-1", "columns": ["_NUMBER_"], "row_count": 1, "rows": [{"element_id": "e", "cells": ["1"]}]}}
+                   "/api/v1/tables/{id}/rows": {"id": "t-1", "columns": ["_NUMBER_"], "row_count": 1, "rows": [{"element_id": "e", "cells": ["1"]}]},
+                   "/api/v1/matrices": MATRIX, "/api/v1/matrices/{id}": MATRIX,
+                   "/api/v1/matrices/{id}/cells": {"id": "m-1", "row_ids": ["a"], "column_ids": ["b"], "cell_count": 1,
+                                                   "cells": [{"row_id": "a", "column_id": "b", "relationship_ids": ["r"]}]}}
 
 
 class StubPlugin:

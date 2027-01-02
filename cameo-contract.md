@@ -110,7 +110,7 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
   - Reading and deleting stay possible, and so does running a suite somebody made in Cameo.
   - The error is 422 PROTECTED\_STEREOTYPE with `details` `{"stereotype", "id"}`: the name of the protected stereotype, and the ID of the nearest element that has a protected stereotype, which may be the element, parent or end of the request itself. If that element has several, the alphabetically first of them is named. `id` is null only when the request asked to apply or set the protected stereotype (CL-STR-001).
   - Tests: T-GLB-002-01 (applying), -02 (creating inside a suite), -03 (relationships and diagrams), -04 (editing a rule, and reading it). All but the first need a suite made by hand (`CAMEO_CONFORMANCE_SUITE_ID`). The fake knows eight of the names. T-GLB-002-05 (layer J) covers a stereotype of the user's own that specializes a protected one. T-SPC-002-11 (layer J) covers CL-SPC-002, CL-STR-001 and CL-STR-002 in a suite made by hand. No test covers the state machine routes.
-  - **How a table is set up** (DECISION, D-138). `DiagramTable` and `RelationMap` of "UML Standard Profile::MagicDraw Profile" and `DependencyMatrix` of "UML Standard Profile::Dependency Matrix Profile" have tags that hold queries, filters, columns and criteria (LIVE, P-TAB-002, P-MTX-001, P-MAP-001, 2027-01-01, Cameo 2024x Refresh 3 HF3). CL-STR-001 refuses these three, and whatever specializes one, in the same way and at every version, and CL-STR-003 shows them as `protected`. But a diagram that has one is not read-only: it can be renamed, moved and deleted. T-GLB-002-06 (P), T-GLB-002-07 (J) and T-STR-003-02.
+  - **How a table is set up** (DECISION, D-138). `DiagramTable` and `RelationMap` of "UML Standard Profile::MagicDraw Profile" and `DependencyMatrix` and `MatrixFilter` of "UML Standard Profile::Dependency Matrix Profile" have tags that hold queries, filters, columns and criteria (LIVE, P-TAB-002, P-MTX-001, P-MAP-001, 2027-01-01, Cameo 2024x Refresh 3 HF3). CL-STR-001 refuses these four (that `MatrixFilter` lies there is ASSUMED, until P-MTX-003), and whatever specializes one, in the same way and at every version, and CL-STR-003 shows them as `protected`. But a diagram that has one is not read-only: it can be renamed, moved and deleted. T-GLB-002-06 (P), T-GLB-002-07 (J) and T-STR-003-02.
   - Known limits (D-061): (1) a rule made by hand in Cameo that calls a behavior stored elsewhere in the model: a client could change that behavior; (2) some other stereotypes, such as `SmartPackage`, have a tag for a query expression. The bridge cannot create such an expression, so little risk is seen, but no probe has tried it.
 - **G-020 (DECISION, D-069) Only this computer's own names.** A web page can point a host name of its own at 127.0.0.1 (DNS rebinding). The browser then treats the bridge as part of that page's site, and G-013 no longer keeps the page out. It still sends the page's host name. So the plugin first of all checks the `Host` header, on every route, before routing: it must be `127.0.0.1` or `localhost`, in any letter case, with or without a port. The port may differ from the plugin's own, because a tunnel may have another. Anything else, a missing header included, returns 400 INVALID\_REQUEST with `details` `{"reason": "host"}`. Test: T-GLB-001-06.
 - **G-021 (DECISION, D-072) Size of a request.** A request body has at most 1,048,576 bytes; that many are still accepted. More returns 400 INVALID\_REQUEST with `details` `{"reason": "too_large"}`, on every route, after G-020 and before routing. A larger `Content-Length` is refused at once, without waiting for the body. A chunked request declares no size, so what arrives is counted too, and the plugin never holds more than the limit. The reply goes out first; then the plugin reads and throws away at most 2 MiB more and closes the connection. Without that, a client that is still sending can lose the reply. A reply has no limit of its own. Test: T-GLB-001-07.
@@ -238,12 +238,16 @@ Three layers, as in the reference: an MCP server speaking stdio to the client (P
 | CL-VER-007 | Check labels | 0.5 | Geometry over readback | DRAFT (tests written, 5.11) |
 | CL-VER-008 | Check text | 0.5 | Pure logic over readback, in the server | DRAFT (tests written, 5.11) |
 | CL-VER-009 | Plan display presets | 0.5 | As CL-VER-008 | DRAFT (tests written, 5.11) |
+| CL-VER-010 | Check for misleading text | 0.6 | As CL-VER-008 | DRAFT (tests written, 5.15) |
 | CL-REQ-001 | Export requirements | 0.6 | As CL-VER-008 | DRAFT (tests written, 5.12) |
 | CL-REQ-002 | Plan an import of requirements | 0.6 | As CL-VER-008 | DRAFT (tests written, 5.12) |
 | CL-REQ-003 | Import requirements, guarded | 0.6 | Guarded write that names what it replaces | DRAFT (tests written, 5.12) |
 | CL-TAB-001 | Create a table | 0.6 | One session while the table is closed; fixed lists | DRAFT (tests written, 5.14) |
 | CL-TAB-002 | How a table is set up | 0.6 | Reads stored settings only | DRAFT (tests written, 5.14) |
 | CL-TAB-003 | Read the rows of a table | 0.6 | Judges before it asks Cameo | DRAFT (tests written, 5.14) |
+| CL-MTX-001 | Create a matrix | 0.6 | One of Cameo's own kinds; only its direct criterion | DRAFT (tests written, 5.14) |
+| CL-MTX-002 | How a matrix is set up | 0.6 | Reads stored settings only | DRAFT (tests written, 5.14) |
+| CL-MTX-003 | Read the cells of a matrix | 0.6 | Judges before it asks Cameo | DRAFT (tests written, 5.14) |
 | CL-SNP-001 | Make, list and delete snapshots | 0.7 | Runs in the server, over reads | DRAFT (tests written, 5.13) |
 | CL-SNP-002 | Compare snapshots | 0.7 | As CL-SNP-001 | DRAFT (tests written, 5.13) |
 
@@ -2477,9 +2481,9 @@ IDs and `label` are `wrong_type` or `blank`, a required one also `missing`; `lab
 - How many specifications a live Cameo answers in the 50 s of 5.7.6 B12: about 7,000, by the rate of 2027-01-01 (150 a second, the largest package tried having 1,858 elements). A route that reads many at once is not needed.
 - Relation Maps and their criteria. Both need probes first.
 
-### 5.14 Release 0.6 clauses, second part: tables
+### 5.14 Release 0.6 clauses, second part: tables and matrices
 
-A generic table of Cameo is a diagram that lists elements of some types within a scope, a row each, with columns for what Cameo can show of them. These clauses make one, say how it is set up, and read its cells. Matrices will follow in the same version; reports stay closed, because a report template is code (LIVE, P-RPT-001, 2027-01-01, Cameo 2024x Refresh 3 HF3).
+A generic table of Cameo is a diagram that lists elements of some types within a scope, a row each, with columns for what Cameo can show of them. These clauses make one, say how it is set up, and read its cells. A dependency matrix is a diagram too: elements in rows, elements in columns, and in a cell the relationships between the two. It is in 5.14.4 to 5.14.6. Reports stay closed, because a report template is code (LIVE, P-RPT-001, 2027-01-01, Cameo 2024x Refresh 3 HF3).
 
 **Three rules stand above the others.**
 
@@ -2487,17 +2491,20 @@ A generic table of Cameo is a diagram that lists elements of some types within a
 - **A client chooses, it does not write.** (DECISION, D-136) Types and columns come from the short lists of this section. No request holds an expression, a query, a filter or a column ID (G-019).
 - **Never cell by cell.** (LIVE, P-TAB-003) 2,000 single reads held Cameo up for about 20 minutes. The plugin calls `getCellValues` once for a request, and never `getCellValue`.
 
-**Versioning.** (DECISION) `api_version` 12: the forty-five routes of version 10, plus the three below. Version 11 added nothing to the plugin (5.13), so a plugin goes from 10 to 12. `min_client_api_version` stays 1. Types and switches stay those of version 8.
+**Versioning.** (DECISION) `api_version` 12: the forty-five routes of version 10, plus the six below. Version 11 added nothing to the plugin (5.13), so a plugin goes from 10 to 12. `min_client_api_version` stays 1. Types and switches stay those of version 8.
 
 | Method | Path | Clause |
 | --- | --- | --- |
 | POST | /api/v1/tables | CL-TAB-001 |
 | GET | /api/v1/tables/{id} | CL-TAB-002 |
 | GET | /api/v1/tables/{id}/rows | CL-TAB-003 |
+| POST | /api/v1/matrices | CL-MTX-001 |
+| GET | /api/v1/matrices/{id} | CL-MTX-002 |
+| GET | /api/v1/matrices/{id}/cells | CL-MTX-003 |
 
-Tables are listed by `POST /api/v1/diagrams/query`, without a `type`, as `Generic Table` (CL-DGM-001).
+Tables are listed by `POST /api/v1/diagrams/query`, without a `type`, as `Generic Table`, and matrices under the name of their kind in Cameo (CL-DGM-001).
 
-- **G-033 (DECISION, D-135) Error code of version 12.** 422 NOT\_READABLE: the table exists, but the plugin does not ask Cameo for its content. `details` is `{"reasons": [...]}`, never empty, in the order of CL-TAB-003 B1.
+- **G-033 (DECISION, D-135) Error code of version 12.** 422 NOT\_READABLE: the table or matrix exists, but the plugin does not ask Cameo for its content. `details` is `{"reasons": [...]}`, never empty, in the order of CL-TAB-003 B1 or CL-MTX-003 B1.
 
 #### 5.14.1 CL-TAB-001 Create a table
 
@@ -2588,25 +2595,145 @@ Reply: the table as CL-TAB-002 gives it.
 | T-TAB-002-03 | J | A table that a person made, also one with a stereotype that specializes `DiagramTable`; no table call of Cameo's | CL-TAB-002 B1 |
 | T-TAB-003-06 | J | The limit: at any depth, and counted once | CL-TAB-003 B2 |
 
-#### 5.14.4 The MCP server at version 12
+#### 5.14.4 CL-MTX-001 Create a matrix
 
-(DECISION) 5.4.6, CL-MCP-002 B10 and 5.7.6 apply with version 12: `client_api_version` is 12, a `min_client_api_version` above 12 is incompatible, and `missing_routes` in status covers all forty-eight routes. A version 12 server has the sixty tools of version 11 and these three.
+**T2 Interface.** `POST /api/v1/matrices` with `project_id` and:
+
+| Field | Type | Required | Rule |
+| --- | --- | --- | --- |
+| name | string | yes | G-031, G-032 |
+| parent\_id | string | yes | A Model, Package or Profile |
+| kind | string | yes | `satisfy`: Blocks in the rows, Requirements in the columns, and in a cell the Satisfy relationships from the one to the other |
+| row\_scope\_ids, column\_scope\_ids | array of strings | yes | 1 to 20 element IDs each. Rows or columns come from everything under them |
+
+Reply: the matrix as CL-MTX-002 gives it.
+
+**T3 Behavior.**
+
+- **B1 Cameo's own kind.** (LIVE, P-MTX-002, 2027-01-01, Cameo 2024x Refresh 3 HF3) `createDiagram` makes a "Satisfy Requirement Matrix" that already has its criteria and its direction, from row to column. (DECISION, D-139) A criterion is an expression that Cameo evaluates, so no request holds one (D-136), and the plugin writes none of its own: it only chooses among those Cameo has put there.
+- **B2 Only what is direct.** (LIVE, P-MTX-002) Cameo gives two criteria, "Satisfy" and "Satisfy (Implied)". The second one runs an expression that is stored elsewhere, and follows parts and generalizations. (DECISION, D-139) The plugin keeps those that hold only what CL-MTX-003 B2 calls plain, and takes the others out. If none is left, it undoes the write and returns INTERNAL\_ERROR. So a cell holds relationships between exactly its row and its column, the same that CL-REL-002 gives.
+- **B3 Closed.** (LIVE, P-MTX-002) Element types, scopes and criteria can be set through `PersistenceManager` while the matrix is closed. The plugin never opens it. All of it is one session and one undo step. `createDiagram` puts the matrix in its owner at once, so it needs no name of its own first.
+- **B4 Really there.** (DECISION) After closing the session the plugin reads the settings back, as in CL-TAB-001 B3. It also checks that the matrix lies in the requested owner and that nothing else was added to the model.
+- **B5 Order.** (DECISION) As CL-TAB-001 B5, with `{"stereotype": "Block"}` and `{"type": "Matrix", "parent_type"}`, and both scopes: first `row_scope_ids`, then `column_scope_ids`.
+- **B6 Validation.** (DECISION) Unknown field; `name` and `parent_id` (`missing`, `wrong_type`, `blank`); `kind` (the same, then `not_allowed`); `row_scope_ids` and then `column_scope_ids`, as `scope_ids` in CL-TAB-001 B6. One element may be in both.
+
+#### 5.14.5 CL-MTX-002 How a matrix is set up
+
+**T2 Interface.** `GET /api/v1/matrices/{id}`:
+
+| Field | Meaning |
+| --- | --- |
+| id, name, parent\_id | As for any element |
+| type | The type that CL-DGM-001 reports, such as `Satisfy Requirement Matrix` |
+| row\_types, column\_types | The names of the stereotypes and metaclasses, sorted |
+| row\_scope\_ids, column\_scope\_ids | The IDs of the scope, sorted; empty if none was set |
+| readable, reasons | Whether CL-MTX-003 would give the cells, and why not |
+
+**T3 Behavior.**
+
+- **B1 From what is stored.** (DECISION, D-135) Everything comes from Cameo's settings of the matrix (`PersistenceManager`), which read the tags of the stereotypes `DependencyMatrix` and `MatrixFilter`. The plugin reads them on the EDT, where the probe did. `MatrixDataHelper` is not called, so looking at a matrix never builds it.
+- **B2 Errors.** NO\_ACTIVE\_PROJECT; DIAGRAM\_NOT\_FOUND, also for an element that is no diagram; UNSUPPORTED\_TYPE with `{"type"}` for a diagram without the stereotype `DependencyMatrix` or one that specializes it. Every kind of dependency matrix made in Cameo has it.
+
+#### 5.14.6 CL-MTX-003 Read the cells of a matrix
+
+**T2 Interface.** `GET /api/v1/matrices/{id}/cells`. Reply: `id`; `row_ids` and `column_ids`, every element in them in Cameo's order; `cell_count`; and `cells`, each `{"row_id", "column_id", "relationship_ids"}`, by row and then by column. Only a cell that shows something is there. `relationship_ids` has, sorted, every element that Cameo names as a cause (B6). With a criterion that is not direct that can also be a part or a Generalization. It is empty if Cameo names none.
+
+**T3 Behavior.**
+
+- **B1 What is in the way.** (DECISION, D-135, D-139) NOT\_READABLE, before Cameo is asked to build anything, with every reason that holds:
+
+| Reason | When |
+| --- | --- |
+| query | The rows or the columns have a query, or an element of a scope has the stereotype `SmartPackage` |
+| filter | The rows or the columns have a property filter |
+| stored\_script | A criterion holds anything that B2 does not allow, or cannot be read as XML |
+| too\_large | There are more than 500 elements under both scopes together, each counted once; or a scope is empty, or the whole model is taken as the scope |
+
+- **B2 What a criterion may hold.** (OBSERVED, P-MTX-002) Cameo writes a criterion as XML, with an element or an `xsi:type` for each kind of expression. (DECISION, D-139) This is a list of what is allowed, and not of what is dangerous, so what nobody has thought of is refused.
+  - **Plain:** `callExpressionSpecification`, `lookupExpressionSpecification`, `dslRelationExpressionSpecification` and `relationExpressionSpecification`, and in them the elements `taggedValues`, `entry`, `value`, `argument` and `expression`.
+  - **Also allowed when reading:** `lambdaExpressionSpecification`, `unionExpressionSpecification`, `booleanExpressionSpecification`, `propertyExpressionSpecification` with `umlProperty`, and the elements `parameter`, `body` and `property`.
+  - **Allowed if it is Cameo's own:** `interpretElementExpressionSpecification`, in which an `elementExpressionSpecification` names the element whose expression Cameo runs. That element must exist, and lie in one of Cameo's own standard profiles (`isStandardSystemProfile`). (ASSUMED) That holds for the one in "Satisfy (Implied)". If not, the plugin refuses such a matrix, which is the safe mistake.
+  - **Nothing else in them.** Attributes: `symbol`, `stereotype`, `metaclass`, `includeSubtypes`, `direction`, `key`, `name`, `type`, `ordered`, `unique`, `multiple`, `value`, `property`, `element` and `xsi:type`. Text: only in a `value`. Entries: only `name`, `SIMPLE_UNION` and `pathIcon`.
+  - **No stored object.** **Security.** (LIVE, P-MTX-002) The `pathIcon` of Cameo's own implied criterion is a serialized Java stream, written as hexadecimal bytes: `ac ed 0 5`, then `77`, a length and that many bytes. (ASSUMED) Cameo unpacks it at some time, and an object in such a stream can run code when it is unpacked. (DECISION, D-139) Only one such block of plain bytes is allowed, and nothing after it. This protects a read by the bridge, not a person who opens that matrix in Cameo.
+  - The XML is read without a document type and without external entities; a criterion that has either is refused.
+- **B3 The limit.** (DECISION, D-140) Cameo compares every row with every column, so 500 elements can mean 62,500 cells. The number is a guess until P-MTX-003 has run.
+- **B4 Once.** (DECISION) `buildMatrix` is called once, on the EDT, without a session, and every cell is read from what it returns. The matrix need not be open and is not opened.
+- **B5 Errors.** As CL-MTX-002 B2, then NOT\_READABLE.
+- **B6 What Cameo gives.** (REF, vendor's Javadoc, 2024x) The rows and columns of `MatrixData` are `ElementNode`s. One that is not `isReal()` only groups others, and `getElement()` may be null; neither is a row or a column. An element can have several nodes: it is still one row, with the cells of all of them. A cell has `DependencyEntry`s, each with a `getCause()`: an element, or a chain of them. P-MTX-003 is to show that the cause of a direct Satisfy is that relationship.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-MTX-001-01 | P | A matrix where it was asked for, with what was asked for; listed among the diagrams; the rest of the model unchanged | CL-MTX-001 B1, B3, CL-MTX-002 |
+| T-MTX-001-02 | P | What is refused, in which order, and that nothing is left | CL-MTX-001 B5 |
+| T-MTX-001-03 | P | Invalid bodies | CL-MTX-001 B6 |
+| T-MTX-001-04 | P | Without SysML | CL-MTX-001 B5 |
+| T-MTX-002-01 | P | No such matrix, and a diagram that is none, a table included | CL-MTX-002 B2 |
+| T-MTX-002-02 | P | No project | CL-MTX-002 B2 |
+| T-MTX-003-01 | P | Rows, columns and cells: nested elements, two scopes, two Satisfy of one pair, other relationships; the same as CL-REL-002 | CL-MTX-003 T2, CL-MTX-001 B2 |
+| T-MTX-003-02 | P | A matrix follows the model, and can be empty | CL-MTX-003 |
+| T-MTX-001-05 | J | One session; a failure at any step leaves nothing; what Cameo drops; no criterion left | CL-MTX-001 B2 to B4 |
+| T-MTX-001-06 | J | No matrix in a used project, or under what is protected | CL-MTX-001 B5 |
+| T-MTX-003-03 | J | Every reason, for rows and for columns; Cameo builds nothing then | CL-MTX-003 B1, CL-MTX-002 B1 |
+| T-MTX-003-04 | J | One `buildMatrix` for a request; no session; grouping nodes; a chain of causes; a stereotype that specializes `DependencyMatrix` | CL-MTX-003 B4, B6, CL-MTX-002 B1 |
+| T-MTX-003-05 | J | Criteria: Cameo's own, one that interprets an element of the model, a script at any depth, an unknown word, a document type, no XML, an unknown attribute, text or entry, a stored object | CL-MTX-003 B2 |
+| T-MTX-003-06 | J | The limit: both scopes together, at any depth, and counted once; a cell with something that is no element | CL-MTX-003 B1, T2 |
+
+#### 5.14.7 The MCP server at version 12
+
+(DECISION) 5.4.6, CL-MCP-002 B10 and 5.7.6 apply with version 12: `client_api_version` is 12, a `min_client_api_version` above 12 is incompatible, and `missing_routes` in status covers all fifty-one routes. A version 12 server has the sixty tools of version 11, these six, and the check of 5.15.
 
 | Tool | Properties (required in bold) | Needs | Kind |
 | --- | --- | --- | --- |
 | cameo\_create\_table | **name**, **parent\_id**, **types**, **scope\_ids**, columns | POST /api/v1/tables | write |
 | cameo\_get\_table | **table\_id** | GET /api/v1/tables/{id} | read |
 | cameo\_get\_table\_rows | **table\_id** | GET /api/v1/tables/{id}/rows | read |
+| cameo\_create\_matrix | **name**, **parent\_id**, **kind**, **row\_scope\_ids**, **column\_scope\_ids** | POST /api/v1/matrices | write |
+| cameo\_get\_matrix | **matrix\_id** | GET /api/v1/matrices/{id} | read |
+| cameo\_get\_matrix\_cells | **matrix\_id** | GET /api/v1/matrices/{id}/cells | read |
 
 | Test | Layer | Asserts | Backed by |
 | --- | --- | --- | --- |
-| T-MCP-002-27 | C | A table is made, looked at and read through the tools | 5.14.4 |
+| T-MCP-002-27 | C | A table and a matrix are made, looked at and read through the tools | 5.14.7 |
 
-#### 5.14.5 Still open
+#### 5.14.8 Still open
 
 - How long a read of 2,000 rows takes (P-TAB-004, written, not run), and whether reading runs the script of a derived property.
 - Whether the tags `columnIds`, `scope` and `rowElementType` hold what B1 of CL-TAB-002 takes them for. P-TAB-002 saw that they exist, not their values. And in which jar `GenericTableManager` lies: a plugin sees only what its class loader sees. P-TAB-006 (written, not run) looks at both.
-- Matrices.
+- How long a matrix takes, what `getDependencies` holds, whether a matrix with only the direct criterion and Blocks in its rows shows each Satisfy once, and whether Cameo's own implied criterion lies in a standard profile. P-MTX-003 (written, not run) looks at these.
+- More kinds of matrix. Each needs to be seen live first.
+
+### 5.15 Release 0.6 clauses, third part: texts that mislead
+
+A model may come from somebody else. G-031 and G-032 keep the bridge from writing texts that mislead, but not from reading those that are there already. This check finds them. It runs in the server (version 12), needs no route of its own, and changes nothing.
+
+**CL-VER-010 Misleading text.** `cameo_check_misleading_text` (**`root_id`**) is a check as in 5.7.4 with `check` `misleading_text`; its needs are those of CL-VER-008. It applies to every element in the scope (5.7.4 B2), and `checked_count` counts elements.
+
+| Rule | Severity | Reported when |
+| --- | --- | --- |
+| hidden\_character | error | The text has a character that G-032 refuses: it turns the order of letters around, or spells out text that nobody sees |
+| invisible\_character | warning | U+00AD, U+200B to U+200F, U+2060 to U+2064 or U+FEFF stands next to a letter a to z or a digit |
+| mixed\_alphabets | warning | One run of letters has a Latin letter and also a Cyrillic one, or a Greek one that looks like a Latin one |
+| page\_in\_name | warning | A name is a page (G-031), so Cameo draws it as one |
+| web\_address | warning | A page (G-031) has a tag with an attribute `src`, `href`, `background`, `data` or `action` that begins with `http:`, `https:`, `ftp:`, `file:`, `//` or `\\` |
+
+- **B1 Every text.** (DECISION, D-141) The name, the documentation, the properties that are texts, and the tags that are texts, each of several values, as CL-SPC-001 gives them. Not a text in a second language.
+- **B2 Details.** (DECISION, D-141) `field`, `stereotype` and `name`, as in CL-SNP-002; `found`; and `found_count`. Each rule is reported at most once for a text or tag. `found` has the characters for the first two rules, as `U+202E`, sorted; the words for the third; `<html` for the fourth; and the addresses for the last, up to white space, a quote, `<` or `>`. Each is listed once, in the order of the text, at most ten of them and 200 characters of each. `found_count` counts them all.
+- **B3 In ASCII.** (DECISION, D-141) **Security.** In `found`, every character but the printable ones of ASCII is written as `<U+0430>`. So a finding shows what the eye cannot see, and does not repeat the trick to whoever reads it. `element_name` is the name as it is, as in every check.
+- **B4 Letters.** (DECISION) Latin: a to z, and U+00C0 to U+024F but U+00D7 and U+00F7. Cyrillic: U+0400 to U+04FF. Greek that looks like Latin: the capitals Alpha, Beta, Epsilon, Zeta, Eta, Iota, Kappa, Mu, Nu, Omicron, Rho, Tau, Upsilon and Chi, and the small omicron. So `Δt`, `μm` and `kΩ` are no findings. A run of letters ends at a digit, an underscore or anything else that is no letter.
+- **B5 No proof.** A text without a finding can still mislead: words alone can, and other alphabets have letters that look alike. CL-MCP-001 B9 holds for every text.
+
+(OBSERVED, 2027-01-01) The authors' macro `text_scan.groovy`, with almost the same rules, found no false alarm for hidden characters or mixed alphabets among 10,341 elements.
+
+With this check, a version 12 server has sixty-seven tools. `tools/list` shows it like the other checks.
+
+| Test | Layer | Asserts | Backed by |
+| --- | --- | --- | --- |
+| T-VER-010-01 | C | One defect per rule, and what each finding shows | T2, B2, B3 |
+| T-VER-010-02 | C | Other languages, units and plain formatting are no findings | B4, T2 |
+| T-VER-010-03 | C | Names, documentation and tags, in the whole scope | B1 |
+| T-VER-010-04 | C | Each once; ten of them, 200 characters; all counted | B2 |
+| T-VER-010-05 | C | Tags with several values, and properties | B1 |
+| T-VER-010-06 | C | Arguments | 5.7.6 B11 |
 
 ## 6. Worked clause: CL-HSK-001 Status
 
@@ -2892,6 +3019,7 @@ Layers: C is the Python server against the fake plugin or a scripted stub plugin
 | P-TAB-003 | How the cells of a closed table are read: one by one, or all in one call; whether the tag of a Requirement fills in later | CL-TAB-001, -002, -003 | 0.6 | Reviewed (2027-01-01) |
 | P-TAB-004 | How long one read of a closed table takes with 200, 500, 1,000 and 2,000 rows; it stops after a read of more than 5 seconds | CL-TAB-003 B2 | 0.6 | Written, not run |
 | P-TAB-006 | Whether the steps of CL-TAB-001 B1 store columns, scope and types in the tags that CL-TAB-002 reads, also next to a table of the same name; which jar and class loader `GenericTableManager` has; the Java classes of an element's cell and of an empty one | CL-TAB-001, CL-TAB-002, CL-TAB-003 | 0.6 | Written, not run |
+| P-MTX-003 | Whether a "Satisfy Requirement Matrix" with Blocks in its rows and only the direct criterion shows each Satisfy in one cell; what `getDependencies` holds; where the implied criterion's element lies; how long building takes for 50 rows and 50 columns | CL-MTX-001, CL-MTX-003 | 0.6 | Written, not run |
 | P-MTX-001 | How a dependency matrix is made, set up and read while closed; which settings could hold a script | Matrices of 0.6, no clause yet | 0.6 | Reviewed (2027-01-01) |
 | P-RPT-001 | Which tools Cameo's own report templates call that sound as if they ran scripts or queries | Reports of 0.6, no clause yet | 0.6 | Reviewed (2027-01-01): a template is code |
 | P-MTX-002 | Whether a matrix can be set up and filled through the vendor's settings classes; how its criteria and queries are written down | Matrices of 0.6, no clause yet | 0.6 | Reviewed (2027-01-01) |
@@ -2952,6 +3080,9 @@ The draft probes use Cameo API names written from general knowledge. They are un
 | Name the partners of an interaction | CL-ELM-005, CL-SPC-005 | T-ELM-005-01, T-SPC-005-01 | P-DGM-022, -038, -039; F-ELM-005-a, -b |
 | Release 0.4 works end to end | 5.10 exit scenario | T-PH8-001, T-MCP-002-23 | All probes of 0.4 |
 | Find and repair labels and settings | CL-LBL-001, CL-LBL-002, CL-DSP-003, CL-VER-007, CL-VER-009 | T-LBL-001-01 to -06, T-LBL-002-01 to -03, T-DSP-003-01 to -06, T-VER-008-01, -04, -05 | P-DGM-047, -048; F-LBL-001-a, F-DSP-003-a, -b |
+| Make and read tables | CL-TAB-001, CL-TAB-002, CL-TAB-003 | T-TAB-001-01 to -06, T-TAB-002-01 to -03, T-TAB-003-01 to -06, T-MCP-002-27 | P-TAB-001 to -004, -006 |
+| Make and read matrices | CL-MTX-001, CL-MTX-002, CL-MTX-003 | T-MTX-001-01 to -06, T-MTX-002-01, -02, T-MTX-003-01 to -06, T-MCP-002-27 | P-MTX-001 to -003 |
+| Find texts that mislead | CL-VER-010 | T-VER-010-01 to -06 | None needed |
 | Find and repair texts | CL-TXT-001, CL-VER-008 | T-TXT-001-01 to -07, T-VER-008-02, -03 | None needed; F-TXT-001-a, -b |
 | Release 0.5 works end to end | 5.11 exit scenario | T-PH9-001, T-MCP-002-24 | P-DGM-047, -048 |
 | Requirements out and in as a table | CL-REQ-001 to -003 | T-REQ-001-01, -02, T-REQ-002-01 to -05, T-REQ-003-01 to -08 | P-STR-003; F-REQ-003-a, -b |
@@ -3102,6 +3233,9 @@ Decisions about security are gathered by topic in section 14.
 | D-136 | **Security.** A client makes tables only from fixed lists of types and columns, and always names a scope (CL-TAB-001 B4, B6) | Proposed |
 | D-137 | A table with more than 2,000 elements under its scope is not read, because nothing can stop it (CL-TAB-003 B2) | Proposed |
 | D-138 | **Security.** The tags that hold how a table, a matrix or a relation map is set up cannot be set through the bridge (G-019) | Proposed |
+| D-139 | **Security.** A client chooses a kind of matrix and never sends a criterion. The plugin keeps only Cameo's direct criterion in a matrix it makes, and reads a matrix only if its criteria hold nothing but a list of harmless kinds of expression (CL-MTX-001 B1, B2, CL-MTX-003 B2) | Proposed |
+| D-140 | A matrix with more than 500 elements under its scopes is not read (CL-MTX-003 B3) | Proposed |
+| D-141 | **Security.** A read-only check lists texts in a model that could mislead a person or an AI, and shows what it finds in ASCII only (CL-VER-010) | Proposed |
 
 ## 11. Contract defect log (blind builds)
 
@@ -3210,16 +3344,16 @@ Two packages, built tests first and each verified from a fresh unzip. Of these, 
 
 | Artifact | Package | Covers | Result |
 | --- | --- | --- | --- |
-| Conformance suite | Implementer | 308 black-box test methods. G-031 and G-032 (6, five of them from versions 2 and 3 on): T-GLB-001-11 to -16. G-029 (1): T-GLB-005. Release 0.6 (6, `CAMEO_CONFORMANCE_API=10`): 5.12. Release 0.5 (14, `CAMEO_CONFORMANCE_API=9`): 5.11. Release 0.4 (20, `CAMEO_CONFORMANCE_API=8`): 5.10. Release 0.3 (30, `CAMEO_CONFORMANCE_API=7`): 5.9. Release 0.2 (32, `CAMEO_CONFORMANCE_API=6`): 5.8. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (40, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, T-REL-001-18 and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
+| Conformance suite | Implementer | 325 black-box test methods. The tables and matrices of release 0.6 (16, `CAMEO_CONFORMANCE_API=12`): 5.14; D-138 (1): T-GLB-002-06. G-031 and G-032 (6, five of them from versions 2 and 3 on): T-GLB-001-11 to -16. G-029 (1): T-GLB-005. Release 0.6 (6, `CAMEO_CONFORMANCE_API=10`): 5.12. Release 0.5 (14, `CAMEO_CONFORMANCE_API=9`): 5.11. Release 0.4 (20, `CAMEO_CONFORMANCE_API=8`): 5.10. Release 0.3 (30, `CAMEO_CONFORMANCE_API=7`): 5.9. Release 0.2 (32, `CAMEO_CONFORMANCE_API=6`): 5.8. G-019 (4, from versions 1 to 3 on): T-GLB-002. G-025 (4, from version 3 on): T-GLB-004 and T-HSK-002-07. Phase 1 (67): CL-GLB-001 (9), G-023 (4), CL-HSK-001 (3), CL-HSK-002 (4), CL-PRJ-001 (2), CL-ELM-001 (17), CL-ELM-002 (16), CL-ELM-003 (11) and T-PH1-001 (1). Phase 2 (40, run with `CAMEO_CONFORMANCE_API=2`): CL-HSK-002 (1), CL-REL-001 (11), CL-REL-002 (5), CL-DGM-001 to -004 (22) and T-PH2-001 (1). Phase 3 (40, `CAMEO_CONFORMANCE_API=3`): CL-SPC, CL-STR, CL-STM, CL-TRE and CL-PRJ-002, T-REL-001-18 and T-PH3-001. Phase 4a (30, `CAMEO_CONFORMANCE_API=4`): CL-DGM-005 to -009, CL-DSP, CL-GUI-001 and T-PH4A-001. Phase 5 (14, `CAMEO_CONFORMANCE_API=5`): CL-REL-003, CL-REL-004 and CL-VAL | Every test runs in at least one of the three scenarios |
 | Fake plugin | Implementer | All seven Phase 1 routes per the contract; the observed CL-ELM-001 B6 table, with 501 UNMODELED only for parent kinds not probed. With `--api 2` to `12`, the routes of the later phases as well | Passes the suite in all three scenarios, at every API version |
-| Fixtures | Implementer | 96 request and response pairs for 56 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
-| Fault injection | Implementer | 277 deliberate defects in the fake, each breaking one rule | All 277 caught by the intended test |
-| Server conformance suite | Implementer | 107 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on, one from version 8 on, seven from version 9 on (six of them CL-VER), eight from version 10 on (seven of them CL-REQ) eleven from version 11 on (ten of them CL-SNP) and one from version 12 on: CL-MCP-001 (15), CL-MCP-002 (27), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 12; at versions 1 to 11 only the later tests are skipped |
-| Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for all phases of 0.1 and for 0.2 to 0.6 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines, saving, pictures, lines, layout, display settings, what the user has selected, traces, flows and validation. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 157 types and 336 methods. The 328 methods it had for version 8 all exist in the real Cameo (P-ENV-002, 2026-12-31, Cameo 2024x Refresh 3 HF3); P-DGM-047 called the two added for version 9. Version 10 needed none. The `GenericTableManager` that version 12 needs, with six methods, has not been compared yet |
-| Plugin conformance suite | Implementer | 177 layer-J test methods. For api_version 12 (`CAMEO_CONFORMANCE_API=12`, 7): CL-TAB-001 (2), CL-TAB-002 (1) and CL-TAB-003 (4). For api_version 10 (`CAMEO_CONFORMANCE_API=10`, 4): CL-REQ-003. For api_version 9 (`CAMEO_CONFORMANCE_API=9`, 9): CL-LBL-001 (2), CL-LBL-002 (2), CL-DSP-003 (2) and CL-TXT-001 (3). For api_version 8 (`CAMEO_CONFORMANCE_API=8`, 11): CL-DGM-013 (2), CL-DGM-014 (5), CL-DGM-015 (3) and CL-SPC-005 (1). For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 20): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (3), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (4), CL-STR-002 (1), CL-STM-001 (6), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (38): CL-GLB-001 (1), G-019 (2), G-023 (2), G-029 (3), G-030 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (7), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
-| Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2 to 0.6, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 314 deliberate mistakes, each caught by the intended test |
-| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 116 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
-| Probe harness | Authors | 127 probes: P-GUI-003, -004, P-SPC-005, P-TAB-003, -004, -006, P-REQ-001, P-TAB-001, -002, P-MTX-001, -002, P-RPT-001, P-MAP-001, P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 74 follow-up probes at the end of section 8 | 122 probes reviewed against live evidence, some in part, most of those completed by a later probe; P-PRJ-002 awaits a live run, and P-SPC-004 has had its second; 106 harness tests pass |
+| Fixtures | Implementer | 100 request and response pairs for 59 clauses, some with setup steps | Illustrative; a test checks they match the fake, and regeneration is byte-identical |
+| Fault injection | Implementer | 296 deliberate defects in the fake, each breaking one rule | All 296 caught by the intended test |
+| Server conformance suite | Implementer | 113 layer-C test methods over MCP stdio, five of them for servers from version 2 on, two from version 3 on, three from version 4 on twenty-three (CL-VER) from version 5 on, one from version 6 on, three from version 7 on, one from version 8 on, seven from version 9 on (six of them CL-VER), eight from version 10 on (seven of them CL-REQ) eleven from version 11 on (ten of them CL-SNP) and seven from version 12 on (six of them CL-VER): CL-MCP-001 (15), CL-MCP-002 (27), CL-MCP-003 (16, plus T-HSK-001-04 and T-HSK-002-05), against the fake plugin and a scripted stub plugin | Every test passes against the reference server at version 12; at versions 1 to 11 only the later tests are skipped |
+| Fake Cameo | Implementer | A stand-in in Java, all written for this package, for the parts of Cameo a plugin for all phases of 0.1 and for 0.2 to 0.6 uses: project, sessions, undo, the Swing thread, elements, stereotypes and their tags, used profiles, relationships, block definition diagrams, documentation, multiplicities, state machines, saving, pictures, lines, layout, display settings, what the user has selected, traces, flows and validation. Every behavior is tied to a reviewed probe; the few assumed ones are listed in its README. Anything else throws "not modeled" and fails the test | Compiles with JDK 17 without a warning. It has 165 types and 358 methods. The 328 methods it had for version 8 all exist in the real Cameo (P-ENV-002, 2026-12-31, Cameo 2024x Refresh 3 HF3); P-DGM-047 called the two added for version 9. Version 10 needed none. The nine types for tables and matrices that version 12 needs, with 28 methods, have not been compared yet; those for matrices follow the vendor's public Javadoc for 2024x |
+| Plugin conformance suite | Implementer | 183 layer-J test methods. For api_version 12 (`CAMEO_CONFORMANCE_API=12`, 13): CL-TAB-001 (2), CL-TAB-002 (1), CL-TAB-003 (4), CL-MTX-001 (2) and CL-MTX-003 (4). For api_version 10 (`CAMEO_CONFORMANCE_API=10`, 4): CL-REQ-003. For api_version 9 (`CAMEO_CONFORMANCE_API=9`, 9): CL-LBL-001 (2), CL-LBL-002 (2), CL-DSP-003 (2) and CL-TXT-001 (3). For api_version 8 (`CAMEO_CONFORMANCE_API=8`, 11): CL-DGM-013 (2), CL-DGM-014 (5), CL-DGM-015 (3) and CL-SPC-005 (1). For api_version 7 (`CAMEO_CONFORMANCE_API=7`, 20): CL-DGM-010 (4), CL-DGM-011 (6), CL-DGM-012 (3), CL-REL-008 (4) and CL-REL-009 (3). For api_version 6 (`CAMEO_CONFORMANCE_API=6`, 13): CL-ELM-004 (3), CL-REL-005 (3), CL-REL-006 (1), CL-REL-007 (1), CL-SPC-003 (2), CL-SPC-004 (1), CL-STR-003 (1) and CL-STR-004 (1). For api_version 5 (`CAMEO_CONFORMANCE_API=5`, 10): CL-REL-003 (4), CL-REL-004 (1), CL-VAL-001 (1) and CL-VAL-002 (4). For api_version 4 (`CAMEO_CONFORMANCE_API=4`, 20): CL-DGM-005 (2), the rules shared by all edits of a drawing (6), CL-DGM-007 (3), CL-DGM-008 (1), CL-DGM-009 (4), CL-DSP (2) and CL-GUI-001 (2). For api_version 3 (`CAMEO_CONFORMANCE_API=3`): CL-ELM-001 (1), CL-SPC-001 (1), CL-SPC-002 (3), CL-STR-001 (4), CL-STR-002 (1), CL-STM-001 (6), CL-STM-002 (1), CL-PRJ-002 (3), G-025 (1), and the black-box suite with everything switched off (1). For api_version 2 (`CAMEO_CONFORMANCE_API=2`): CL-REL-001 (6), CL-REL-002 (1) and the black-box tests of both (1); CL-DGM-001 (2), CL-DGM-002 (5), CL-DGM-003 (2), CL-DGM-004 (3) and the black-box tests of these (1). For api_version 1 (38): CL-GLB-001 (1), G-019 (2), G-023 (2), G-029 (3), G-030 (2), CL-HSK-001 (5), CL-ELM-001 (11), CL-ELM-002 (3), CL-ELM-003 (7), and the whole black-box suite in each scenario (3) | Every test passes against the authors' test plugin; and against the authors' product plugin, which grew out of blind build 3 and serves all later versions only when asked |
+| Test plugin | Authors | A plugin for all phases of 0.1 and for 0.2 to 0.6, used only to validate the layer-J suite; never given to implementers (the plugin is their deliverable). It has run only in the fake Cameo | Passes every layer-J test; 351 deliberate mistakes, each caught by the intended test |
+| Reference MCP server | Authors | A contract-derived server used only to validate the server suite; never given to implementers (it is the implementer's deliverable) | Passes the server suite when launched with `-S`; 129 injected faults, each caught by the intended test, and a launch without `-S` is caught by T-MCP-001-09 |
+| Probe harness | Authors | 128 probes: P-GUI-003, -004, P-SPC-005, P-TAB-003, -004, -006, P-REQ-001, P-TAB-001, -002, P-MTX-001 to -003, P-RPT-001, P-MAP-001, P-ENV-001, -002, P-PRJ-001, P-SES-001 to -003, P-THR-001, -002, P-ELM-001 to -004, -010 to -014, -020 and -021, P-REL-001, -002, P-DGM-001 to -004, P-SPC-001, P-STR-001, -002, P-STM-001, P-PRJ-002, P-DGM-005 to -008, P-DSP-001, P-GUI-001, P-REL-003, -004, P-VAL-001, -002, and the 74 follow-up probes at the end of section 8 | 122 probes reviewed against live evidence, some in part, most of those completed by a later probe; P-PRJ-002 awaits a live run, and P-SPC-004 has had its second; 106 harness tests pass |
 | Probe shim and doctor | Authors | A Groovy macro that runs the harness's snippets inside Cameo, and 18 acceptance checks (doctor) for it | Doctor passes 18 of 18 on a live Cameo (Java 17.0.19, Groovy 5.0.6). The shim carries its own JSON code, because Cameo's macro engine has no `groovy.json`. Also passes in a Docker testbed on Groovy 2.5, 3.0, 4.0 and 5.0 with `groovy-json` removed |
 
 Test names carry the contract test IDs (`test_t_elm_001_09_invalid_requests` is T-ELM-001-09). Still to build: the clauses still marked Outline.
@@ -3276,6 +3410,8 @@ watched both on its way in and when something would run it.
 | D-093 | A validation suite that did not come with Cameo runs only if its own switch is on | CL-VAL-002 B5, G-025 | Proposed |
 | D-133 | A client cannot store a text that Cameo would draw as a web page with an address in it, and so cannot make it fetch one; it cannot replace formatted text unseen | G-031 | Proposed |
 | D-135, D-136 | Reading a table runs nothing that somebody stored in the model, and a client cannot put an expression into one | CL-TAB-001, CL-TAB-003 B1 | Proposed |
+| D-139 | The same for a matrix, whose criteria are expressions: a list of what may run, and Cameo's own only | CL-MTX-001 B1, B2, CL-MTX-003 B2 | Proposed |
+| D-141 | A read-only check lists what could mislead a reader, in ASCII | CL-VER-010 | Proposed |
 
 ### 14.5 Changes nobody meant
 
@@ -3335,6 +3471,7 @@ that plugin, not a rule for every one:
 | D-120 | When something changed since it was read, the reply says so but not what is there now | G-028 | Decided |
 | D-137 | A table over a large scope is not read | CL-TAB-003 B2 | Proposed |
 | D-138 | No setting of a table's own tags | G-019 | Proposed |
+| D-140 | A matrix over a large scope is not read | CL-MTX-003 B3 | Proposed |
 
 The reply PROJECT\_CHANGED does not give the right ID (G-023), and INTERNAL\_ERROR never holds the exception: that is told in Cameo's own window (A-006).
 
@@ -3358,9 +3495,7 @@ The reply PROJECT\_CHANGED does not give the right ID (G-023), and INTERNAL\_ERR
 ### 14.9 Still to be decided
 
 - **D-083, D-093 and D-097.** The owner tries the bridge with the switches off first, to see how much they limit (2026-12-31).
-- **D-135 to D-138.** New on 2027-01-01, written without Cameo after the probes of that day.
+- **D-135 to D-141.** New on 2027-01-01, written without Cameo after the probes of that day.
 - **D-133 and D-134.** Stay Proposed while their effects are watched. Links to elements (`mdel://`), which Cameo draws as links, could be permitted in formatted text.
   The Documentation tab shows `&lt;` as `<`: whether somebody who edits an escaped text there turns it into HTML is not known.
-- **A check for texts that mislead.** A read-only tool could list pages with addresses, hidden characters and mixed alphabets in a model. The authors' macro
-  `text_scan.groovy` read 10,341 elements in 2 s and found no false alarm for hidden characters or mixed alphabets.
 - **Telling the person at Cameo.** Whether every plugin must give the messages of 14.6 is open.

@@ -349,12 +349,28 @@ FAULTS_12 = {
     **{f: GLB + "test_t_glb_002_07_how_a_table_is_set_up" for f in ("set_up_is_a_tag", "own_set_up_is_a_tag", "tables_are_read_only")},
 }
 
+MTX = "test_matrices.MatrixTests.test_t_mtx_00"
+MATRIX_FAULTS = {
+    **{f: MTX + "1_05_one_session_or_nothing" for f in ("mtx_a_session_for_each", "mtx_trusts_cameo", "mtx_empty_is_fine", "mtx_ignores_the_rest", "mtx_keeps_what_went_wrong")},
+    **{f: MTX + "1_06_where_one_may_lie" for f in ("mtx_ignores_protection", "mtx_ignores_read_only")},
+    **{f: MTX + "3_03_what_is_not_read" for f in (
+        "mtx_looks_at_rows_only", "mtx_misses_queries", "mtx_misses_smart_packages", "mtx_misses_filters", "mtx_runs_any_criterion", "mtx_misses_whole_model",
+        "mtx_builds_it_anyway")},
+    **{f: MTX + "3_04_built_once" for f in (
+        "mtx_only_cameos_stereotype", "mtx_builds_it_to_look", "mtx_reads_in_a_session", "mtx_builds_it_twice", "mtx_first_cause", "mtx_groups_are_rows")},
+    **{f: MTX + "3_05_which_criteria" for f in (
+        "mtx_looks_for_bad_words", "mtx_takes_a_doctype", "mtx_looks_at_the_top_only", "mtx_trusts_a_missing_rule", "mtx_trusts_any_rule", "mtx_only_types",
+        "mtx_what_is_no_xml_is_fine", "mtx_any_attribute", "mtx_any_text", "mtx_any_entry", "mtx_any_object", "mtx_looks_at_the_first_block")},
+    **{f: MTX + "3_06_how_large_it_may_be" for f in ("mtx_counts_twice", "mtx_counts_each_side", "mtx_counts_only_the_top", "mtx_hides_odd_cells")},
+    "mtx_keeps_the_implied": "test_p_suite.BlackBoxSuiteTests.test_sysml_project",
+}
+
 
 class LayerJTests(unittest.TestCase):
     def test_the_test_plugin_passes(self):
         result = run_layer_j()
         self.assertEqual(problems(result), "", "\n" + problems(result))
-        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_release_04", "test_release_05", "test_release_06", "test_tables", "test_glb_002", "test_p_suite"})
+        self.assertEqual({t.id().split(".")[1] for t, _ in result.skipped}, {"test_rel_001", "test_dgm_001", "test_dgm_005", "test_spc_001", "test_stm_001", "test_val_001", "test_release_02", "test_release_03", "test_release_04", "test_release_05", "test_release_06", "test_tables", "test_matrices", "test_glb_002", "test_p_suite"})
         self.assertGreater(len(result.passed), 0)
 
     def test_the_test_plugin_passes_the_tests_of_version_2(self):
@@ -412,10 +428,10 @@ class LayerJTests(unittest.TestCase):
         self.assertEqual(len(result.passed), 4 + 4)
 
     def test_the_test_plugin_passes_the_tests_of_version_12(self):
-        result = run_layer_j("test_tables", "test_glb_002", "test_p_suite", api=12)
+        result = run_layer_j("test_tables", "test_matrices", "test_glb_002", "test_p_suite", api=12)
         self.assertEqual(problems(result), "", "\n" + problems(result))
         self.assertEqual(result.skipped, [])
-        self.assertEqual(len(result.passed), 7 + 2 + 4)
+        self.assertEqual(len(result.passed), 7 + 6 + 2 + 4)
 
     def mistakes_are_caught(self, api, faults):
         for fault, test in faults.items():
@@ -456,6 +472,9 @@ class LayerJTests(unittest.TestCase):
 
     def test_every_mistake_is_caught_at_version_12(self):
         self.mistakes_are_caught(12, FAULTS_12)
+
+    def test_every_mistake_with_matrices_is_caught(self):
+        self.mistakes_are_caught(12, MATRIX_FAULTS)
 
     def test_writes_that_do_not_take_turns_are_caught(self):
         """A plugin that writes on its request threads: the second create meets the first one's session."""

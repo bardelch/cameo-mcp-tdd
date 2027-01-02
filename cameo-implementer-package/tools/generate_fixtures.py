@@ -54,7 +54,7 @@ CLAUSES_BY_API = {
         ", <ACT>, <DRIVER>, <CAR>, <STEER>, <TALK>, <DGM>, <NODE>"),
     9: (("CL-LBL-", "CL-DSP-003", "CL-TXT-"), ", <FEEDS>, <DGM>, <SHAPE-A>, <SHAPE-B>, <LINE>"),
     10: (("CL-REQ-",), ", <REQ>"),
-    12: (("CL-TAB-",), ", <REQ>, <TABLE>"),
+    12: (("CL-TAB-", "CL-MTX-"), ", <REQ>, <TABLE>, <MATRIX>"),
 }
 
 
@@ -66,6 +66,8 @@ TRACED = TREE[:1] + [("<A>", "POST", E, {"type": "Block", "name": "Pump", "paren
                      ("<REQ>", "POST", E, {"type": "Requirement", "name": "Start", "parent_id": "<PKG>"})]
 TABLE = {"name": "Overview", "parent_id": "<PKG>", "types": ["Requirement"], "scope_ids": ["<PKG>"], "columns": ["id", "text"]}
 TABLED = TRACED + [("<TABLE>", "POST", "/api/v1/tables", TABLE)]
+MATRIX = {"name": "Coverage", "parent_id": "<PKG>", "kind": "satisfy", "row_scope_ids": ["<PKG>"], "column_scope_ids": ["<PKG>"]}
+CROSSED = TRACED + [("<SATISFY>", "POST", R, {"type": "Satisfy", "source_id": "<A>", "target_id": "<REQ>"}), ("<MATRIX>", "POST", "/api/v1/matrices", MATRIX)]
 FLOWING = TREE[:1] + [("<A>", "POST", E, {"type": "Activity", "name": "Drive", "parent_id": "<PKG>"}),
                       ("<START>", "POST", E, {"type": "InitialNode", "name": "start", "parent_id": "<A>"}),
                       ("<STEP>", "POST", E, {"type": "OpaqueAction", "name": "step", "parent_id": "<A>"})]
@@ -252,6 +254,10 @@ FIXTURES = [
     ("F-TAB-001-b", "CL-TAB-001", "sysml-project", TRACED, ("POST", "/api/v1/tables", {**TABLE, "scope_ids": ["nothing"]})),
     ("F-TAB-002-a", "CL-TAB-002", "sysml-project", TABLED, ("GET", "/api/v1/tables/<TABLE>", None)),
     ("F-TAB-003-a", "CL-TAB-003", "sysml-project", TABLED, ("GET", "/api/v1/tables/<TABLE>/rows", None)),
+    ("F-MTX-001-a", "CL-MTX-001", "sysml-project", CROSSED[:-1], ("POST", "/api/v1/matrices", MATRIX)),
+    ("F-MTX-001-b", "CL-MTX-001", "sysml-project", CROSSED[:-1], ("POST", "/api/v1/matrices", {**MATRIX, "kind": "allocate"})),
+    ("F-MTX-002-a", "CL-MTX-002", "sysml-project", CROSSED, ("GET", "/api/v1/matrices/<MATRIX>", None)),
+    ("F-MTX-003-a", "CL-MTX-003", "sysml-project", CROSSED, ("GET", "/api/v1/matrices/<MATRIX>/cells", None)),
     ("F-PRJ-002-a", "CL-PRJ-002", "sysml-project", [], ("POST", "/api/v1/project/save", {})),
 ]
 

@@ -29,7 +29,7 @@ public final class Tables {
     }
 
     /** What lies in Cameo's own profiles. The tags are those of P-TAB-002 that matter for the contract. */
-    static void plantStereotypes(FakeElement standard, FakeElement magic, FakeElement customization) {
+    static void plantStereotypes(FakeElement magic, FakeElement customization) {
         FakeElement expression = World.attach(Class.class, "StructuredExpression", customization);       // where it is, was not looked at
         FakeElement table = World.attach(Stereotype.class, "DiagramTable", magic);
         for (String name : new String[] {"additionalElements", "rowElementType", "scope"}) {
@@ -41,11 +41,10 @@ public final class Tables {
         World.attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property.class, "query", table).link("type", expression);
         World.attach(Stereotype.class, "RelationMap", magic);
         World.attach(Stereotype.class, "SmartPackage", magic);
-        World.attach(Stereotype.class, "DependencyMatrix", World.attach(Profile.class, "Dependency Matrix Profile", standard));
         World.attach(Stereotype.class, "derivedPropertySpecification", customization);
     }
 
-    private static FakeElement several(FakeElement tag) {
+    static FakeElement several(FakeElement tag) {
         Relations.part(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.LiteralUnlimitedNatural.class, "", tag, "upperValue").values.put("value", -1);
         tag.children.forEach(c -> c.attached = true);
         return tag;

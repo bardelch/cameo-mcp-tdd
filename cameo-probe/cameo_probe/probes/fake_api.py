@@ -50,6 +50,36 @@ type com.nomagic.magicdraw.core.project.ProjectDescriptorsFactory class -
 method static com.nomagic.magicdraw.core.project.ProjectDescriptor getDescriptorForProject(com.nomagic.magicdraw.core.Project) -
 type com.nomagic.magicdraw.core.project.ProjectsManager class -
 method boolean saveProject(com.nomagic.magicdraw.core.project.ProjectDescriptor,boolean) -
+type com.nomagic.magicdraw.dependencymatrix.configuration.MatrixDataHelper class -
+method static com.nomagic.magicdraw.dependencymatrix.datamodel.MatrixData buildMatrix(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Diagram) -
+type com.nomagic.magicdraw.dependencymatrix.datamodel.ElementNode class -
+method java.lang.protected ElementNode(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element,boolean) -
+method com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element getElement() -
+method boolean isReal() -
+type com.nomagic.magicdraw.dependencymatrix.datamodel.MatrixData interface -
+method java.util.Collection<com.nomagic.magicdraw.dependencymatrix.datamodel.ElementNode> getRowNodes() -
+method java.util.Collection<com.nomagic.magicdraw.dependencymatrix.datamodel.ElementNode> getColumnNodes() -
+method com.nomagic.magicdraw.dependencymatrix.datamodel.cell.AbstractMatrixCell getValue(com.nomagic.magicdraw.dependencymatrix.datamodel.ElementNode,com.nomagic.magicdraw.dependencymatrix.datamodel.ElementNode) -
+type com.nomagic.magicdraw.dependencymatrix.datamodel.cell.AbstractMatrixCell class -
+method java.util.Collection<com.nomagic.magicdraw.dependencymatrix.datamodel.cell.DependencyEntry> getDependencies() -
+type com.nomagic.magicdraw.dependencymatrix.datamodel.cell.DependencyEntry class -
+method java.lang.protected DependencyEntry(java.util.List) -
+method java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getCause() -
+type com.nomagic.magicdraw.dependencymatrix.persistence.FilterSettings class -
+method java.util.List<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getElementTypes() -
+method void setElementTypes(java.util.List) -
+method java.util.Collection<com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element> getScopeRoots() -
+method void setScope(java.util.Collection) -
+method java.lang.String getQueryExpression() -
+method java.util.List<java.lang.String> getPropertyFilter() -
+type com.nomagic.magicdraw.dependencymatrix.persistence.MatrixSettings class -
+method java.util.List<java.lang.String> getDependencyCriteria() -
+method void setDependencyCriteria(java.util.List) -
+method boolean isWholeModelTakenAsScope() -
+type com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager class -
+method com.nomagic.magicdraw.dependencymatrix.persistence.MatrixSettings getMatrixSettings() -
+method com.nomagic.magicdraw.dependencymatrix.persistence.FilterSettings getRowSettings() -
+method com.nomagic.magicdraw.dependencymatrix.persistence.FilterSettings getColumnSettings() -
 type com.nomagic.magicdraw.export.image.ImageExporter class -
 method static java.awt.image.BufferedImage export(com.nomagic.magicdraw.uml.symbols.AbstractDiagramPresentationElement,boolean,int) java.io.IOException
 type com.nomagic.magicdraw.openapi.uml.ModelElementsManager class -

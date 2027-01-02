@@ -21,7 +21,8 @@ ELEMENTS_MAX, FINDINGS_MAX, PAGE = 5000, 500, 500
 ERROR, WARNING = "error", "warning"
 WARNINGS = {"no_directive", "no_number", "vague_term", "not_verified", "cannot_finish", "no_flow_properties", "type_missing",
             "shapes_overlap", "relationship_not_drawn", "name_hidden", "label_far", "label_on_shape", "labels_overlap",
-            "edge_space", "double_space", "space_before_mark", "repeated_word", "unbalanced"}
+            "edge_space", "double_space", "space_before_mark", "repeated_word", "unbalanced",
+            "invisible_character", "mixed_alphabets", "page_in_name", "web_address"}
 FAR = 60                                                                    # CL-VER-007
 # CL-VER-009: preset -> list of the diagram, the setting's ID or how it begins, value
 PRESETS = {"line_names_shown": ("paths", "SHOW_NAME", True), "flow_names_shown": ("paths", "SHOW_NAME_OF_INFORMATION_FLOW", True),

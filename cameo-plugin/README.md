@@ -196,11 +196,14 @@ plan of an import; the plugin only carries out what the plan names.
 - It creates and changes, all or nothing. It never deletes, moves or clears anything.
 - An import is one undo step, or two if new requirements bring their own Ids, because Cameo numbers new ones itself.
 
-## Tables (version 12)
+## Tables and matrices (version 12)
 
 - It makes tables only of requirements and blocks, with columns from a short list, and always within a scope you name.
 - It reads a table only if nothing in its set-up could run somebody else's script: no query, filter or custom column, and no derived
-  property that came with the model. Otherwise it says why not. This has only run in the fake Cameo so far.
+  property that came with the model. Otherwise it says why not.
+- It makes one kind of matrix, Blocks against the Requirements they satisfy, and keeps only Cameo's direct criterion in it. It reads other
+  matrices if their criteria hold nothing but a list of harmless kinds of expression.
+- This has only run in the fake Cameo so far.
 
 ## Where it comes from
 

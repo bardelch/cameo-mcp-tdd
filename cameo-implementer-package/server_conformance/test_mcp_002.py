@@ -45,7 +45,9 @@ PHASE9_CALLS = [
 ]
 PHASE10_CALLS = [("cameo_import_requirements", {"items": [{"name": "Safety", "parent_id": "p"}]})]
 PHASE12_CALLS = [("cameo_create_table", {"name": "t", "parent_id": "p", "types": ["Block"], "scope_ids": ["p"], "columns": ["owner"]}),
-                 ("cameo_get_table", {"table_id": "t"}), ("cameo_get_table_rows", {"table_id": "t"})]
+                 ("cameo_get_table", {"table_id": "t"}), ("cameo_get_table_rows", {"table_id": "t"}),
+                 ("cameo_create_matrix", {"name": "m", "parent_id": "p", "kind": "satisfy", "row_scope_ids": ["p"], "column_scope_ids": ["p"]}),
+                 ("cameo_get_matrix", {"matrix_id": "m"}), ("cameo_get_matrix_cells", {"matrix_id": "m"})]
 # The checks run in the server and send many requests (5.7.6), so the one-request tests leave them out.
 CHECK_CALLS = [
     ("cameo_check_requirements", {"root_id": "r"}), ("cameo_check_traceability", {"root_id": "r"}),
@@ -58,6 +60,7 @@ CHECK_CALLS += [("cameo_export_requirements", {"root_id": "r"}),
                 ("cameo_plan_requirements_import", {"root_id": "r", "data": "name,text\r\n"})] if server_api() >= 10 else []
 CHECK_CALLS += [("cameo_create_snapshot", {"root_id": "r"}), ("cameo_list_snapshots", {}), ("cameo_diff_snapshots", {"before_id": "s"}),
                 ("cameo_delete_snapshot", {"snapshot_id": "s"})] if server_api() >= 11 else []
+CHECK_CALLS += [("cameo_check_misleading_text", {"root_id": "r"})] if server_api() >= 12 else []
 # These look at what the server holds before they read the model, if they read it at all (5.13).
 HELD_TOOLS = ("cameo_list_snapshots", "cameo_diff_snapshots", "cameo_delete_snapshot")
 LATER_CALLS = ((PHASE2_CALLS if server_api() >= 2 else []) + (PHASE3_CALLS if server_api() >= 3 else [])
@@ -631,7 +634,7 @@ class ToolSurfaceTests(ServerCase):
         self.assertEqual(call("cameo_list_snapshots")["snapshots"], [])
 
     @needs_api(12)
-    def test_t_mcp_002_27_tables_through_the_tools(self):
+    def test_t_mcp_002_27_tables_and_matrices_through_the_tools(self):
         _, client = self._fake_client("sysml-project")
         call = self.caller(client)
         pkg = call("cameo_create_element", type="Package", name="mcp-r6t", parent_id=call("cameo_get_project")["root_model_id"])["id"]
@@ -642,3 +645,8 @@ class ToolSurfaceTests(ServerCase):
         rows = call("cameo_get_table_rows", table_id=table["id"])
         self.assertEqual((rows["columns"], rows["rows"]), (table["columns"], [{"element_id": speed, "cells": ["1", "Speed", "It shall move."]}]))
         self.assert_tool_error(client.call_tool("cameo_get_table", {"table_id": pkg}), "DIAGRAM_NOT_FOUND", {"id": pkg})
+        pump = call("cameo_create_element", type="Block", name="Pump", parent_id=pkg)["id"]
+        link = call("cameo_create_relationship", type="Satisfy", source_id=pump, target_id=speed)["id"]
+        matrix = call("cameo_create_matrix", name="Coverage", parent_id=pkg, kind="satisfy", row_scope_ids=[pkg], column_scope_ids=[pkg])
+        self.assertEqual(call("cameo_get_matrix", matrix_id=matrix["id"]), matrix)
+        self.assertEqual(call("cameo_get_matrix_cells", matrix_id=matrix["id"])["cells"], [{"row_id": pump, "column_id": speed, "relationship_ids": [link]}])

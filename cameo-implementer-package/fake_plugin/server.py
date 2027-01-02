@@ -34,6 +34,7 @@ from .phase8 import PHASE8_FAULTS, PHASE8_ROUTES, Phase8Mixin
 from .phase9 import PHASE9_FAULTS, PHASE9_ROUTES, Phase9Mixin
 from .phase10 import PHASE10_FAULTS, PHASE10_ROUTES, Phase10Mixin
 from .phase12 import PHASE12_FAULTS, PHASE12_ROUTES, Phase12Mixin
+from .phase12_matrices import MATRIX_FAULTS, MATRIX_ROUTES, MatrixMixin
 
 # Deliberate defects, used by selfcheck/ to prove the conformance suite catches them.
 FAULTS = (
@@ -50,7 +51,7 @@ FAULTS = (
     "preview_token_optional", "preview_token_ignored", "preview_token_counts_only", "preview_token_from_shown",
     # v0.5
     "create_in_suite", "comment_text_lost", "comment_text_as_name", "reject_duplicate_names", "accept_any_parent", "no_default_region", "unnamed_default_region", "fixed_region_name", "initial_state_in_machine",
-) + STORED_FAULTS + PHASE2_FAULTS + PHASE3_FAULTS + SWITCH_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS + PHASE6_FAULTS + PHASE7_FAULTS + PHASE8_FAULTS + PHASE9_FAULTS + PHASE10_FAULTS + PHASE12_FAULTS
+) + STORED_FAULTS + PHASE2_FAULTS + PHASE3_FAULTS + SWITCH_FAULTS + PHASE4_FAULTS + PHASE5_FAULTS + PHASE6_FAULTS + PHASE7_FAULTS + PHASE8_FAULTS + PHASE9_FAULTS + PHASE10_FAULTS + PHASE12_FAULTS + MATRIX_FAULTS
 
 # Only used by the type_filter_follows_subtyping fault.
 _CLASS_SUBTYPES = {"Block", "ConstraintBlock", "InterfaceBlock", "Requirement"}
@@ -102,7 +103,7 @@ def validate_delete(raw: bytes, faults: frozenset) -> Tuple[bool, Optional[str]]
 
 # ---------------------------------------------------------------- the model
 
-class FakeModel(Phase12Mixin, Phase10Mixin, Phase9Mixin, Phase8Mixin, Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin, Phase7Mixin):
+class FakeModel(Phase12Mixin, MatrixMixin, Phase10Mixin, Phase9Mixin, Phase8Mixin, Phase2Mixin, Phase3Mixin, Phase4Mixin, Phase5Mixin, Phase6Mixin, Phase7Mixin):
     def __init__(self, scenario: str, faults: Iterable[str] = (), api_version: int = API_VERSION,
                  file_path: Optional[str] = None, with_suite: bool = False,
                  switches: Iterable[str] = SWITCHES) -> None:
@@ -416,7 +417,7 @@ ROUTE_TABLES[8] = ROUTE_TABLES[7] + PHASE8_ROUTES
 ROUTE_TABLES[9] = ROUTE_TABLES[8] + PHASE9_ROUTES
 ROUTE_TABLES[10] = ROUTE_TABLES[9] + PHASE10_ROUTES
 ROUTE_TABLES[11] = ROUTE_TABLES[10]                                  # 5.13: only the MCP server is new
-ROUTE_TABLES[12] = ROUTE_TABLES[10] + PHASE12_ROUTES
+ROUTE_TABLES[12] = ROUTE_TABLES[10] + PHASE12_ROUTES + MATRIX_ROUTES
 
 
 def _segments(raw_path: str, faults: frozenset) -> List[str]:

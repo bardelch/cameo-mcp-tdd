@@ -144,7 +144,8 @@ public final class World {
             for (String name : metaclasses) {                                                     // P-STR-002
                 attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Class.class, name, metamodel);
             }
-            Tables.plantStereotypes(standard, magic, customization);
+            Tables.plantStereotypes(magic, customization);
+            Matrices.plantStereotypes(standard, customization);
             if (sysml) {                                                                          // P-ELM-004
                 for (String name : new String[] {"Requirements", "SysML", "ViewsViewpoints"}) {
                     attach(Package.class, "MD Customization for " + name, root);                  // P-ENV-002
@@ -956,7 +957,7 @@ public final class World {
     static final String BDD = "SysML Block Definition Diagram";
     /** Accepted by the live Cameo (P-DGM-017), but what else they create is not modeled here. */
     private static final List<String> OTHER_TYPES = List.of("Package Diagram", "Use Case Diagram", "Activity Diagram", "State Machine Diagram", "Sequence Diagram",
-            "Content Diagram", "Relation Map Diagram", "Generic Table", "Requirement Table", "Satisfy Requirement Matrix");
+            "Content Diagram", "Relation Map Diagram", "Generic Table", "Requirement Table");
     private static final Set<String> SYSML_TYPES = Set.of(BDD, "SysML Internal Block Diagram", "SysML Parametric Diagram", "Requirement Diagram",
             "SysML Package Diagram", "SysML Activity Diagram", "SysML State Machine Diagram", "SysML Use Case Diagram", "SysML Sequence Diagram");
     static final Set<String> SUBJECTS = Set.of("Class", "Component");
@@ -1007,7 +1008,11 @@ public final class World {
             if (OTHER_TYPES.contains(type)) {
                 throw notModeled("a " + type);
             }
-            if (!type.equals(BDD) && TRIED.stream().noneMatch(pair -> pair.startsWith(type + "|"))) {
+            boolean matrix = type.equals(Matrices.TYPE);
+            if (matrix && (!PACKAGES.contains(p.kind) || find("Block", "SysML") == null)) {
+                throw notModeled("a matrix anywhere but in a package, or without SysML (not probed)");
+            }
+            if (!matrix && !type.equals(BDD) && TRIED.stream().noneMatch(pair -> pair.startsWith(type + "|"))) {
                 throw new IllegalArgumentException();                     // P-DGM-001
             }
             if (p.attached) {
@@ -1021,14 +1026,17 @@ public final class World {
                 holder.name = p.name;
                 attachTo(holder, p, p.children.size());
                 p = holder;
-            } else if (type.equals(BDD) ? !List.of("Model", "Package", "Class", "Interface", "Activity", "StateMachine").contains(p.kind)
-                    : !TRIED.contains(type + "|" + typeOf(p))) {
+            } else if (!matrix && (type.equals(BDD) ? !List.of("Model", "Package", "Class", "Interface", "Activity", "StateMachine").contains(p.kind)
+                    : !TRIED.contains(type + "|" + typeOf(p)))) {
                 throw notModeled("a " + type + " under a " + typeOf(p) + " (not probed)");
             }
             FakeElement home = p;
             FakeElement e = plant(Diagram.class, p.name, p);              // P-DGM-017: it takes the parent's name
             for (int i = 0; i < 4; i++) {
                 plant(StringTaggedValue.class, "", e);                    // P-DGM-001
+            }
+            if (matrix) {
+                Matrices.setUp(e);
             }
             did(() -> {
                 home.children.remove(e);
@@ -1053,6 +1061,13 @@ public final class World {
             e.owner = null;
         });
         Canvas.startle(DRAWINGS.get(e));
+        return e;
+    }
+
+    /** A diagram that a person made, not on any undo step. */
+    static FakeElement plantDrawing(String name, FakeElement owner, String type) {
+        FakeElement e = plant(Diagram.class, name, owner);
+        DRAWINGS.put(e, View.diagram(newId(), e, type));
         return e;
     }
 
@@ -1672,6 +1687,7 @@ public final class World {
             state.put("fail_pending", failAt > 0);
             state.put("scripts", Validation.scripts());
             state.put("table_calls", Tables.calls());
+            state.put("matrix_calls", Matrices.calls());
             state.put("not_modeled", new ArrayList<>(NOT_MODELED));
             List<Object> sessions = new ArrayList<>();
             for (Session s : SESSIONS) {

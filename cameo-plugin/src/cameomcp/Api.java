@@ -159,6 +159,12 @@ final class Api {
         });
         add("GET", "/api/v1/tables/{id}", (id, body) -> reads.table(id));
         add("GET", "/api/v1/tables/{id}/rows", (id, body) -> writer.look(() -> Tables.rows(id)));
+        add("POST", "/api/v1/matrices", (id, body) -> {
+            Matrices.Request request = Matrices.request(body);
+            return writer.run(() -> Matrices.create(request));
+        });
+        add("GET", "/api/v1/matrices/{id}", (id, body) -> writer.look(() -> Matrices.describe(Model.open(), id)));
+        add("GET", "/api/v1/matrices/{id}/cells", (id, body) -> writer.look(() -> Matrices.cells(id)));
     }
 
     private void addTidying() {

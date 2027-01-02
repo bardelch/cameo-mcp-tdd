@@ -379,7 +379,7 @@ class LookingTests(ConformanceCase):
     def test_t_str_003_02_protected_stereotypes_say_so(self):
         """G-019: what the bridge refuses to apply."""
         found = {s["name"]: s for s in self.listed() if s["name"] in REFUSED_EXAMPLES}
-        self.assertLessEqual({"validationRule", "DiagramTable", "RelationMap", "DependencyMatrix"}, set(found))
+        self.assertLessEqual({"validationRule", "DiagramTable", "RelationMap", "DependencyMatrix", "MatrixFilter"}, set(found))
         self.assertEqual([n for n, s in found.items() if s["protected"] is not True], [])
 
     @needs(SYSML, api=6)

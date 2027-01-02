@@ -238,6 +238,10 @@ need a live Cameo before the clauses on tables: how many rows one read can take,
 **Tables (2027-01-01).** Written as contract 5.14 (`api_version` 12), with black-box tests and the stand-in. Both questions have a cautious answer until a probe
 settles them: a scope of more than 2,000 elements is not read, and neither is a table with a column whose script is stored in the project (D-135 to D-138, Proposed).
 
+In the same version: **matrices** (Blocks against the Requirements they satisfy; D-139, D-140) and a **read-only check for texts that mislead** (D-141), all Proposed.
+The server has them too (67 tools). The authors' plugin and test plugin pass everything in the fake Cameo. Nothing of version 12 has run live. It waits for
+P-TAB-004, P-TAB-006 and P-MTX-003, and then a live run of the plugin at version 12. Reports stay closed.
+
 **Done when:** requirements imported from CSV appear in a table and a matrix, export unchanged, and one report is generated.
 
 ## 0.7 Relation Maps

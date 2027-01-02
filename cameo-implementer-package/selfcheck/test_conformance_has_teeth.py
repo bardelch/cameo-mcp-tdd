@@ -13,6 +13,7 @@ from fake_plugin.phase8 import PHASE8_FAULTS
 from fake_plugin.phase9 import PHASE9_FAULTS
 from fake_plugin.phase10 import PHASE10_FAULTS
 from fake_plugin.phase12 import PHASE12_FAULTS
+from fake_plugin.phase12_matrices import MATRIX_FAULTS
 
 from .helpers import SWITCHES, run_suite
 
@@ -450,6 +451,22 @@ class ConformanceHasTeeth(unittest.TestCase):
             with self.subTest(fault=fault):
                 self.assert_detected(fault, "sysml-project", test, api=12)
         self.assert_detected("table_without_sysml", "uml-project", "t_tab_001_04", api=12)
+
+    MATRICES = {
+        "matrix_in_the_root": "t_mtx_001_01", "matrix_one_scope": "t_mtx_001_01", "matrix_swaps_scopes": "t_mtx_001_01", "matrix_not_listed": "t_mtx_001_01",
+        "matrix_any_parent": "t_mtx_001_02", "matrix_any_scope": "t_mtx_001_02", "matrix_checks_scope_first": "t_mtx_001_02",
+        "matrix_any_kind": "t_mtx_001_03", "matrix_any_diagram": "t_mtx_002_01",
+        "matrix_scopes_exclude": "t_mtx_003_01", "matrix_turned": "t_mtx_003_01", "matrix_cells_flat": "t_mtx_003_01", "matrix_every_relationship": "t_mtx_003_01",
+        "matrix_first_relationship": "t_mtx_003_01", "matrix_lists_empty_cells": "t_mtx_003_01", "matrix_ignores_scope": "t_mtx_003_01",
+        "matrix_only_linked_rows": "t_mtx_003_02", "matrix_stays_as_made": "t_mtx_003_02",
+    }
+
+    def test_matrix_faults_are_caught(self):
+        self.assertEqual(set(self.MATRICES) | {"matrix_without_sysml"}, set(MATRIX_FAULTS))
+        for fault, test in self.MATRICES.items():
+            with self.subTest(fault=fault):
+                self.assert_detected(fault, "sysml-project", test, api=12)
+        self.assert_detected("matrix_without_sysml", "uml-project", "t_mtx_001_04", api=12)
 
     @unittest.skipIf(non_loopback_ip() is None, "no non-loopback interface in this environment")
     def test_binding_all_interfaces_is_caught(self):

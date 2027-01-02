@@ -23,7 +23,7 @@
                 "id": "fake-profile-standard",
                 "name": "UML Standard Profile",
                 "qualified_name": "UML Standard Profile",
-                "stereotype_count": 11
+                "stereotype_count": 12
               },
               {
                 "id": "fake-profile-sysml",

@@ -40,7 +40,7 @@ Every request needs a token (contract G-029). The fake prints the one it expects
 saving (contract 5.5). `--api 4` adds Phase 4a: editing diagrams, images, display settings and the UI
 state (contract 5.6). `--api 5` adds Phase 5: traces, activity flows and native validation (contract
 5.7); its rule checks are part of your server, not of the plugin. `--api 6` adds release 0.2: search, more relationships and more properties
-(contract 5.8). `--api 7` adds release 0.3: more kinds of diagram, shapes inside shapes, connectors and item flows (contract 5.9). `--api 8` adds release 0.4: activity, state machine, use case and sequence diagrams, and swimlanes (contract 5.10). `--api 9` adds release 0.5: labels of lines, many settings at once, and replacing texts (contract 5.11). `--api 10` adds release 0.6: importing requirements (contract 5.12). `--api 12` adds its second part: tables (contract 5.14); there is no version 11 of a plugin.
+(contract 5.8). `--api 7` adds release 0.3: more kinds of diagram, shapes inside shapes, connectors and item flows (contract 5.9). `--api 8` adds release 0.4: activity, state machine, use case and sequence diagrams, and swimlanes (contract 5.10). `--api 9` adds release 0.5: labels of lines, many settings at once, and replacing texts (contract 5.11). `--api 10` adds release 0.6: importing requirements (contract 5.12). `--api 12` adds its second part: tables and matrices (contract 5.14); there is no version 11 of a plugin.
 Build the phases in order.
 
 ## Check your Python MCP server against the contract
@@ -52,7 +52,7 @@ Remove-Item Env:CAMEO_SERVER_CMD
 ```
 
 The suite expects a version 1 server (seven tools). For a server with the Phase 2 tools (contract
-5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8), `"4"` for the Phase 4a tools too (5.6.8), `"5"` for the Phase 5 tools and checks (5.7), `"6"` for the tools of release 0.2 (5.8), `"7"` for those of release 0.3 (5.9), `"8"` for those of release 0.4 (5.10), `"9"` for those of release 0.5 (5.11), `"10"` for those of release 0.6 (5.12), `"11"` for the snapshots of release 0.7 (5.13), or `"12"` for the tables of release 0.6 (5.14), and remove it afterwards.
+5.4.6), also set `$env:CAMEO_SERVER_API = "2"`, or `"3"` for the Phase 3 tools as well (5.5.8), `"4"` for the Phase 4a tools too (5.6.8), `"5"` for the Phase 5 tools and checks (5.7), `"6"` for the tools of release 0.2 (5.8), `"7"` for those of release 0.3 (5.9), `"8"` for those of release 0.4 (5.10), `"9"` for those of release 0.5 (5.11), `"10"` for those of release 0.6 (5.12), `"11"` for the snapshots of release 0.7 (5.13), or `"12"` for the tables, matrices and misleading-text check of release 0.6 (5.14, 5.15), and remove it afterwards.
 
 `-S` also hides `site-packages`, so Python finds your package only in the current folder or on
 `PYTHONPATH`: set `$env:PYTHONPATH` to the folder that holds it.
@@ -105,7 +105,7 @@ Remove-Item Env:CAMEO_CONFORMANCE_TOKEN, Env:CAMEO_CONFORMANCE_URL, Env:CAMEO_CO
 ```
 
 The suite checks api_version 1 unless you also set `$env:CAMEO_CONFORMANCE_API = "2"`; then the
-Phase 2 tests run too, and with `"3"` the Phase 3 tests, with `"4"` the Phase 4a tests, with `"5"` the Phase 5 tests, with `"6"` those of release 0.2, with `"7"` those of release 0.3, with `"8"` those of release 0.4, with `"9"` those of release 0.5, with `"10"` those of release 0.6, and with `"12"` its tables. The layer-J tests and the fake Cameo reach version 12; there is no version 11 of a plugin. **T-PRJ-002-02 saves the open project** if it
+Phase 2 tests run too, and with `"3"` the Phase 3 tests, with `"4"` the Phase 4a tests, with `"5"` the Phase 5 tests, with `"6"` those of release 0.2, with `"7"` those of release 0.3, with `"8"` those of release 0.4, with `"9"` those of release 0.5, with `"10"` those of release 0.6, and with `"12"` its tables and matrices. The layer-J tests and the fake Cameo reach version 12; there is no version 11 of a plugin. **T-PRJ-002-02 saves the open project** if it
 has a file, so use a disposable one. Remove that variable afterwards as well.
 
 Run it once per scenario: tests that need another scenario are skipped, never faked.
