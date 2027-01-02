@@ -110,7 +110,9 @@ REVIEWED = ("P-DGM-049", "P-DGM-050", "P-DGM-009", "P-DGM-010", "P-DGM-011", "P-
             "P-REL-010", "P-REL-011", "P-DGM-024", "P-SPC-002", "P-DGM-025", "P-VAL-006", "P-REL-012", "P-SPC-003", "P-STR-006",
             "P-DGM-026", "P-DGM-027", "P-DGM-028", "P-DGM-029", "P-DGM-030", "P-DGM-031", "P-DGM-032", "P-DGM-033",
             "P-REL-013", "P-REL-014", "P-REL-015",
-            "P-DGM-034", "P-DGM-035", "P-DGM-036", "P-DGM-037", "P-DGM-038", "P-DGM-039", "P-DGM-040", "P-DGM-041", "P-DGM-042", "P-DGM-043", "P-DGM-044", "P-DGM-045", "P-DGM-046", "P-DGM-047", "P-DGM-048")
+            "P-DGM-034", "P-DGM-035", "P-DGM-036", "P-DGM-037", "P-DGM-038", "P-DGM-039", "P-DGM-040", "P-DGM-041", "P-DGM-042", "P-DGM-043", "P-DGM-044", "P-DGM-045", "P-DGM-046", "P-DGM-047", "P-DGM-048",
+            # 2026-12-31 and 2027-01-01, some in part: the contract's section 8 says which.
+            "P-SPC-004", "P-REQ-001", "P-TAB-001", "P-TAB-002", "P-TAB-003", "P-MTX-001", "P-MTX-002", "P-RPT-001", "P-MAP-001", "P-GUI-003", "P-GUI-004", "P-SPC-005")
 
 
 def _probe(probe_id, clauses, hypothesis, body, *, sysml=True, setup=(), observe=()):

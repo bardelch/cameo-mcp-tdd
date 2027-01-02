@@ -36,8 +36,8 @@ The shim is in `shim/` (see `shim/README.md`).
 ### All waiting probes in one go
 
 `live_session.ps1` runs the probes that still wait for a live run and zips the evidence. Since
-2026-12-31 these are P-ENV-002, which compares names and runs again whenever the fake Cameo gains some, P-SPC-004, which was corrected
-after its first run, and P-PRJ-002, which saves the project. Start `shim/probe_shim.groovy` in Cameo, have a disposable project ready that you have saved once by hand, then:
+2027-01-01 these are P-ENV-002, which compares names and runs again whenever the fake Cameo gains some, P-TAB-006, P-MTX-003, P-MAP-002 and P-TAB-004,
+and P-PRJ-002, which saves the project. Start `shim/probe_shim.groovy` in Cameo, have a disposable project ready that you have saved once by hand, then:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\live_session.ps1
@@ -115,7 +115,8 @@ Several call Cameo's undo, each time right after a session of their own (P-DGM-0
 edit the project while they run. P-GUI-002 opens a diagram of its own, closes it and reopens the one you had.
 P-THR-003 creates 2,000 elements.
 
-The probes of releases 0.6 and 0.7 are in `probes/exchange.py`, also family `followup`, and need SysML: P-REQ-001, P-TAB-001, P-TAB-002, P-MTX-001, P-MTX-002, P-RPT-001, P-MAP-001.
+The probes of releases 0.6 and 0.7 are in `probes/exchange.py`, also family `followup`, and need SysML: P-REQ-001, P-TAB-001, P-TAB-002, P-MTX-001, P-MTX-002, P-RPT-001, P-MAP-001,
+P-MAP-002 and P-MAP-003 (one small Relation Map each; the last opens it, so it is not queued).
 P-TAB-003 and P-TAB-004 (up to 2,000 requirements; it stops when one read takes more than 5 seconds) and P-TAB-006 (one requirement, two small tables) are there too, and P-MTX-003 (one matrix, up to 50 blocks and 50 requirements).
 P-GUI-003 is there too: it makes elements with HTML in their names and looks whether Cameo draws them so. The address is its own, on 127.0.0.1.
 P-GUI-004 does the same on a diagram.

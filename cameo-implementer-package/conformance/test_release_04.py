@@ -213,6 +213,9 @@ class SwimlaneTests(BehaviorCase):
                          {"start": lanes[m["Driver"]]["id"], "steer": lanes[m["Driver"]]["id"], "roll": lanes[m["Car"]]["id"], "end": lanes[m["Car"]]["id"]})
         for node, lane in (("steer", "Driver"), ("roll", "Car")):
             self.assertEqual(self.specification(m[node])["properties"]["partition_ids"], [m[lane]])
+        drawn = self.contents(dgm)
+        self.assert_ok(self.set_spec(m["steer"], properties={"partition_ids": [m["Car"]]}))
+        self.assertEqual(self.contents(dgm), drawn, "CL-DGM-014 B6: a shape stays when the model changes later")
 
     @needs(SYSML, mutates=True, api=8)
     def test_t_dgm_015_02_a_lane_never_changes_the_model(self):

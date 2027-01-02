@@ -19,7 +19,7 @@ from .common import ApiError, _boolean, _check_paging, _invalid, _json_object, _
 PHASE6_FAULTS = (
     "search_is_case_sensitive", "search_misses_the_deep", "search_skips_the_root", "search_filters_with_or", "search_ignores_cursor",
     "search_without_a_filter", "association_owned_by_source", "directed_end_in_association", "unnamed_ends", "association_any_ends",
-    "include_backwards", "include_cycle", "include_in_package", "dependency_on_itself", "ignores_given_name", "ignores_flow_guard",
+    "include_backwards", "include_cycle", "extend_cycle", "include_in_package", "dependency_on_itself", "ignores_given_name", "ignores_flow_guard",
     "ignores_end_name", "any_visibility", "condition_deletes_constraint", "condition_adds_another", "unnamed_condition", "condition_text_is_free",
     "directed_delete_keeps_block_end", "flow_guard_is_free", "check_only_writes", "details_unsorted", "hides_protection",
 )
@@ -121,6 +121,9 @@ class Phase6Mixin:
             raise refuse("type")
         if kind not in ASSOCIATION_TYPES:
             if source_id == target_id and not (kind == "Dependency" and "dependency_on_itself" in self.faults):
+                raise refuse("cycle")
+            if kind == "Extend" and "extend_cycle" in self.faults and any(
+                    r["type"] == "Extend" and (r["source_id"], r["target_id"]) == (target_id, source_id) for r in self.relationships.values()):
                 raise refuse("cycle")
             if kind == "Include" and source_id in self._included(target_id) and "include_cycle" not in self.faults:
                 raise refuse("cycle")

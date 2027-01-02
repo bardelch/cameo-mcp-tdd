@@ -44,6 +44,7 @@ FAULTS = (
     # version 9
     "blank_names_are_hidden", "distance_from_the_middle", "outer_shapes_are_in_the_way", "touching_labels_overlap", "colons_are_marks",
     "words_across_marks", "suggests_for_judgement", "suggests_for_formatted", "reads_names_only", "plans_everything", "plans_other_kinds", "plan_is_cut_silently",
+    "spaces_take_ages",
 )
 Read = Callable[[str, str, Optional[str], Any], Dict[str, Any]]
 
@@ -587,12 +588,13 @@ def _judge(text: str, faults: FrozenSet[str]) -> Tuple[List[str], Optional[str]]
     """The rules this text breaks, and what it should read (CL-VER-008)."""
     marks = ",;.?!:" if "colons_are_marks" in faults else ",;.?!"
     between = r"[\s,.]+" if "words_across_marks" in faults else r"\s+"
+    first = "" if "spaces_take_ages" in faults else "(?<! )"        # from the first space of a run only, or a long run takes the square of its length
     broken = [rule for rule, found in (
         ("edge_space", text != text.strip()), ("double_space", re.search(r"(?<=\S) {2,}(?=\S)", text)),
         ("space_before_mark", re.search(rf" [{marks}](?=\s|\Z)", text)),
         ("repeated_word", re.search(rf"\b([a-z]+){between}\1\b", text, re.IGNORECASE | re.ASCII)),
         ("unbalanced", any(text.count(a) != text.count(b) for a, b in ("()", "[]", "{}")))) if found]
-    better = re.sub(r"(?<=\S) {2,}(?=\S)", " ", re.sub(rf" +(?=[{marks}](?:\s|\Z))", "", text)).strip()
+    better = re.sub(r"(?<=\S) {2,}(?=\S)", " ", re.sub(rf"{first} +(?=[{marks}](?:\s|\Z))", "", text)).strip()
     return broken, better if better and better != text else None
 
 

@@ -201,7 +201,13 @@ final class Tabling {
     private static List<String> reasons(Project project, Diagram table) {
         List<String> reasons = new ArrayList<>();
         List<Object> scope = tag(table, "scope");
-        boolean smart = scope.stream().anyMatch(s -> Elements.stereotypes((Element) s).contains("SmartPackage"));
+        int byHand = Faults.on("tab_misses_rows_by_hand") ? 0 : tag(table, "rowElements").size() + tag(table, "additionalElements").size();
+        boolean large = scope.isEmpty() ? !Faults.on("tab_reads_the_whole_project") : byHand + count(scope) > LIMIT;
+        Collection<Element> under = new java.util.HashSet<>();
+        if (!large && !Faults.on("tab_misses_smart_packages_inside")) {
+            scope.forEach(one -> collect((Element) one, under));
+        }
+        boolean smart = scope.stream().anyMatch(s -> Elements.isSmart((Element) s)) || under.stream().anyMatch(Elements::isSmart);
         if (!tag(table, "query").isEmpty() && !Faults.on("tab_misses_queries") || smart && !Faults.on("tab_misses_smart_packages")) {
             reasons.add("query");
         }
@@ -214,8 +220,7 @@ final class Tabling {
         if (!Faults.on("tab_misses_scripts") && columns(table).stream().anyMatch(column -> scripted(project, column))) {
             reasons.add("stored_script");
         }
-        int byHand = Faults.on("tab_misses_rows_by_hand") ? 0 : tag(table, "rowElements").size() + tag(table, "additionalElements").size();
-        if (scope.isEmpty() ? !Faults.on("tab_reads_the_whole_project") : byHand + count(scope) > LIMIT) {
+        if (large) {
             reasons.add("too_large");
         }
         return Faults.on("tab_gives_one_reason") && !reasons.isEmpty() ? reasons.subList(0, 1) : reasons;

@@ -97,6 +97,14 @@ class TextCheckTests(DrawnCase):
             (f["rule"], f["element_id"], f["details"]) for f in self.check("text", root_id=good)["findings"]])
 
     @needs_api(9)
+    def test_t_ver_008_07_a_long_run_of_spaces(self):
+        """B4: the time goes with the length of a text. Somebody else's model must not be able to stop the server."""
+        self.model()
+        self.plugin.model.documentation[self.pkg] = "a" + " " * 100000 + "b"
+        (found,) = self.check("text", root_id=self.pkg)["findings"]
+        self.assertEqual((found["rule"], found["details"]["suggestion"]), ("double_space", "a b"))
+
+    @needs_api(9)
     def test_t_ver_008_06_no_suggestion_for_a_formatted_text(self):
         """B2: its links and formatting are a person's, and a request could not store them all again (G-031)."""
         self.model()

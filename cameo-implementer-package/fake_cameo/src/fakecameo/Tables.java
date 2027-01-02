@@ -226,7 +226,7 @@ public final class Tables {
     /**
      * A package "Tabled" with a requirement "One" and a table "By hand" as a person may have set it up, for whatever is among the words:
      * query, filter, custom, script (a column of a derived property in the model), library-script (in a used library), unused-script, smart
-     * (the scope is a smart package), whole (no scope), rows (so many rows chosen by hand), kinds (every kind of cell), own (a stereotype of the user's that
+     * (the scope is a smart package), smart-inside (one lies under it), smart-own (a stereotype of the user's that specializes SmartPackage), whole (no scope), rows (so many rows chosen by hand), kinds (every kind of cell), own (a stereotype of the user's that
      * specializes DiagramTable).
      */
     static void plant(List<String> words) {
@@ -260,6 +260,14 @@ public final class Tables {
             }
             if (words.contains("smart")) {
                 pkg.stereotypes.add(World.find("SmartPackage", "MagicDraw Profile"));
+            }
+            if (words.contains("smart-inside")) {
+                World.plant(Package.class, "Inside", World.plant(Package.class, "Between", pkg)).stereotypes.add(World.find("SmartPackage", "MagicDraw Profile"));
+            }
+            if (words.contains("smart-own")) {
+                FakeElement own = World.plant(Stereotype.class, "houseChoice", World.plant(Profile.class, "House choices", root));
+                Relations.generalize(own, World.find("SmartPackage", "MagicDraw Profile"));
+                pkg.stereotypes.add(own);
             }
             for (String word : List.of("script", "library-script", "unused-script")) {
                 if (words.contains(word)) {

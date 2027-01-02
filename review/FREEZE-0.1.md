@@ -1,11 +1,12 @@
 # What stands between 0.1 and its freeze
 
-State of 2026-12-31. The 42 clauses of 0.1 were checked one by one against the contract's own rule (section 2): DRAFT, PROBED (nothing
+State of 2026-12-31, brought up to date on 2027-01-01. The 42 clauses of 0.1 were checked one by one against the contract's own rule (section 2): DRAFT, PROBED (nothing
 ASSUMED or OBSERVED left), READY (only LIVE or DECISION, and every statement tested), FROZEN (a blind build with no new defect).
 
 ## Result
 
-- **36 clauses are PROBED, 6 are DRAFT, none is READY.** READY waits for G-021, a rule that every clause shares and that still rests on an assumption.
+- **All but four clauses have nothing open in their text.** The four are CL-DSP-001, CL-DSP-002, CL-VAL-002 and CL-PRJ-002 (next table). G-023, the rule that
+  every clause shares and that held up all of them, is settled: P-SPC-004 ran again on 2027-01-01.
 - **Three statements had no test.** They have now: whether a time trigger is relative (CL-STM-001 B7), no session when there is nothing to do
   (CL-STR-001 B7), and the order of stereotypes (CL-ELM-002 B7). The plugin was right about all three.
 - Many other statements are tested although no test names them. Two need no test: how to build a diagram (CL-DGM-001 B6) and when the version
@@ -15,8 +16,6 @@ ASSUMED or OBSERVED left), READY (only LIVE or DECISION, and every statement tes
 
 | Where | What | What settles it |
 | --- | --- | --- |
-| G-021 (all clauses) | Cameo gives the same Project object while a project is open | P-SPC-004, and the live run on two projects |
-| CL-SPC-001 B2 | No new classifier is abstract | P-SPC-004 |
 | CL-DSP-001 B1 (and CL-DSP-002) | The 18 display property IDs that SysML adds do not depend on the user's language. For all others P-DGM-049 showed it | A Cameo in another language, or accepting it as it is |
 | CL-VAL-002 B2 | `isIgnored` tells what the user marked as ignored | Somebody must ignore a finding by hand in Cameo; then a probe |
 | CL-VAL-002 B3 | Validation skips read-only elements, and leaves a saved project saved | A probe on a saved project, next to P-PRJ-002 |
@@ -33,12 +32,11 @@ switched off. The owner first tries how much that limits the work. Accepting one
 
 Done on 2026-12-31, with the build of `88b5142`: version 8, with the corrections of CD-070 and CD-071; version 5, in both projects, with the
 deletes and with no project open; slow connections (T-GLB-001-09), through a tunnel. The commit that gets the first final tag must pass these again.
-Since then every request needs a token (G-029), the bridge can be loaded read only (G-030), and some texts are refused (G-031, G-032). None of these has run live.
+Since then every request needs a token (G-029), the bridge can be loaded read only (G-030), and some texts are refused (G-031, G-032). The token and the refused texts passed live on 2027-01-01 at version 10; loading the bridge read only has not run live.
 
 1. The 6 tests that need Cameo started with `-Dcameo.mcp.allow.runnable_text=true`. Where Cameo's folder cannot be changed, they must wait.
 2. The 4 tests that need a validation suite made by hand. They need no switch.
 3. The 2 tests that save, after P-PRJ-002, with their own permission and the switch for saving.
-4. P-SPC-004 r2.
 
 ## Blind builds that are missing
 

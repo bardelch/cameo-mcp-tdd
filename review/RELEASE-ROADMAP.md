@@ -120,7 +120,7 @@ Covered means the tool's purpose is met, not every option; 0.2 to 0.4 fill in th
 - The blind build of the Java plugin, phase by phase. Phase 1 was built on 2026-12-28; its corrected copy, `cameo-plugin/`, passed
   its first live tests on 2026-12-30 and, with the correction for partitions (D-115), on 2026-12-31, loaded by a macro: tag `v0.1.0-alpha.1`. At
   version 5 the same build passed both projects on 2026-12-31 too (173 different tests, 37 deletes). Runs with no project open and over slow connections
-  passed the same day. Not run live yet: the switches (saving, runnable text, a suite of the model), and the token and read only (G-029, G-030).
+  passed the same day. Not run live yet: the switches (saving, runnable text, a suite of the model), and read only (G-030).
   At version 7 two faults showed (CD-070, CD-071); the rest passed, 221 tests on the SysML project. Tag `v0.1.0-alpha.2` (2027-01-01) passed live at version 10
   with a SysML project, a UML project and none (267, 184 and 62 tests), and at version 9 with the SysML project (262), with 37 deletes at each version. Not run live on
   it: 10 tests that need a switch, 4 that need a suite made by hand, and the slow connections of T-GLB-001-09, which the message of the tag does not name. Until 1.0 the plugin is tested live only as loaded by the
@@ -242,7 +242,7 @@ need a live Cameo before the clauses on tables: how many rows one read can take,
 settles them: a scope of more than 2,000 elements is not read, and neither is a table with a column whose script is stored in the project (D-135 to D-138, Proposed).
 
 In the same version: **matrices** (Blocks against the Requirements they satisfy; D-139, D-140) and a **read-only check for texts that mislead** (D-141), all Proposed.
-The server has them too (67 tools). The authors' plugin and test plugin pass everything in the fake Cameo. Nothing of version 12 has run live. It waits for
+The server has them too (67 tools). The authors' plugin and test plugin pass everything in the fake Cameo. `FREEZE-0.6.md` lists what stands between 0.2 to 0.6 and a final release. Nothing of version 12 has run live. It waits for
 P-TAB-004, P-TAB-006 and P-MTX-003, and then a live run of the plugin at version 12. Reports stay closed.
 
 **Done when:** requirements imported from CSV appear in a table and a matrix, export unchanged, and one report is generated.
@@ -259,7 +259,7 @@ P-TAB-004, P-TAB-006 and P-MTX-003, and then a live run of the plugin at version
 Snapshots come first: the reference learned the map settings by comparing the model before and after a change in the UI. The
 Relation Map diagram type, the last of the 20, arrives here. A refresh of a large map can block Cameo, so it needs a size limit.
 
-**State (2026-12-31).** Snapshots are contract 5.13, with their tests and the server's part; they need no new plugin route (`api_version` 11 of the server). `DRAFT-0.7.md` has the questions about maps and their criteria; P-MAP-001 answered the first of them on 2027-01-01.
+**State (2026-12-31).** Snapshots are contract 5.13, with their tests and the server's part; they need no new plugin route (`api_version` 11 of the server). `DRAFT-0.7.md` has the questions about maps and their criteria; P-MAP-001 answered the first of them on 2027-01-01. Since then it also has draft rules for maps, and P-MAP-002 and -003 are written.
 
 **Done when:** a map over the 0.6 requirements has the expected nodes and lines, and matches one made by hand in Cameo.
 

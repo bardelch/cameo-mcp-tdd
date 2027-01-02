@@ -42,7 +42,7 @@ python3 live_remote.py --uml-file '~\Documents\uml.mdzip' --sysml-file '~\Docume
 ```
 
 - The files are paths on Cameo's computer. Naming one says that it is disposable: the tests write to it.
-- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the probes that still wait (P-ENV-002, P-SPC-004).
+- It opens both projects itself, builds the delete package with a diagram, undoes each delete through the shim, and runs the probes that still wait (`PROBES` in `live_remote.py`).
 - It stops before writing if both projects have the same `project_id`, and every write names the project it is meant for (G-023).
 - It never saves or closes a project. It removes the package it made and, after each suite, what the tests added directly under the root.
   Anything else that is new there stays, and is named. It stops deleting as soon as one undo does not restore the model.
@@ -96,8 +96,8 @@ You can skip elements or stop at any point. The blocks, the requirement and the 
 
 ## 5. The probes
 
-With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs P-ENV-002
-(the names of Cameo's classes) and P-SPC-004 (new classifiers are not abstract). All other probes have run. Say no to P-PRJ-002, unless the project may be saved.
+With the probe shim running and the SysML project open, `cameo-probe\live_session.ps1` runs the probes
+that still wait, the smallest first (`$QueuedProbes` at its top). Say no to P-PRJ-002, unless the project may be saved. P-MAP-003 opens a window and is not among them.
 
 ## Afterwards
 

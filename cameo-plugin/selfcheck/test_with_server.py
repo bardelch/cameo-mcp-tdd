@@ -19,7 +19,7 @@ from fake_cameo.cameo import FakeCameo  # noqa: E402
 from plugin_conformance.base import free_port  # noqa: E402
 
 SERVER = os.path.join(os.path.dirname(built.PLUGIN), "cameo-reference-server")
-NEWEST_SERVER, NEWEST_PLUGIN = 11, 10
+NEWEST_SERVER, NEWEST_PLUGIN = 12, 12
 SETTINGS = {"CAMEO_SERVER_CMD": f'"{sys.executable}" -B -S -m reference_server', "CAMEO_SERVER_API": str(NEWEST_SERVER),
             "CAMEO_REFSERVER_API": str(NEWEST_SERVER), "PYTHONPATH": os.pathsep.join([SERVER, built.IMPLEMENTER])}
 with mock.patch.dict(os.environ, SETTINGS):     # these modules read the version when they are imported
@@ -27,7 +27,8 @@ with mock.patch.dict(os.environ, SETTINGS):     # these modules read the version
 
 ALLOWED = [f"-D{SWITCH_PROPERTY}{name}=true" for name in SWITCHES]
 BY_HAND = "imitates an edit by a person in the memory of the stand-in"
-STAND_IN_ONLY = ("test_t_ver_004_01_one_defect_per_rule", "test_t_ver_008_02_one_defect_per_rule_in_every_field")
+STAND_IN_ONLY = ("test_t_ver_004_01_one_defect_per_rule", "test_t_ver_008_02_one_defect_per_rule_in_every_field",
+                 "test_t_ver_008_07_a_long_run_of_spaces")
 
 
 def setUpModule():
@@ -75,7 +76,8 @@ def _with_the_plugin(name, case):
     return type(name, (RealPlugin, case), {"__module__": __name__, **left_out})
 
 
-# Every class of these files, with the real plugin in it. Left out are two tests that only the stand-in can serve.
+# Every class of these files, with the real plugin in it. Left out are three tests that only the stand-in can serve, and test_ver_06, which
+# writes its texts into the memory of the stand-in.
 for _module in (test_mcp_002, test_ver, test_ver_05, test_req, test_snp):
     for _case in list(vars(_module).values()):
         if isinstance(_case, type) and issubclass(_case, unittest.TestCase) and _case.__module__ == _module.__name__:

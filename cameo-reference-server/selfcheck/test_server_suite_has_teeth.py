@@ -135,6 +135,12 @@ EXPECTED = {
     "misleading_any_html": "t_ver_010_02",
     "misleading_hidden_is_a_warning": "t_ver_010_01",
     "misleading_misses_tag_characters": "t_ver_010_01",
+    "misleading_misses_encoded": "t_ver_010_01",
+    "misleading_misses_styles": "t_ver_010_01",
+    "misleading_believes_the_tags": "t_ver_010_01",
+    "misleading_reports_names_of_formats": "t_ver_010_02",
+    "misleading_takes_ages": "t_ver_010_04",
+    "spaces_take_ages": "t_ver_008_07",
 }
 
 

@@ -5,7 +5,7 @@ Written on 2026-12-31 without Cameo. Authors only. Part 1 is in the contract sin
 | Part | State | Needs Cameo before the clause is written |
 | --- | --- | --- |
 | 1 Snapshots | Contract 5.13 | No. They only use reads that the contract already has |
-| 2 Relation Maps | Questions | Yes |
+| 2 Relation Maps | Draft rules, two probes written | Yes |
 | 3 Criteria | Closed by the security gate until a probe has run | Yes |
 
 ## 1 Snapshots
@@ -55,6 +55,32 @@ can be written only when the first has shown how one is stored.
 2. Whether a map saves its nodes, or builds them each time it is opened.
 3. What a refresh changes in the model, how long it takes with 500 elements, and whether it can be stopped. Without a way to stop it, the depth and the number of elements get a hard limit before it starts.
 
+### Draft rules (2027-01-01, not in the contract yet)
+
+Cameo's public documentation for 2024x has one class for maps with one method, `refreshMap(Diagram)`: nothing to set one up, to read its nodes, or to expand them.
+So each rule here rests on tags, and on what the contract can already read.
+
+- **M1 The bridge never lets Cameo evaluate a map.** It neither opens nor refreshes one. So a map from somebody else's model cannot run anything because a client looked at it.
+- **M2 What a map shows is worked out by the bridge,** from its context, scope, depth and relationship types, over the reads of CL-REL-002, as `cameo_get_trace_graph` does.
+  The result says so (`source` `model`): a person's own expansions, hidden elements and styles are not in it.
+- **M3 Only what it can work out.** A map whose criteria are not all plain (the list of CL-MTX-003 B2, without what runs an element or follows parts) has its settings
+  reported, with `readable` false and the reason `stored_script`. So do maps without a context.
+- **M4 Making one.** `name`, `parent_id`, `context_id`, `scope_ids` (1 to 20), `depth` 1 to 5 and `kinds`, from the relationship types of the contract. No text of a criterion (D-058).
+  It is made closed, in one session, read back, and undone if anything differs.
+- **M5 Where a criterion comes from.** A new map has none, and Cameo writes none for it. Two ways: (a) copy the plain one that Cameo writes for a matrix, which exists for
+  Satisfy; (b) a fixed text of the plugin with nothing in it but the ID of a SysML stereotype. (a) is safer and reaches few types. Proposed: (a) first, and (b) only if the owner wants it.
+- **M6 Limits.** Depth 5, 500 nodes, 2,000 elements under the scopes. Cameo draws a map when a person opens it, and a large one can hold Cameo up, so the limit is checked
+  when the map is made, too: more is refused, not cut.
+- **M7 Pictures.** No image of a map (CL-DGM-009) until a probe has shown whether making one evaluates the criteria.
+
+Left out with these rules: `render`, `refresh`, `expand` and `collapse`, and `set_criteria` with a text. `verify` and `compare` follow from M2 and the snapshots.
+
+| Probe | What it does in Cameo | What it decides |
+| --- | --- | --- |
+| P-MAP-002 (queued) | One Block, one Requirement, one Satisfy, one closed map; its tags set and read, one refresh | M4, M5 (a) |
+| P-MAP-003 (by hand, tell the person first) | The same, and opens the map once | Whether the map then shows what M2 works out |
+| Later | Whether a refresh or an opening runs a stored script. It needs a map with a harmless script of our own, so only after the owner agreed | How strict M1 and M7 must be |
+
 ## 3 Criteria: closed until the gate is passed
 
 A criterion can be a relationship type, but also an expression or a script. So the working assumption is that **a criterion is code**.
@@ -68,6 +94,8 @@ A criterion can be a relationship type, but also an expression or a script. So t
 
 | Proposal | Safer because | Costs |
 | --- | --- | --- |
+| The bridge never opens or refreshes a map (M1) | Nothing stored in a model runs because of a client | No picture of a map, and what a person expanded or hid is not seen |
+| The bridge works out the nodes itself (M2) | The same reads as everywhere, with limits and a time-out | It may differ from what Cameo draws for unusual criteria |
 | Snapshots only in memory (S1) | No copy of a model is left on a disk | They are gone when the server ends |
 | Refuse the eleventh (S2) | Nothing disappears unnoticed | The client must delete one first |
 | No comparison across projects (S3) | IDs in two copies of a project look the same but mean different things | Two versions of a file cannot be compared |

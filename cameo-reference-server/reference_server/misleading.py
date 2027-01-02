@@ -4,6 +4,7 @@ What is found is told in ASCII, so that the finding does not repeat the trick.
 """
 from __future__ import annotations
 
+import html
 import re
 from typing import Any, Dict, FrozenSet, Iterable, List, Tuple
 
@@ -13,6 +14,7 @@ FAULTS = (
     "misleading_names_only", "misleading_skips_tags", "misleading_skips_lists", "misleading_shows_it_raw", "misleading_lists_everything", "misleading_repeats",
     "misleading_any_zero_width", "misleading_any_greek", "misleading_mixes_across_words", "misleading_any_address", "misleading_any_html",
     "misleading_hidden_is_a_warning", "misleading_misses_tag_characters",
+    "misleading_misses_encoded", "misleading_misses_styles", "misleading_believes_the_tags", "misleading_reports_names_of_formats", "misleading_takes_ages",
 )
 FOUND_MAX, SHOWN_MAX = 10, 200
 HIDDEN = "\u202a-\u202e\u2066-\u2069"                                              # G-032, with the tag characters below
@@ -21,7 +23,10 @@ INVISIBLE = "\u00ad\u200b-\u200f\u2060-\u2064\ufeff"
 LATIN = "A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f"
 CYRILLIC = "\u0400-\u04ff"
 GREEK_TWINS = "\u0391\u0392\u0395\u0396\u0397\u0399\u039a\u039c\u039d\u039f\u03a1\u03a4\u03a5\u03a7\u03bf"      # they look like A B E Z H I K M N O P T Y X o
-ADDRESS = re.compile(r"<[A-Za-z][^<>]*?\b(?:src|href|background|data|action)\s*=\s*[\"']?\s*((?:https?:|ftp:|file:|//|\\\\)[^\s\"'<>]*)", re.IGNORECASE)
+# After any = or url(, wherever that stands: a > in quotes can hide where a tag ends. There is one way only to match the white space, or a long run takes ages.
+ADDRESS = re.compile(r"(=|url\()\s*(?:[\"']\s*)?((?:https?:|ftp:|file:|//|\\\\)[^\s\"'<>]*)", re.IGNORECASE)
+SLOW = re.compile(ADDRESS.pattern.replace(r"(?:[\"']\s*)?", r"[\"']?\s*"), re.IGNORECASE)
+TAGGED = re.compile(r"<[A-Za-z][^<>]*?" + ADDRESS.pattern, re.IGNORECASE)
 
 
 def ascii_only(text: str) -> str:
@@ -30,6 +35,15 @@ def ascii_only(text: str) -> str:
 
 def _is_page(text: str) -> bool:
     return re.match(r"\s*<html", text, re.IGNORECASE) is not None
+
+
+def _addresses(text: str, faults: FrozenSet[str]) -> List[str]:
+    """Where a page points to. A name of a format (xmlns) is no address that Cameo would open."""
+    text = text if "misleading_misses_encoded" in faults else html.unescape(text)
+    pattern = TAGGED if "misleading_believes_the_tags" in faults else SLOW if "misleading_takes_ages" in faults else ADDRESS
+    return [m.group(2) for m in pattern.finditer(text)
+            if not ("misleading_misses_styles" in faults and m.group(1) != "=")
+            and ("misleading_reports_names_of_formats" in faults or not re.search(r"\bxmlns(?::[\w.-]{1,20})?\s{0,5}$", text[max(0, m.start(1) - 40):m.start(1)]))]
 
 
 def _points(found: Iterable[str]) -> List[str]:
@@ -46,11 +60,11 @@ def judge(text: str, field: str, faults: FrozenSet[str]) -> List[Tuple[str, List
     words = [text] if "misleading_mixes_across_words" in faults else re.findall(r"[^\W\d_]+", text)
     mixed = [w for w in words if re.search(f"[{LATIN}]", w) and re.search(f"[{CYRILLIC}{greek}]", w)]
     page = _is_page(text)
-    addresses = ADDRESS.findall(text) if page or "misleading_any_address" in faults else []
-    html = field == "name" and (page or "misleading_any_html" in faults and "<" in text)
+    addresses = _addresses(text, faults) if page or "misleading_any_address" in faults else []
+    drawn = field == "name" and (page or "misleading_any_html" in faults and "<" in text)
     return [(rule, found) for rule, found in (
         ("hidden_character", _points(re.findall(f"[{hidden}]", text))), ("invisible_character", _points(invisible)),
-        ("mixed_alphabets", [show(w) for w in mixed]), ("page_in_name", ["<html"] if html else []), ("web_address", [show(a) for a in addresses])) if found]
+        ("mixed_alphabets", [show(w) for w in mixed]), ("page_in_name", ["<html"] if drawn else []), ("web_address", [show(a) for a in addresses])) if found]
 
 
 def _texts(spec: Dict[str, Any], faults: FrozenSet[str]) -> Iterable[Tuple[str, Any, Any, str]]:

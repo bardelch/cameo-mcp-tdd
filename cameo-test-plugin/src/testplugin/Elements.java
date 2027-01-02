@@ -454,6 +454,16 @@ final class Elements {
     static final String MATRIX = "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix";
     static final String DERIVED = "UML Standard Profile::MagicDraw Profile::DSL Customization::derivedPropertySpecification";
 
+    static boolean isSmart(Element e) {
+        for (Object one : StereotypesHelper.getStereotypes(e)) {
+            Classifier stereotype = (Classifier) one;
+            if (stereotype.getName().equals("SmartPackage") || !Faults.on("smart_by_name_only") && specializes(stereotype, "UML Standard Profile::MagicDraw Profile::SmartPackage")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static boolean specializes(Classifier stereotype, String qualifiedName) {
         return stereotype.getGeneral().stream().anyMatch(g -> g.getQualifiedName().equals(qualifiedName) || specializes(g, qualifiedName));
     }

@@ -83,8 +83,12 @@ final class Criteria {
 
     /** A stream of stored Java objects with one block of bytes and no object: Cameo may unpack it, and an object could bring code along. */
     private static boolean isPlainData(String stored) {
-        String[] bytes = stored.strip().split("\\s+");
-        return stored.strip().matches("ac ed 0?0 0?5 77( [0-9a-f]{1,2})+") && bytes.length == 6 + Integer.parseInt(bytes[5], 16);
+        List<String> bytes = List.of(stored.strip().split(" "));
+        if (bytes.size() < 6 || !bytes.stream().allMatch(one -> one.matches("[0-9a-f]{1,2}"))) {
+            return false;
+        }
+        List<Integer> read = bytes.stream().map(one -> Integer.parseInt(one, 16)).toList();
+        return read.subList(0, 5).equals(List.of(0xac, 0xed, 0, 5, 0x77)) && read.size() == 6 + read.get(5);
     }
 
     /** The name of an XML element, and its xsi:type if it has one. */

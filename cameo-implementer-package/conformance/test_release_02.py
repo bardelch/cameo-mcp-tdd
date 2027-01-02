@@ -213,6 +213,8 @@ class RelationshipTests(RelatedCase):
         self.expect(extend, type="Extend", name="Refund to Buy", parent_id=refund, source_id=refund, target_id=buy)
         for rel in (include, extend):
             self.assertEqual(self.assert_ok(self.get_element(rel["id"]))["type"], rel["type"])
+        children = [{i["id"] for i in self.query_all(parent_id=case)} for case in (buy, refund)]
+        self.assertEqual(children, [{include["id"]}, {extend["id"]}], "B2: no extension point, and no condition")
         self.goes_too(pay, include["id"])
 
     @needs(*ANY, mutates=True, api=6)
@@ -223,6 +225,7 @@ class RelationshipTests(RelatedCase):
         self.refused("Include", a, a, "UseCase", "UseCase", "cycle")
         self.refused("Include", c, a, "UseCase", "UseCase", "cycle")
         self.related("Extend", c, a)                                                            # that is no circle of includes
+        self.related("Extend", a, c)                                                            # and one of Extends is allowed
 
     @needs(*ANY, mutates=True, api=6, on=RUNNABLE_TEXT)
     def test_t_rel_007_01_a_flow_with_a_guard(self):

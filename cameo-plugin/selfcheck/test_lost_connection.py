@@ -106,7 +106,8 @@ class Shim:
             return {"ok": True, "roots": self.roots()}
         if "Remove what the tests left" in code:
             known = re.search(r"def known = '([^']*)'", code).group(1).split()
-            self.swept.append([e for e in self.cameo.state()["elements"] if e["id"] in set(self.roots()) - set(known)])
+            new = set(self.roots()) - set(known)
+            self.swept.append([e for e in self.cameo.state()["elements"] if e["id"] in new])
             return {"ok": True, "left": max(0, 2 - len(self.swept)) if self.stuck is None else self.stuck, "others": []}
         if "probe cleanup" in code:
             return {"ok": True, "removed": []}
@@ -212,9 +213,12 @@ RULES = {
 }
 
 
-class LostConnectionTests(unittest.TestCase):
+class Bench(unittest.TestCase):
+    """The plugin in the fake Cameo, the stand-in for the shim, and the tunnel to both."""
+    scenario, jvm_args = "sysml-project", ()
+
     def setUp(self):
-        self.cameo = FakeCameo(_built.jar, "cameomcp.BridgePlugin", _built.plugin, free_port())
+        self.cameo = FakeCameo(_built.jar, "cameomcp.BridgePlugin", _built.plugin, free_port(), self.scenario, jvm_args=self.jvm_args)
         self.addCleanup(self.cameo.stop)
         self.shim = Shim(self.cameo)
         self.addCleanup(self.shim.server.server_close)
@@ -254,6 +258,13 @@ class LostConnectionTests(unittest.TestCase):
         with redirect_stdout(self.said):
             return work()
 
+    def adopt(self, url, out, suite_id, shim_url, token, files):
+        remote = self.session()
+        remote.out, remote.files = out, files
+        return remote
+
+
+class LostConnectionTests(Bench):
     def model(self):
         return self.cameo.state()["elements"]
 
@@ -415,11 +426,6 @@ class LostConnectionTests(unittest.TestCase):
                 self.assertEqual(len(summary["connection_lost"]), 1)
                 self.assertEqual("left_behind" in summary["deletes"], bool(code))
                 self.assertNotIn("probes", summary)
-
-    def adopt(self, url, out, suite_id, shim_url, token, files):
-        remote = self.session()
-        remote.out, remote.files = out, files
-        return remote
 
 
 if __name__ == "__main__":

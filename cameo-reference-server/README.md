@@ -18,7 +18,7 @@ py -m unittest discover -s selfcheck -t . -v
 
 - `test_reference_passes`: every server conformance test passes, none skipped, at version 12; at
   versions 1 to 11 only the later tests are skipped (in three tests, which can run at the same time).
-- `test_server_suite_has_teeth`: 129 injected faults (`CAMEO_REFSERVER_FAULTS`, listed in
+- `test_server_suite_has_teeth`: 135 injected faults (`CAMEO_REFSERVER_FAULTS`, listed in
   `reference_server/server.py`), each caught by the test it targets (a few minutes), and a launch
   command without `-S` (contract A-005), caught by T-MCP-001-09.
 - `test_windows_stdio`: the server command keeps Windows paths intact, and stdio is UTF-8 with

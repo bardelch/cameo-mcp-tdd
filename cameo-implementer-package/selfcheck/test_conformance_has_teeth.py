@@ -285,6 +285,7 @@ class ConformanceHasTeeth(unittest.TestCase):
         "include_backwards": "t_rel_006_01",
         "include_in_package": "t_rel_006_01",
         "include_cycle": "t_rel_006_02",
+        "extend_cycle": "t_rel_006_02",
         "ignores_flow_guard": "t_rel_007_01",
         "any_visibility": "t_spc_003_03",
         "condition_deletes_constraint": "t_spc_003_02",

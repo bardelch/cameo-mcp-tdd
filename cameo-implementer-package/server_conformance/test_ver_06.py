@@ -37,6 +37,11 @@ class MisleadingTextTests(CheckCase):
             with self.subTest(text=ascii(text)):
                 result = self.says(text, *expected)
                 self.assertIs(result["passed"], expected[0][0] != "hidden_character")
+        for text, *addresses in (("<html><img src='&#104;ttp&colon;//e.org/x'>", "http://e.org/x"), ("<html><img alt='>' src=http://e.org/x>", "http://e.org/x"),
+                                 ("<html><b style='background: url( \"file:///C:/x\")'>", "file:///C:/x"), ("<html><video poster=//host/x>", "//host/x"),
+                                 ("<html><a href=ftp://e.org/1 background=HTTPS://e.org/2>", "ftp://e.org/1", "HTTPS://e.org/2")):
+            with self.subTest(text=text):
+                self.says(text, ("web_address", addresses))
         self.says("Plain.")
         self.says(" <HTML>Valve</html>", ("page_in_name", ["<html"]), field="name")
 
@@ -44,7 +49,8 @@ class MisleadingTextTests(CheckCase):
     def test_t_ver_010_02_what_is_no_trick(self):
         """B2, B3: other languages, signs of joined letters, units, and formatting without an address."""
         for text in ("\u041a\u043b\u0430\u043f\u0430\u043d Valve \u0392\u03b1\u03bb\u03b2\u03af\u03b4\u03b1", "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645", "\U0001f468\u200d\U0001f527",
-                     "k\u03a9, \u03b1x, \u0394T", "<html><b>Valve</b> <a href='mdel://x'>link</a></html>", "<a href='https://example.org'>no page</a>", "caf\u00e9 \u00fcber"):
+                     "k\u03a9, \u03b1x, \u0394T", "<html><b>Valve</b> <a href='mdel://x'>link</a></html>", "<a href='https://example.org'>no page</a>", "<html>See https://example.org <b>x</b>",
+                     "<html xmlns='http://www.w3.org/1999/xhtml' xmlns:o = \"urn:x\" xmlns:v=\"http://v\">x</html>", "caf\u00e9 \u00fcber"):
             with self.subTest(text=ascii(text)):
                 self.says(text)
         self.says("a <b and <html", field="name")
@@ -69,6 +75,8 @@ class MisleadingTextTests(CheckCase):
         result = self.check("misleading_text", root_id=self.one)
         self.assert_findings(result, self.found("mixed_alphabets", self.one, [f"<U+0430>{w[1]}" for w in words[:10]], count=12))
         self.says("<html><img src='https://e.org/" + "x" * 300 + "'>", ("web_address", [("https://e.org/" + "x" * 300)[:200]]))
+
+        self.says("<html><a src=" + " " * 60000 + ">")                          # B6: a long text takes no longer than its length
 
     @needs_api(12)
     def test_t_ver_010_05_several_values_and_properties(self):

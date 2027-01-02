@@ -131,8 +131,10 @@ final class Matrices {
     private static List<String> reasons(Model model, PersistenceManager settings) {
         List<FilterSettings> sides = List.of(settings.getRowSettings(), settings.getColumnSettings());
         List<Element> scope = sides.stream().flatMap(side -> side.getScopeRoots().stream()).toList();
+        Collection<Element> under = settings.getMatrixSettings().isWholeModelTakenAsScope() || sides.stream().anyMatch(side -> side.getScopeRoots().isEmpty())
+                ? null : Tables.under(model, scope, MOST_ELEMENTS);
         List<String> reasons = new ArrayList<>();
-        if (sides.stream().anyMatch(side -> side.getQueryExpression() != null) || Tables.isSmartAny(scope)) {
+        if (sides.stream().anyMatch(side -> side.getQueryExpression() != null) || Tables.isSmartAny(scope) || under != null && Tables.isSmartAny(under)) {
             reasons.add("query");
         }
         if (sides.stream().anyMatch(side -> side.getPropertyFilter() != null && !side.getPropertyFilter().isEmpty())) {
@@ -141,8 +143,7 @@ final class Matrices {
         if (!settings.getMatrixSettings().getDependencyCriteria().stream().allMatch(criterion -> Criteria.isSafe(model, criterion))) {
             reasons.add("stored_script");
         }
-        if (settings.getMatrixSettings().isWholeModelTakenAsScope() || sides.stream().anyMatch(side -> side.getScopeRoots().isEmpty())
-                || !Tables.isSmall(model, scope, MOST_ELEMENTS)) {
+        if (under == null) {
             reasons.add("too_large");
         }
         return reasons;

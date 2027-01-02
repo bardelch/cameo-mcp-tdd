@@ -230,6 +230,42 @@ out.loaded = read { project.getDiagram(d).isLoaded() }
 out.refresh = [attempt { com.nomagic.magicdraw.visualization.relationshipmap.RelationshipMapUtilities.refreshMap(d) }, read { project.getDiagram(d).isLoaded() }, sm.isSessionCreated(project)]
 out.shapes = read { project.getDiagram(d).getPresentationElements().collect { it.getClass().getSimpleName() }.countBy { it } }
 out.tagsKept = tags() == first; out.modelGrew = tree(pkg).size() - model.size()"""),
+    _probe("P-MAP-002", ("CL-MAP-001",),
+           "A closed Relation Map takes a context, a depth of 1, a scope and the direct criterion that Cameo itself wrote for a Satisfy matrix, all through its tags, and gives them "
+           "back. refreshMap then changes nothing in the model. One Block, one Requirement and one Satisfy; the map is never opened, and no criterion of our own is written.", REQUIREMENTS + r"""
+def pkg = package_("__probe_map002__"); def d = null; def m = null; def r = [:]
+out.make = inSession { r.need = req("need", pkg); r.pump = makeBlock("Pump", pkg); def a = ef.createAbstractionInstance(); a.getClient().add(r.pump); a.getSupplier().add(r.need); mem.addElement(a, pkg); helper.addStereotype(a, st("Satisfy")) }
+out.create = inSession { m = mem.createDiagram("Satisfy Requirement Matrix", pkg); d = mem.createDiagram("Relation Map Diagram", pkg) }
+if (d == null || m == null) { return __json(out) }
+def direct = read { new com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager(m).getMatrixSettings().getDependencyCriteria().find { !it.contains("interpretElement") } }
+def map = read { d.getAppliedStereotype().find { it.getName() == "RelationMap" } }
+def tag = { String n -> read { helper.getStereotypePropertyValue(d, map, n).collect { v -> v instanceof com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element ? label(v) : [v.getClass().getSimpleName(), String.valueOf(v).take(80)] } } }
+out.found = [direct instanceof String && direct.contains("<"), map == null ? null : read { map.getQualifiedName() }]
+if (!(direct instanceof String) || map == null) { return __json(out) }
+out.set = inSession { helper.setStereotypePropertyValue(d, map, "contextElement", r.pump); helper.setStereotypePropertyValue(d, map, "depth", 1); helper.setStereotypePropertyValue(d, map, "scope", [pkg]); helper.setStereotypePropertyValue(d, map, "relationCriterion", [direct]); mem.removeElement(m) }
+def names = ["contextElement", "depth", "scope", "relationCriterion", "expandedElements", "removedElements", "layoutData", "isInitialized"]
+def told = { names.collectEntries { [it, tag(it)] } }; out.told = told(); def model = tree(pkg).size()
+long t = System.currentTimeMillis(); out.refresh = attempt { com.nomagic.magicdraw.visualization.relationshipmap.RelationshipMapUtilities.refreshMap(d) }; out.quick = System.currentTimeMillis() - t < 2000
+out.kept = told() == out.told; out.modelGrew = tree(pkg).size() - model; out.session = sm.isSessionCreated(project)"""),
+    _probe("P-MAP-003", ("CL-MAP-001",),
+           "Opened, the map of P-MAP-002 shows the Block, the Requirement and one line. Records the kinds of shapes, what opening changes in its tags and in the model, and that it "
+           "closes again. One Block, one Requirement and one Satisfy. This one opens a window in Cameo, so it is not queued: the person at Cameo is told first.", REQUIREMENTS + r"""
+def pkg = package_("__probe_map003__"); def d = null; def m = null; def r = [:]
+out.make = inSession { r.need = req("need", pkg); r.pump = makeBlock("Pump", pkg); def a = ef.createAbstractionInstance(); a.getClient().add(r.pump); a.getSupplier().add(r.need); mem.addElement(a, pkg); helper.addStereotype(a, st("Satisfy")) }
+out.create = inSession { m = mem.createDiagram("Satisfy Requirement Matrix", pkg); d = mem.createDiagram("Relation Map Diagram", pkg) }
+if (d == null || m == null) { return __json(out) }
+def direct = read { new com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager(m).getMatrixSettings().getDependencyCriteria().find { !it.contains("interpretElement") } }
+def map = read { d.getAppliedStereotype().find { it.getName() == "RelationMap" } }
+def tag = { String n -> read { helper.getStereotypePropertyValue(d, map, n).collect { v -> v instanceof com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element ? label(v) : [v.getClass().getSimpleName(), String.valueOf(v).take(80)] } } }
+out.found = [direct instanceof String && direct.contains("<"), map == null ? null : read { map.getQualifiedName() }]
+if (!(direct instanceof String) || map == null) { return __json(out) }
+out.set = inSession { helper.setStereotypePropertyValue(d, map, "contextElement", r.pump); helper.setStereotypePropertyValue(d, map, "depth", 1); helper.setStereotypePropertyValue(d, map, "scope", [pkg]); helper.setStereotypePropertyValue(d, map, "relationCriterion", [direct]); mem.removeElement(m) }
+def names = ["contextElement", "depth", "scope", "relationCriterion", "expandedElements", "removedElements", "layoutData", "isInitialized"]
+def told = { names.collectEntries { [it, tag(it)] } }; out.told = told(); def model = tree(pkg).size()
+long t = System.currentTimeMillis(); out.opened = attempt { project.getDiagram(d).open() }; out.quick = System.currentTimeMillis() - t < 5000
+out.shapes = read { project.getDiagram(d).getPresentationElements().collect { [it.getClass().getSimpleName(), label(it.getElement())] }.sort { String.valueOf(it) } }
+out.closed = attempt { project.getDiagram(d).close() }
+out.after = told().findAll { k, v -> v != out.told[k] }; out.modelGrew = tree(pkg).size() - model; out.session = sm.isSessionCreated(project)"""),
     _probe("P-GUI-003", ("CL-ELM-001",),
            "The containment tree and its tooltips draw a name as plain text, wherever HTML stands in it, and show an escaped name with its escapes. If one draws it as a web "
            "page instead, Java fetches the picture the name asks for: here from a listener on 127.0.0.1 that this snippet opens for a moment, and from nowhere else. A plain "

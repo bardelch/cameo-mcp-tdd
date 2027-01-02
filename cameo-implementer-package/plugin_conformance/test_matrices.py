@@ -73,6 +73,7 @@ class MatrixTests(MatrixCase):
     def test_t_mtx_003_03_what_is_not_read(self):
         """B1: every reason that holds, for rows and for columns. Cameo then builds nothing."""
         for words, reasons in ((("row-query",), ["query"]), (("column-query",), ["query"]), (("row-smart",), ["query"]), (("column-smart",), ["query"]),
+                               (("row-smart-inside",), ["query"]), (("column-smart-inside",), ["query"]),
                                (("row-filter",), ["filter"]), (("column-filter",), ["filter"]), (("script",), ["stored_script"]),
                                (("row-whole",), ["too_large"]), (("column-whole",), ["too_large"]), (("model",), ["too_large"]),
                                (("model", "script", "column-filter", "row-query"), ["query", "filter", "stored_script", "too_large"])):

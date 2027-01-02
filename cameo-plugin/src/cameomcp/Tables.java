@@ -14,7 +14,7 @@ import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -33,6 +33,7 @@ final class Tables {
     private static final Set<String> OF_REQUIREMENTS = Set.of("id", "text");
     /** A table that nobody has added a column to has these, and stores none. */
     private static final List<String> AT_FIRST = List.of("_NUMBER_", "QPROP:Element:name");
+    private static final List<String> SMART_PACKAGE = List.of("SmartPackage");
     private static final int MOST_SCOPES = 20;
     private static final int MOST_ELEMENTS = 2000;
 
@@ -130,8 +131,8 @@ final class Tables {
     }
 
     /** What is in a smart package comes from a stored expression. */
-    static boolean isSmartAny(List<Element> scope) {
-        return scope.stream().anyMatch(one -> Model.stereotypeNames(one).contains("SmartPackage"));
+    static boolean isSmartAny(Collection<Element> elements) {
+        return elements.stream().anyMatch(one -> Model.stereotypes(one).stream().anyMatch(stereotype -> Model.isPlacedAs(stereotype, SMART_PACKAGE)));
     }
 
     // Making one (CL-TAB-001).
@@ -212,7 +213,9 @@ final class Tables {
         List<String> reasons() {
             List<String> reasons = new ArrayList<>();
             List<Element> scope = elements("scope");
-            if (!held("query").isEmpty() || isSmartAny(scope)) {
+            int byHand = held("rowElements").size() + held("additionalElements").size();
+            Collection<Element> under = scope.isEmpty() || byHand > MOST_ELEMENTS ? null : under(model, scope, MOST_ELEMENTS - byHand);
+            if (!held("query").isEmpty() || isSmartAny(scope) || under != null && isSmartAny(under)) {
                 reasons.add("query");
             }
             if (!held("rowFilters").isEmpty()) {
@@ -225,8 +228,7 @@ final class Tables {
             if (columns().stream().anyMatch(column -> computed.stream().anyMatch(column::endsWith))) {
                 reasons.add("stored_script");
             }
-            int byHand = held("rowElements").size() + held("additionalElements").size();
-            if (scope.isEmpty() || byHand > MOST_ELEMENTS || !isSmall(model, scope, MOST_ELEMENTS - byHand)) {
+            if (under == null) {
                 reasons.add("too_large");
             }
             return reasons;
@@ -248,20 +250,21 @@ final class Tables {
         return names;
     }
 
-    static boolean isSmall(Model model, List<Element> scope, int most) {
-        Set<String> seen = new HashSet<>();
+    /** Everything under the scope, each once, or null if that is more than so many. */
+    static Collection<Element> under(Model model, List<Element> scope, int most) {
+        Map<String, Element> seen = new HashMap<>();
         List<Element> next = new ArrayList<>(scope);
         while (!next.isEmpty()) {
             for (Element child : model.children(next.remove(next.size() - 1))) {
-                if (seen.add(child.getID())) {
+                if (seen.put(child.getID(), child) == null) {
                     if (seen.size() > most) {
-                        return false;
+                        return null;
                     }
                     next.add(child);
                 }
             }
         }
-        return true;
+        return seen.values();
     }
 
     private static Table found(Model model, String id) {

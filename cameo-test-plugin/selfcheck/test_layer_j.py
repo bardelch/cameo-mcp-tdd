@@ -342,7 +342,7 @@ FAULTS_12 = {
     **{f: TAB + "2_03_what_a_person_set_up" for f in ("tab_only_cameos_stereotype", "tab_builds_it_to_look")},
     **{f: TAB + "3_03_what_is_not_read" for f in (
         "tab_misses_queries", "tab_misses_smart_packages", "tab_misses_filters", "tab_misses_custom_columns", "tab_misses_scripts", "tab_trusts_used_projects",
-        "tab_misses_rows_by_hand", "tab_reads_the_whole_project", "tab_gives_one_reason", "tab_reads_first")},
+        "tab_misses_rows_by_hand", "tab_misses_smart_packages_inside", "smart_by_name_only", "tab_reads_the_whole_project", "tab_gives_one_reason", "tab_reads_first")},
     **{f: TAB + "3_04_one_call_for_all_cells" for f in ("tab_mistrusts_cameo", "tab_any_script_will_do", "tab_reads_in_a_session", "tab_asks_for_each_row")},
     **{f: TAB + "3_05_every_kind_of_cell" for f in ("tab_everything_is_text", "tab_nothing_is_a_list", "tab_joins_texts", "tab_hides_the_unknown")},
     **{f: TAB + "3_06_how_large_it_may_be" for f in ("tab_counts_twice", "tab_counts_only_the_top")},
@@ -354,7 +354,7 @@ MATRIX_FAULTS = {
     **{f: MTX + "1_05_one_session_or_nothing" for f in ("mtx_a_session_for_each", "mtx_trusts_cameo", "mtx_empty_is_fine", "mtx_ignores_the_rest", "mtx_keeps_what_went_wrong")},
     **{f: MTX + "1_06_where_one_may_lie" for f in ("mtx_ignores_protection", "mtx_ignores_read_only")},
     **{f: MTX + "3_03_what_is_not_read" for f in (
-        "mtx_looks_at_rows_only", "mtx_misses_queries", "mtx_misses_smart_packages", "mtx_misses_filters", "mtx_runs_any_criterion", "mtx_misses_whole_model",
+        "mtx_looks_at_rows_only", "mtx_misses_queries", "mtx_misses_smart_packages", "mtx_misses_smart_packages_inside", "mtx_misses_filters", "mtx_runs_any_criterion", "mtx_misses_whole_model",
         "mtx_builds_it_anyway")},
     **{f: MTX + "3_04_built_once" for f in (
         "mtx_only_cameos_stereotype", "mtx_builds_it_to_look", "mtx_reads_in_a_session", "mtx_builds_it_twice", "mtx_first_cause", "mtx_groups_are_rows")},

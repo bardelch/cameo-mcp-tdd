@@ -126,7 +126,8 @@ class LiveSessionScriptTests(unittest.TestCase):
     def test_it_runs_every_draft_probe(self):
         import re
         named = set(re.findall(r"'(P-[A-Z]{3}-\d{3})'", self.raw.decode("ascii"))) - {"P-ENV-001", "P-SES-001"}
-        self.assertEqual(named, {p.id for p in builtin().all() if p.status == "draft"})
+        by_hand = {"P-MAP-003"}         # it opens a window in Cameo, so the person there is told first
+        self.assertEqual(named, {p.id for p in builtin().all() if p.status == "draft"} - by_hand)
 
     def test_it_is_ascii_for_windows_powershell_5(self):
         self.assertTrue(self.raw.isascii())

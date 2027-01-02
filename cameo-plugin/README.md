@@ -88,7 +88,8 @@ See [LIVE-TEST.md](LIVE-TEST.md).
 
 `python -m unittest discover -s selfcheck -t . -v` checks, in the fake Cameo, that `live_remote.py` puts everything right when the tunnel
 breaks at any kind of request, that a failure writes only few and plain lines into Cameo's window, and that the plugin and the Python server work
-together (`test_with_server.py`). It takes about three minutes.
+together (`test_with_server.py`). `test_rehearsal.py` runs the whole of `live_remote.py` at the newest version, as on the day of a live session: with
+a SysML project and its deletes, with a UML project, and with none. All of it takes several minutes.
 
 ## Known limits
 

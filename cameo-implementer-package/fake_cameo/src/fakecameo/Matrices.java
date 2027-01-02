@@ -309,7 +309,7 @@ public final class Matrices {
     /**
      * A package "Crossed" with a Block "Part", one "Piece" inside it, a Requirement "Need", a Satisfy from Piece to Need, and a matrix "By hand"
      * as a person may have set it up, for whatever is among the words: row-query, column-query, row-filter, column-filter, row-smart, column-smart
-     * (the scope is a smart package), row-whole, column-whole (no scope), model (the whole model is the scope), own (a stereotype of the user's that
+     * (the scope is a smart package), row-smart-inside, column-smart-inside (one lies under it), row-whole, column-whole (no scope), model (the whole model is the scope), own (a stereotype of the user's that
      * specializes DependencyMatrix), and one for its criteria: direct, script, deep-script, house-rule (an element of the model is run), no-rule (one
      * that is not there), word (an element nobody knows), doctype, no-xml, attribute (one
      * nobody knows), text (where none belongs), key (an entry nobody knows), object, late-object (a stored Java object, alone or after plain data), odd (an entry without a cause), none.
@@ -342,6 +342,9 @@ public final class Matrices {
                 }
                 if (words.contains(side + "-filter")) {
                     stored(matrix, side + "PropertyFilter", List.of("name=x"), List.of());
+                }
+                if (words.contains(side + "-smart-inside")) {
+                    World.plant(Package.class, "Inside", World.plant(Package.class, "Between", sides.get(side))).stereotypes.add(World.find("SmartPackage", "MagicDraw Profile"));
                 }
                 if (words.contains(side + "-smart")) {
                     sides.get(side).stereotypes.add(World.find("SmartPackage", "MagicDraw Profile"));

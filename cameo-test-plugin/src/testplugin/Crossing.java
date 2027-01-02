@@ -161,7 +161,7 @@ final class Crossing {
         Set<String> found = new LinkedHashSet<>();
         List<FilterSettings> sides = Faults.on("mtx_looks_at_rows_only") ? List.of(settings.getRowSettings()) : List.of(settings.getRowSettings(), settings.getColumnSettings());
         for (FilterSettings side : sides) {
-            boolean smart = side.getScopeRoots().stream().anyMatch(s -> Elements.stereotypes(s).contains("SmartPackage"));
+            boolean smart = side.getScopeRoots().stream().anyMatch(s -> Elements.isSmart(s) || !Faults.on("mtx_misses_smart_packages_inside") && isSmartUnder(s));
             if (side.getQueryExpression() != null && !Faults.on("mtx_misses_queries") || smart && !Faults.on("mtx_misses_smart_packages")) {
                 found.add("query");
             }
@@ -186,6 +186,10 @@ final class Crossing {
             found.add("too_large");
         }
         return new ArrayList<>(found);
+    }
+
+    private static boolean isSmartUnder(Element of) {
+        return Elements.children(of).stream().anyMatch(child -> Elements.isSmart(child) || isSmartUnder(child));
     }
 
     private static void collect(Element of, Collection<String> into) {
