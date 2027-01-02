@@ -1,0 +1,547 @@
+{
+  "clauses": [
+    "CL-TAB-001"
+  ],
+  "differing_steps": [],
+  "digest": "1e2ae4126b405476",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "One getCellValues of a closed table grows evenly with its rows. Done with 200, 500, 1,000 and 2,000 requirements and four columns; the report's timings show how long each read takes. After a read of more than 5 seconds the larger ones are not tried, because nothing can stop a read.",
+  "probe_id": "P-TAB-004",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-200",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              200
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-500",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-500",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              500
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-1000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-1000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              1000
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-1500",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-2000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-2000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              2000
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-200",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              200
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-500",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-500",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              500
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-1000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-1000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              1000
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-1500",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-2000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-2000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              2000
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab004__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-200",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              200
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-500",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-500",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              500
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-1000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-1000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              1000
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-1500",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "make-2000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "made": "ok",
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "read-2000",
+          "ok": true,
+          "phase": "observe",
+          "value": {
+            "ok": true,
+            "rows": [
+              "ok",
+              2000
+            ]
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab004__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      565.8,
+      610.6,
+      618.0
+    ],
+    "observe:make-1000": [
+      777.2,
+      931.6,
+      1319.2
+    ],
+    "observe:make-1500": [
+      790.9,
+      1002.0,
+      1078.2
+    ],
+    "observe:make-2000": [
+      802.1,
+      816.8,
+      955.3
+    ],
+    "observe:make-500": [
+      544.8,
+      598.1,
+      1391.9
+    ],
+    "observe:read-1000": [
+      780.0,
+      893.2,
+      1119.8
+    ],
+    "observe:read-200": [
+      583.4,
+      631.9,
+      668.3
+    ],
+    "observe:read-2000": [
+      792.6,
+      860.6,
+      916.6
+    ],
+    "observe:read-500": [
+      588.2,
+      722.4,
+      1240.0
+    ],
+    "precondition:sysml-present": [
+      73.6,
+      78.0,
+      79.5
+    ],
+    "teardown:cleanup-probe-elements": [
+      1334.1,
+      1352.2,
+      1461.0
+    ]
+  }
+}

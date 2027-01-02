@@ -23,6 +23,7 @@ public final class Tables {
     static final String TYPE = "Generic Table";
     private static final List<String> AT_FIRST = List.of("_NUMBER_", "QPROP:Element:name");
     private static final List<Object> CALLS = new ArrayList<>();
+    private static final java.util.Set<FakeElement> TOUCHED = new java.util.LinkedHashSet<>();
     private static String fail;
 
     private Tables() {
@@ -35,7 +36,7 @@ public final class Tables {
         for (String name : new String[] {"additionalElements", "rowElementType", "scope"}) {
             several(World.attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property.class, name, table)).link("type", World.metaclass("Element"));
         }
-        for (String name : new String[] {"columnIds", "customColumns", "rowElements", "rowFilters"}) {
+        for (String name : new String[] {"columnIds", "customColumns", "hideColumns", "rowElements", "rowFilters"}) {
             several(World.attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property.class, name, table)).link("type", World.primitive("String"));
         }
         World.attach(com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Property.class, "query", table).link("type", expression);
@@ -102,6 +103,7 @@ public final class Tables {
             throw World.notModeled(call + " of something that is no table");
         }
         World.mustBeOurs(e, call);
+        TOUCHED.add(e);
         return e;
     }
 
@@ -134,19 +136,43 @@ public final class Tables {
         Tags.write(table, tag(tag), ElementTaggedValue.class, List.of(), elements.stream().map(FakeElement::of).toList());
     }
 
-    /** P-TAB-001: a table nobody has added a column to holds no column IDs, and shows the first two. */
+    /** P-TAB-007: when a session closes, Cameo lists every column that fits the types after those shown, and names them as hidden. */
+    static void atClose() {
+        for (FakeElement e : TOUCHED) {
+            if (!World.inModel(e)) {
+                continue;
+            }
+            List<Object> all = new ArrayList<>(columns(e));
+            List<Object> hidden = new ArrayList<>();
+            for (FakeElement type : elements(e, "rowElementType")) {
+                for (String one : type.name.equals("Block") ? List.of("owner", "isEncapsulated", "documentation") : List.of("Id", "Text", "owner", "RefinedBy", "documentation")) {
+                    String id = "QPROP:Element:" + one;
+                    if (!all.contains(id)) {
+                        all.add(id);
+                        hidden.add(id);
+                    }
+                }
+            }
+            Tags.write(e, tag("columnIds"), StringTaggedValue.class, all, List.of());
+            Tags.write(e, tag("hideColumns"), StringTaggedValue.class, hidden, List.of());
+        }
+        TOUCHED.clear();
+    }
+
+    /** P-TAB-001, P-TAB-007: a new table holds no column IDs and shows the first two. The first ones added take the place of its name, but not of its number. */
     public static void addColumns(Diagram table, List<String> columnIds) {
         synchronized (World.LOCK) {
             FakeElement e = changing("addColumnsById", table);
-            List<Object> all = new ArrayList<>(columns(e));
-            all.addAll(kept("columns", columnIds));
+            List<Object> all = new ArrayList<>(plain(e, "columnIds").isEmpty() ? AT_FIRST.subList(0, 1) : columns(e));
+            kept("columns", columnIds).stream().filter(id -> !all.contains(id)).forEach(all::add);
             Tags.write(e, tag("columnIds"), StringTaggedValue.class, all, List.of());
         }
     }
 
     private static List<String> columns(FakeElement table) {
         List<Object> stored = plain(table, "columnIds");
-        return stored.isEmpty() ? AT_FIRST : stored.stream().map(String.class::cast).toList();
+        List<Object> hidden = plain(table, "hideColumns");
+        return stored.isEmpty() ? AT_FIRST : stored.stream().filter(id -> !hidden.contains(id)).map(String.class::cast).toList();
     }
 
     public static Property oneCell() {
@@ -226,7 +252,7 @@ public final class Tables {
     /**
      * A package "Tabled" with a requirement "One" and a table "By hand" as a person may have set it up, for whatever is among the words:
      * query, filter, custom, script (a column of a derived property in the model), library-script (in a used library), unused-script, smart
-     * (the scope is a smart package), smart-inside (one lies under it), smart-own (a stereotype of the user's that specializes SmartPackage), whole (no scope), rows (so many rows chosen by hand), kinds (every kind of cell), own (a stereotype of the user's that
+     * (the scope is a smart package), smart-inside (one lies under it), smart-own (a stereotype of the user's that specializes SmartPackage), whole (no scope), rows (so many rows chosen by hand), kinds (every kind of cell), hidden (its last column is there and not shown), own (a stereotype of the user's that
      * specializes DiagramTable).
      */
     static void plant(List<String> words) {
@@ -293,6 +319,9 @@ public final class Tables {
                 table.stereotypes.add(own);
             }
             stored(table, "columnIds", columns, List.of());
+            if (words.contains("hidden")) {
+                stored(table, "hideColumns", columns.subList(columns.size() - 1, columns.size()), List.of());
+            }
         }
     }
 

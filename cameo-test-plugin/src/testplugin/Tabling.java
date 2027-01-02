@@ -142,7 +142,9 @@ final class Tabling {
         GenericTableManager.setTableElementTypes(table, new ArrayList<>(kinds));
         GenericTableManager.setScope(table, scope);
         if (!columns.isEmpty()) {
-            GenericTableManager.addColumnsById(table, columns.stream().map(COLUMNS::get).toList());
+            List<String> all = new ArrayList<>(Faults.on("tab_loses_the_name") ? List.of() : List.of("_NUMBER_", "QPROP:Element:name"));
+            columns.forEach(c -> all.add(COLUMNS.get(c)));
+            GenericTableManager.addColumnsById(table, all);
         }
         return table;
     }
@@ -169,6 +171,14 @@ final class Tabling {
     }
 
     private static List<String> columns(Diagram table) {
+        List<String> shown = new ArrayList<>(stored(table));
+        if (!Faults.on("tab_shows_what_is_hidden")) {
+            shown.removeAll(tag(table, "hideColumns"));
+        }
+        return shown;
+    }
+
+    private static List<String> stored(Diagram table) {
         List<String> columns = new ArrayList<>();
         tag(table, "columnIds").forEach(c -> columns.add((String) c));
         return columns.isEmpty() ? List.of("_NUMBER_", "QPROP:Element:name") : columns;
@@ -221,7 +231,7 @@ final class Tabling {
         if (!tag(table, "customColumns").isEmpty() && !Faults.on("tab_misses_custom_columns")) {
             reasons.add("custom_column");
         }
-        if (!Faults.on("tab_misses_scripts") && columns(table).stream().anyMatch(column -> scripted(project, column))) {
+        if (!Faults.on("tab_misses_scripts") && (Faults.on("tab_misses_hidden_scripts") ? columns(table) : stored(table)).stream().anyMatch(column -> scripted(project, column))) {
             reasons.add("stored_script");
         }
         if (large) {

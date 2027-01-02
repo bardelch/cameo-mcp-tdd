@@ -160,7 +160,9 @@ final class Tables {
             GenericTableManager.setTableElementTypes(table, new ArrayList<>(types));
             GenericTableManager.setScope(table, scope);
             if (!columns.isEmpty()) {
-                GenericTableManager.addColumnsById(table, columns);
+                List<String> shown = new ArrayList<>(AT_FIRST);                       // the first ones added take the place of the name (B2)
+                shown.addAll(columns);
+                GenericTableManager.addColumnsById(table, shown);
             }
             SessionManager.getInstance().closeSession(model.project);
             closed = true;
@@ -204,7 +206,13 @@ final class Tables {
             return held(tag).stream().filter(Element.class::isInstance).map(Element.class::cast).toList();
         }
 
+        /** Those it shows. Cameo also lists every other column that fits its types, and names them as hidden. */
         List<String> columns() {
+            List<String> hidden = held("hideColumns").stream().map(String::valueOf).toList();
+            return allColumns().stream().filter(column -> !hidden.contains(column)).toList();
+        }
+
+        private List<String> allColumns() {
             List<String> stored = held("columnIds").stream().map(String::valueOf).toList();
             return stored.isEmpty() ? AT_FIRST : stored;
         }
@@ -229,7 +237,7 @@ final class Tables {
                 reasons.add("custom_column");
             }
             List<String> computed = computedInTheModel(model);
-            if (columns().stream().anyMatch(column -> computed.stream().anyMatch(column::endsWith))) {
+            if (allColumns().stream().anyMatch(column -> computed.stream().anyMatch(column::endsWith))) {
                 reasons.add("stored_script");
             }
             if (under == null) {

@@ -1,0 +1,469 @@
+{
+  "clauses": [
+    "CL-MTX-001",
+    "CL-MTX-003"
+  ],
+  "differing_steps": [],
+  "digest": "cb2e09f6cd0e4549",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A Satisfy Requirement Matrix with Blocks in its rows, and only Cameo's direct criterion, shows each Satisfy in one cell, and the entry's cause is that relationship. The element that the implied criterion runs lies in a standard profile of Cameo's. Records where MatrixFilter lies, which jar the classes come from, which nodes are no elements, and whether building takes less than a second with 5, 20 and 50 rows and columns; it stops after one that takes more than 5 seconds. Evaluates only Cameo's own criteria.",
+  "probe_id": "P-MTX-003",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "create": "ok",
+            "jars": [
+              "plugins/com.nomagic.magicdraw.dependencymatrix/dependencymatrix-2024.3.0-36-a3eb0400.jar",
+              "plugins/com.nomagic.magicdraw.dependencymatrix/dependencymatrix-2024.3.0-36-a3eb0400.jar"
+            ],
+            "left": [
+              1,
+              null,
+              [],
+              false,
+              false
+            ],
+            "make": "ok",
+            "modelGrew": 27,
+            "more20": "ok",
+            "more5": "ok",
+            "more50": "ok",
+            "ok": true,
+            "runs": [
+              [],
+              [
+                [
+                  "OpaqueBehavior",
+                  "UML Standard Profile::MagicDraw Profile::Built-In Operations::ImpliedRelation",
+                  true,
+                  "UML_Standard_Profile"
+                ]
+              ]
+            ],
+            "satisfy": [
+              [
+                [
+                  "Stereotype",
+                  "Satisfy",
+                  true
+                ]
+              ]
+            ],
+            "set": "ok",
+            "small": {
+              "cells": [
+                [
+                  "Seal",
+                  "need",
+                  [
+                    "first",
+                    "second"
+                  ]
+                ]
+              ],
+              "columns": [
+                [
+                  true,
+                  "Class:need"
+                ]
+              ],
+              "rows": [
+                [
+                  true,
+                  "Class:Pump"
+                ],
+                [
+                  true,
+                  "Class:Seal"
+                ]
+              ]
+            },
+            "stereotypes": [
+              "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix",
+              "UML Standard Profile::Dependency Matrix Profile::MatrixFilter",
+              "UML Standard Profile::MagicDraw Profile::DiagramInfo"
+            ],
+            "took": {
+              "20": [
+                true,
+                20,
+                19
+              ],
+              "5": [
+                true,
+                5,
+                4
+              ],
+              "50": [
+                true,
+                50,
+                49
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_mtx003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "create": "ok",
+            "jars": [
+              "plugins/com.nomagic.magicdraw.dependencymatrix/dependencymatrix-2024.3.0-36-a3eb0400.jar",
+              "plugins/com.nomagic.magicdraw.dependencymatrix/dependencymatrix-2024.3.0-36-a3eb0400.jar"
+            ],
+            "left": [
+              1,
+              null,
+              [],
+              false,
+              false
+            ],
+            "make": "ok",
+            "modelGrew": 27,
+            "more20": "ok",
+            "more5": "ok",
+            "more50": "ok",
+            "ok": true,
+            "runs": [
+              [],
+              [
+                [
+                  "OpaqueBehavior",
+                  "UML Standard Profile::MagicDraw Profile::Built-In Operations::ImpliedRelation",
+                  true,
+                  "UML_Standard_Profile"
+                ]
+              ]
+            ],
+            "satisfy": [
+              [
+                [
+                  "Stereotype",
+                  "Satisfy",
+                  true
+                ]
+              ]
+            ],
+            "set": "ok",
+            "small": {
+              "cells": [
+                [
+                  "Seal",
+                  "need",
+                  [
+                    "first",
+                    "second"
+                  ]
+                ]
+              ],
+              "columns": [
+                [
+                  true,
+                  "Class:need"
+                ]
+              ],
+              "rows": [
+                [
+                  true,
+                  "Class:Pump"
+                ],
+                [
+                  true,
+                  "Class:Seal"
+                ]
+              ]
+            },
+            "stereotypes": [
+              "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix",
+              "UML Standard Profile::Dependency Matrix Profile::MatrixFilter",
+              "UML Standard Profile::MagicDraw Profile::DiagramInfo"
+            ],
+            "took": {
+              "20": [
+                true,
+                20,
+                19
+              ],
+              "5": [
+                true,
+                5,
+                4
+              ],
+              "50": [
+                true,
+                50,
+                49
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_mtx003__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "create": "ok",
+            "jars": [
+              "plugins/com.nomagic.magicdraw.dependencymatrix/dependencymatrix-2024.3.0-36-a3eb0400.jar",
+              "plugins/com.nomagic.magicdraw.dependencymatrix/dependencymatrix-2024.3.0-36-a3eb0400.jar"
+            ],
+            "left": [
+              1,
+              null,
+              [],
+              false,
+              false
+            ],
+            "make": "ok",
+            "modelGrew": 27,
+            "more20": "ok",
+            "more5": "ok",
+            "more50": "ok",
+            "ok": true,
+            "runs": [
+              [],
+              [
+                [
+                  "OpaqueBehavior",
+                  "UML Standard Profile::MagicDraw Profile::Built-In Operations::ImpliedRelation",
+                  true,
+                  "UML_Standard_Profile"
+                ]
+              ]
+            ],
+            "satisfy": [
+              [
+                [
+                  "Stereotype",
+                  "Satisfy",
+                  true
+                ]
+              ]
+            ],
+            "set": "ok",
+            "small": {
+              "cells": [
+                [
+                  "Seal",
+                  "need",
+                  [
+                    "first",
+                    "second"
+                  ]
+                ]
+              ],
+              "columns": [
+                [
+                  true,
+                  "Class:need"
+                ]
+              ],
+              "rows": [
+                [
+                  true,
+                  "Class:Pump"
+                ],
+                [
+                  true,
+                  "Class:Seal"
+                ]
+              ]
+            },
+            "stereotypes": [
+              "UML Standard Profile::Dependency Matrix Profile::DependencyMatrix",
+              "UML Standard Profile::Dependency Matrix Profile::MatrixFilter",
+              "UML Standard Profile::MagicDraw Profile::DiagramInfo"
+            ],
+            "took": {
+              "20": [
+                true,
+                20,
+                19
+              ],
+              "5": [
+                true,
+                5,
+                4
+              ],
+              "50": [
+                true,
+                50,
+                49
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_mtx003__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      551.3,
+      593.4,
+      671.2
+    ],
+    "precondition:sysml-present": [
+      47.2,
+      73.6,
+      83.3
+    ],
+    "teardown:cleanup-probe-elements": [
+      144.8,
+      175.1,
+      184.1
+    ]
+  }
+}

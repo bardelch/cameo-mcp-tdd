@@ -80,9 +80,9 @@ Refresh 3 HF3), those for version 9 included, and all are there. Mind three that
 
 - `isStandardSystemProfile` is true for the UML and SysML profiles that come with Cameo and for nothing else (P-VAL-006 is to show it).
 - `getAllProfiles` lists the profiles of used projects too (P-STR-006 is to show it).
-- A table keeps its columns, scope and types in the tags of `DiagramTable`, and a new one has no `columnIds` (P-TAB-006 is to show it).
-- `GenericTableManager`, the matrix classes and their methods have not been compared with a live Cameo yet. Those of the matrices follow the vendor's public Javadoc.
-- `MatrixFilter` lies beside `DependencyMatrix`, and the cause of a direct Satisfy is that relationship (P-MTX-003 is to show both).
+- A table keeps its columns, scope and types in the tags of `DiagramTable`, and lists the columns it does not show in `columnIds` and `hideColumns` (P-TAB-006, P-TAB-007). Real Cameo lists more of them.
+- `GenericTableManager`, the matrix classes and their methods have not been compared with a live Cameo yet. Those that the plugin calls compile and work there (2027-01-02); those of the matrices follow the vendor's public Javadoc.
+- `MatrixFilter` lies beside `DependencyMatrix`, and the cause of a direct Satisfy is that relationship (P-MTX-003).
 - What the made-up suites find, except in "UML completeness constraints", and that `isIgnored` tells what the user has marked.
 
 ## Commands for tests

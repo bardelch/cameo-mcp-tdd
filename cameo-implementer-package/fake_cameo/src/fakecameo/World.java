@@ -540,6 +540,7 @@ public final class World {
 
     /** What Cameo does itself when a session closes. */
     private static void atClose() {
+        Tables.atClose();
         for (FakeElement e : List.copyOf(BY_ID.values())) {
             if (!inModel(e) || e.byHand) {
                 continue;

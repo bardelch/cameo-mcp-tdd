@@ -32,7 +32,7 @@ from cameo_probe.probes.followup import TOOLS  # noqa: E402
 from cameo_probe.runner import PRELUDE  # noqa: E402
 
 STAGES = ("no-project", "uml-project", "sysml-project", "deletes", "probes")
-PROBES = ("P-ENV-002", "P-TAB-006", "P-MTX-003", "P-MAP-002", "P-TAB-004")       # what still waits for a live run, the smallest first
+PROBES = ("P-ENV-002",)       # what still waits for a live run, the smallest first
 OPEN_LIMIT_S = 600
 TRIES = 3               # of anything that a lost connection interrupted
 

@@ -115,7 +115,7 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
         # What the fake Cameo assumes, written 2026-12-28.
         "P-ENV-002": "CL-ELM-001",
         # Release 0.6, written 2026-12-31.
-        "P-REQ-001": "CL-REQ-003", "P-TAB-001": "CL-TAB-001", "P-TAB-002": "CL-TAB-001", "P-TAB-003": "CL-TAB-001", "P-TAB-004": "CL-TAB-001", "P-TAB-006": "CL-TAB-001", "P-MTX-003": "CL-MTX-001", "P-MTX-001": "CL-MTX-001", "P-RPT-001": "CL-RPT-001",
+        "P-REQ-001": "CL-REQ-003", "P-TAB-001": "CL-TAB-001", "P-TAB-002": "CL-TAB-001", "P-TAB-003": "CL-TAB-001", "P-TAB-004": "CL-TAB-001", "P-TAB-006": "CL-TAB-001", "P-TAB-007": "CL-TAB-001", "P-MTX-003": "CL-MTX-001", "P-MTX-001": "CL-MTX-001", "P-RPT-001": "CL-RPT-001",
         "P-MTX-002": "CL-MTX-001", "P-MAP-001": "CL-MAP-001", "P-MAP-002": "CL-MAP-001", "P-MAP-003": "CL-MAP-001", "P-GUI-003": "CL-ELM-001", "P-GUI-004": "CL-ELM-001", "P-SPC-005": "CL-SPC-001",
     }
 
@@ -154,7 +154,9 @@ class PhaseOneProbeCoverageTests(unittest.TestCase):
                 "P-REL-013", "P-REL-014", "P-REL-015",
                 "P-DGM-034", "P-DGM-035", "P-DGM-036", "P-DGM-037", "P-DGM-038", "P-DGM-039", "P-DGM-040", "P-DGM-041", "P-DGM-042", "P-DGM-043", "P-DGM-044", "P-DGM-045", "P-DGM-046", "P-DGM-047", "P-DGM-048", "P-DGM-049", "P-DGM-050",
                 # 2027-01-01.
-                "P-SPC-004", "P-REQ-001", "P-TAB-001", "P-TAB-002", "P-TAB-003", "P-MTX-001", "P-MTX-002", "P-RPT-001", "P-MAP-001", "P-GUI-003", "P-GUI-004", "P-SPC-005"}
+                "P-SPC-004", "P-REQ-001", "P-TAB-001", "P-TAB-002", "P-TAB-003", "P-MTX-001", "P-MTX-002", "P-RPT-001", "P-MAP-001", "P-GUI-003", "P-GUI-004", "P-SPC-005",
+                # 2027-01-02.
+                "P-TAB-004", "P-TAB-006", "P-TAB-007", "P-MTX-003", "P-MAP-002"}
 
     def test_reviewed_status_matches_the_review_record(self):
         reviewed = {p.id for p in builtin().all() if p.status == "reviewed"}

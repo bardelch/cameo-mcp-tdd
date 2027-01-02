@@ -339,13 +339,14 @@ TAB = "test_tables.TableTests.test_t_tab_00"
 FAULTS_12 = {
     **{f: TAB + "1_05_one_session_or_nothing" for f in ("tab_a_session_for_each", "tab_trusts_cameo", "tab_ignores_the_rest", "tab_keeps_what_went_wrong")},
     **{f: TAB + "1_06_where_one_may_lie" for f in ("tab_ignores_protection", "tab_ignores_read_only")},
-    **{f: TAB + "2_03_what_a_person_set_up" for f in ("tab_only_cameos_stereotype", "tab_builds_it_to_look")},
+    **{f: TAB + "2_03_what_a_person_set_up" for f in ("tab_only_cameos_stereotype", "tab_builds_it_to_look", "tab_shows_what_is_hidden")},
     **{f: TAB + "3_03_what_is_not_read" for f in (
-        "tab_misses_queries", "tab_misses_smart_packages", "tab_misses_filters", "tab_misses_custom_columns", "tab_misses_scripts", "tab_trusts_used_projects",
+        "tab_misses_queries", "tab_misses_smart_packages", "tab_misses_filters", "tab_misses_custom_columns", "tab_misses_scripts", "tab_misses_hidden_scripts", "tab_trusts_used_projects",
         "tab_misses_rows_by_hand", "tab_misses_smart_packages_inside", "smart_by_name_only", "tab_reads_the_whole_project", "tab_gives_one_reason", "tab_reads_first")},
     **{f: TAB + "3_04_one_call_for_all_cells" for f in ("tab_mistrusts_cameo", "tab_any_script_will_do", "tab_reads_in_a_session", "tab_asks_for_each_row")},
     **{f: TAB + "3_05_every_kind_of_cell" for f in ("tab_everything_is_text", "tab_nothing_is_a_list", "tab_joins_texts", "tab_hides_the_unknown")},
     **{f: TAB + "3_07_switched_on" for f in ("tab_ignores_the_switch", "tab_switch_lifts_the_limit")},
+    "tab_loses_the_name": TAB + "1_05_one_session_or_nothing",
     "tab_takes_any_switch": TAB + "3_03_what_is_not_read",
     **{f: TAB + "3_06_how_large_it_may_be" for f in ("tab_counts_twice", "tab_counts_only_the_top")},
     **{f: GLB + "test_t_glb_002_07_how_a_table_is_set_up" for f in ("set_up_is_a_tag", "own_set_up_is_a_tag", "tables_are_read_only")},

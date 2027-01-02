@@ -77,7 +77,7 @@ Left out with these rules: `render`, `refresh`, `expand` and `collapse`, and `se
 
 | Probe | What it does in Cameo | What it decides |
 | --- | --- | --- |
-| P-MAP-002 (queued) | One Block, one Requirement, one Satisfy, one closed map; its tags set and read, one refresh | M4, M5 (a) |
+| P-MAP-002 (run on 2027-01-02: everything was kept, and a refresh of the closed map changed nothing) | One Block, one Requirement, one Satisfy, one closed map; its tags set and read, one refresh | M4, M5 (a) |
 | P-MAP-003 (by hand, tell the person first) | The same, and opens the map once | Whether the map then shows what M2 works out |
 | Later | Whether a refresh or an opening runs a stored script. It needs a map with a harmless script of our own, so only after the owner agreed | How strict M1 and M7 must be |
 

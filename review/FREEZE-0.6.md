@@ -28,18 +28,15 @@ CL-SNP-001 B4, which say what the bridge does not promise.
 
 | Where | What | What settles it |
 | --- | --- | --- |
-| CL-TAB-002 B1 | The tags `columnIds`, `scope` and `rowElementType` hold the columns, the scope and the types | P-TAB-006 |
-| CL-TAB-003, before B1 | A column's ID ends in the name of the derived property it shows | P-TAB-006, in part |
-| CL-TAB-003 B2 | 2,000 elements are not too many | P-TAB-004 |
-| CL-MTX-001, CL-MTX-003 B6 | A cell names the Satisfy as its cause; the nodes are as the vendor's Javadoc says | P-MTX-003 |
-| CL-MTX-003 B2 | Cameo finds SysML's Satisfy by the ID in its own criterion | P-MTX-003. If not, no matrix can be made or read, and the rule must change |
-| CL-MTX-003 B2 | Cameo's implied criterion lies in a standard profile | P-MTX-003. If not, such matrices are refused even with the switch on, which is safe |
-| CL-MTX-003 B3 | 500 elements are not too many | P-MTX-003 |
-| G-019 | `MatrixFilter` lies in the Dependency Matrix Profile | P-MTX-003 |
+| CL-TAB-003, before B1 | A column's ID ends in the name of the derived property it shows | A table with a harmless derived property of our own; only with the owner's consent |
+| CL-TAB-003 B1 | Cameo may work out hidden columns too, so a script in one is in the way | The same. If it does not, more tables can be read |
+
+Settled by the probes of 2027-01-02: where columns, scope and types are stored (the rule for columns had to change), 2,000 rows, the cause in a cell, Satisfy found by its ID, where the
+implied criterion and `MatrixFilter` lie. 500 elements of a matrix were measured up to 99.
 
 ## Decisions that are still Proposed
 
-D-097 (0.2, conditions and guards need the switch), which waits for the owner's trial, and D-137 and D-140 (0.6), the size limits, which wait for the probes. D-135, D-136, D-138, D-139 and D-141 were
+D-097 (0.2, conditions and guards need the switch), which waits for the owner's trial, and D-137 and D-140 (0.6), the size limits, which were measured on 2027-01-02 and wait for the owner. D-135, D-136, D-138, D-139 and D-141 were
 accepted on 2027-01-01, the first and the fourth with a switch each. D-133 and D-134 concern every release and stay Proposed while their
 effects are watched.
 

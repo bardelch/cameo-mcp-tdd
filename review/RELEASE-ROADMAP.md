@@ -242,8 +242,8 @@ settles them: a scope of more than 2,000 elements is not read, and neither is a 
 
 In the same version: **matrices** (Blocks against the Requirements they satisfy; D-139, D-140) and a **read-only check for texts that mislead** (D-141); D-140 is still Proposed. Two switches,
 `table_scripts` and `matrix_expressions`, allow more when Cameo is started with them.
-The server has them too (67 tools). The authors' plugin and test plugin pass everything in the fake Cameo. `FREEZE-0.6.md` lists what stands between 0.2 to 0.6 and a final release. Nothing of version 12 has run live. It waits for
-P-TAB-004, P-TAB-006 and P-MTX-003, and then a live run of the plugin at version 12.
+The server has them too (67 tools). The authors' plugin and test plugin pass everything in the fake Cameo. `FREEZE-0.6.md` lists what stands between 0.2 to 0.6 and a final release. The probes ran on 2027-01-02, and so did the
+plugin at version 12: matrices worked, tables did not, because Cameo lists hidden columns too. That is fixed; a live run of the fixed plugin is still to come.
 
 **Done when:** requirements imported from CSV appear in a table and a matrix, and export unchanged.
 

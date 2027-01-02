@@ -1,0 +1,327 @@
+{
+  "clauses": [
+    "CL-MAP-001"
+  ],
+  "differing_steps": [],
+  "digest": "348afa8d88546e38",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "A closed Relation Map takes a context, a depth of 1, a scope and the direct criterion that Cameo itself wrote for a Satisfy matrix, all through its tags, and gives them back. refreshMap then changes nothing in the model. One Block, one Requirement and one Satisfy; the map is never opened, and no criterion of our own is written.",
+  "probe_id": "P-MAP-002",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "create": "ok",
+            "found": [
+              true,
+              "UML Standard Profile::MagicDraw Profile::RelationMap"
+            ],
+            "kept": true,
+            "make": "ok",
+            "modelGrew": 0,
+            "ok": true,
+            "quick": true,
+            "refresh": "ok",
+            "session": false,
+            "set": "ok",
+            "told": {
+              "contextElement": [
+                "Class:Pump"
+              ],
+              "depth": [
+                [
+                  "Integer",
+                  "1"
+                ]
+              ],
+              "expandedElements": [],
+              "isInitialized": [
+                [
+                  "Boolean",
+                  "true"
+                ]
+              ],
+              "layoutData": [],
+              "relationCriterion": [
+                [
+                  "String",
+                  "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecifica"
+                ]
+              ],
+              "removedElements": [],
+              "scope": [
+                "Package:__probe_map002__"
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_map002__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "create": "ok",
+            "found": [
+              true,
+              "UML Standard Profile::MagicDraw Profile::RelationMap"
+            ],
+            "kept": true,
+            "make": "ok",
+            "modelGrew": 0,
+            "ok": true,
+            "quick": true,
+            "refresh": "ok",
+            "session": false,
+            "set": "ok",
+            "told": {
+              "contextElement": [
+                "Class:Pump"
+              ],
+              "depth": [
+                [
+                  "Integer",
+                  "1"
+                ]
+              ],
+              "expandedElements": [],
+              "isInitialized": [
+                [
+                  "Boolean",
+                  "true"
+                ]
+              ],
+              "layoutData": [],
+              "relationCriterion": [
+                [
+                  "String",
+                  "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecifica"
+                ]
+              ],
+              "removedElements": [],
+              "scope": [
+                "Package:__probe_map002__"
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_map002__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "create": "ok",
+            "found": [
+              true,
+              "UML Standard Profile::MagicDraw Profile::RelationMap"
+            ],
+            "kept": true,
+            "make": "ok",
+            "modelGrew": 0,
+            "ok": true,
+            "quick": true,
+            "refresh": "ok",
+            "session": false,
+            "set": "ok",
+            "told": {
+              "contextElement": [
+                "Class:Pump"
+              ],
+              "depth": [
+                [
+                  "Integer",
+                  "1"
+                ]
+              ],
+              "expandedElements": [],
+              "isInitialized": [
+                [
+                  "Boolean",
+                  "true"
+                ]
+              ],
+              "layoutData": [],
+              "relationCriterion": [
+                [
+                  "String",
+                  "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<callExpressionSpecifica"
+                ]
+              ],
+              "removedElements": [],
+              "scope": [
+                "Package:__probe_map002__"
+              ]
+            }
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_map002__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      437.3,
+      448.3,
+      673.7
+    ],
+    "precondition:sysml-present": [
+      84.9,
+      92.0,
+      243.3
+    ],
+    "teardown:cleanup-probe-elements": [
+      122.7,
+      153.4,
+      154.6
+    ]
+  }
+}

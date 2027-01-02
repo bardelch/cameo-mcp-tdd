@@ -1,0 +1,440 @@
+{
+  "clauses": [
+    "CL-TAB-001",
+    "CL-TAB-002",
+    "CL-TAB-003"
+  ],
+  "differing_steps": [],
+  "digest": "3ba35fac6962f7f6",
+  "environment": {
+    "executor": {
+      "kind": "http",
+      "protocol": "probe-shim-v0",
+      "thread": "edt",
+      "url": "http://127.0.0.1:18750/probe"
+    },
+    "fingerprint": {
+      "boundNames": [
+        "application",
+        "ef",
+        "primaryModel",
+        "project"
+      ],
+      "groovy": "5.0.6",
+      "hasPrimaryModel": true,
+      "hasProject": true,
+      "java": "17.0.19",
+      "os": "Windows 11",
+      "projectName": "sysml-project",
+      "rootId": "eee_1045467100313_135436_1",
+      "rootIdShape": "xxx_#############_######_#",
+      "versionSources": {
+        "Application": {
+          "getOpenAPIVersion": "1.2",
+          "getVersionManager": {
+            "class": "com.nomagic.magicdraw.g.e",
+            "getters": {},
+            "interfaces": []
+          }
+        },
+        "com.nomagic.magicdraw.core.Application$Version": "absent",
+        "com.nomagic.magicdraw.core.ApplicationEnvironment": {},
+        "com.nomagic.magicdraw.utils.MDUtils": "absent",
+        "com.nomagic.runtime.ApplicationInfo": "absent",
+        "installTail": "Program Files/Cameo 2024r3hf3/lib/core-2024.3.0-36-a3eb0400.jar",
+        "manifest": {
+          "spec": null,
+          "title": null,
+          "vendor": null,
+          "version": null
+        },
+        "systemProperties": {
+          "com.nomagic.esi.contextual-resource-editing-enabled": "true",
+          "esi.nosgi.platform": "true",
+          "esi.platform_factory.class": "com.nomagic.esi.nosgi.NOSGiFactory",
+          "esi.system.config": "data/application.conf"
+        }
+      }
+    }
+  },
+  "evidence_level": "LIVE_DRAFT",
+  "family": "followup",
+  "hypothesis": "The steps of CL-TAB-001 B1 make a small table, also next to one of the same name, and its set-up is stored in the tags of DiagramTable: columnIds in the order of the columns (nothing at first), scope and rowElementType. No tag says that somebody added rows by hand, or that there is a query. The class loader of Application, which a plugin sees, finds GenericTableManager. Records which jar that lies in, and of which class an owner's cell and an empty one are.",
+  "probe_id": "P-TAB-006",
+  "probe_status": "draft",
+  "repeat": 3,
+  "runs": [
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "cells": [
+              {
+                "QPROP:Element:Id": [
+                  "StringProperty",
+                  "String"
+                ],
+                "QPROP:Element:Text": [
+                  "StringProperty",
+                  null
+                ],
+                "QPROP:Element:owner": [
+                  "ElementProperty",
+                  "PackageImpl"
+                ],
+                "_NUMBER_": [
+                  "StringProperty",
+                  "String"
+                ]
+              }
+            ],
+            "full": [
+              "ok",
+              {
+                "additionalElements": [],
+                "columnIds": [
+                  "_NUMBER_",
+                  "QPROP:Element:Text",
+                  "QPROP:Element:Id",
+                  "QPROP:Element:owner",
+                  "QPROP:Element:name",
+                  "QPROP:Element:RefinedBy"
+                ],
+                "customColumns": [],
+                "query": [],
+                "rowElementType": [
+                  "Stereotype:Requirement"
+                ],
+                "rowElements": [],
+                "rowFilters": [],
+                "scope": [
+                  "Package:__probe_tab006__"
+                ]
+              }
+            ],
+            "jar": "plugins/com.nomagic.magicdraw.diagramtable/diagramtable-2024.3.0-36-a3eb0400.jar",
+            "leftInRoot": 0,
+            "loader": false,
+            "make": "ok",
+            "ok": true,
+            "owners": [
+              "Class:one",
+              "Diagram:__probe_tab006_table__",
+              "Diagram:__probe_tab006_table__"
+            ],
+            "plain": [
+              "ok",
+              {
+                "additionalElements": [],
+                "columnIds": [
+                  "_NUMBER_",
+                  "QPROP:Element:name",
+                  "QPROP:Element:Id",
+                  "QPROP:Element:Text",
+                  "QPROP:Element:owner",
+                  "QPROP:Element:RefinedBy"
+                ],
+                "customColumns": [],
+                "query": [],
+                "rowElementType": [
+                  "Stereotype:Requirement"
+                ],
+                "rowElements": [],
+                "rowFilters": [],
+                "scope": [
+                  "Package:__probe_tab006__"
+                ]
+              }
+            ],
+            "pluginSees": "threw java.lang.ClassNotFoundException"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab006__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "cells": [
+              {
+                "QPROP:Element:Id": [
+                  "StringProperty",
+                  "String"
+                ],
+                "QPROP:Element:Text": [
+                  "StringProperty",
+                  null
+                ],
+                "QPROP:Element:owner": [
+                  "ElementProperty",
+                  "PackageImpl"
+                ],
+                "_NUMBER_": [
+                  "StringProperty",
+                  "String"
+                ]
+              }
+            ],
+            "full": [
+              "ok",
+              {
+                "additionalElements": [],
+                "columnIds": [
+                  "_NUMBER_",
+                  "QPROP:Element:Text",
+                  "QPROP:Element:Id",
+                  "QPROP:Element:owner",
+                  "QPROP:Element:name",
+                  "QPROP:Element:RefinedBy"
+                ],
+                "customColumns": [],
+                "query": [],
+                "rowElementType": [
+                  "Stereotype:Requirement"
+                ],
+                "rowElements": [],
+                "rowFilters": [],
+                "scope": [
+                  "Package:__probe_tab006__"
+                ]
+              }
+            ],
+            "jar": "plugins/com.nomagic.magicdraw.diagramtable/diagramtable-2024.3.0-36-a3eb0400.jar",
+            "leftInRoot": 0,
+            "loader": false,
+            "make": "ok",
+            "ok": true,
+            "owners": [
+              "Class:one",
+              "Diagram:__probe_tab006_table__",
+              "Diagram:__probe_tab006_table__"
+            ],
+            "plain": [
+              "ok",
+              {
+                "additionalElements": [],
+                "columnIds": [
+                  "_NUMBER_",
+                  "QPROP:Element:name",
+                  "QPROP:Element:Id",
+                  "QPROP:Element:Text",
+                  "QPROP:Element:owner",
+                  "QPROP:Element:RefinedBy"
+                ],
+                "customColumns": [],
+                "query": [],
+                "rowElementType": [
+                  "Stereotype:Requirement"
+                ],
+                "rowElements": [],
+                "rowFilters": [],
+                "scope": [
+                  "Package:__probe_tab006__"
+                ]
+              }
+            ],
+            "pluginSees": "threw java.lang.ClassNotFoundException"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab006__"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "left_state": false,
+      "outcome": "completed",
+      "skipped_reason": null,
+      "steps": [
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "sysml-present",
+          "ok": true,
+          "phase": "precondition",
+          "value": {
+            "ok": true
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "try",
+          "ok": true,
+          "phase": "action",
+          "value": {
+            "cells": [
+              {
+                "QPROP:Element:Id": [
+                  "StringProperty",
+                  "String"
+                ],
+                "QPROP:Element:Text": [
+                  "StringProperty",
+                  null
+                ],
+                "QPROP:Element:owner": [
+                  "ElementProperty",
+                  "PackageImpl"
+                ],
+                "_NUMBER_": [
+                  "StringProperty",
+                  "String"
+                ]
+              }
+            ],
+            "full": [
+              "ok",
+              {
+                "additionalElements": [],
+                "columnIds": [
+                  "_NUMBER_",
+                  "QPROP:Element:Text",
+                  "QPROP:Element:Id",
+                  "QPROP:Element:owner",
+                  "QPROP:Element:name",
+                  "QPROP:Element:RefinedBy"
+                ],
+                "customColumns": [],
+                "query": [],
+                "rowElementType": [
+                  "Stereotype:Requirement"
+                ],
+                "rowElements": [],
+                "rowFilters": [],
+                "scope": [
+                  "Package:__probe_tab006__"
+                ]
+              }
+            ],
+            "jar": "plugins/com.nomagic.magicdraw.diagramtable/diagramtable-2024.3.0-36-a3eb0400.jar",
+            "leftInRoot": 0,
+            "loader": false,
+            "make": "ok",
+            "ok": true,
+            "owners": [
+              "Class:one",
+              "Diagram:__probe_tab006_table__",
+              "Diagram:__probe_tab006_table__"
+            ],
+            "plain": [
+              "ok",
+              {
+                "additionalElements": [],
+                "columnIds": [
+                  "_NUMBER_",
+                  "QPROP:Element:name",
+                  "QPROP:Element:Id",
+                  "QPROP:Element:Text",
+                  "QPROP:Element:owner",
+                  "QPROP:Element:RefinedBy"
+                ],
+                "customColumns": [],
+                "query": [],
+                "rowElementType": [
+                  "Stereotype:Requirement"
+                ],
+                "rowElements": [],
+                "rowFilters": [],
+                "scope": [
+                  "Package:__probe_tab006__"
+                ]
+              }
+            ],
+            "pluginSees": "threw java.lang.ClassNotFoundException"
+          }
+        },
+        {
+          "error_message": null,
+          "error_type": null,
+          "name": "cleanup-probe-elements",
+          "ok": true,
+          "phase": "teardown",
+          "value": {
+            "ok": true,
+            "removed": [
+              "__probe_tab006__"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "stability": "stable",
+  "timings_ms": {
+    "action:try": [
+      590.8,
+      751.1,
+      755.2
+    ],
+    "precondition:sysml-present": [
+      62.8,
+      75.7,
+      77.6
+    ],
+    "teardown:cleanup-probe-elements": [
+      112.9,
+      122.7,
+      157.2
+    ]
+  }
+}

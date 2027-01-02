@@ -25,8 +25,8 @@ def SLOW = "cameo.probe.tab004"
 def part = { String n -> find("__probe_tab004__").getOwnedElement().find { named.isInstance(it) && it.getName() == n } }
 def fillUp = { String n, int count -> System.getProperty(SLOW) != null ? "not tried" : inSession { def p = part(n); count.times { def e = req("r" + it, p); setTag(e, "Text", "It shall do " + it + ".") } } }
 def readAll = { List names -> if (System.getProperty(SLOW) != null) { return "not tried" }
-  def t = find("__probe_tab004__").getOwnedElement().find { it.eClass().getName() == "Diagram" }; def set = inSession { gtm.setScope(t, names.collect { part(it) }) }
-  long start = System.nanoTime(); def n = read { gtm.getCellValues(t).size() }; if (System.nanoTime() - start > 5000000000L) { System.setProperty(SLOW, "yes") }; [set, n] }
+  def t = find("__probe_tab004__").getOwnedElement().find { it.eClass().getName() == "Diagram" }; def put = inSession { gtm.setScope(t, names.collect { part(it) }) }
+  long start = System.nanoTime(); def n = read { gtm.getCellValues(t).size() }; if (System.nanoTime() - start > 5000000000L) { System.setProperty(SLOW, "yes") }; [put, n] }
 """
 
 PROBES = (
@@ -129,6 +129,22 @@ out.plain = [build("__probe_tab006_a__", []), table == null ? null : held(table)
 table = null; out.full = [build("__probe_tab006_b__", ["QPROP:Element:Text", "QPROP:Element:Id", "QPROP:Element:owner"]), table == null ? null : held(table)]
 if (table != null) { out.cells = read { gtm.getCellValues(table).values().collect { row -> row.collectEntries { k, q -> [k, q == null ? null : [q.getClass().getSimpleName(), q.getValue() == null ? null : q.getValue().getClass().getSimpleName()]] } } } }
 out.owners = read { pkg.getOwnedElement().collect { label(it) } }; out.leftInRoot = read { primaryModel.getOwnedElement().count { named.isInstance(it) && it.getName().startsWith("__probe_tab006_") && !it.is(pkg) } }"""),
+    _probe("P-TAB-007", ("CL-TAB-001",),
+           "Which columns Cameo gives a new table by itself for Requirement, for Block and for both, at which step, and in which order added ones stand. Writing the tag columnIds "
+           "in the same session sets exactly the columns asked for, and getCellValues then gives those. One requirement, one block and four small tables.", REQUIREMENTS + r"""
+def gtm = com.nomagic.generictable.GenericTableManager
+def pkg = package_("__probe_tab007__"); out.make = inSession { req("one", pkg); makeBlock("Pump", pkg) }
+def tagged = { Object t -> def s = t.getAppliedStereotype().find { it.getName() == "DiagramTable" }; [s, helper.getStereotypePropertyValue(t, s, "columnIds").collect { String.valueOf(it) }] }
+def table = { String n, List types, List columns, boolean exact -> def t = null; def steps = [:]
+  def done = inSession { t = gtm.createGenericTable(project, "__probe_tab007_" + n + "__"); mem.moveElement(t, pkg); steps.new = tagged(t)[1]
+    gtm.setTableElementTypes(t, types.collect { st(it) }); steps.types = tagged(t)[1]; gtm.setScope(t, [pkg]); steps.scope = tagged(t)[1]
+    if (exact) { helper.setStereotypePropertyValue(t, tagged(t)[0], "columnIds", columns) } else if (columns) { gtm.addColumnsById(t, columns) } }
+  steps.done = done; if (t != null) { steps.after = read { tagged(t)[1] }; steps.ids = read { new ArrayList(gtm.getColumnIds(t)) }
+    steps.cells = read { gtm.getCellValues(t).collect { row, cells -> [row.getName(), cells.collect { k, v -> [k, v == null || v.getValue() == null ? null : String.valueOf(v.getValue()).take(30)] }] } } }
+  return steps }
+def asked = ["_NUMBER_", "QPROP:Element:name", "QPROP:Element:Text", "QPROP:Element:owner"]
+out.requirement = table("a", ["Requirement"], [], false); out.block = table("b", ["Block"], [], false)
+out.both = table("c", ["Requirement", "Block"], ["QPROP:Element:Text", "QPROP:Element:owner"], false); out.exact = table("d", ["Requirement", "Block"], asked, true)"""),
     _probe("P-MTX-001", ("CL-MTX-001",),
            "createDiagram makes a Dependency Matrix. MatrixDataHelper builds and reads one that is closed. Records which settings it has, through which calls they can be "
            "written, and which of them can hold a script or an expression.", REQUIREMENTS + r"""
@@ -187,7 +203,7 @@ out.modelGrew = tree(pkg).size() - model; out.undo = [undo(), settings(x) == out
     _probe("P-MTX-003", ("CL-MTX-001", "CL-MTX-003"),
            "A Satisfy Requirement Matrix with Blocks in its rows, and only Cameo's direct criterion, shows each Satisfy in one cell, and the entry's cause is that relationship. "
            "The element that the implied criterion runs lies in a standard profile of Cameo's. Records where MatrixFilter lies, which jar the classes come from, which nodes are "
-           "no elements, and how long building takes with 5, 20 and 50 rows and columns; it stops after one that takes more than 5 seconds. Evaluates only Cameo's own criteria.", REQUIREMENTS + r"""
+           "no elements, and whether building takes less than a second with 5, 20 and 50 rows and columns; it stops after one that takes more than 5 seconds. Evaluates only Cameo's own criteria.", REQUIREMENTS + r"""
 def pkg = package_("__probe_mtx003__"); def r = [:]; def d = null
 def PM = com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager; def H = com.nomagic.magicdraw.dependencymatrix.configuration.MatrixDataHelper
 def satisfy = { Object from, Object to -> def a = ef.createAbstractionInstance(); a.getClient().add(from); a.getSupplier().add(to); mem.addElement(a, pkg); helper.addStereotype(a, st("Satisfy")); a }
@@ -196,25 +212,25 @@ def model = tree(pkg).size()
 out.create = inSession { d = mem.createDiagram("Satisfy Requirement Matrix", pkg); d.setName("__probe_mtx003_matrix__") }
 if (d == null) { return __json(out) }
 def PU = com.nomagic.magicdraw.core.ProjectUtilities
-def all = read { new ArrayList(new PM(d).getMatrixSettings().getDependencyCriteria()) }
+def all = read { new ArrayList(PM.newInstance(d).getMatrixSettings().getDependencyCriteria()) }
 if (!(all instanceof List)) { out.criteria = all; return __json(out) }
 out.runs = all.collect { String c -> (c =~ /elementExpressionSpecification" element="([^"]+)"/).collect { m -> read { def e = project.getElementByID(m[1]); e == null ? "not there" : [e.eClass().getName(), e.getQualifiedName(), PU.isStandardSystemProfile(PU.getProject(e)), PU.getProject(e).getName()] } } }
 out.satisfy = all.findAll { !it.contains("interpretElement") }.collect { String c -> (c =~ / stereotype="([^"]+)"/).collect { m -> read { def e = project.getElementByID(m[1]); e == null ? "not there" : [e.eClass().getName(), e.getName(), PU.isStandardSystemProfile(PU.getProject(e))] } } }
 out.stereotypes = read { d.getAppliedStereotype().collect { it.getQualifiedName() }.sort() }
-out.set = inSession { def p = new PM(d); p.getMatrixSettings().setDependencyCriteria(all.findAll { !it.contains("interpretElement") }); p.getRowSettings().setElementTypes([st("Block")]); p.getRowSettings().setScope([pkg])
+out.set = inSession { def p = PM.newInstance(d); p.getMatrixSettings().setDependencyCriteria(all.findAll { !it.contains("interpretElement") }); p.getRowSettings().setElementTypes([st("Block")]); p.getRowSettings().setScope([pkg])
   p.getColumnSettings().setElementTypes([st("Requirement")]); p.getColumnSettings().setScope([pkg]) }
-out.left = read { def p = new PM(d); [p.getMatrixSettings().getDependencyCriteria().size(), p.getRowSettings().getQueryExpression(), p.getRowSettings().getPropertyFilter(), p.getRowSettings().isScopeDefined(), p.getMatrixSettings().isWholeModelTakenAsScope()] }
+out.left = read { def p = PM.newInstance(d); [p.getMatrixSettings().getDependencyCriteria().size(), p.getRowSettings().getQueryExpression(), p.getRowSettings().getPropertyFilter(), p.getRowSettings().isScopeDefined(), p.getMatrixSettings().isWholeModelTakenAsScope()] }
 def build = { long t = System.currentTimeMillis(); def data = H.buildMatrix(d); [data, System.currentTimeMillis() - t] }
 def nodes = { Object l -> l.collect { n -> [n.isReal(), n.getElement() == null ? null : label(n.getElement())] } }
 out.small = read { def b = build(); def data = b[0]; [rows: nodes(data.getRowNodes()), columns: nodes(data.getColumnNodes()), cells: data.getRowNodes().collectMany { a -> data.getColumnNodes().collectMany { c ->
-  def v = data.getValue(a, c); v.getDependencies().collect { e -> [String.valueOf(a.getElement()?.getName()), String.valueOf(c.getElement()?.getName()), e.getCause().collect { it.is(r.one) ? "first" : it.is(r.two) ? "second" : label(it) }] } } }] }
+  def v = data.getValue(a, c); v.getDependencies().collect { e -> [String.valueOf(a.getElement()?.getName()), String.valueOf(c.getElement()?.getName()), e.getCause().collect { it.is(r.one) ? "first" : it.is(r.two) ? "second" : label(it) }.sort()] } } }] }
 out.modelGrew = tree(pkg).size() - model
 def place = { Class c -> def l = c.getProtectionDomain().getCodeSource()?.getLocation(); l == null ? null : String.valueOf(l).split("/").reverse().take(3).reverse().join("/") }
 out.jars = read { [place(PM), place(H)] }
 out.took = [:]; int have = 2
 for (int n : [5, 20, 50]) {
   out["more" + n] = inSession { for (int i = have; i < n; i++) { satisfy(makeBlock("B" + i, pkg), req("r" + i, pkg)) } }; have = n
-  def b = read { def x = build(); [x[1], x[0].getRowNodes().size(), x[0].getColumnNodes().size()] }; out.took[n] = b
+  def b = read { def x = build(); [x[1], x[0].getRowNodes().size(), x[0].getColumnNodes().size()] }; out.took[n] = b instanceof List ? [b[0] < 1000, b[1], b[2]] : b
   if (!(b instanceof List) || b[0] > 5000) { break } }"""),
     _probe("P-MAP-001", ("CL-MAP-001",),
            "createDiagram makes a Relation Map, whose settings are tags of its own stereotype. The public call refreshMap works on a closed map and changes nothing in the "
@@ -240,12 +256,12 @@ out.create = inSession { m = mem.createDiagram("Satisfy Requirement Matrix", pkg
 if (d == null || m == null) { return __json(out) }
 def direct = read { new com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager(m).getMatrixSettings().getDependencyCriteria().find { !it.contains("interpretElement") } }
 def map = read { d.getAppliedStereotype().find { it.getName() == "RelationMap" } }
-def tag = { String n -> read { helper.getStereotypePropertyValue(d, map, n).collect { v -> v instanceof com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element ? label(v) : [v.getClass().getSimpleName(), String.valueOf(v).take(80)] } } }
+def mapTag = { String n -> read { helper.getStereotypePropertyValue(d, map, n).collect { v -> v instanceof com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element ? label(v) : [v.getClass().getSimpleName(), String.valueOf(v).take(80)] } } }
 out.found = [direct instanceof String && direct.contains("<"), map == null ? null : read { map.getQualifiedName() }]
 if (!(direct instanceof String) || map == null) { return __json(out) }
 out.set = inSession { helper.setStereotypePropertyValue(d, map, "contextElement", r.pump); helper.setStereotypePropertyValue(d, map, "depth", 1); helper.setStereotypePropertyValue(d, map, "scope", [pkg]); helper.setStereotypePropertyValue(d, map, "relationCriterion", [direct]); mem.removeElement(m) }
 def names = ["contextElement", "depth", "scope", "relationCriterion", "expandedElements", "removedElements", "layoutData", "isInitialized"]
-def told = { names.collectEntries { [it, tag(it)] } }; out.told = told(); def model = tree(pkg).size()
+def told = { names.collectEntries { [it, mapTag(it)] } }; out.told = told(); def model = tree(pkg).size()
 long t = System.currentTimeMillis(); out.refresh = attempt { com.nomagic.magicdraw.visualization.relationshipmap.RelationshipMapUtilities.refreshMap(d) }; out.quick = System.currentTimeMillis() - t < 2000
 out.kept = told() == out.told; out.modelGrew = tree(pkg).size() - model; out.session = sm.isSessionCreated(project)"""),
     _probe("P-MAP-003", ("CL-MAP-001",),
@@ -257,12 +273,12 @@ out.create = inSession { m = mem.createDiagram("Satisfy Requirement Matrix", pkg
 if (d == null || m == null) { return __json(out) }
 def direct = read { new com.nomagic.magicdraw.dependencymatrix.persistence.PersistenceManager(m).getMatrixSettings().getDependencyCriteria().find { !it.contains("interpretElement") } }
 def map = read { d.getAppliedStereotype().find { it.getName() == "RelationMap" } }
-def tag = { String n -> read { helper.getStereotypePropertyValue(d, map, n).collect { v -> v instanceof com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element ? label(v) : [v.getClass().getSimpleName(), String.valueOf(v).take(80)] } } }
+def mapTag = { String n -> read { helper.getStereotypePropertyValue(d, map, n).collect { v -> v instanceof com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element ? label(v) : [v.getClass().getSimpleName(), String.valueOf(v).take(80)] } } }
 out.found = [direct instanceof String && direct.contains("<"), map == null ? null : read { map.getQualifiedName() }]
 if (!(direct instanceof String) || map == null) { return __json(out) }
 out.set = inSession { helper.setStereotypePropertyValue(d, map, "contextElement", r.pump); helper.setStereotypePropertyValue(d, map, "depth", 1); helper.setStereotypePropertyValue(d, map, "scope", [pkg]); helper.setStereotypePropertyValue(d, map, "relationCriterion", [direct]); mem.removeElement(m) }
 def names = ["contextElement", "depth", "scope", "relationCriterion", "expandedElements", "removedElements", "layoutData", "isInitialized"]
-def told = { names.collectEntries { [it, tag(it)] } }; out.told = told(); def model = tree(pkg).size()
+def told = { names.collectEntries { [it, mapTag(it)] } }; out.told = told(); def model = tree(pkg).size()
 long t = System.currentTimeMillis(); out.opened = attempt { project.getDiagram(d).open() }; out.quick = System.currentTimeMillis() - t < 5000
 out.shapes = read { project.getDiagram(d).getPresentationElements().collect { [it.getClass().getSimpleName(), label(it.getElement())] }.sort { String.valueOf(it) } }
 out.closed = attempt { project.getDiagram(d).close() }

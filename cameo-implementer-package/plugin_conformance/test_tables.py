@@ -67,17 +67,17 @@ class TableTests(TableCase):
 
     def test_t_tab_002_03_what_a_person_set_up(self):
         """CL-TAB-002: from the tags, also of a stereotype that specializes DiagramTable, and without any table call of Cameo's."""
-        for words in ((), ("own",)):
+        for words in ((), ("own",), ("hidden",)):
             cameo, table = self.by_hand(*words)
             pkg = self.id_of("Tabled", cameo.root_id)
             self.assertEqual(self.assert_ok(self.read(table)), {"id": table, "name": "By hand", "parent_id": pkg, "types": ["Requirement"],
-                                                               "scope_ids": [pkg], "columns": FIRST, "readable": True, "reasons": []})
+                                                               "scope_ids": [pkg], "columns": FIRST[:2] if "hidden" in words else FIRST, "readable": True, "reasons": []})
             self.assertEqual(cameo.state()["table_calls"], [])
 
     def test_t_tab_003_03_what_is_not_read(self):
         """B1: every reason that holds. Cameo is then asked for nothing of the table."""
         for words, reasons in ((("query",), ["query"]), (("smart",), ["query"]), (("smart-inside",), ["query"]), (("smart-own",), ["query"]), (("filter",), ["filter"]), (("custom",), ["custom_column"]),
-                               (("script",), ["stored_script"]), (("library-script",), ["stored_script"]), (("whole",), ["too_large"]), (("rows",), ["too_large"]),
+                               (("script",), ["stored_script"]), (("script", "hidden"), ["stored_script"]), (("library-script",), ["stored_script"]), (("whole",), ["too_large"]), (("rows",), ["too_large"]),
                                (("whole", "script", "custom", "filter", "query"), ["query", "filter", "custom_column", "stored_script", "too_large"])):
             with self.subTest(set_up=words):
                 cameo, table = self.by_hand(*words)
