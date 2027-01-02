@@ -238,9 +238,10 @@ Matrix criteria are expressions, so a client chooses among Cameo's own kinds. A 
 need a live Cameo before the clauses on tables: how many rows one read can take, since nothing can stop it, and whether reading a derived column runs a stored expression.
 
 **Tables (2027-01-01).** Written as contract 5.14 (`api_version` 12), with black-box tests and the stand-in. Both questions have a cautious answer until a probe
-settles them: a scope of more than 2,000 elements is not read, and neither is a table with a column whose script is stored in the project (D-135 to D-138, Proposed).
+settles them: a scope of more than 2,000 elements is not read, and neither is a table with a column whose script is stored in the project (D-135 to D-138; only the limit, D-137, is still Proposed).
 
-In the same version: **matrices** (Blocks against the Requirements they satisfy; D-139, D-140) and a **read-only check for texts that mislead** (D-141), all Proposed.
+In the same version: **matrices** (Blocks against the Requirements they satisfy; D-139, D-140) and a **read-only check for texts that mislead** (D-141); D-140 is still Proposed. Two switches,
+`table_scripts` and `matrix_expressions`, allow more when Cameo is started with them.
 The server has them too (67 tools). The authors' plugin and test plugin pass everything in the fake Cameo. `FREEZE-0.6.md` lists what stands between 0.2 to 0.6 and a final release. Nothing of version 12 has run live. It waits for
 P-TAB-004, P-TAB-006 and P-MTX-003, and then a live run of the plugin at version 12.
 

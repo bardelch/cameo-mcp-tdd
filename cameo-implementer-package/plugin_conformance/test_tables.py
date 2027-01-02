@@ -1,5 +1,5 @@
 """Tables in the fake Cameo (api_version 12, contract 5.14): what a person set up, and what the plugin asks Cameo for."""
-from contract_constants import TABLE_ELEMENTS_MAX
+from contract_constants import MATRIX_EXPRESSIONS, SWITCH_PROPERTY, TABLE_ELEMENTS_MAX, TABLE_SCRIPTS
 
 from .test_release_05 import CleanupCase
 
@@ -23,9 +23,9 @@ class TableCase(CleanupCase):
     def read(self, table, what=""):
         return self.get(f"{TABLES}/{table}{what}")
 
-    def by_hand(self, *words):
-        """The table that a person set up so, in a Cameo of its own."""
-        cameo = self.launch()
+    def by_hand(self, *words, on=MATRIX_EXPRESSIONS):
+        """The table that a person set up so, in a Cameo of its own. The switch for matrices is on, which must not matter here."""
+        cameo = self.launch(jvm_args=[f"-D{SWITCH_PROPERTY}{on}=true"])
         return cameo, self.named(cameo.command("table", *words), "By hand")["id"]
 
 
@@ -87,6 +87,22 @@ class TableTests(TableCase):
                 self.assert_error(self.read(table, "/rows"), "NOT_READABLE", details={"reasons": reasons})
                 after = cameo.state()
                 self.assertEqual((after["table_calls"], after["sessions"]), ([], before["sessions"]))
+                self.doCleanups()
+
+    def test_t_tab_003_07_switched_on(self):
+        """B1: with table_scripts on, what is stored is not in the way, but the size still is."""
+        for words, reasons in ((("query",), []), (("smart-inside",), []), (("filter",), []), (("custom",), []), (("script",), []), (("rows",), ["too_large"]),
+                               (("whole", "script", "custom", "filter", "query"), ["too_large"])):
+            with self.subTest(set_up=words):
+                cameo, table = self.by_hand(*words, on=TABLE_SCRIPTS)
+                told = self.assert_ok(self.read(table))
+                self.assertEqual((told["readable"], told["reasons"]), (not reasons, reasons))
+                reply = self.read(table, "/rows")
+                if reasons:
+                    self.assert_error(reply, "NOT_READABLE", details={"reasons": reasons})
+                else:
+                    self.assert_ok(reply)
+                self.assertEqual(cameo.state()["table_calls"], [] if reasons else ["getCellValues"])
                 self.doCleanups()
 
     def test_t_tab_003_04_one_call_for_all_cells(self):

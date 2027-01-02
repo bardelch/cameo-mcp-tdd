@@ -208,6 +208,10 @@ final class Tabling {
             scope.forEach(one -> collect((Element) one, under));
         }
         boolean smart = scope.stream().anyMatch(s -> Elements.isSmart((Element) s)) || under.stream().anyMatch(Elements::isSmart);
+        if (Editing.allowed("table_scripts") && !Faults.on("tab_ignores_the_switch")
+                || Editing.allowed("matrix_expressions") && Faults.on("tab_takes_any_switch")) {
+            return large && !Faults.on("tab_switch_lifts_the_limit") ? List.of("too_large") : List.of();
+        }
         if (!tag(table, "query").isEmpty() && !Faults.on("tab_misses_queries") || smart && !Faults.on("tab_misses_smart_packages")) {
             reasons.add("query");
         }

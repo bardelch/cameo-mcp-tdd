@@ -114,6 +114,21 @@ class VersionTests(unittest.TestCase):
         self.assertEqual([[s in line for line in told] for s in ("allow.save_project=true", "allow.runnable_text=true")], [[True, False], [False, True]], told)
         self.assertNotIn("SECRET", " ".join(told))
 
+    def test_a_table_or_matrix_that_is_not_read_is_explained_once(self):
+        cameo = FakeCameo(built._built.jar, "cameomcp.BridgePlugin", built._built.plugin, free_port(), "sysml-project", jvm_args=["-Dcameo.mcp.api=12"])
+        self.addCleanup(cameo.stop)
+        session = Quick(f"http://127.0.0.1:{cameo.port}", "", "")
+        for kind, what, word in (("tables", "rows", "query"), ("matrices", "cells", "other")):
+            known = {e["id"] for e in cameo.state()["elements"]}
+            cameo.command("table" if kind == "tables" else "matrix", word)
+            (made,) = [e["id"] for e in cameo.state()["elements"] if e["id"] not in known and e["name"] == "By hand"]
+            self.assertFalse(session.call("GET", f"/{kind}/{made}")["readable"])
+            self.assertEqual(len(self.told(cameo, "refused")), 0 if kind == "tables" else 1, "only looking at it is no reason to say so")
+            for _ in range(2):
+                self.assertEqual(session.ask("GET", f"/{kind}/{made}/{what}").body["error"]["code"], "NOT_READABLE")
+        told = self.told(cameo, "refused")
+        self.assertEqual([[s in line for line in told] for s in ("allow.table_scripts=true", "allow.matrix_expressions=true")], [[True, False], [False, True]], told)
+
     def test_nothing_runs_when_saving_is_switched_on(self):
         with self.assertRaisesRegex(Stop, "save_project"):
             self.run_suite("-Dcameo.mcp.api=5", "-Dcameo.mcp.allow.save_project=true")

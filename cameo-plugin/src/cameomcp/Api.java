@@ -155,16 +155,16 @@ final class Api {
     private void addTables() {
         add("POST", "/api/v1/tables", (id, body) -> {
             Tables.Request request = Tables.request(body);
-            return writer.run(() -> Tables.create(request));
+            return writer.run(() -> Tables.create(request, switches));
         });
-        add("GET", "/api/v1/tables/{id}", (id, body) -> reads.table(id));
-        add("GET", "/api/v1/tables/{id}/rows", (id, body) -> writer.look(() -> Tables.rows(id)));
+        add("GET", "/api/v1/tables/{id}", (id, body) -> reads.table(id, switches));
+        add("GET", "/api/v1/tables/{id}/rows", (id, body) -> writer.look(() -> Tables.rows(id, switches)));
         add("POST", "/api/v1/matrices", (id, body) -> {
             Matrices.Request request = Matrices.request(body);
-            return writer.run(() -> Matrices.create(request));
+            return writer.run(() -> Matrices.create(request, switches));
         });
-        add("GET", "/api/v1/matrices/{id}", (id, body) -> writer.look(() -> Matrices.describe(Model.open(), id)));
-        add("GET", "/api/v1/matrices/{id}/cells", (id, body) -> writer.look(() -> Matrices.cells(id)));
+        add("GET", "/api/v1/matrices/{id}", (id, body) -> writer.look(() -> Matrices.describe(Model.open(), id, switches)));
+        add("GET", "/api/v1/matrices/{id}/cells", (id, body) -> writer.look(() -> Matrices.cells(id, switches)));
     }
 
     private void addTidying() {

@@ -214,8 +214,8 @@ final class Reads {
         });
     }
 
-    Map<String, Object> table(String id) {
-        return retrying(() -> Tables.describe(Model.open(), id));
+    Map<String, Object> table(String id, Switches switches) {
+        return retrying(() -> Tables.describe(Model.open(), id, switches));
     }
 
     /** CL-ELM-004. */

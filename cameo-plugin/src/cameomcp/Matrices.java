@@ -52,7 +52,7 @@ final class Matrices {
 
     // Making one (CL-MTX-001).
 
-    static Map<String, Object> create(Request request) {
+    static Map<String, Object> create(Request request, Switches switches) {
         Model model = Model.open(request.projectId());
         Element parent = Tables.parent(model, request.parentId());
         Stereotype block = Tables.sysml(model, "Block");
@@ -70,7 +70,7 @@ final class Matrices {
             id = matrix.getID();
             matrix.setName(request.name());
             PersistenceManager settings = new PersistenceManager(matrix);
-            List<String> direct = settings.getMatrixSettings().getDependencyCriteria().stream().filter(Criteria::isPlain).toList();
+            List<String> direct = settings.getMatrixSettings().getDependencyCriteria().stream().filter(criterion -> Criteria.isDirect(model, criterion)).toList();
             if (direct.isEmpty()) {
                 throw new IllegalStateException("Cameo gave the matrix no criterion that the bridge may keep");
             }
@@ -90,13 +90,13 @@ final class Matrices {
         boolean asAsked = false;
         try {
             owners.put(id, request.parentId());
-            Map<String, Object> made = describe(model, id);
+            Map<String, Object> made = describe(model, id, switches);
             List<String> criteria = new PersistenceManager((Diagram) model.find(id)).getMatrixSettings().getDependencyCriteria();
             if (!Tidying.owners(model).equals(owners) || !request.name().equals(made.get("name")) || !SATISFY.equals(made.get("type"))
                     || !List.of("Block").equals(made.get("row_types")) || !List.of("Requirement").equals(made.get("column_types"))
                     || !Specifications.sorted(request.rowScopeIds()).equals(made.get("row_scope_ids"))
                     || !Specifications.sorted(request.columnScopeIds()).equals(made.get("column_scope_ids"))
-                    || criteria.isEmpty() || !criteria.stream().allMatch(Criteria::isPlain)) {
+                    || criteria.isEmpty() || !criteria.stream().allMatch(criterion -> Criteria.isDirect(model, criterion))) {
                 throw new IllegalStateException("the matrix is not as asked, or Cameo changed more than that");
             }
             asAsked = true;
@@ -128,7 +128,7 @@ final class Matrices {
     }
 
     /** What stands in the way of reading it (CL-MTX-003 B1). */
-    private static List<String> reasons(Model model, PersistenceManager settings) {
+    private static List<String> reasons(Model model, PersistenceManager settings, Switches switches) {
         List<FilterSettings> sides = List.of(settings.getRowSettings(), settings.getColumnSettings());
         List<Element> scope = sides.stream().flatMap(side -> side.getScopeRoots().stream()).toList();
         Collection<Element> under = settings.getMatrixSettings().isWholeModelTakenAsScope() || sides.stream().anyMatch(side -> side.getScopeRoots().isEmpty())
@@ -140,8 +140,12 @@ final class Matrices {
         if (sides.stream().anyMatch(side -> side.getPropertyFilter() != null && !side.getPropertyFilter().isEmpty())) {
             reasons.add("filter");
         }
-        if (!settings.getMatrixSettings().getDependencyCriteria().stream().allMatch(criterion -> Criteria.isSafe(model, criterion))) {
+        List<String> safe = settings.getMatrixSettings().getDependencyCriteria().stream().filter(criterion -> Criteria.isSafe(model, criterion)).toList();
+        if (safe.size() < settings.getMatrixSettings().getDependencyCriteria().size()) {
             reasons.add("stored_script");
+        }
+        if (!switches.isOn(Switches.MATRIX_EXPRESSIONS) && !safe.stream().allMatch(criterion -> Criteria.isDirect(model, criterion))) {
+            reasons.add("not_direct");
         }
         if (under == null) {
             reasons.add("too_large");
@@ -158,10 +162,10 @@ final class Matrices {
     }
 
     /** On the EDT, where the settings were seen to work. It builds nothing. */
-    static Map<String, Object> describe(Model model, String id) {
+    static Map<String, Object> describe(Model model, String id, Switches switches) {
         Diagram diagram = found(model, id);
         PersistenceManager settings = new PersistenceManager(diagram);
-        List<String> reasons = reasons(model, settings);
+        List<String> reasons = reasons(model, settings, switches);
         return Json.object("id", id, "name", Model.name(diagram), "parent_id", diagram.getOwner().getID(), "type", Drawing.ifFound(model, id).type(),
                 "row_types", names(settings.getRowSettings().getElementTypes()), "column_types", names(settings.getColumnSettings().getElementTypes()),
                 "row_scope_ids", ids(settings.getRowSettings().getScopeRoots()), "column_scope_ids", ids(settings.getColumnSettings().getScopeRoots()),
@@ -171,11 +175,14 @@ final class Matrices {
     // Its cells (CL-MTX-003).
 
     /** On the EDT, and built once (B4). */
-    static Map<String, Object> cells(String id) {
+    static Map<String, Object> cells(String id, Switches switches) {
         Model model = Model.open();
         Diagram diagram = found(model, id);
-        List<String> reasons = reasons(model, new PersistenceManager(diagram));
+        List<String> reasons = reasons(model, new PersistenceManager(diagram), switches);
         if (!reasons.isEmpty()) {
+            if (reasons.equals(List.of("not_direct"))) {
+                switches.tell(Switches.MATRIX_EXPRESSIONS);
+            }
             throw ApiError.notReadable(reasons);
         }
         MatrixData data = MatrixDataHelper.buildMatrix(diagram);

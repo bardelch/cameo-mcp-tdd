@@ -345,6 +345,8 @@ FAULTS_12 = {
         "tab_misses_rows_by_hand", "tab_misses_smart_packages_inside", "smart_by_name_only", "tab_reads_the_whole_project", "tab_gives_one_reason", "tab_reads_first")},
     **{f: TAB + "3_04_one_call_for_all_cells" for f in ("tab_mistrusts_cameo", "tab_any_script_will_do", "tab_reads_in_a_session", "tab_asks_for_each_row")},
     **{f: TAB + "3_05_every_kind_of_cell" for f in ("tab_everything_is_text", "tab_nothing_is_a_list", "tab_joins_texts", "tab_hides_the_unknown")},
+    **{f: TAB + "3_07_switched_on" for f in ("tab_ignores_the_switch", "tab_switch_lifts_the_limit")},
+    "tab_takes_any_switch": TAB + "3_03_what_is_not_read",
     **{f: TAB + "3_06_how_large_it_may_be" for f in ("tab_counts_twice", "tab_counts_only_the_top")},
     **{f: GLB + "test_t_glb_002_07_how_a_table_is_set_up" for f in ("set_up_is_a_tag", "own_set_up_is_a_tag", "tables_are_read_only")},
 }
@@ -361,6 +363,8 @@ MATRIX_FAULTS = {
     **{f: MTX + "3_05_which_criteria" for f in (
         "mtx_looks_for_bad_words", "mtx_takes_a_doctype", "mtx_looks_at_the_top_only", "mtx_trusts_a_missing_rule", "mtx_trusts_any_rule", "mtx_only_types",
         "mtx_what_is_no_xml_is_fine", "mtx_any_attribute", "mtx_any_text", "mtx_any_entry", "mtx_any_object", "mtx_looks_at_the_first_block")},
+    **{f: MTX + "3_07_only_direct_unless_switched_on" for f in (
+        "mtx_ignores_the_switch", "mtx_takes_any_switch", "mtx_needs_no_switch", "mtx_any_relation_is_direct", "mtx_looks_at_the_first_relation", "mtx_trusts_a_namesake")},
     **{f: MTX + "3_06_how_large_it_may_be" for f in ("mtx_counts_twice", "mtx_counts_each_side", "mtx_counts_only_the_top", "mtx_hides_odd_cells")},
     "mtx_keeps_the_implied": "test_p_suite.BlackBoxSuiteTests.test_sysml_project",
 }
@@ -431,7 +435,7 @@ class LayerJTests(unittest.TestCase):
         result = run_layer_j("test_tables", "test_matrices", "test_glb_002", "test_p_suite", api=12)
         self.assertEqual(problems(result), "", "\n" + problems(result))
         self.assertEqual(result.skipped, [])
-        self.assertEqual(len(result.passed), 7 + 6 + 2 + 4)
+        self.assertEqual(len(result.passed), 8 + 7 + 2 + 4)
 
     def mistakes_are_caught(self, api, faults):
         for fault, test in faults.items():

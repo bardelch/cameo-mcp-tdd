@@ -5,11 +5,13 @@
     python3 review/full_check.py --list              what would run
 
 Needs Python and a JDK 17 (CAMEO_JAVA_HOME), not Cameo. It checks a copy of the tree, so that editing may go on. Each test, or plugin version, is a process
-of its own, at most three at a time (--jobs). Ends with the number of failures, and with exit code 1 if there is one.
+of its own, at most three at a time (--jobs). While something listens on the plugin's default port, such as the tunnel to a live Cameo, the deliberate
+mistake bad_port_means_default cannot be caught, and version 1 of the test plugin's mistakes fails; on Linux run that one under `unshare -rn`. Ends with the number of failures, and with exit code 1 if there is one.
 """
 import argparse
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -93,6 +95,9 @@ def main():
                 print(done.stderr[-4000:], flush=True)
             return done.returncode != 0
 
+        with socket.socket() as probe:
+            if probe.connect_ex(("127.0.0.1", 18740)) == 0:
+                print("note: something listens on port 18740, so test_every_mistake_is_caught_at_version_1 will fail (see the top of this file)")
         print(len(jobs), "checks", flush=True)
         with ThreadPoolExecutor(options.jobs) as pool:
             failed = sum(pool.map(run, jobs))

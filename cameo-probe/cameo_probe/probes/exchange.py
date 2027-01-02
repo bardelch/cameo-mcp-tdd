@@ -199,6 +199,7 @@ def PU = com.nomagic.magicdraw.core.ProjectUtilities
 def all = read { new ArrayList(new PM(d).getMatrixSettings().getDependencyCriteria()) }
 if (!(all instanceof List)) { out.criteria = all; return __json(out) }
 out.runs = all.collect { String c -> (c =~ /elementExpressionSpecification" element="([^"]+)"/).collect { m -> read { def e = project.getElementByID(m[1]); e == null ? "not there" : [e.eClass().getName(), e.getQualifiedName(), PU.isStandardSystemProfile(PU.getProject(e)), PU.getProject(e).getName()] } } }
+out.satisfy = all.findAll { !it.contains("interpretElement") }.collect { String c -> (c =~ / stereotype="([^"]+)"/).collect { m -> read { def e = project.getElementByID(m[1]); e == null ? "not there" : [e.eClass().getName(), e.getName(), PU.isStandardSystemProfile(PU.getProject(e))] } } }
 out.stereotypes = read { d.getAppliedStereotype().collect { it.getQualifiedName() }.sort() }
 out.set = inSession { def p = new PM(d); p.getMatrixSettings().setDependencyCriteria(all.findAll { !it.contains("interpretElement") }); p.getRowSettings().setElementTypes([st("Block")]); p.getRowSettings().setScope([pkg])
   p.getColumnSettings().setElementTypes([st("Requirement")]); p.getColumnSettings().setScope([pkg]) }

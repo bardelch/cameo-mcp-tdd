@@ -124,7 +124,8 @@ final class Editing {
     }
 
     Editing() {
-        for (String name : TestPlugin.API >= 5 ? List.of("save_project", "runnable_text", "model_suites") : List.of("save_project", "runnable_text")) {
+        for (String name : TestPlugin.API >= 12 ? List.of("save_project", "runnable_text", "model_suites", "table_scripts", "matrix_expressions")
+                : TestPlugin.API >= 5 ? List.of("save_project", "runnable_text", "model_suites") : List.of("save_project", "runnable_text")) {
             String value = System.getProperty("cameo.mcp.allow." + name);
             switches.put(name, Faults.on("switch_in_any_case") ? "true".equalsIgnoreCase(value) : "true".equals(value));
         }
@@ -132,6 +133,11 @@ final class Editing {
 
     Map<String, Object> switches() {
         return new LinkedHashMap<>(switches);
+    }
+
+    /** For what only looks; read when its class is loaded, so no later than the first request. */
+    static boolean allowed(String name) {
+        return "true".equals(System.getProperty("cameo.mcp.allow." + name));
     }
 
     void require(String name, boolean needed) {

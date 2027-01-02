@@ -32,13 +32,15 @@ CL-SNP-001 B4, which say what the bridge does not promise.
 | CL-TAB-003, before B1 | A column's ID ends in the name of the derived property it shows | P-TAB-006, in part |
 | CL-TAB-003 B2 | 2,000 elements are not too many | P-TAB-004 |
 | CL-MTX-001, CL-MTX-003 B6 | A cell names the Satisfy as its cause; the nodes are as the vendor's Javadoc says | P-MTX-003 |
-| CL-MTX-003 B2 | Cameo's implied criterion lies in a standard profile | P-MTX-003. If not, such matrices are refused, which is safe |
+| CL-MTX-003 B2 | Cameo finds SysML's Satisfy by the ID in its own criterion | P-MTX-003. If not, no matrix can be made or read, and the rule must change |
+| CL-MTX-003 B2 | Cameo's implied criterion lies in a standard profile | P-MTX-003. If not, such matrices are refused even with the switch on, which is safe |
 | CL-MTX-003 B3 | 500 elements are not too many | P-MTX-003 |
 | G-019 | `MatrixFilter` lies in the Dependency Matrix Profile | P-MTX-003 |
 
 ## Decisions that are still Proposed
 
-D-097 (0.2, conditions and guards need the switch), which waits for the owner's trial, and D-135 to D-141 (0.6). D-133 and D-134 concern every release and stay Proposed while their
+D-097 (0.2, conditions and guards need the switch), which waits for the owner's trial, and D-137 and D-140 (0.6), the size limits, which wait for the probes. D-135, D-136, D-138, D-139 and D-141 were
+accepted on 2027-01-01, the first and the fourth with a switch each. D-133 and D-134 concern every release and stay Proposed while their
 effects are watched.
 
 ## What is missing, in order

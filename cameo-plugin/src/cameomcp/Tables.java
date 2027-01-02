@@ -137,7 +137,7 @@ final class Tables {
 
     // Making one (CL-TAB-001).
 
-    static Map<String, Object> create(Request request) {
+    static Map<String, Object> create(Request request, Switches switches) {
         Model model = Model.open(request.projectId());
         Element parent = parent(model, request.parentId());
         List<Stereotype> types = new ArrayList<>();
@@ -175,7 +175,7 @@ final class Tables {
         boolean asAsked = false;
         try {
             owners.put(id, request.parentId());
-            Map<String, Object> made = describe(model, id);
+            Map<String, Object> made = describe(model, id, switches);
             List<String> wanted = new ArrayList<>(AT_FIRST);
             wanted.addAll(columns);
             if (!Tidying.owners(model).equals(owners) || !request.name().equals(made.get("name"))
@@ -210,11 +210,15 @@ final class Tables {
         }
 
         /** What stands in the way of reading it (CL-TAB-003 B1). */
-        List<String> reasons() {
+        /** With table_scripts on, only its size can stand in the way: whoever started Cameo trusts what the model holds. */
+        List<String> reasons(Switches switches) {
             List<String> reasons = new ArrayList<>();
             List<Element> scope = elements("scope");
             int byHand = held("rowElements").size() + held("additionalElements").size();
             Collection<Element> under = scope.isEmpty() || byHand > MOST_ELEMENTS ? null : under(model, scope, MOST_ELEMENTS - byHand);
+            if (switches.isOn(Switches.TABLE_SCRIPTS)) {
+                return under == null ? List.of("too_large") : List.of();
+            }
             if (!held("query").isEmpty() || isSmartAny(scope) || under != null && isSmartAny(under)) {
                 reasons.add("query");
             }
@@ -281,9 +285,9 @@ final class Tables {
         throw ApiError.unsupportedType(drawing.type());
     }
 
-    static Map<String, Object> describe(Model model, String id) {
+    static Map<String, Object> describe(Model model, String id, Switches switches) {
         Table table = found(model, id);
-        List<String> reasons = table.reasons();
+        List<String> reasons = table.reasons(switches);
         return Json.object("id", id, "name", Model.name(table.diagram()), "parent_id", table.diagram().getOwner().getID(),
                 "types", Specifications.sorted(table.elements("rowElementType").stream().map(Model::name).distinct().toList()),
                 "scope_ids", Specifications.sorted(table.elements("scope").stream().map(Element::getID).distinct().toList()),
@@ -293,11 +297,14 @@ final class Tables {
     // Its rows (CL-TAB-003).
 
     /** On the EDT. One call for all cells: each call builds the whole table (B3). */
-    static Map<String, Object> rows(String id) {
+    static Map<String, Object> rows(String id, Switches switches) {
         Model model = Model.open();
         Table table = found(model, id);
-        List<String> reasons = table.reasons();
+        List<String> reasons = table.reasons(switches);
         if (!reasons.isEmpty()) {
+            if (!reasons.contains("too_large")) {
+                switches.tell(Switches.TABLE_SCRIPTS);
+            }
             throw ApiError.notReadable(reasons);
         }
         List<String> columns = table.columns();

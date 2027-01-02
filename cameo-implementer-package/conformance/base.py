@@ -9,7 +9,8 @@ Suite:     CAMEO_CONFORMANCE_SUITE_ID   optional: the ID of a validation suite, 
                                         holds at least one rule (G-019)
 
 Switches:  CAMEO_CONFORMANCE_SWITCHES   optional, from version 3 on: what is switched on in the target (G-025), separated by
-                                        commas: save_project, runnable_text, model_suites
+                                        commas: save_project, runnable_text, model_suites, table_scripts,
+                                        matrix_expressions
 
 Token:     CAMEO_CONFORMANCE_TOKEN      what the plugin shows in Cameo's window (G-029); not needed for the fakes
 

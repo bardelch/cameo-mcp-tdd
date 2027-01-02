@@ -203,9 +203,12 @@ plan of an import; the plugin only carries out what the plan names.
 
 - It makes tables only of requirements and blocks, with columns from a short list, and always within a scope you name.
 - It reads a table only if nothing in its set-up could run somebody else's script: no query, filter or custom column, and no derived
-  property that came with the model. Otherwise it says why not.
+  property that came with the model. Otherwise it says why not. `-Dcameo.mcp.allow.table_scripts=true` lets it read those too. Cameo then runs what
+  the table holds, so use it only for models whose authors you trust.
 - It makes one kind of matrix, Blocks against the Requirements they satisfy, and keeps only Cameo's direct criterion in it. It reads other
-  matrices if their criteria hold nothing but a list of harmless kinds of expression.
+  matrices only if they hold that criterion and nothing else. `-Dcameo.mcp.allow.matrix_expressions=true` lets it read those with other harmless
+  kinds of expression, such as Cameo's own "Satisfy (Implied)". Scripts stay refused.
+- Both switches are set when Cameo starts. The loader macro cannot turn them on. Cameo's window tells once how to allow what was refused.
 - This has only run in the fake Cameo so far.
 
 ## Where it comes from

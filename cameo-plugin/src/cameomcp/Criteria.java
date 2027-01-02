@@ -2,6 +2,7 @@ package cameomcp;
 
 import com.nomagic.magicdraw.core.ProjectUtilities;
 import com.nomagic.uml2.ext.magicdraw.classes.mdkernel.Element;
+import com.nomagic.uml2.ext.magicdraw.mdprofiles.Stereotype;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
@@ -25,10 +26,11 @@ import javax.xml.parsers.ParserConfigurationException;
  */
 final class Criteria {
     private static final String INSTANCE = XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI;
-    private static final Set<String> PLAIN = Set.of("callExpressionSpecification", "lookupExpressionSpecification", "dslRelationExpressionSpecification",
-            "relationExpressionSpecification", "taggedValues", "entry", "value", "argument", "expression");
-    private static final Set<String> HARMLESS = Set.of("lambdaExpressionSpecification", "unionExpressionSpecification", "booleanExpressionSpecification",
-            "propertyExpressionSpecification", "umlProperty", "parameter", "body", "property", "element");
+    private static final String RELATION = "dslRelationExpressionSpecification";
+    private static final Set<String> DIRECT = Set.of("callExpressionSpecification", "lookupExpressionSpecification", RELATION,
+            "taggedValues", "entry", "value", "argument", "expression");
+    private static final Set<String> HARMLESS = Set.of("relationExpressionSpecification", "lambdaExpressionSpecification", "unionExpressionSpecification",
+            "booleanExpressionSpecification", "propertyExpressionSpecification", "umlProperty", "parameter", "body", "property", "element");
     private static final Set<String> ATTRIBUTES = Set.of("symbol", "stereotype", "metaclass", "includeSubtypes", "direction", "key", "name", "type", "ordered",
             "unique", "multiple", "value", "property", "element");
     private static final Set<String> KEYS = Set.of("name", "SIMPLE_UNION", "pathIcon");
@@ -38,16 +40,27 @@ final class Criteria {
     private Criteria() {
     }
 
-    /** It relates a row and a column directly, and runs nothing. */
-    static boolean isPlain(String criterion) {
+    /** It is what Cameo writes for Satisfy: one relation, of SysML's own stereotype, between a row and a column. It runs nothing and follows nothing. */
+    static boolean isDirect(Model model, String criterion) {
         List<Node> nodes = nodes(criterion);
-        return nodes != null && nodes.stream().allMatch(node -> isBare(node) && words(node).stream().allMatch(PLAIN::contains));
+        if (nodes == null || !nodes.stream().allMatch(node -> isBare(node) && words(node).stream().allMatch(DIRECT::contains))) {
+            return false;
+        }
+        List<Node> relations = nodes.stream().filter(node -> words(node).contains(RELATION)).toList();
+        return relations.size() == 1 && isSatisfy(model, relations.get(0))
+                && nodes.stream().allMatch(node -> node == relations.get(0) || node.getAttributes().getNamedItem("stereotype") == null);
     }
 
-    /** It also holds nothing that is not Cameo's own. */
+    private static boolean isSatisfy(Model model, Node relation) {
+        Node id = relation.getAttributes().getNamedItem("stereotype");
+        return id != null && model.find(id.getNodeValue()) instanceof Stereotype found && "Satisfy".equals(found.getName())
+                && ProjectUtilities.isStandardSystemProfile(ProjectUtilities.getProject(found));
+    }
+
+    /** It holds only kinds of expression that are known to be harmless, and runs nothing but Cameo's own. */
     static boolean isSafe(Model model, String criterion) {
         List<Node> nodes = nodes(criterion);
-        return nodes != null && nodes.stream().allMatch(node -> isBare(node) && words(node).stream().allMatch(word -> PLAIN.contains(word) || HARMLESS.contains(word)
+        return nodes != null && nodes.stream().allMatch(node -> isBare(node) && words(node).stream().allMatch(word -> DIRECT.contains(word) || HARMLESS.contains(word)
                 || word.equals(RUNS) || word.equals(NAMED) && isCameos(model, node)));
     }
 

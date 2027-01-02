@@ -172,6 +172,11 @@ final class Crossing {
         if (!Faults.on("mtx_runs_any_criterion") && settings.getMatrixSettings().getDependencyCriteria().stream().anyMatch(c -> !holdsOnly(project, c, true))) {
             found.add("stored_script");
         }
+        boolean allowed = Editing.allowed("matrix_expressions") && !Faults.on("mtx_ignores_the_switch") || Editing.allowed("table_scripts") && Faults.on("mtx_takes_any_switch")
+                || Faults.on("mtx_needs_no_switch");
+        if (!allowed && settings.getMatrixSettings().getDependencyCriteria().stream().anyMatch(c -> holdsOnly(project, c, true) && !isDirect(project, c))) {
+            found.add("not_direct");
+        }
         Collection<String> under = Faults.on("mtx_counts_twice") ? new ArrayList<>() : new HashSet<>();
         boolean whole = !Faults.on("mtx_misses_whole_model") && settings.getMatrixSettings().isWholeModelTakenAsScope();
         for (FilterSettings side : sides) {
@@ -215,6 +220,24 @@ final class Crossing {
     }
 
     /** Every word of the XML is on the list; for reading the list is longer. */
+    /** One relation, and that of Cameo's own Satisfy. */
+    private static boolean isDirect(Project project, String criterion) {
+        if (!holdsOnly(project, criterion, false) || criterion.contains("\"relationExpressionSpecification\"") && !Faults.on("mtx_any_relation_is_direct")) {
+            return false;
+        }
+        java.util.regex.Matcher ids = java.util.regex.Pattern.compile("stereotype=\"([^\"]*)\"").matcher(criterion);
+        List<String> found = new ArrayList<>();
+        while (ids.find()) {
+            found.add(ids.group(1));
+        }
+        if (Faults.on("mtx_any_relation_is_direct")) {
+            return true;
+        }
+        Element named = found.isEmpty() ? null : Elements.find(project, found.get(0));
+        return (found.size() == 1 || Faults.on("mtx_looks_at_the_first_relation")) && named != null && "Satisfy".equals(Elements.nameOf(named))
+                && (ProjectUtilities.isStandardSystemProfile(ProjectUtilities.getProject(named)) || Faults.on("mtx_trusts_a_namesake"));
+    }
+
     private static boolean holdsOnly(Project project, String criterion, boolean reading) {
         if (Faults.on("mtx_looks_for_bad_words")) {
             return !criterion.contains("makeInlineExpressionSpecification") && (reading || !criterion.contains("interpretElement"));

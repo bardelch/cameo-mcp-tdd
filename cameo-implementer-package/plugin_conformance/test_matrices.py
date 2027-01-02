@@ -1,6 +1,7 @@
 """Matrices in the fake Cameo (api_version 12, contract 5.14): what a person set up, and what the plugin lets Cameo evaluate."""
-from contract_constants import MATRIX_ELEMENTS_MAX, MATRIX_KINDS
+from contract_constants import MATRIX_ELEMENTS_MAX, MATRIX_EXPRESSIONS, MATRIX_KINDS, SWITCH_PROPERTY, TABLE_SCRIPTS
 
+from .base import SWITCHED_ON
 from .test_release_05 import CleanupCase
 
 MATRICES = "/api/v1/matrices"
@@ -23,9 +24,9 @@ class MatrixCase(CleanupCase):
     def read(self, matrix, what=""):
         return self.get(f"{MATRICES}/{matrix}{what}")
 
-    def by_hand(self, *words):
+    def by_hand(self, *words, switched_on=SWITCHED_ON):
         """The matrix that a person set up so, in a Cameo of its own."""
-        cameo = self.launch()
+        cameo = self.launch(jvm_args=switched_on)
         found = self.named(cameo.command("matrix", *words), "By hand")["id"]
         pkg = self.id_of("Crossed", cameo.root_id)
         self.parts, self.needed = self.id_of("Parts", pkg), self.id_of("Needs", pkg)
@@ -71,7 +72,7 @@ class MatrixTests(MatrixCase):
             (lambda: self.ask(parent_id=rule, **nowhere), "PROTECTED_STEREOTYPE", {"stereotype": "houseRule", "id": rule})))
 
     def test_t_mtx_003_03_what_is_not_read(self):
-        """B1: every reason that holds, for rows and for columns. Cameo then builds nothing."""
+        """B1: every reason that holds, for rows and for columns. Cameo then builds nothing. No switch lifts these."""
         for words, reasons in ((("row-query",), ["query"]), (("column-query",), ["query"]), (("row-smart",), ["query"]), (("column-smart",), ["query"]),
                                (("row-smart-inside",), ["query"]), (("column-smart-inside",), ["query"]),
                                (("row-filter",), ["filter"]), (("column-filter",), ["filter"]), (("script",), ["stored_script"]),
@@ -119,6 +120,30 @@ class MatrixTests(MatrixCase):
                 else:
                     self.assert_error(reply, "NOT_READABLE", details={"reasons": ["stored_script"]})
                 self.assertEqual(cameo.state()["matrix_calls"], ["buildMatrix"] if safe else [])
+                self.doCleanups()
+
+    def test_t_mtx_003_07_only_direct_unless_switched_on(self):
+        """B1, B2: with matrix_expressions off, one relation of SysML's own Satisfy and nothing else. The switch for tables does not help."""
+        others = [f"-D{SWITCH_PROPERTY}{TABLE_SCRIPTS}=true"]
+        for words, reasons in ((("direct",), []), (("none",), []), ((), ["not_direct"]), (("other",), ["not_direct"]), (("gone",), ["not_direct"]),
+                               (("namesake",), ["not_direct"]), (("generalization",), ["not_direct"]), (("two",), ["not_direct"]), (("script",), ["stored_script"]),
+                               (("row-query", "column-filter", "model"), ["query", "filter", "not_direct", "too_large"])):
+            with self.subTest(set_up=words):
+                cameo, matrix = self.by_hand(*words, switched_on=others)
+                told = self.assert_ok(self.read(matrix))
+                self.assertEqual((told["readable"], told["reasons"]), (not reasons, reasons))
+                reply = self.read(matrix, "/cells")
+                if reasons:
+                    self.assert_error(reply, "NOT_READABLE", details={"reasons": reasons})
+                else:
+                    self.assertEqual(len(self.assert_ok(reply)["cells"]), 1 if words == ("direct",) else 0)
+                self.assertEqual(cameo.state()["matrix_calls"], [] if reasons else ["buildMatrix"])
+                self.doCleanups()
+        for word in ("other", "gone", "namesake", "generalization", "two"):
+            with self.subTest(switched_on=word):
+                _, matrix = self.by_hand(word, switched_on=[f"-D{SWITCH_PROPERTY}{MATRIX_EXPRESSIONS}=true"])
+                self.assertEqual(self.assert_ok(self.read(matrix))["reasons"], [])
+                self.assert_ok(self.read(matrix, "/cells"))
                 self.doCleanups()
 
     def test_t_mtx_003_06_how_large_it_may_be(self):

@@ -377,6 +377,11 @@ public final class Matrices {
             criteria.put("no-xml", List.of("Satisfy"));
             criteria.put("odd", List.of(call("Odd", String.format(RELATION, "x"))));
             criteria.put("none", List.of());
+            criteria.put("other", List.of(direct(), call("Block", String.format(RELATION, World.find("Block", "SysML").id))));
+            criteria.put("gone", List.of(call("Satisfy", String.format(RELATION, "nothing"))));
+            criteria.put("namesake", List.of(call("Satisfy", String.format(RELATION, World.plant(Stereotype.class, "Satisfy", pkg).id))));
+            criteria.put("generalization", List.of(call("Satisfy", "<expression xsi:type=\"relationExpressionSpecification\" metaclass=\"Generalization\" direction=\"DIRECT\"/>")));
+            criteria.put("two", List.of(direct().replace("</callExpressionSpecification>", String.format(RELATION, World.find("Satisfy", "SysML").id) + "</callExpressionSpecification>")));
             criteria.forEach((word, all) -> {
                 if (words.contains(word)) {
                     stored(matrix, "dependencyCriteria", all, List.of());

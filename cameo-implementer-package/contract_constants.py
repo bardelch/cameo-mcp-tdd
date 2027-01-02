@@ -187,8 +187,9 @@ ROUTES_BY_API = {1: ROUTES_V1, 2: ROUTES_V2, 3: ROUTES_V3}
 CAPABILITIES_FIELDS_BY_API = {1: CAPABILITIES_FIELDS, 2: CAPABILITIES_FIELDS_V2, 3: CAPABILITIES_FIELDS_V2 + ("switches",)}
 RELATIONSHIP_TYPES_BY_API = {2: RELATIONSHIP_TYPES, 3: RELATIONSHIP_TYPES + ("Transition",)}
 # G-025: what is off until whoever starts Cameo switches it on, with the system property SWITCH_PROPERTY + name = "true".
-SAVE_PROJECT, RUNNABLE_TEXT, MODEL_SUITES = SWITCHES = ("save_project", "runnable_text", "model_suites")
-SWITCHES_BY_API = {3: SWITCHES[:2], 4: SWITCHES[:2], 5: SWITCHES, 6: SWITCHES}
+SAVE_PROJECT, RUNNABLE_TEXT, MODEL_SUITES, TABLE_SCRIPTS, MATRIX_EXPRESSIONS = SWITCHES = (
+    "save_project", "runnable_text", "model_suites", "table_scripts", "matrix_expressions")
+SWITCHES_BY_API = {3: SWITCHES[:2], 4: SWITCHES[:2], 5: SWITCHES[:3], 6: SWITCHES[:3]}
 SWITCH_PROPERTY = "cameo.mcp.allow."
 # The only expression of a time trigger that needs no switch: "after 5 s", "at 12:30", "2 min".
 PLAIN_TIME_RE = r"(?:(?:after|at) +)?[0-9][0-9.:-]*(?: *[A-Za-z]{1,12})?"
@@ -390,7 +391,7 @@ CHECK_ONLY_FIELDS = ("id", "check_only", "would_change")
 API_VERSION_7 = 7
 ROUTES_V7 = ROUTES_V6 + (("POST", "/api/v1/diagrams/{id}/shapes/reparent"),)
 ROUTES_BY_API[7] = ROUTES_V7
-SWITCHES_BY_API[7] = SWITCHES
+SWITCHES_BY_API[7] = SWITCHES[:3]
 CAPABILITIES_FIELDS_BY_API[7] = CAPABILITIES_FIELDS_BY_API[3]
 PROPERTIES_BY_API[7] = PROPERTIES_V6
 # CL-DGM-010: token -> Cameo's type name.
@@ -456,7 +457,7 @@ RELATIONSHIP_FIELDS_BY_API[7] = RELATIONSHIP_FIELDS_BY_API[6] + ("source_part_id
 API_VERSION_8 = 8
 ROUTES_V8 = ROUTES_V7 + (("POST", "/api/v1/diagrams/{id}/swimlanes"),)
 ROUTES_BY_API[8] = ROUTES_V8
-SWITCHES_BY_API[8] = SWITCHES
+SWITCHES_BY_API[8] = SWITCHES[:3]
 CAPABILITIES_FIELDS_BY_API[8] = CAPABILITIES_FIELDS_BY_API[3]
 RELATIONSHIP_TYPES_BY_API[8] = RELATIONSHIP_TYPES_BY_API[7]
 RELATIONSHIP_REQUEST_FIELDS_BY_API[8] = RELATIONSHIP_REQUEST_FIELDS_BY_API[7]
@@ -648,6 +649,7 @@ for _table in (SWITCHES_BY_API, CAPABILITIES_FIELDS_BY_API, RELATIONSHIP_TYPES_B
                RELATIONSHIP_FIELDS_BY_API, SHAPE_REQUEST_FIELDS_BY_API, SHAPE_FIELDS_BY_API, PATH_REQUEST_FIELDS_BY_API,
                PATH_FIELDS_BY_API, DIAGRAM_TYPES_BY_API, SUPPORTED_TYPES_BY_API, PROPERTIES_BY_API):
     _table[12] = _table[11]
+SWITCHES_BY_API[12] = SWITCHES                                                               # D-135, D-139
 TABLE_REQUEST_FIELDS = ("name", "parent_id", "types", "scope_ids", "columns")                # CL-TAB-001
 TABLE_DIAGRAM_TYPE = "Generic Table"
 TABLE_TYPES, TABLE_SCOPES_MAX = ("Requirement", "Block"), 20
@@ -657,14 +659,14 @@ TABLE_COLUMNS = {"owner": "QPROP:Element:owner", "id": "QPROP:Element:Id", "text
 REQUIREMENT_TABLE_COLUMNS = frozenset({"id", "text"})
 TABLE_FIELDS = ("id", "name", "parent_id", "types", "scope_ids", "columns", "readable", "reasons")        # CL-TAB-002
 TABLE_ROWS_FIELDS, TABLE_ROW_FIELDS = ("id", "columns", "row_count", "rows"), ("element_id", "cells")     # CL-TAB-003
-NOT_READABLE_REASONS = ("query", "filter", "custom_column", "stored_script", "too_large")    # B1, in this order
+NOT_READABLE_REASONS = ("query", "filter", "custom_column", "stored_script", "too_large")    # B1, in this order; with table_scripts on, only the last
 TABLE_ELEMENTS_MAX = 2000                                                                    # B2
 MATRIX_REQUEST_FIELDS = ("name", "parent_id", "kind", "row_scope_ids", "column_scope_ids")   # CL-MTX-001
 MATRIX_KINDS = {"satisfy": {"diagram_type": "Satisfy Requirement Matrix", "row_type": "Block", "column_type": "Requirement", "relationship": "Satisfy"}}
 MATRIX_PARENTS = TABLE_PARENTS
 MATRIX_FIELDS = ("id", "name", "parent_id", "type", "row_types", "column_types", "row_scope_ids", "column_scope_ids", "readable", "reasons")  # CL-MTX-002
 MATRIX_CELLS_FIELDS, MATRIX_CELL_FIELDS = ("id", "row_ids", "column_ids", "cell_count", "cells"), ("row_id", "column_id", "relationship_ids")  # CL-MTX-003
-MATRIX_NOT_READABLE_REASONS = ("query", "filter", "stored_script", "too_large")              # B1, in this order
+MATRIX_NOT_READABLE_REASONS = ("query", "filter", "stored_script", "not_direct", "too_large")   # B1, in this order; with matrix_expressions on, not not_direct
 MATRIX_ELEMENTS_MAX = 500                                                                    # B3
 
 # ---------------------------------------------------------------- Python MCP server (Section 5.3)
